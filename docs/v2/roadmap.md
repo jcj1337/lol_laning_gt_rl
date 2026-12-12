@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: proposed, 2026-12-12. No stage has started.
+Status: proposed, 2026-12-12. Stage S0 is under way and its three feasibility gates have passed. The owner has not yet reviewed the plan.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today.
 
@@ -10,7 +10,7 @@ Stages named S build the simulator. Stages named R are reinforcement learning. S
 
 | Stage | Name | Status |
 |---|---|---|
-| S0 | Foundations and feasibility gates | not started |
+| S0 | Foundations and feasibility gates | in progress. All three gates passed on 2026-12-12 (see decisions.md "Measurements"). Left: the owner's dossier review and answers (H0), continuous integration, the `v1-final` tag, the `lanesim` package and Vite app skeletons. |
 | S1 | Walking skeleton | not started |
 | S2 | Waves and towers | not started |
 | S3 | Champion basics and farming | not started |

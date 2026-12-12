@@ -1,0 +1,4 @@
+single core: 312196 ticks/s (range 296140 to 321084), deaths per run 18558, digest byte 72
+5 threads: 1235292 ticks/s total (range 1188715 to 1248068), 247058 per thread
+6 threads: 1339737 ticks/s total (range 1323656 to 1406547), 223289 per thread
+12 threads: 1944052 ticks/s total (range 1837584 to 1961500), 162004 per thread

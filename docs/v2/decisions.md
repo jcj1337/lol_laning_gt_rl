@@ -80,7 +80,7 @@ The owner gave these in the planning conversation of 2026-12-12. The brief itsel
 | P-05 | Lane positions: outer towers ±1,880, inner towers ±3,650, spawns ±8,400, fountains ±9,800, half-width 600 | S0 |
 | P-06 | Capacities: 96 minions, 128 projectiles, 16 spell entities | S1 |
 | P-07 | Recurrent policy (GRU), separate value network with normalized targets, λ = 0.95, annealed entropy | R1 |
-| P-08 | Throughput: 30,000 agent decisions per second end to end. The engine needs at least 40,000 ticks per second per core to stay clear of the GPU limit. | S0, R1 |
+| P-08 | Throughput: 30,000 agent decisions per second end to end. The engine needs at least 40,000 ticks per second per core to stay clear of the GPU limit. Measured 2026-12-12: the trainer alone reaches 97,000 samples per second on synthetic observations (see "Measurements"). | S0, R1 |
 | P-09 | Every minion value marked "recollection" or "unknown" in reference_mechanics.md | Sourced at S0, measured and swept at S2 |
 
 P-02 (the observation delay) became decision D-37.
@@ -119,13 +119,89 @@ A hypothesis is recorded before the evidence exists. Stage S2 adds numeric predi
 | H-1b | A one-time surplus on one side grows over the following waves while the fight is on that side's half of the lane, and stops growing or reverses beyond the midpoint. | S2 | |
 | H-1c | After a wave dies at the enemy tower, the next fight moves back toward the pusher's side. | S2 | |
 | H-2 | A scripted controller that only last-hits and positions itself holds the fight outside its own tower's range for at least 90 s (three waves) against an unattended enemy wave. | S3 | |
-| H-3 | A Rust core steps a 60-entity scene at 100,000 ticks per second per core or better. | S0 | |
+| H-3 | A Rust core steps a 60-entity scene at 100,000 ticks per second per core or better. | S0 | Confirmed on the toy scene: 319,000. See "Measurements". |
 | H-4 | The trainer reaches the stated fraction of the searched optimum on every small task of design.md §14.4, including the memory task. | R1 | |
 | H-5 | Last-hitting and trading emerge at both half-lives (60 s and 300 s). Wave-level behaviours, if they pay at L2, appear at 300 s and not at 60 s. | R3 | |
 | H-6 | Agents learn the Orb then Repel stun without any shaped reward. | R3 | |
 | H-7 | Agents act on the enemy's Repel cooldown, which they can know only by remembering the cast. | R3 | |
 
 Held-out behaviours, which are predicted but not used for any design choice, are named at S5 with the owner.
+
+## Measurements
+
+### Gate G0a, the GPU spike (2026-12-12): passed
+
+**Result.** Recurrent PPO on synthetic observations trains at 97,600 agent samples per second on the RTX 3060 (median of 5 iterations, range 95,900 to 98,300, and 96,900 on a repeat at the end of the sweep). The gate was 30,000.
+
+**Setup.** 2,048 agents, 64-step sequences, 768 observation values, a GRU policy of width 256 with the four action heads, a separate GRU value network, 1.87 million parameters, 3 epochs, 32-bit floats, PyTorch 2.14.1 with CUDA 13.0. Each decision copies observations to the GPU and actions back to the CPU, as the real loop will. Peak GPU memory was 1.65 GB.
+
+**What limits it.** Two different things.
+
+- The rollout is bound by a fixed cost per decision of about 7 ms, not by GPU arithmetic. The step time stayed between 6.5 and 7.2 ms from 512 to 2,048 agents, so rollout throughput rose in proportion to the batch.
+- The update is bound by GPU arithmetic. It held 447,000 to 469,000 sample-epochs per second from 2,048 to 8,192 agents, fell to 185,000 at width 512, and rose to 911,000 at width 128.
+
+| Variant | Samples per second |
+|---|---|
+| Primary (2,048 agents, width 256, 3 epochs) | 97,600 |
+| 512 agents | 44,200 |
+| 1,024 agents | 69,600 |
+| 4,096 agents | 112,600 |
+| 8,192 agents | 121,600 |
+| Width 512 | 48,000 |
+| Width 128 | 111,900 |
+| 1,536 observation values | 79,400 |
+| 1 epoch | 173,800 |
+
+**What it does not include.** No game is simulated, so the engine's time comes on top. Sequences have no mid-sequence resets. There are no past-opponent networks, no privileged critic input and no logging. The real trainer will be slower. The 30,000 planning figure now looks conservative, and it stays until R1 measures the real loop.
+
+**What follows.**
+
+- At this rate the engine must supply about 195,000 ticks per second in total to keep up, which is about 39,000 per core on five cores. That matches the 40,000 line in gate G0b.
+- Large batches are cheap. Going from 512 to 2,048 agents more than doubled throughput.
+- Network width is the expensive choice. Doubling it to 512 halved throughput.
+- One unexplained number: the width-128 rollout step took 11.6 ms, slower than width 256. It was a single configuration and was not investigated.
+
+**Record.** `artifacts/v2/s0/gpu_ppo_spike.json`. Rerun with `C:/Users/light/.venvs/lanesim/Scripts/python.exe v2/spikes/gpu_ppo_spike.py`.
+
+### Gates G0b and G0c, the engine spikes (2026-12-12): passed
+
+All numbers are from a throwaway toy scene in `v2/crates/toy`: 60 units in two mirrored teams that march, pick the nearest enemy, separate when they overlap, and attack in melee or with homing projectiles. It follows the planned design: padding-free plain-data state, phases that read the state from the start of the phase, fractional integer timers, and only correctly rounded float operations. It is not the game. The real engine does more work per tick.
+
+**G0b, engine speed: passed.** 319,000 ticks per second on one core (median of 5 runs of 300,000 ticks, range 300,000 to 324,000). The gate was 100,000.
+
+| Threads | Ticks per second, total | Per thread |
+|---|---|---|
+| 1 | 319,000 | 319,000 |
+| 5 | 1,246,000 | 249,000 |
+| 6 | 1,382,000 | 230,000 |
+| 12 | 1,921,000 | 160,000 |
+
+The machine has 6 cores and 12 hardware threads. Beyond 6 threads each extra thread shares a core, which is why the per-thread rate falls. Every run produced the same death count and digest, so the timed work was real and identical.
+
+**G0c, native and browser replay: passed.** The native Windows build, the WebAssembly build under Node 24, and the WebAssembly build in headless Edge gave identical state digests at all 300 checkpoints of a 30,000-tick run, in which 1,843 units died and 19,147 projectiles flew. Open question O-16 is answered yes for this operation set. The test must keep running as the real engine grows.
+
+**Batched stepping from Python: passed.** One call steps every game on Rust threads with the interpreter lock released and writes observations into NumPy arrays in place. Python never loops over games.
+
+| Games | Threads | Ticks per second | Agent decisions per second |
+|---|---|---|---|
+| 256 | 1 | 247,000 | 123,000 |
+| 1,024 | 5 | 1,070,000 | 535,000 |
+| 1,024 | 6 | 1,261,000 | 631,000 |
+| 1,024 | 12 | 1,533,000 | 766,000 |
+| 4,096 | 5 | 1,040,000 | 520,000 |
+
+A cut game returns its final observation separately from the next game's first one, and a test checks that the two differ.
+
+**Trainer and engine in one loop.** With the toy engine stepping inside the PPO loop, the whole loop ran at 80,400 samples per second (2,048 agents, 5 engine threads), 87,200 with 12 engine threads, and 93,800 at 4,096 agents. Without the engine the same run gave 96,800. The engine costs about 4 ms per decision step here because the loop waits for it. It does not slow the GPU update.
+
+**Things the spikes taught.**
+
+- Mirror symmetry holds exactly in value but not in the sign bit of a zero. A sum that reaches zero is +0 for both teams. Design §5.3 is corrected.
+- The float lint works: it flagged `sin`, `powi` and `max` in a probe. It only warns by default, so the core crate must deny it.
+- The MSVC build tools were already installed. Rust 1.100.1, PyO3 0.30 and maturin 1.16 built a Python 3.13 extension on the first attempt.
+- Decision D-15 (Rust) has its evidence. The engine is 5 to 8 times faster than the GPU can consume.
+
+**Records.** `artifacts/v2/s0/`: `toy_bench.txt`, `toy_digests_native.txt`, `batch_spike.json`, `gpu_ppo_spike_engine.json`. The commands are in the root `CLAUDE.md`.
 
 ## Full decision records
 
@@ -170,4 +246,6 @@ Held-out behaviours, which are predicted but not used for any design choice, are
 | Date | Change |
 |---|---|
 | 2026-12-12 | Log created with D-01 to D-34, P-01 to P-09, O-1 to O-16, H-1 to H-7. |
+| 2026-12-12 | Gate G0a measured and passed. "Measurements" section added. |
+| 2026-12-12 | Gates G0b and G0c and the batching spike measured and passed. O-16 answered for the toy's operation set. H-3 confirmed on the toy scene. |
 | 2026-12-12 | After two independent reviews: D-13, D-16 to D-21, D-24, D-26, D-29, D-31 to D-33 revised. D-35 to D-39 added. P-02 became D-37. P-03, P-07, P-08, P-09 revised. O-11 moved to R2, O-12 repurposed for opponent sampling, O-17 to O-19 added. H-1 split into H-1a to H-1c. H-2, H-3, H-4 and H-5 given numbers. |

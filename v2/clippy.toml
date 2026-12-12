@@ -1,0 +1,17 @@
+# Operations whose results Rust does not guarantee to be identical across targets
+# (docs/v2/design.md section 5.5). The core may use + - * / and sqrt only.
+disallowed-methods = [
+    { path = "f32::sin", reason = "not bit-reproducible across targets" },
+    { path = "f32::cos", reason = "not bit-reproducible across targets" },
+    { path = "f32::tan", reason = "not bit-reproducible across targets" },
+    { path = "f32::sin_cos", reason = "not bit-reproducible across targets" },
+    { path = "f32::atan2", reason = "not bit-reproducible across targets" },
+    { path = "f32::exp", reason = "not bit-reproducible across targets" },
+    { path = "f32::ln", reason = "not bit-reproducible across targets" },
+    { path = "f32::powf", reason = "not bit-reproducible across targets" },
+    { path = "f32::powi", reason = "not bit-reproducible across targets" },
+    { path = "f32::hypot", reason = "not bit-reproducible across targets" },
+    { path = "f32::mul_add", reason = "emulated in software on wasm" },
+    { path = "f32::min", reason = "the sign of zero is not fixed" },
+    { path = "f32::max", reason = "the sign of zero is not fixed" },
+]

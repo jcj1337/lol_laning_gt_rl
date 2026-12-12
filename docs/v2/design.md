@@ -205,7 +205,7 @@ Raw engine speed does not separate Rust from C here, because both far exceed wha
 The whole game state is one fixed-size value with no pointers and no heap allocation.
 
 - Entity storage is a set of fixed-capacity arrays, one per kind: 2 champions, 4 towers, 96 minions, 128 projectiles, 16 spell entities. A slot holds an alive flag and a generation counter, so a stale reference to a dead minion is detectable.
-- Slots are allocated in mirrored pairs: slot i of team A corresponds to slot i of team B. The symmetry of §6.1 then holds bit for bit.
+- Slots are allocated in mirrored pairs: slot i of team A corresponds to slot i of team B. The symmetry of §6.1 then holds exactly in value. It cannot hold in every bit: a sum that reaches zero is +0 on both sides, so the sign bit of a zero is not mirrored. The S0 spike showed this, and the symmetry test compares values.
 - Every state type is a padding-free plain-data struct with a fixed layout: `#[repr(C)]`, fixed-width integers, flags stored as bytes, and commands stored as a tag plus parameter fields. A compile-time check rejects any type with padding, and size assertions hold on both build targets.
 - Positions and speeds are 32-bit floats. Gold, experience and HP are integers in hundredths. Time is an integer count of ticks.
 
@@ -244,7 +244,7 @@ The contract has two levels.
 
 Rust guarantees correctly rounded results for addition, subtraction, multiplication, division and square root. It makes no such guarantee for sine, cosine, exponentials, or `powi`, and `min` and `max` do not fix the sign of zero. The rules for the core:
 
-- Only the guaranteed operations. A lint (`clippy::disallowed_methods`) bans the rest by name, including `mul_add` and float `min` and `max`.
+- Only the guaranteed operations. A lint (`clippy::disallowed_methods`, configured in `v2/clippy.toml`) bans the rest by name, including `mul_add` and float `min` and `max`. The lint warns by default, so the core crate must set it to deny.
 - Directions are unit vectors. The direction table and the cone cosine are stored as literal bit patterns, never computed at load.
 - Both builds parse the ruleset from the same TOML text with the same Rust code, so no number passes through JavaScript.
 - No state field may hold a NaN. Iteration never uses hash-map order.
@@ -706,7 +706,7 @@ Each detector is validated on a labelled set of clips, positive and negative, an
 
 - **Reference scenarios.** Short scripted situations with outcomes known from the reference: shots for a tower to kill each minion type, the time for waves to meet, the last-hit window on a caster minion at level 1, kill credit on a shared tick.
 - **Invariants,** checked every tick in test builds. HP stays within bounds. Gold never decreases except at purchase. No entity leaves the lane. Timers are never negative. No value is a NaN. Entity counts stay within capacity. No unit attacks faster than its attack speed.
-- **Symmetry.** A full game with mirrored commands gives a mirrored state at every tick, bit for bit.
+- **Symmetry.** A full game with mirrored commands gives a mirrored state at every tick, equal in value (the sign of a zero aside, see §5.3).
 - **Determinism.** Replays reproduce state digests, natively and in the browser build. A snapshot restored mid-game continues identically.
 - **Property tests.** Random command streams never break an invariant or crash the engine.
 - **Conservation.** Gold paid out equals the value of what died.

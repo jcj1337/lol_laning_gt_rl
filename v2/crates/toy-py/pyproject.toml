@@ -1,0 +1,11 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "lanesim-spike"
+version = "0.0.0"
+requires-python = ">=3.10"
+
+[tool.maturin]
+module-name = "lanesim_spike"

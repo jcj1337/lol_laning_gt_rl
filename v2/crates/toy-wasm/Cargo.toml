@@ -1,0 +1,11 @@
+[package]
+name = "toy-wasm"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+toy = { path = "../toy" }

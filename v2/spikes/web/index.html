@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lanesim S0 spike</title>
+<style>
+  body { font: 13px sans-serif; margin: 16px; background: #111; color: #ddd; }
+  canvas { background: #1b1b1b; display: block; margin-bottom: 8px; }
+  pre { display: none; }
+</style>
+<canvas id="lane" width="1000" height="300"></canvas>
+<div id="status">loading</div>
+<pre id="out"></pre>
+<script type="module">
+  // S0 spike page. It runs the toy scene from the WebAssembly build, writes the same 300
+  // digests as the native binary into #out, then animates the scene as dots.
+  const { instance } = await WebAssembly.instantiateStreaming(fetch("toy_wasm.wasm"), {});
+  const w = instance.exports;
+  const hex = (p) => Array.from(new Uint8Array(w.memory.buffer, p, 32), (b) => b.toString(16).padStart(2, "0")).join("");
+
+  w.toy_init();
+  const lines = [];
+  for (let i = 0; i < 300; i++) {
+    w.toy_step(100);
+    lines.push(hex(w.toy_digest()));
+  }
+  document.getElementById("out").textContent = lines.join("\n");
+  document.getElementById("status").textContent = "digests ready, last " + lines[299];
+  document.body.dataset.done = "1";
+
+  const ctx = document.getElementById("lane").getContext("2d");
+  w.toy_init();
+  function frame() {
+    w.toy_step(1);
+    ctx.clearRect(0, 0, 1000, 300);
+    for (let i = 0; i < 64; i++) {
+      if (!w.toy_unit_alive(i)) continue;
+      ctx.fillStyle = i < 32 ? "#4a90d9" : "#d9644a";
+      ctx.beginPath();
+      ctx.arc(500 + w.toy_unit_x(i) * 0.22, 150 - w.toy_unit_y(i) * 0.22, 4, 0, 6.2832);
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>

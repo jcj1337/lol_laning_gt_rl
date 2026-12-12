@@ -86,8 +86,17 @@ python -m pytest tests/test_m4_env.py::test_name
 python -m lanegame.demo               # the web demo on 127.0.0.1:8765
 ```
 
-V2 has no build commands yet. Stage S0 adds them here.
+V2 (venv in `C:\Users\light\.venvs\lanesim`, outside the repository; Python 3.13, CUDA torch; Rust through rustup,
+cargo in `~/.cargo/bin`). Only the S0 spikes exist so far. `PY` below is
+`C:/Users/light/.venvs/lanesim/Scripts/python.exe`.
 
 ```bash
+cd v2 && cargo test -p toy --release                  # toy scene: determinism, symmetry, invariants
+cd v2 && cargo run --release -p toy --features bench --bin toy-bench       # gate G0b, engine speed
+cd v2 && cargo build --release -p toy-wasm --target wasm32-unknown-unknown # then copy toy_wasm.wasm to spikes/web/
+node v2/spikes/web/digests.mjs                        # gate G0c: compare with the toy-digests binary
+cd v2/crates/toy-py && maturin develop --release      # with VIRTUAL_ENV set to the V2 venv
+$PY v2/spikes/batch_spike.py                          # batched stepping from Python
+$PY v2/spikes/gpu_ppo_spike.py                        # gate G0a; add --engine to step the toy engine in the loop
 python docs/v2/figures/make_figures.py   # regenerate the SVG figures of docs/v2/architecture.md
 ```

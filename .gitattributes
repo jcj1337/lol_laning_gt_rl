@@ -1,0 +1,4 @@
+# V2 files are hashed and compared across builds, so their line endings are fixed.
+v2/** text=auto eol=lf
+artifacts/v2/** text=auto eol=lf
+*.wasm binary
