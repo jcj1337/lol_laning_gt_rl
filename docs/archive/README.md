@@ -159,4 +159,7 @@ The demo's code is `lanegame/demo/` and `web/`; its verification records are in 
 | document | contents | tables | code |
 |---|---|---|---|
 | [repository_audit_2026-10-22.md](audit/repository_audit_2026-10-22.md) | a read-only audit: defects, research-validity risks, wording drift, design limits | | |
+| [critical_audit_2026-12-10.md](audit/critical_audit_2026-12-10.md) | a critical audit of the research design: the claim, the distance from equilibrium, the economy, the battery, the architecture, with a study guide | | |
+| [audit_followup_plan_2026-12-10.md](audit/audit_followup_plan_2026-12-10.md) | the ten exploratory tasks that test that audit, with predictions written before any result | `runs/audit_2026-12-10/` (git-ignored) | |
+| [audit_followup_results_2026-12-10.md](audit/audit_followup_results_2026-12-10.md) | each prediction compared with its result; exploratory, changes no registered verdict | `runs/audit_2026-12-10/results/` (git-ignored) | |
 | [nc1_preregistration.md](capacity/nc1_preregistration.md), [nc1_report.md](capacity/nc1_report.md) | the network capacity study (experimental; review open) | `artifacts/nc1/` | kept (`experiments/nc1/`) |

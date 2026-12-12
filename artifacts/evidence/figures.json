@@ -1,0 +1,227 @@
+{
+ "fig1_wave_actions": {
+  "file": "fig1_wave_actions.png",
+  "sources": {
+   "artifacts/reference/examples.json": "4391b13c5b437873f131a9027313a81501a33112afddcd239f23a661d2320912"
+  },
+  "numbers": {
+   "final_lead": {
+    "Last Hit": 0,
+    "Thin": 0,
+    "Slow Push": 7,
+    "Shove": 8
+   },
+   "shove_crash_turns": [
+    6,
+    8
+   ],
+   "gold_A_minus_B": {
+    "Last Hit": 0.0,
+    "Thin": 0.0,
+    "Slow Push": 0.7875,
+    "Shove": 0.1375
+   }
+  }
+ },
+ "fig2_freeze_rules": {
+  "file": "fig2_freeze_rules.png",
+  "sources": {
+   "artifacts/reference/examples.json": "4391b13c5b437873f131a9027313a81501a33112afddcd239f23a661d2320912"
+  },
+  "numbers": {
+   "turns_held_small_waves": [
+    18,
+    20
+   ],
+   "turns_held_20hp_by_level": {
+    "4": 2,
+    "10": 2,
+    "16": 24,
+    "18": 24
+   },
+   "guard_holds_up_to_capacity": 7,
+   "all_cells_are_0_or_1": true
+  }
+ },
+ "fig3_battery_verdicts": {
+  "file": "fig3_battery_verdicts.png",
+  "sources": {
+   "artifacts/m5/strategic_main.json": "83fe1952afc1717da7a8506d0d9ebd5b64c0d9a5f28a11e3c5f0537f4bec050c",
+   "artifacts/audit_2026-12-10/t4b_summary.json": "e6561ba1abf2654c55bd3f1342c1c438f3b1fa3957125f0c932aa2f0e0170b7c"
+  },
+  "numbers": {
+   "margin": 0.2,
+   "finals_holding": {
+    "sp|conditional wave management": 6,
+    "om|conditional wave management": 6,
+    "sp|conditional freezing and the reply to freezes": 6,
+    "om|conditional freezing and the reply to freezes": 6,
+    "sp|selective trading": 6,
+    "om|selective trading": 6,
+    "sp|Recall timing": 6,
+    "om|Recall timing": 6,
+    "sp|concession under threat": 4,
+    "om|concession under threat": 3
+   },
+   "controls": {
+    "uniform random|conditional wave management": 0.16,
+    "always Shove|conditional wave management": 0.02,
+    "snapshot after 28,672 transitions|conditional wave management": -0.07,
+    "uniform random|conditional freezing and the reply to freezes": 0.94,
+    "always Shove|conditional freezing and the reply to freezes": 0.58,
+    "snapshot after 28,672 transitions|conditional freezing and the reply to freezes": 0.78,
+    "uniform random|selective trading": 0.13,
+    "always Shove|selective trading": 0.08,
+    "snapshot after 28,672 transitions|selective trading": 0.09,
+    "uniform random|Recall timing": 0.94,
+    "always Shove|Recall timing": 0.14,
+    "snapshot after 28,672 transitions|Recall timing": 0.19,
+    "uniform random|concession under threat": 1.06,
+    "always Shove|concession under threat": 0.0,
+    "snapshot after 28,672 transitions|concession under threat": 0.85
+   }
+  }
+ },
+ "fig4_freeze_alternatives": {
+  "file": "fig4_freeze_alternatives.png",
+  "sources": {
+   "artifacts/m5/strategic_main.json": "83fe1952afc1717da7a8506d0d9ebd5b64c0d9a5f28a11e3c5f0537f4bec050c"
+  },
+  "numbers": {
+   "sp|B_freeze": {
+    "best": "1t:guard",
+    "mean": -0.07,
+    "ci": 0.18,
+    "seeds_positive": 2
+   },
+   "om|B_freeze": {
+    "best": "1t:guard",
+    "mean": -0.1,
+    "ci": 0.21,
+    "seeds_positive": 2
+   },
+   "sp|B_frozen": {
+    "best": "1t:shove",
+    "mean": -0.04,
+    "ci": 0.17,
+    "seeds_positive": 4
+   },
+   "om|B_frozen": {
+    "best": "1t:shove",
+    "mean": -0.14,
+    "ci": 0.17,
+    "seeds_positive": 2
+   },
+   "sp|F_freeze_c": {
+    "best": "1t:guard",
+    "mean": 0.24,
+    "ci": 0.13,
+    "seeds_positive": 6
+   },
+   "om|F_freeze_c": {
+    "best": "plan:guard",
+    "mean": 0.53,
+    "ci": 0.4,
+    "seeds_positive": 6
+   }
+  }
+ },
+ "fig5_selfplay_statistics": {
+  "file": "fig5_selfplay_statistics.png",
+  "sources": {
+   "artifacts/reference/selfplay.json": "4b7c3426d2cc5ddf6f9d743a2457cba6792804192ba5d66139598c751e0cd5a9"
+  },
+  "numbers": {
+   "games": 32,
+   "wave_share": {
+    "Last Hit": 0.232,
+    "Thin": 0.205,
+    "Slow Push": 0.223,
+    "Shove": 0.34
+   },
+   "level_14_turn_median": 94.0,
+   "income_per_turn_at_94": 0.407,
+   "earned_split": {
+    "farm": 0.956,
+    "plate": 0.008,
+    "kill": 0.036
+   },
+   "freeze_episodes_per_100_seat_turns": 2.55,
+   "freeze_mean_length": 1.94,
+   "freeze_four_or_more_share": 0.13,
+   "recall_hp_median": 0.5,
+   "deaths_per_1000": 7.1
+  }
+ },
+ "fig6_m5_endpoints": {
+  "file": "fig6_m5_endpoints.png",
+  "sources": {
+   "artifacts/m5/analysis_main.json": "e6f409dcbcb1259045992cb25c4c9434d18788e01b2cba7a5e40bd8ad035b3f1"
+  },
+  "numbers": {
+   "P1": {
+    "mean": 9.26,
+    "L": 8.95,
+    "U": 9.56,
+    "seeds_positive": 6,
+    "class": "demonstrated"
+   },
+   "P2a": {
+    "mean": -0.63,
+    "L": -0.98,
+    "U": -0.27,
+    "seeds_positive": 0,
+    "class": "material loss"
+   },
+   "P2b": {
+    "mean": -0.44,
+    "L": -0.72,
+    "U": -0.16,
+    "seeds_positive": 0,
+    "class": "material loss"
+   },
+   "X_sp": {
+    "mean": 1.15,
+    "L": 0.34,
+    "U": 1.96,
+    "seeds_positive": 6,
+    "class": "descriptive (positive (L > 0))"
+   },
+   "X_om": {
+    "mean": 2.96,
+    "L": 0.32,
+    "U": 5.61,
+    "seeds_positive": 6,
+    "class": "descriptive (positive (L > 0))"
+   }
+  }
+ },
+ "fig7_learning_curves": {
+  "file": "fig7_learning_curves.png",
+  "sources": {
+   "artifacts/m5/monitoring_main.json": "c462a40eb115cd3d602b1ac25d8fb2b4bea0539215fda9396d1f882087f5a55f"
+  },
+  "numbers": {
+   "sp": {
+    "first": 2.28,
+    "last": 3.51,
+    "final_minus_75pct": 0.59,
+    "final_minus_75pct_interval": [
+     0.14,
+     1.05
+    ],
+    "verdict": "still improving (non-convergence: a limitation)"
+   },
+   "om": {
+    "first": 5.41,
+    "last": 9.92,
+    "final_minus_75pct": -0.08,
+    "final_minus_75pct_interval": [
+     -0.4,
+     0.24
+    ],
+    "verdict": "not shown to be still improving"
+   }
+  }
+ }
+}

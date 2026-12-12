@@ -18,6 +18,7 @@ instruments.
 | `nc1` | network capacity (experimental) | `smoke prereg q1 q3 q2data q2fit q2behaviour q2analyse train evaluate q1pilot report`; training needs `--confirm-nc1-train` | `artifacts/nc1/` |
 | `siege` | Phase 1: the exact game's siege study | `all` or `benchmark timing controlled siege_options crash_value vision_sweep ablations sensitivity equilibrium verification figures` | `artifacts/siege/` |
 | `reference` | the engine-computed examples quoted by [the model](../docs/model.md) | `examples actions selfplay death report` | `artifacts/reference/` |
+| `evidence` | the charts of [the evidence document](../docs/evidence.md), drawn from existing records | `figures` | `artifacts/evidence/` |
 | `m6a` | the demo's research recordings re-checked, and its costs measured | `verify measure` | `artifacts/m6/` |
 | `m6b` | the demo's visitor journey in headless Edge | `browser` (needs `cd web && npm run build`) | `artifacts/m6/m6b_browser.json`, screenshots in `runs/m6/m6b/` |
 | `m6c` | the Sequences in headless Edge, and the site screenshots | `browser site` | `artifacts/m6/m6c_browser.json`, `artifacts/m6/site/` |
