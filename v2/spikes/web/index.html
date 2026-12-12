@@ -12,8 +12,11 @@
 <script type="module">
   // S0 spike page. It runs the toy scene from the WebAssembly build, writes the same 300
   // digests as the native binary into #out, then animates the scene as dots.
-  const { instance } = await WebAssembly.instantiateStreaming(fetch("toy_wasm.wasm"), {});
+  // ?wasm=toy_wasm.wasm loads the Rust build. The default is the C++ build.
+  const file = new URLSearchParams(location.search).get("wasm") ?? "toy_cpp.wasm";
+  const { instance } = await WebAssembly.instantiateStreaming(fetch(file), {});
   const w = instance.exports;
+  w._initialize?.();
   const hex = (p) => Array.from(new Uint8Array(w.memory.buffer, p, 32), (b) => b.toString(16).padStart(2, "0")).join("");
 
   w.toy_init();

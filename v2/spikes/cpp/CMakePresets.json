@@ -1,0 +1,98 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "$env{LANESIM_BUILD_ROOT}/${presetName}"
+    },
+    {
+      "name": "clang-base",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_LINKER_TYPE": "LLD"
+      }
+    },
+    {
+      "name": "python",
+      "hidden": true,
+      "cacheVariables": {
+        "TOY_BUILD_PYTHON": "ON",
+        "Python_EXECUTABLE": "$env{LANESIM_PY}",
+        "pybind11_DIR": "$env{LANESIM_PYBIND11_DIR}"
+      }
+    },
+    {
+      "name": "clang-release",
+      "displayName": "Clang, optimized. The build that is measured.",
+      "inherits": ["clang-base", "python"],
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "clang-hardened",
+      "displayName": "Clang, optimized, with bounds-checked containers.",
+      "inherits": "clang-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "TOY_HARDENED": "ON" }
+    },
+    {
+      "name": "clang-sanitize",
+      "displayName": "Clang with AddressSanitizer and UndefinedBehaviorSanitizer.",
+      "inherits": ["clang-base", "python"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "TOY_HARDENED": "ON",
+        "TOY_SANITIZE": "address,undefined,float-divide-by-zero"
+      }
+    },
+    {
+      "name": "msvc-release",
+      "displayName": "Microsoft compiler, optimized. A second compiler for warnings, speed and digests.",
+      "inherits": ["base", "python"],
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64"
+    },
+    {
+      "name": "wasm-base",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja",
+      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
+    },
+    {
+      "name": "wasm-release",
+      "displayName": "WebAssembly through Emscripten, optimized.",
+      "inherits": "wasm-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "wasm-sanitize",
+      "displayName": "WebAssembly with AddressSanitizer and UndefinedBehaviorSanitizer, run under Node.",
+      "inherits": "wasm-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "TOY_HARDENED": "ON",
+        "TOY_SANITIZE": "address,undefined"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "clang-release", "configurePreset": "clang-release" },
+    { "name": "clang-hardened", "configurePreset": "clang-hardened" },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize" },
+    { "name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release" },
+    { "name": "wasm-release", "configurePreset": "wasm-release" },
+    { "name": "wasm-sanitize", "configurePreset": "wasm-sanitize" }
+  ],
+  "testPresets": [
+    { "name": "clang-release", "configurePreset": "clang-release", "output": { "outputOnFailure": true } },
+    { "name": "clang-hardened", "configurePreset": "clang-hardened", "output": { "outputOnFailure": true } },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize", "output": { "outputOnFailure": true } },
+    { "name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "wasm-release", "configurePreset": "wasm-release", "output": { "outputOnFailure": true } },
+    { "name": "wasm-sanitize", "configurePreset": "wasm-sanitize", "output": { "outputOnFailure": true } }
+  ]
+}

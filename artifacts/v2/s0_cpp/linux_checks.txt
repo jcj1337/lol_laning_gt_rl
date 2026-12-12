@@ -1,0 +1,12 @@
+g++ (GCC) 15.3.0
+== GCC release: tests and digests
+all toy tests passed, including the recorded Rust digests
+GCC digests equal the recorded Rust digests
+== ThreadSanitizer: tests
+all toy tests passed, including the recorded Rust digests
+== ThreadSanitizer: the canary must be caught
+the error in mode data-race went unnoticed (200000)
+WARNING: ThreadSanitizer: data race (pid=70)
+== AddressSanitizer and UndefinedBehaviorSanitizer: tests
+all toy tests passed, including the recorded Rust digests
+ALL LINUX CHECKS PASSED

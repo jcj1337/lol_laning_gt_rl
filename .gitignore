@@ -20,7 +20,7 @@ web/node_modules/
 web/dist/
 
 # V2: machine-local cargo settings, the viewer toolchain
-v2/.cargo/
+v2/**/.cargo/
 v2/**/node_modules/
 v2/**/dist/
 v2/spikes/web/*.wasm

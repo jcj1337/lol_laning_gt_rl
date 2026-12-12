@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: proposed, 2026-12-12. Stage S0 is under way and its three feasibility gates have passed. The owner has not yet reviewed the plan.
+Status: proposed, 2026-12-12. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). Stage S0 is under way. Its three feasibility gates passed with the Rust toy and passed again with the C++ toy.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today.
 
@@ -10,7 +10,7 @@ Stages named S build the simulator. Stages named R are reinforcement learning. S
 
 | Stage | Name | Status |
 |---|---|---|
-| S0 | Foundations and feasibility gates | in progress. All three gates passed on 2026-12-12 (see decisions.md "Measurements"). Left: the owner's dossier review and answers (H0), continuous integration, the `v1-final` tag, the `lanesim` package and Vite app skeletons. |
+| S0 | Foundations and feasibility gates | in progress. All three gates passed on 2026-12-12, first with a Rust toy and then with the C++ toy after the owner chose C++ (see decisions.md "Measurements"). Left: the owner's dossier review and answers (H0), continuous integration, the `v1-final` tag, the `lanesim` package and Vite app skeletons. |
 | S1 | Walking skeleton | not started |
 | S2 | Waves and towers | not started |
 | S3 | Champion basics and farming | not started |
@@ -80,7 +80,7 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 
 ## S0: foundations and feasibility gates
 
-**Objective.** Settle the facts the rest of the plan assumes: this GPU can train a recurrent policy fast enough, a Rust engine keeps clear of that limit, replays agree between the native and browser builds, and the reference values are good enough to start.
+**Objective.** Settle the facts the rest of the plan assumes: this GPU can train a recurrent policy fast enough, a compiled engine keeps clear of that limit, replays agree between the native and browser builds, and the reference values are good enough to start.
 
 **Scope.** The development environment, four throwaway spikes, the mechanics dossier, continuous integration. No game rules beyond what a spike needs.
 
@@ -91,18 +91,20 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 **Deliverables.**
 
 1. The environment, written into handoff.md as it is set up:
-   - MSVC build tools, rustup with a pinned toolchain, the `wasm32-unknown-unknown` target, a pinned `wasm-bindgen-cli`.
-   - A separate virtual environment for V2 with a CUDA build of PyTorch and maturin.
-   - The Rust build directory set outside the OneDrive-synced tree. `git config core.longpaths true`.
+   - The Visual Studio build tools (Microsoft compiler, CMake, Ninja), a pinned Clang, a pinned Emscripten SDK.
+   - A separate virtual environment for V2 with a CUDA build of PyTorch and pybind11.
+   - The build directories set outside the OneDrive-synced tree. `git config core.longpaths true`.
+   - For the first round of spikes only: rustup with a pinned toolchain and maturin. The Rust toy stays under `v2/spikes/rust` as the comparison baseline.
    - `.gitattributes` that pins line endings and marks binary fixtures. `.gitignore` entries for build output, compiled extensions and `v2/viewer/node_modules`.
-2. The `v2/` workspace: Cargo workspace, maturin build, a `lanesim` package that imports, a Vite app that loads the WebAssembly module.
+2. The `v2/` workspace: the CMake project with its presets, a Python build that runs it (scikit-build-core, D-42), a `lanesim` package that imports, a Vite app that loads the WebAssembly module.
 3. **GPU spike.** PPO with a GRU policy and a separate value network on synthetic observations of the planned shape and batch size, on the RTX 3060. It reports samples per second for inference and for the update, and what limits each.
 4. **Engine spike.** A toy scene of 60 entities that move, pick the nearest enemy within a range, separate when they overlap, and exchange projectiles, stepped at fixed capacity with no allocation. It uses every class of arithmetic the engine will use: division, square root, normalization, comparisons, the fractional timers.
-5. **Determinism spike.** The toy scene run for 30,000 ticks natively and in the browser build, with a state digest every 100 ticks. The `disallowed-methods` lint is in place.
-6. **Batching spike.** N copies of the toy scene stepped from Python on Rust-owned threads, with observations written into shared arrays and the final observation of a finished game returned separately.
+5. **Determinism spike.** The toy scene run for 30,000 ticks natively and in the browser build, with a state digest every 100 ticks. The lint that bans non-reproducible float functions is in place.
+6. **Batching spike.** N copies of the toy scene stepped from Python on engine-owned threads, with observations written into shared arrays and the final observation of a finished game returned separately.
 7. The mechanics dossier: every "wiki" value in [reference_mechanics.md](reference_mechanics.md) checked by eye, unknowns sourced, lane distances measured, and a list of the low-level measurements the owner will take in practice mode.
-8. Continuous integration: Rust tests, the browser-build test run under Node, the V2 Python tests, and the V1 suite. V1 tests that pin trained weights are marked as bound to the reference machine.
-9. The tag `v1-final` on the last V1 commit, when the owner says the V1 tree is committed.
+8. Continuous integration: the C++ tests on two compilers, the same tests under AddressSanitizer and UndefinedBehaviorSanitizer, the threaded tests under ThreadSanitizer on Linux, the lint, the browser-build test run under Node, the V2 Python tests, and the V1 suite. V1 tests that pin trained weights are marked as bound to the reference machine.
+9. **The C++ repeat of the spikes** (added 2026-12-12, done). The engine, determinism and batching spikes ported to C++20 in `v2/spikes/cpp`, measured against the Rust toy in alternating runs, with sanitizer runs and a walkthrough for the owner ([walkthroughs/s0_cpp.md](walkthroughs/s0_cpp.md)).
+10. The tag `v1-final` on the last V1 commit, when the owner says the V1 tree is committed.
 
 **Validation.** Each benchmark follows a fixed procedure: release build, warm-up, at least five runs, median and spread reported, and a profile that names what limits the number.
 
@@ -116,9 +118,9 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 
 **Performance.** G0a is the real compute gate. The engine gates are ceiling checks.
 
-**Human review H0.** The owner reads the dossier and corrects it from experience, decides the patch pin and the excluded systems, says which strategies a 1v1 mid lane without a jungle really shows, and looks over the spike code as a first exposure to the Rust layout.
+**Human review H0.** The owner reads the dossier and corrects it from experience, decides the patch pin and the excluded systems, says which strategies a 1v1 mid lane without a jungle really shows, and reads the C++ spike with its walkthrough as a first exposure to the engine's layout. The walkthrough has exercises.
 
-**Risks and open decisions.** D-13, D-14, D-15, D-35, O-13, O-16, O-17. The main risk is spending too long on spikes. Each spike is throwaway code with a budget of one session.
+**Risks and open decisions.** D-13, D-14, D-35, D-41 to D-45, O-13, O-17, O-20, O-21. The main risk is spending too long on spikes. Each spike is throwaway code with a budget of one session.
 
 ## S1: walking skeleton
 
@@ -138,7 +140,7 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 
 **Dependencies.** S0.
 
-**Deliverables.** The crates, the `lanesim` package with `reset`, `step`, `snapshot`, `restore` and `digest`, the viewer app, and the first tests.
+**Deliverables.** The engine libraries under `v2/engine` with their CMake project, the `lanesim` package with `reset`, `step`, `snapshot`, `restore` and `digest`, the viewer app, and the first tests.
 
 **Validation.**
 
@@ -148,6 +150,7 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 - Timing: the first waves reach x = 0 at the time the dossier gives.
 - Property test: random capacities and spawn schedules never crash, and exceeding capacity is reported.
 - Layout: compile-time size and padding assertions pass on both targets.
+- Safety: the whole C++ test suite passes under AddressSanitizer and UndefinedBehaviorSanitizer, natively and as WebAssembly, and the canary test shows the sanitizers catch deliberate errors. The lint reports no banned float function.
 
 **Acceptance criteria.** All tests above pass in continuous integration. The viewer shows two waves meeting at the midpoint. A replay made in Python loads in the viewer.
 
@@ -220,8 +223,8 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 - Minions and towers targeting champions: the call for help with its exact triggers, the tower switch rule, the tower damage ramp.
 - Death, respawn timers, the fountain and its defence, regeneration, homeguard, recall with interruption, walking back.
 - Decision on champion-minion collision (O-3).
-- Visibility and the observation delay buffer in `crates/obs`, compiled for the browser, so the viewer can show a human what an agent sees.
-- `crates/bots`: a last-hitter, a pusher, a passive player that stays at its tower, a player that stands still. A search-based last-hit oracle for measuring them.
+- Visibility and the observation delay buffer in `engine/obs`, compiled for the browser, so the viewer can show a human what an agent sees.
+- `engine/bots`: a last-hitter, a pusher, a passive player that stays at its tower, a player that stands still. A search-based last-hit oracle for measuring them.
 - Viewer v2: human control with mouse and keyboard, the heads-up display (HP, gold, experience, creep score), a scripted opponent, an option that applies the agents' decision interval and observation delay to the human.
 
 **Exclusions.** Abilities, mana, items, plates.
@@ -315,7 +318,7 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 
 **Objective.** Observation encoding, actions and batched stepping, ready for a trainer.
 
-**Scope.** The canonical observation and the flatten adapter. The action heads, masks and the decode to commands. Decision phases. Batched stepping across Rust-owned threads with shared arrays, the final observation at a cut, per-game failure handling. The scripted controllers running through this interface. The agent snapshot for branching.
+**Scope.** The canonical observation and the flatten adapter. The action heads, masks and the decode to commands. Decision phases. Batched stepping across engine-owned threads with shared arrays, the final observation at a cut, per-game failure handling. The scripted controllers running through this interface. The agent snapshot for branching.
 
 **Dependencies.** S3. The interface gains fields as S4 and S5 land. Each such change raises the observation and action schema version.
 

@@ -1,0 +1,8 @@
+baseline (clang-release, flags: none): 300 of 300 checkpoints equal the recorded digests
+avx2-fma (clang-release, flags: -march=haswell): 300 of 300 checkpoints equal the recorded digests
+contract-on (clang-release, flags: -march=haswell -ffp-contract=on): 1 of 300 checkpoints equal the recorded digests
+contract-fast (clang-release, flags: -march=haswell -ffp-contract=fast): 1 of 300 checkpoints equal the recorded digests
+fast-math (clang-release, flags: -ffast-math): 0 of 300 checkpoints equal the recorded digests
+msvc-avx2 (msvc-release, flags: /arch:AVX2): 300 of 300 checkpoints equal the recorded digests
+msvc-fp-fast (msvc-release, flags: /fp:fast): 1 of 300 checkpoints equal the recorded digests
+msvc-contract (msvc-release, flags: /arch:AVX2 /fp:contract): 1 of 300 checkpoints equal the recorded digests

@@ -1,6 +1,6 @@
 # V2 design specification
 
-Status: proposed, 2026-12-12. Nothing in this document is implemented. The owner has not yet reviewed it. Two independent agent reviews (one scientific, one engineering) were applied on the same day.
+Status: proposed, 2026-12-12. Nothing in this document is implemented. Two independent agent reviews (one scientific, one engineering) were applied on the same day. The owner then reviewed the specification, agreed with the overall direction, and chose C++20 for the engine in place of Rust (decision D-40), which changed §5.1, §5.2, §5.3, §5.5 and §5.7. The other recommendations still await the owner's item-by-item answers.
 
 Diagrams for this document are in [architecture.md](architecture.md): the system, the tick pipeline, the state, the minion and champion state machines, observation delay, the economy, and the learning loop.
 
@@ -166,14 +166,15 @@ The proposal says not to rush into learning, and design rule 6 needs a frozen ru
 ```text
 ruleset data (TOML)      every constant, with provenance
         |
-core engine (Rust)       state, tick function, snapshot, no I/O
+core engine (C++20)      state, tick function, snapshot, no I/O
         |
-observation module       visibility, delay, encoding, action decoding (Rust)
-scripted controllers     bots that issue commands (Rust, outside the core)
+observation module       visibility, delay, encoding, action decoding (C++)
+scripted controllers     bots that issue commands (C++, outside the core)
         |
    +----+------------------+
    |                       |
-Python bindings (PyO3)   WebAssembly bindings (wasm-bindgen)
+Python bindings          WebAssembly bindings
+(pybind11)               (Emscripten, plain C interface)
 batched stepping,        single game, commands in, state out
 replay
    |                       |
@@ -181,11 +182,11 @@ trainer, evaluation,     viewer and sandbox (TypeScript, canvas)
 studies (Python)
 ```
 
-The core knows nothing about policies, observations for learning, rendering or files. The observation module and the scripted controllers are separate crates beside the core. Both compile to native code and to WebAssembly, because the viewer needs them too: to show a human what an agent sees, and to give a human a scripted opponent.
+The core knows nothing about policies, observations for learning, rendering or files. The observation module and the scripted controllers are separate libraries beside the core. Both compile to native code and to WebAssembly, because the viewer needs them too: to show a human what an agent sees, and to give a human a scripted opponent.
 
-### 5.2 Engine language: Rust
+### 5.2 Engine language: C++20
 
-This is an engineering decision, provisional until the stage S0 spikes.
+The owner chose C++20 on 2026-12-12 (decision D-40). It replaces the earlier recommendation of Rust (D-15). The reason is educational as well as technical: the owner wants working experience of C++ and systems programming, and this engine is where that experience comes from. Stage S0 then checked that the choice costs nothing the project needs. The C++ toy scene runs at the same speed as the Rust one, and its replay digests equal the Rust digests byte for byte in the native and the browser builds (decisions.md "Measurements").
 
 The alternatives we weighed:
 
@@ -194,11 +195,21 @@ The alternatives we weighed:
 | Python with NumPy | No new toolchain | V1 measured 2,200 to 3,500 turns per second per core. V2 needs about 100 times more steps per episode. |
 | JAX on the GPU | Thousands of games in one batch | No official GPU build on native Windows. Branching entity logic with variable counts is awkward to vectorize. It cannot run in the browser sandbox. It would share the GPU with the network, which is already the limit. |
 | C in the PufferLib style | The fastest published route (over 1 million steps per second per core for its environments). Compiles to the browser. | Its training stack targets Linux. Memory errors in C are silent, and a silent error breaks determinism without failing a test. |
-| Rust | Speed in the same class as C. Compiles to native code and to WebAssembly from one source. The compiler rejects the memory errors that would corrupt a replay. Enums express entity and command state machines directly. Native Windows toolchain. | A new language for the project. No published MOBA-class RL environment to copy. |
+| Rust | Speed in the same class as C. One source for native code and WebAssembly. The compiler rejects the memory errors that would corrupt a replay. | Not the language the owner wants to learn. No published MOBA-class RL environment to copy. |
+| C++20 (chosen) | Speed in the same class as C, measured. One source for native code and WebAssembly through Emscripten. The language of most game engines, simulators and ML infrastructure. Mature tools on Windows. | The compiler does not reject memory errors or data races. No standard build tool or package manager. Undefined behaviour is easy to write. |
 
-Most of this code will be written by AI agents and reviewed by an owner who is learning systems programming. For that setup, compiler-checked memory safety is worth more than C's head start in published examples.
+The cost of the choice is the third column of the last row. Most of this code will be written by AI agents and reviewed by an owner who is learning the language, so nobody can be relied on to spot a memory error by eye. The engine therefore replaces the Rust compiler's guarantees with checks that run on every change. They are part of the design, not an option.
 
-Raw engine speed does not separate Rust from C here, because both far exceed what the GPU can consume (§4.1). The choice rests on safety, the browser build and tooling.
+- **A state that cannot dangle.** The state is one plain value with no pointers and no heap memory (§5.3). Most memory errors need a pointer to go wrong.
+- **Warnings are errors,** on two compilers (Clang and the Microsoft compiler), including implicit conversions and float-to-double promotion.
+- **Sanitizers run the whole test suite.** AddressSanitizer and UndefinedBehaviorSanitizer on the native build and on the WebAssembly build. ThreadSanitizer on Linux in continuous integration, because it does not exist on Windows. A canary test commits deliberate errors and fails if a sanitizer misses one.
+- **Bounds-checked containers stay on in release builds.** S0 measured the cost on the toy scene at about 4% of single-core speed (decisions.md).
+- **A lint bans the float functions that are not reproducible** (§5.5).
+- **Ownership by value.** Owners are values and standard containers. No `new` or `delete` in engine code. References, pointers and spans never own.
+
+These checks find errors on the paths the tests execute. They do not prove their absence, which the Rust compiler did for memory safety. That gap is the main technical risk of the decision, and it is why the test suite must reach every phase and every capacity limit.
+
+Raw engine speed does not separate these languages here, because all of them far exceed what the GPU can consume (§4.1).
 
 ### 5.3 The data shape
 
@@ -206,7 +217,7 @@ The whole game state is one fixed-size value with no pointers and no heap alloca
 
 - Entity storage is a set of fixed-capacity arrays, one per kind: 2 champions, 4 towers, 96 minions, 128 projectiles, 16 spell entities. A slot holds an alive flag and a generation counter, so a stale reference to a dead minion is detectable.
 - Slots are allocated in mirrored pairs: slot i of team A corresponds to slot i of team B. The symmetry of §6.1 then holds exactly in value. It cannot hold in every bit: a sum that reaches zero is +0 on both sides, so the sign bit of a zero is not mirrored. The S0 spike showed this, and the symmetry test compares values.
-- Every state type is a padding-free plain-data struct with a fixed layout: `#[repr(C)]`, fixed-width integers, flags stored as bytes, and commands stored as a tag plus parameter fields. A compile-time check rejects any type with padding, and size assertions hold on both build targets.
+- Every state type is a padding-free plain-data struct with a fixed layout: a trivially copyable standard-layout struct of fixed-width integers and 32-bit floats, with flags stored as bytes and commands stored as a tag plus parameter fields. `static_assert` checks of size, alignment and trivial copyability reject any type with padding, and they hold on both build targets.
 - Positions and speeds are 32-bit floats. Gold, experience and HP are integers in hundredths. Time is an integer count of ticks.
 
 Three properties follow, and the rest of the project depends on them.
@@ -242,14 +253,16 @@ The contract has two levels.
 - **Same build, same machine.** Bit-identical replays, always. Tests enforce it from the first commit.
 - **Native and browser.** The same replay gives the same state digests in the native build and the WebAssembly build, in both directions. Training replays play in the viewer, and demonstrations the owner records in the viewer become test inputs in Python.
 
-Rust guarantees correctly rounded results for addition, subtraction, multiplication, division and square root. It makes no such guarantee for sine, cosine, exponentials, or `powi`, and `min` and `max` do not fix the sign of zero. The rules for the core:
+IEEE 754 defines correctly rounded results for addition, subtraction, multiplication, division and square root, and both x86-64 and WebAssembly implement them. The standard defines no such result for sine, cosine, exponentials or powers, and `fmin` and `fmax` do not fix the sign of zero. C++ adds a hazard that Rust did not have: the compiler may change float arithmetic unless told not to. The rules for the core:
 
-- Only the guaranteed operations. A lint (`clippy::disallowed_methods`, configured in `v2/clippy.toml`) bans the rest by name, including `mul_add` and float `min` and `max`. The lint warns by default, so the core crate must set it to deny.
+- Only the guaranteed operations. A lint (`bugprone-unsafe-functions` in clang-tidy, with the banned list in `.clang-tidy`) reports every call to the rest by name, including `fma`, `fmin`, `fmax`, `hypot` and `lerp`, as an error.
+- The compiler performs the operations as written. Every build sets `-ffp-contract=off` (Clang and Emscripten otherwise fuse `a * b + c` into one instruction with one rounding) and never sets `-ffast-math` or `/fp:fast`. The Microsoft compiler uses `/fp:precise`. S0 confirmed on the toy scene that breaking either rule changes the digests (decisions.md "Measurements").
+- All arithmetic is in 32-bit floats. `-Wdouble-promotion` as an error stops a value from widening to 64 bits inside a formula.
 - Directions are unit vectors. The direction table and the cone cosine are stored as literal bit patterns, never computed at load.
-- Both builds parse the ruleset from the same TOML text with the same Rust code, so no number passes through JavaScript.
+- Both builds parse the ruleset from the same TOML text with the same C++ code, so no number passes through JavaScript.
 - No state field may hold a NaN. Iteration never uses hash-map order.
 - The engine sets the floating-point control state at step entry, because a host library can change denormal handling on the calling thread.
-- The toolchain version and both build targets are pinned.
+- The compiler versions for both build targets are pinned, and a second native compiler builds the same digests in continuous integration.
 
 The cross-build digest comparison runs in continuous integration at every stage, on a scene that uses every operation class the engine uses. If it cannot be made to hold, the fallback is to move snapshots across builds in a canonical field-by-field encoding. Fixed-point arithmetic is the second fallback.
 
@@ -273,27 +286,31 @@ Tests do not pin digests of long replays, because every legitimate calibration w
 
 ```text
 v2/
-  Cargo.toml            Rust workspace
-  crates/core/          the simulation
-  crates/obs/           visibility, latency, observation and action encoding
-  crates/bots/          scripted controllers
-  crates/py/            Python bindings, batched stepping
-  crates/wasm/          browser bindings
+  CMakeLists.txt        the C++ build, with CMakePresets.json beside it
+  engine/core/          the simulation
+  engine/obs/           visibility, latency, observation and action encoding
+  engine/bots/          scripted controllers
+  engine/tests/         C++ tests
+  bindings/python/      Python bindings, batched stepping (pybind11)
+  bindings/wasm/        browser bindings (Emscripten)
   data/                 rulesets
   python/lanesim/       Python package: env, trainer, evaluation, statistics
   viewer/               the sandbox and viewer (TypeScript, Vite)
   studies/              one directory per pre-registered study
   tests/                Python-level tests
+  spikes/               throwaway S0 feasibility code. Nothing outside it may depend on it.
 docs/v2/                these documents
 artifacts/v2/           curated records
 runs/v2/                everything else (git-ignored)
 ```
 
-`v2/` has its own `pyproject.toml` with the maturin build backend, so V1's setuptools install is untouched. V2 also has its own virtual environment with a CUDA build of PyTorch. V1's environment keeps its CPU build, because V1's tests pin trained weights bit for bit.
+`v2/spikes/` holds the S0 feasibility code: the C++ toy (`spikes/cpp`), the Rust toy it was compared with (`spikes/rust`), the Python spike scripts and the spike web page. Production code starts at S1 in the directories above. It may copy ideas from the spikes but never includes, links or imports them.
+
+`v2/` has its own `pyproject.toml`, so V1's setuptools install is untouched. The recommended build backend is scikit-build-core, which runs CMake from `pip install` (D-42, not yet tried). V2 also has its own virtual environment with a CUDA build of PyTorch. V1's environment keeps its CPU build, because V1's tests pin trained weights bit for bit.
 
 The Python package is `lanesim`. It does not import `lanegame` or `experiments`. The few generic pieces worth keeping from V1 (GAE, the weights digest, the pre-registration chain, seed-level statistics, the run-directory discipline) are ported once into `lanesim` with their tests. V1 then stays untouched by V2, and V2 can change its copies freely.
 
-The repository sits inside a OneDrive folder. The Rust build directory, `runs/v2/` and `node_modules` must stay out of file sync, or builds will hit locked files. Stage S0 sets the build directory outside the synced tree.
+The repository sits inside a OneDrive folder. The CMake build directories, `runs/v2/` and `node_modules` must stay out of file sync, or builds will hit locked files. Stage S0 sets the build directory outside the synced tree.
 
 Branching: tag the last V1 commit `v1-final`. Each roadmap stage has a branch named `v2/<stage>`, merged to `main` when its acceptance criteria pass and the owner has done the stage's review, then tagged `v2-<stage>`. The owner commits, merges and tags, or asks an agent to.
 
@@ -648,7 +665,7 @@ The trainer is new code in `lanesim`. V1's collector steps a Python loop on the 
 
 ### 14.2 Batched stepping
 
-The Rust side owns N games, steps them on its own thread pool, and writes observations for all 2N players into arrays that Python reads without copying. Python sends back one array of actions per head. One call advances every game by one decision interval.
+The engine side owns N games, steps them on its own thread pool, and writes observations for all 2N players into arrays that Python reads without copying. Python sends back one array of actions per head. One call advances every game by one decision interval.
 
 ### 14.3 What we expect to be hard
 
@@ -763,6 +780,7 @@ The full list with recommendations is in decisions.md. The ones that shape the f
 5. Whether Grasp can pick up minions, and whether the passive exists (O-5, O-6).
 6. Bounties, first blood and the first-tower bonus (O-8).
 7. The item list (O-7).
+8. The engineering recommendations that follow from the choice of C++: compilers, bindings, the mandatory safety checks, and where continuous integration runs (D-41 to D-46, O-20).
 
 ## 19. Glossary
 

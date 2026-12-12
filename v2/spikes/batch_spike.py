@@ -1,10 +1,14 @@
 """S0 batching spike: step many toy games from Python with no Python loop over games.
 
-Throwaway code. Build the extension first, from v2/crates/toy-py:
+Throwaway code. Build an extension first. The C++ one, from v2/spikes/cpp:
+    cmake --build --preset clang-release && cmake --install "$LANESIM_BUILD_ROOT/clang-release" --prefix "$LANESIM_SITE"
+The Rust one, from v2/spikes/rust/crates/toy-py:
     maturin develop --release
 Then, from the repository root:
-    C:/Users/light/.venvs/lanesim/Scripts/python.exe v2/spikes/batch_spike.py
+    C:/Users/light/.venvs/lanesim/Scripts/python.exe v2/spikes/batch_spike.py --backend cpp
 """
+
+import argparse
 
 import json
 import statistics
@@ -13,9 +17,10 @@ from pathlib import Path
 
 import numpy as np
 
-import lanesim_spike
+from toy_backend import load
 
 K = 4  # ticks per decision
+lanesim_spike = None  # the chosen extension module, set in main
 
 
 def arrays(n, obs_len):
@@ -24,8 +29,7 @@ def arrays(n, obs_len):
 
 
 def step(batch, actions, obs, final_obs, reward, done):
-    return batch.step(actions.ctypes.data, obs.ctypes.data, final_obs.ctypes.data,
-                      reward.ctypes.data, done.ctypes.data, K)
+    return lanesim_spike.step(batch, actions, obs, final_obs, reward, done, K)
 
 
 def check_behaviour():
@@ -76,6 +80,11 @@ def measure(n, threads, calls=300, runs=5):
 
 
 def main():
+    global lanesim_spike
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--backend", choices=["rust", "cpp"], default="rust")
+    args = ap.parse_args()
+    lanesim_spike = load(args.backend)
     cuts = check_behaviour()
     print(f"behaviour checks passed ({cuts} cuts returned a final observation)")
     rows = []
@@ -85,9 +94,9 @@ def main():
         print(f'{row["games"]:>5} games, {row["threads"]:>2} threads: {row["ticks_per_s"]:>10,.0f} ticks/s '
               f'(range {row["ticks_min"]:,.0f} to {row["ticks_max"]:,.0f})  '
               f'{row["agent_decisions_per_s"]:>9,.0f} agent decisions/s  {row["ms_per_call"]:.2f} ms per call', flush=True)
-    out = Path("runs/v2/spikes/batch_spike.json")
+    out = Path("runs/v2/spikes/batch_spike_cpp.json" if args.backend == "cpp" else "runs/v2/spikes/batch_spike.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"k": K, "rows": rows}, indent=1), encoding="utf-8")
+    out.write_text(json.dumps({"k": K, "backend": args.backend, "rows": rows}, indent=1), encoding="utf-8")
     print("wrote", out)
 
 

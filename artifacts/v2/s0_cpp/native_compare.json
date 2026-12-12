@@ -1,0 +1,137 @@
+{
+ "rounds": 4,
+ "ticks_per_run": 300000,
+ "runs_inside_each_program": 5,
+ "deaths_per_run": 18558,
+ "digest_byte": 72,
+ "rows": [
+  {
+   "side": "rust",
+   "threads": 1,
+   "ticks_per_s_median": 313899.5,
+   "ticks_min": 301111,
+   "ticks_max": 320325,
+   "program_runs": 4
+  },
+  {
+   "side": "rust",
+   "threads": 5,
+   "ticks_per_s_median": 1370652.5,
+   "ticks_min": 1220141,
+   "ticks_max": 1405892,
+   "program_runs": 4
+  },
+  {
+   "side": "rust",
+   "threads": 6,
+   "ticks_per_s_median": 1528046.0,
+   "ticks_min": 1515878,
+   "ticks_max": 1547918,
+   "program_runs": 4
+  },
+  {
+   "side": "rust",
+   "threads": 12,
+   "ticks_per_s_median": 1811204.0,
+   "ticks_min": 1750407,
+   "ticks_max": 1850896,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang",
+   "threads": 1,
+   "ticks_per_s_median": 329498.0,
+   "ticks_min": 322554,
+   "ticks_max": 332929,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang",
+   "threads": 5,
+   "ticks_per_s_median": 1282872.5,
+   "ticks_min": 1247404,
+   "ticks_max": 1308787,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang",
+   "threads": 6,
+   "ticks_per_s_median": 1456711.5,
+   "ticks_min": 1296744,
+   "ticks_max": 1505222,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang",
+   "threads": 12,
+   "ticks_per_s_median": 1825960.5,
+   "ticks_min": 1737413,
+   "ticks_max": 1868946,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp msvc",
+   "threads": 1,
+   "ticks_per_s_median": 331705.5,
+   "ticks_min": 321914,
+   "ticks_max": 338468,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp msvc",
+   "threads": 5,
+   "ticks_per_s_median": 1346982.0,
+   "ticks_min": 1261024,
+   "ticks_max": 1355875,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp msvc",
+   "threads": 6,
+   "ticks_per_s_median": 1558830.5,
+   "ticks_min": 1532360,
+   "ticks_max": 1606167,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp msvc",
+   "threads": 12,
+   "ticks_per_s_median": 1980898.5,
+   "ticks_min": 1879650,
+   "ticks_max": 1994466,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang hardened",
+   "threads": 1,
+   "ticks_per_s_median": 316541.0,
+   "ticks_min": 306675,
+   "ticks_max": 321067,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang hardened",
+   "threads": 5,
+   "ticks_per_s_median": 1261557.5,
+   "ticks_min": 1235605,
+   "ticks_max": 1271296,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang hardened",
+   "threads": 6,
+   "ticks_per_s_median": 1463021.5,
+   "ticks_min": 1360158,
+   "ticks_max": 1479944,
+   "program_runs": 4
+  },
+  {
+   "side": "cpp clang hardened",
+   "threads": 12,
+   "ticks_per_s_median": 1753404.5,
+   "ticks_min": 1685063,
+   "ticks_max": 1923430,
+   "program_runs": 4
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+1/7 Test #1: toy_tests ........................   Passed
+2/7 Test #2: canary_heap-overflow .............   Passed
+3/7 Test #3: canary_use-after-free ............   Passed
+4/7 Test #4: canary_signed-overflow ...........   Passed
+5/7 Test #5: canary_float-to-int ..............   Passed
+6/7 Test #6: canary_array-index ...............   Passed
+7/7 Test #7: canary_divide-by-zero ............   Passed
+100% tests passed, 0 tests failed out of 7
+1/6 Test #1: toy_tests ........................   Passed
+2/6 Test #2: canary_heap-overflow .............   Passed
+3/6 Test #3: canary_use-after-free ............   Passed
+4/6 Test #4: canary_signed-overflow ...........   Passed
+5/6 Test #5: canary_float-to-int ..............   Passed
+6/6 Test #6: canary_array-index ...............   Passed
+100% tests passed, 0 tests failed out of 6

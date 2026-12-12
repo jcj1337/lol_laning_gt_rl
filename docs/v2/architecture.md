@@ -1,6 +1,6 @@
 # V2 architecture in diagrams
 
-Status: every diagram on this page shows the **proposed** design of 2026-12-12. Nothing is implemented. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
+Status: every diagram on this page shows the **proposed** design of 2026-12-12, revised the same day for the C++ engine (decision D-40). Nothing is implemented. Diagram 1.3 shows the build pipeline that the S0 spike exercised on throwaway code. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
 
 This page is the visual companion to [design.md](design.md). Each diagram names the design section that explains it. The diagrams here cover the system, the simulation and the learning loop at a high level. Detailed diagrams for a module are added in the stage that builds it.
 
@@ -13,11 +13,11 @@ Status: proposed. Explained in design.md §5.1.
 ```mermaid
 flowchart TD
     RS["Ruleset data<br/>TOML, every constant with provenance"]
-    CORE["Core engine, Rust<br/>state, tick function, snapshot"]
-    OBS["Observation module, Rust<br/>visibility, delay, encoding"]
-    BOTS["Scripted controllers, Rust<br/>issue commands like any player"]
-    PY["Python bindings<br/>batched stepping"]
-    WASM["WebAssembly bindings<br/>one game"]
+    CORE["Core engine, C++20<br/>state, tick function, snapshot"]
+    OBS["Observation module, C++<br/>visibility, delay, encoding"]
+    BOTS["Scripted controllers, C++<br/>issue commands like any player"]
+    PY["Python bindings, pybind11<br/>batched stepping"]
+    WASM["WebAssembly bindings, Emscripten<br/>one game"]
     TRAIN["Trainer<br/>PPO self-play, PyTorch on the GPU"]
     EVAL["Evaluation<br/>detectors, counterfactuals, attackers"]
     VIEW["Viewer and sandbox<br/>TypeScript, canvas"]
@@ -60,7 +60,7 @@ flowchart LR
     subgraph V2["V2, proposed"]
         direction TB
         B1["Ruleset files<br/>data, hashed"]
-        B2["Tick engine, Rust<br/>continuous plane, 30 ticks per second"]
+        B2["Tick engine, C++<br/>continuous plane, 30 ticks per second"]
         B3["Commands and delayed observations<br/>partial information"]
         B4["PPO, recurrent, GPU<br/>about 8,000 decisions per game"]
         B5["Viewer<br/>runs the engine in the browser"]
@@ -69,7 +69,30 @@ flowchart LR
     end
 ```
 
-### 1.3 Three views of one game
+### 1.3 One source, several builds
+
+Status: the pipeline ran at stage S0 on the throwaway toy scene in `v2/spikes/cpp`. For the engine it is proposed. Explained in design.md §5.2, §5.5 and §5.7, and for a newcomer in [walkthroughs/s0_cpp.md](walkthroughs/s0_cpp.md).
+
+```mermaid
+flowchart LR
+    SRC["Engine source, C++20<br/>one copy"]
+    CM["CMake presets<br/>compiler, flags, build type"]
+    SRC --> CM
+    CM -->|"Clang, Windows"| NAT["Native library<br/>tests, benchmarks"]
+    CM -->|"Clang, with pybind11"| PYD["Python extension module<br/>batched stepping on C++ threads"]
+    CM -->|"Emscripten"| WA["WebAssembly module<br/>viewer and sandbox"]
+    CM -->|"Microsoft compiler"| SEC["Second native build<br/>other warnings, same digests"]
+    CM -->|"Clang and Emscripten<br/>with sanitizers"| SAN["Instrumented builds<br/>memory errors, undefined behaviour"]
+    NAT --> DIG{{"Digest comparison<br/>every build replays the same game<br/>to the same bytes"}}
+    PYD --> DIG
+    WA --> DIG
+    SEC --> DIG
+    SAN --> DIG
+```
+
+Every build compiles the same files with the same floating-point settings. The digest comparison is the test that they agree. The instrumented builds run the same tests and stop at the first memory error or undefined operation, which is how the project replaces the checks a Rust compiler would have made.
+
+### 1.4 Three views of one game
 
 Status: proposed. Explained in design.md §5.3 and §12.2.
 
@@ -311,7 +334,7 @@ Status: proposed. Explained in design.md §12.1 and §14.2.
 sequenceDiagram
     participant T as Trainer, Python
     participant N as Policy and value networks, GPU
-    participant B as Batched engine, Rust threads
+    participant B as Batched engine, C++ threads
 
     loop every decision, all N games at once
         B->>T: observations for 2N players, rewards, masks

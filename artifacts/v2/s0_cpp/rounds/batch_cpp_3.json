@@ -1,0 +1,66 @@
+{
+ "k": 4,
+ "backend": "cpp",
+ "rows": [
+  {
+   "games": 256,
+   "threads": 1,
+   "ticks_per_s": 269942.9112919124,
+   "ticks_min": 258395.04211023275,
+   "ticks_max": 273141.4467290883,
+   "agent_decisions_per_s": 134971.4556459562,
+   "ms_per_call": 3.79339466666958,
+   "deaths": 14385
+  },
+  {
+   "games": 256,
+   "threads": 5,
+   "ticks_per_s": 1152960.560215462,
+   "ticks_min": 1108928.7899070159,
+   "ticks_max": 1209236.4883688707,
+   "agent_decisions_per_s": 576480.280107731,
+   "ms_per_call": 0.8881483333728586,
+   "deaths": 14385
+  },
+  {
+   "games": 1024,
+   "threads": 5,
+   "ticks_per_s": 1170653.9686034925,
+   "ticks_min": 1080492.3732152167,
+   "ticks_max": 1185957.2927491807,
+   "agent_decisions_per_s": 585326.9843017462,
+   "ms_per_call": 3.4988989999207356,
+   "deaths": 56834
+  },
+  {
+   "games": 1024,
+   "threads": 6,
+   "ticks_per_s": 1267477.5855055477,
+   "ticks_min": 1209429.2966690508,
+   "ticks_max": 1301399.3431718634,
+   "agent_decisions_per_s": 633738.7927527739,
+   "ms_per_call": 3.231615333352238,
+   "deaths": 56834
+  },
+  {
+   "games": 1024,
+   "threads": 12,
+   "ticks_per_s": 1644048.9522142047,
+   "ticks_min": 1508044.992978583,
+   "ticks_max": 1657347.6825834452,
+   "agent_decisions_per_s": 822024.4761071024,
+   "ms_per_call": 2.491409999978108,
+   "deaths": 56834
+  },
+  {
+   "games": 4096,
+   "threads": 5,
+   "ticks_per_s": 1165360.7886042045,
+   "ticks_min": 1157167.4306084954,
+   "ticks_max": 1184304.6384581858,
+   "agent_decisions_per_s": 582680.3943021023,
+   "ms_per_call": 14.059165333358882,
+   "deaths": 227217
+  }
+ ]
+}

@@ -81,7 +81,7 @@ One page per stage, written for the owner. It has six parts.
 3. **Where to look.** The five or so files and functions that matter most, with one line each on what to notice.
 4. **Assumptions and limits.** What is assumed, simplified or untested.
 5. **How to check it yourself.** Exact commands and what their output should show. Things to try in the viewer.
-6. **Worth studying.** Two to four concepts the stage relied on, each with a sentence on why it mattered here and a pointer to a good source.
+6. **Worth studying.** Two to four concepts the stage relied on, each with a sentence on why it mattered here and a pointer to a good source. The owner is learning C++ through this project, so each walkthrough also explains the C++ features the stage used for the first time, with examples from the stage's own code, and ends with a few short exercises. [walkthroughs/s0_cpp.md](walkthroughs/s0_cpp.md) is the model.
 
 A walkthrough is not a changelog. If the owner could not explain the stage to someone else after reading it, it has failed.
 

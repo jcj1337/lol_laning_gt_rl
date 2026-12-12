@@ -1,0 +1,4 @@
+toy_cpp.wasm median 227009 range 207586 to 230778 ticks/s
+toy_wasm.wasm median 241126 range 235898 to 242523 ticks/s
+toy_cpp.wasm median 231796 range 223220 to 234973 ticks/s
+toy_wasm.wasm median 238090 range 222962 to 242598 ticks/s

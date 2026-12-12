@@ -20,6 +20,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from toy_backend import load
+
 VERBS, DIRS, DISTS, UNITS = 10, 32, 8, 64
 USES_DIR = torch.tensor([0, 0, 1, 0, 1, 1, 1, 1, 0, 0], dtype=torch.bool)
 USES_DIST = torch.tensor([0, 0, 1, 0, 1, 1, 1, 0, 0, 0], dtype=torch.bool)
@@ -86,11 +88,11 @@ def run(cfg, device):
     mask_cpu[:, 0] = True
     mask_cpu = mask_cpu.pin_memory()
 
-    # With --engine, the Rust toy engine from the batching spike supplies observations and
-    # rewards, so the loop includes real stepping on Rust threads beside the GPU work.
+    # With --engine, the toy engine from the batching spike supplies observations and
+    # rewards, so the loop includes real stepping on engine threads beside the GPU work.
     engine = None
     if cfg.get("engine"):
-        import lanesim_spike
+        lanesim_spike = load(cfg["backend"])
         engine = lanesim_spike.Batch(B // 2, cfg["engine"], 8100 * 4)
         e_obs = np.zeros((B // 2, 2, engine.obs_len), np.float32)
         e_final = np.zeros_like(e_obs)
@@ -139,8 +141,7 @@ def run(cfg, device):
                 actions_seen += int(act_np.shape[0])
                 if engine:
                     e_act[:] = (act_np[:, 0] % 3 - 1).reshape(B // 2, 2)
-                    engine_ticks += engine.step(e_act.ctypes.data, e_obs.ctypes.data, e_final.ctypes.data,
-                                                e_rew.ctypes.data, e_done.ctypes.data, 4)
+                    engine_ticks += lanesim_spike.step(engine, e_act, e_obs, e_final, e_rew, e_done, 4)
                     rew_buf[t] = torch.from_numpy(np.repeat(e_rew, 2) * 0.01).to(device)
                 else:
                     rew_buf[t] = torch.from_numpy((act_np[:, 0] == 3).astype(np.float32) * 0.01).to(device)
@@ -203,16 +204,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="runs/v2/spikes/gpu_ppo_spike.json")
     ap.add_argument("--quick", action="store_true", help="one small config, for a smoke test")
-    ap.add_argument("--engine", action="store_true", help="step the Rust toy engine inside the loop")
+    ap.add_argument("--engine", action="store_true", help="step the toy engine inside the loop")
+    ap.add_argument("--backend", choices=["rust", "cpp"], default="rust", help="which toy engine --engine uses")
     args = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     base = {"agents": 2048, "steps": 64, "obs_dim": 768, "hidden": 256, "epochs": 3, "minibatches": 4,
             "warmup": 2, "iters": 5}
     if args.engine:
-        args.out = "runs/v2/spikes/gpu_ppo_spike_engine.json"
+        suffix = "_cpp" if args.backend == "cpp" else ""
+        args.out = f"runs/v2/spikes/gpu_ppo_spike_engine{suffix}.json"
+        with_engine = {**base, "backend": args.backend}
         configs = [{**base, "label": "no engine"}]
-        configs += [{**base, "engine": n, "label": f"engine x{n}"} for n in (5, 6, 12)]
-        configs += [{**base, "agents": 4096, "engine": 5, "label": "4096 engine x5"}]
+        configs += [{**with_engine, "engine": n, "label": f"engine x{n}"} for n in (5, 6, 12)]
+        configs += [{**with_engine, "agents": 4096, "engine": 5, "label": "4096 engine x5"}]
     elif args.quick:
         configs = [{**base, "agents": 256, "steps": 16, "iters": 2, "warmup": 1, "label": "quick"}]
     else:
