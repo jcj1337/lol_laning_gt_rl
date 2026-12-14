@@ -23,3 +23,6 @@ namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "reference_machine: the expected value needs bit-identical PyTorch floating point, so it reproduces only on the reference machine",
+]

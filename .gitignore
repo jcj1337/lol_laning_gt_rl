@@ -24,3 +24,5 @@ v2/**/.cargo/
 v2/**/node_modules/
 v2/**/dist/
 v2/spikes/web/*.wasm
+v2/viewer/public/lanesim.wasm
+v2/viewer/public/ruleset.toml

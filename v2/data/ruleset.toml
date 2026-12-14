@@ -1,0 +1,134 @@
+# The V2 base ruleset. Every constant of the game lives here, never in code.
+#
+# Each value is a table with four keys:
+#   value       an integer in the stated unit
+#   unit        "units" (world distance), "ms", "units_per_s", or "count"
+#   provenance  reference | measured | assumed | simplification   (docs/v2/design.md section 3)
+#   source      where the value comes from, or why it was chosen
+#
+# All values are integers, so no decimal number has to be parsed the same way on every
+# platform. Durations are in milliseconds: one millisecond is exactly 30 sub-ticks.
+#
+# The "reference" values below were read from the League of Legends Wiki (patch 26.23)
+# through a summarizing tool on 2026-12-12. Nobody has checked them by eye yet
+# (docs/v2/reference_mechanics.md). The owner's dossier review (H0) is still open.
+
+# ---------------------------------------------------------------- lane geometry
+
+[lane.half_width]
+value = 600
+unit = "units"
+provenance = "assumed"
+source = "P-05. The wiki gives a lane width of about 1000 on a page flagged outdated. To be measured."
+
+[lane.outer_tower_x]
+value = 1880
+unit = "units"
+provenance = "assumed"
+source = "P-05. From a recollection of map coordinates (outer to outer about 3760). To be measured."
+
+[lane.inner_tower_x]
+value = 3650
+unit = "units"
+provenance = "assumed"
+source = "P-05. From a recollection of map coordinates (outer to inner about 1770). To be measured."
+
+[lane.minion_spawn_x]
+value = 8400
+unit = "units"
+provenance = "assumed"
+source = "P-05. Chosen so that the first waves meet 24 s after they spawn at speed 350. To be measured."
+
+[lane.fountain_x]
+value = 9800
+unit = "units"
+provenance = "assumed"
+source = "P-05. A guess. To be measured."
+
+# ---------------------------------------------------------------- wave schedule
+
+[waves.first_spawn_ms]
+value = 30000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Minion, and the patch 26.1 notes: first wave at 0:30. Unchecked by eye."
+
+[waves.interval_ms]
+value = 30000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Minion: a wave every 30 s. Unchecked by eye."
+
+[waves.late_interval_ms]
+value = 25000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Minion: a wave every 25 s from 14:00. Unchecked by eye."
+
+[waves.late_interval_from_ms]
+value = 840000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Minion: the interval changes at 14:00. Unchecked by eye."
+
+[waves.spacing_ms]
+value = 792
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Minion: 0.792 s between the minions of one wave. Unchecked by eye."
+
+[waves.melee_count]
+value = 3
+unit = "count"
+provenance = "reference"
+source = "Wiki, Minion: three melee minions lead each wave. Unchecked by eye."
+
+[waves.caster_count]
+value = 3
+unit = "count"
+provenance = "reference"
+source = "Wiki, Minion: three caster minions end each wave. Unchecked by eye."
+
+[waves.siege_every]
+value = 3
+unit = "count"
+provenance = "reference"
+source = "Wiki, Siege minion: first on wave 3, then every third wave until 14:00. Unchecked by eye."
+
+[waves.late_siege_every]
+value = 2
+unit = "count"
+provenance = "assumed"
+source = "Wiki, Siege minion: every second wave after 14:00. Which wave starts the new count is not documented. We count from the last siege wave. Needs the owner's check."
+
+[waves.late_siege_from_ms]
+value = 840000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Siege minion: the cadence changes at 14:00. Unchecked by eye."
+
+# ---------------------------------------------------------------- minions
+
+[minion.move_speed]
+value = 350
+unit = "units_per_s"
+provenance = "simplification"
+source = "Wiki, Minion: 350 early, rising in steps to 450. The breakpoints are unknown, so stage S1 keeps 350 for the whole game."
+
+[minion.melee_radius]
+value = 48
+unit = "units"
+provenance = "reference"
+source = "Wiki, Melee minion: gameplay radius 48. Unchecked by eye. Drawn by the viewer, not yet used by a rule."
+
+[minion.caster_radius]
+value = 48
+unit = "units"
+provenance = "reference"
+source = "Wiki, Caster minion: gameplay radius 48. Unchecked by eye. Drawn by the viewer, not yet used by a rule."
+
+[minion.siege_radius]
+value = 65
+unit = "units"
+provenance = "reference"
+source = "Wiki, Siege minion: gameplay radius 65. Unchecked by eye. Drawn by the viewer, not yet used by a rule."

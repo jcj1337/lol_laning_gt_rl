@@ -1,0 +1,24 @@
+# Static checks for the V2 engine. v2/tools/accept_s1.sh runs them.
+# engine/tests/lint_probe.cpp calls six banned functions and sqrt, and the script requires
+# exactly six reports from it: a lint that reports nothing must be shown able to report.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  performance-*,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-special-member-functions,
+  misc-unused-parameters
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'v2[/\\](engine|bindings|apps)[/\\]'
+CheckOptions:
+  bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
+  # The float rule of docs/v2/design.md section 5.5: the simulation may use + - * / and sqrt
+  # only. These functions are not guaranteed to give the same bits on every target.
+  bugprone-unsafe-functions.ReportDefaultFunctions: false
+  bugprone-unsafe-functions.CustomFunctions: >
+    ^::(std::)?(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|exp2|expm1|log|log2|log10|log1p|pow|cbrt|hypot|erf|erfc|tgamma|lgamma)[fl]?$,,is not bit-reproducible across targets;
+    ^::(std::)?(fma|fmin|fmax)[fl]?$,,is not bit-reproducible across targets or does not fix the sign of zero;
+    ^::(std::)?(lerp|midpoint)$,,is not bit-reproducible across targets

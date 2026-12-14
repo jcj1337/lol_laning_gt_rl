@@ -1,0 +1,113 @@
+# The V2 engine: one C++20 source tree built as a native library with tests, a Python
+# extension module and a WebAssembly module. Configure through CMakePresets.json after
+# `source v2/env.sh`. docs/v2/walkthroughs/s1.md explains this file.
+cmake_minimum_required(VERSION 3.25)
+project(lanesim VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)  # compile_commands.json, which clang-tidy reads
+
+option(LANESIM_BUILD_TESTS "Build the C++ tests, the benchmark and the replay tool" ON)
+option(LANESIM_BUILD_PYTHON "Build the pybind11 extension module" OFF)
+option(LANESIM_LTO "Optimize across source files at link time" ON)
+set(LANESIM_SANITIZE "" CACHE STRING "Value for -fsanitize=, for example address,undefined")
+
+if(LANESIM_SANITIZE)
+  # Sanitizers instrument every source file, the libraries we fetch included, and the
+  # linker must add their runtime. So these are global, not per target.
+  add_compile_options(-fsanitize=${LANESIM_SANITIZE} -fno-sanitize-recover=all -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=${LANESIM_SANITIZE})
+elseif(LANESIM_LTO)
+  include(CheckIPOSupported)
+  check_ipo_supported(RESULT lto_supported OUTPUT lto_message)
+  if(lto_supported)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+  endif()
+endif()
+
+# Flags for our own code. An INTERFACE library holds no code. Targets that link it inherit its flags.
+add_library(lanesim_flags INTERFACE)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  # /fp:precise: no reordering of float arithmetic, and no fusing of a*b+c.
+  target_compile_options(lanesim_flags INTERFACE /W4 /WX /permissive- /utf-8 /fp:precise)
+else()
+  target_compile_options(lanesim_flags INTERFACE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror
+    # A float that silently becomes a double changes results. Make it an error.
+    -Wdouble-promotion
+    # The compiler may fuse a*b+c into one instruction with a different rounding. Forbid it.
+    -ffp-contract=off
+    # Lets sqrt compile to the single hardware instruction with no call to set errno.
+    -fno-math-errno)
+endif()
+# Bounds-checked standard containers in every build, optimized ones included (decision D-44).
+# One definition per standard library: Microsoft's, LLVM's libc++, GNU's libstdc++.
+target_compile_definitions(lanesim_flags INTERFACE
+  _MSVC_STL_HARDENING=1
+  _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST
+  _GLIBCXX_ASSERTIONS)
+
+include(FetchContent)
+
+# BLAKE3, the official C implementation, portable code path only. Pinned by tag.
+FetchContent_Declare(blake3
+  GIT_REPOSITORY https://github.com/BLAKE3-team/BLAKE3.git
+  GIT_TAG 1.8.2
+  GIT_SHALLOW TRUE
+  SOURCE_SUBDIR no-cmake-here)  # we compile three files ourselves instead of using its build
+# toml++, a header-only TOML parser. Pinned by tag.
+FetchContent_Declare(tomlplusplus
+  GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
+  GIT_TAG v3.4.0
+  GIT_SHALLOW TRUE
+  SOURCE_SUBDIR no-cmake-here)
+FetchContent_MakeAvailable(blake3 tomlplusplus)
+
+add_library(blake3 STATIC
+  ${blake3_SOURCE_DIR}/c/blake3.c
+  ${blake3_SOURCE_DIR}/c/blake3_dispatch.c
+  ${blake3_SOURCE_DIR}/c/blake3_portable.c)
+target_include_directories(blake3 SYSTEM PUBLIC ${blake3_SOURCE_DIR}/c)
+target_compile_definitions(blake3 PRIVATE BLAKE3_NO_SSE2 BLAKE3_NO_SSE41 BLAKE3_NO_AVX2 BLAKE3_NO_AVX512 BLAKE3_USE_NEON=0)
+set_target_properties(blake3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(lanesim_core STATIC
+  engine/core/digest.cpp
+  engine/core/float_env.cpp
+  engine/core/game.cpp
+  engine/core/replay.cpp
+  engine/core/ruleset.cpp
+  engine/core/ruleset_toml.cpp
+  engine/core/state.cpp
+  engine/core/tick.cpp
+  engine/core/view.cpp)
+target_include_directories(lanesim_core PUBLIC engine/core)
+# SYSTEM: warnings inside the parser's header are not ours to fix.
+target_include_directories(lanesim_core SYSTEM PRIVATE ${tomlplusplus_SOURCE_DIR}/include)
+target_link_libraries(lanesim_core PRIVATE lanesim_flags blake3)
+set_target_properties(lanesim_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+if(LANESIM_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(engine/tests)
+
+  add_executable(lanesim_replay apps/replay_tool.cpp)
+  target_include_directories(lanesim_replay PRIVATE engine/tests)
+  target_link_libraries(lanesim_replay PRIVATE lanesim_core lanesim_flags)
+  if(EMSCRIPTEN)
+    target_link_options(lanesim_replay PRIVATE -sNODERAWFS=1)
+  else()
+    add_executable(lanesim_bench apps/bench.cpp)
+    target_link_libraries(lanesim_bench PRIVATE lanesim_core lanesim_flags)
+  endif()
+endif()
+
+if(EMSCRIPTEN)
+  add_subdirectory(bindings/wasm)
+endif()
+
+if(LANESIM_BUILD_PYTHON)
+  add_subdirectory(bindings/python)
+endif()

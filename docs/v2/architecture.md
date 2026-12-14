@@ -1,6 +1,6 @@
 # V2 architecture in diagrams
 
-Status: every diagram on this page shows the **proposed** design of 2026-12-12, revised the same day for the C++ engine (decision D-40). Nothing is implemented. Diagram 1.3 shows the build pipeline that the S0 spike exercised on throwaway code. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
+Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
 
 This page is the visual companion to [design.md](design.md). Each diagram names the design section that explains it. The diagrams here cover the system, the simulation and the learning loop at a high level. Detailed diagrams for a module are added in the stage that builds it.
 
@@ -8,7 +8,7 @@ This page is the visual companion to [design.md](design.md). Each diagram names 
 
 ### 1.1 The whole project
 
-Status: proposed. Explained in design.md §5.1.
+Status: partly implemented at stage S1. The ruleset, the core engine (waves that spawn and walk), both bindings for one game, the viewer and replays exist. The observation module, the scripted controllers, batched stepping, the trainer and the evaluation are proposed. Explained in design.md §5.1 and, for the implemented part, in [walkthroughs/s1.md](walkthroughs/s1.md).
 
 ```mermaid
 flowchart TD
@@ -71,7 +71,7 @@ flowchart LR
 
 ### 1.3 One source, several builds
 
-Status: the pipeline ran at stage S0 on the throwaway toy scene in `v2/spikes/cpp`. For the engine it is proposed. Explained in design.md §5.2, §5.5 and §5.7, and for a newcomer in [walkthroughs/s0_cpp.md](walkthroughs/s0_cpp.md).
+Status: implemented at stage S1 for the engine in `v2/`, with the presets in `v2/CMakePresets.json`. Explained in design.md §5.2, §5.5 and §5.7, and for a newcomer in [walkthroughs/s0_cpp.md](walkthroughs/s0_cpp.md).
 
 ```mermaid
 flowchart LR
@@ -81,8 +81,8 @@ flowchart LR
     CM -->|"Clang, Windows"| NAT["Native library<br/>tests, benchmarks"]
     CM -->|"Clang, with pybind11"| PYD["Python extension module<br/>batched stepping on C++ threads"]
     CM -->|"Emscripten"| WA["WebAssembly module<br/>viewer and sandbox"]
-    CM -->|"Microsoft compiler"| SEC["Second native build<br/>other warnings, same digests"]
-    CM -->|"Clang and Emscripten<br/>with sanitizers"| SAN["Instrumented builds<br/>memory errors, undefined behaviour"]
+    CM -->|"Microsoft compiler,<br/>GCC on Linux"| SEC["Second and third native builds<br/>other warnings, same digests"]
+    CM -->|"Clang, GCC and Emscripten<br/>with sanitizers"| SAN["Instrumented builds<br/>memory errors, undefined behaviour,<br/>data races on Linux"]
     NAT --> DIG{{"Digest comparison<br/>every build replays the same game<br/>to the same bytes"}}
     PYD --> DIG
     WA --> DIG
@@ -90,7 +90,7 @@ flowchart LR
     SAN --> DIG
 ```
 
-Every build compiles the same files with the same floating-point settings. The digest comparison is the test that they agree. The instrumented builds run the same tests and stop at the first memory error or undefined operation, which is how the project replaces the checks a Rust compiler would have made.
+Every build compiles the same files with the same floating-point settings. The digest comparison is the test that they agree. It has two parts: pinned digests that every preset's test run must reproduce, and replay files that each build records and every other build verifies (`v2/tools/accept_s1.sh`). The Python module is built by `pip install ./v2` through scikit-build-core, which runs the same CMake project. The instrumented builds run the same tests and stop at the first memory error or undefined operation, which is how the project replaces the checks a Rust compiler would have made.
 
 ### 1.4 Three views of one game
 
@@ -111,7 +111,7 @@ Only the authoritative state is ever advanced. The other three are read-only pro
 
 ### 2.1 One tick
 
-Status: proposed. Explained in design.md §5.4.
+Status: steps 1, 2, 4 and 8 are implemented at stage S1 in `advance` in `v2/engine/core/tick.cpp`, in their S1 form: the only command places a minion, moving is marching along the lane with no separation, and the only "death" is removal at the far end of the lane. The other steps are proposed. Explained in design.md §5.4.
 
 ```mermaid
 flowchart TD
@@ -132,14 +132,24 @@ The order is fixed and is part of the mechanics version. Each step reads the sta
 
 ### 2.2 What the state contains
 
-Status: proposed. Explained in design.md §5.3.
+Status: `GameState`, `WaveSpawner` and the listed fields of `Minion` up to `kind` are implemented at stage S1 in `v2/engine/core/state.hpp`, where the struct is named `State`. The other classes and fields are proposed. Explained in design.md §5.3 and [walkthroughs/s1.md](walkthroughs/s1.md) §2.
 
 ```mermaid
 classDiagram
     class GameState {
+        mechanics_version
         tick
-        rng_counter
         ruleset_hash
+        failure
+        next_serial per team
+        rng_counter (proposed)
+    }
+    class WaveSpawner {
+        next_wave_due
+        next_minion_due
+        waves_started
+        waves_since_siege
+        wave in progress
     }
     class Champion {
         position
@@ -152,12 +162,14 @@ classDiagram
         action_state
     }
     class Minion {
-        kind
         position
-        hp
-        target
-        attack_timer
-        retarget_timer
+        serial
+        alive
+        kind
+        hp (proposed)
+        target (proposed)
+        attack_timer (proposed)
+        retarget_timer (proposed)
     }
     class Tower {
         hp
@@ -177,9 +189,10 @@ classDiagram
         expires_at
         held
     }
+    GameState "1" *-- "1" WaveSpawner
     GameState "1" *-- "2" Champion
     GameState "1" *-- "4" Tower
-    GameState "1" *-- "0..96" Minion
+    GameState "1" *-- "0..96, 48 per team" Minion
     GameState "1" *-- "0..128" Projectile
     GameState "1" *-- "0..16" SpellEntity
     Minion --> Minion : targets
@@ -190,7 +203,7 @@ classDiagram
     Projectile --> Champion : homes on
 ```
 
-Every collection has a fixed capacity, and a reference to another entity is a slot index with a generation number. The state holds no pointers, so copying its bytes makes a complete snapshot.
+Every collection has a fixed capacity. A reference to another entity is a slot index with the entity's serial, a number that is never reused within a game, so a reference to a dead entity whose slot was reused is detectable (decision D-47). The state holds no pointers, so copying its bytes makes a complete snapshot. A game that would exceed a capacity is marked failed in `failure` and stops (decision D-51).
 
 ### 2.3 A minion's behaviour
 
@@ -316,7 +329,7 @@ The reward counts only earned gold: killing hits on minions, killing hits on the
 
 ### 2.7 Lane geometry and the aiming grid
 
-Status: proposed. The positions are assumed values to be measured at stage S0. Explained in design.md §6.1 and §12.3.
+Status: the lane geometry is implemented at stage S1 as ruleset values (`v2/data/ruleset.toml`, group `lane`), and the viewer draws it from them. The positions are still assumed values that nobody has measured. The aiming grid is proposed. Explained in design.md §6.1 and §12.3.
 
 ![Lane geometry](figures/lane_geometry.svg)
 

@@ -34,6 +34,34 @@ There is no linter or formatter configured. Tests needing torch, pettingzoo or f
 packages are missing. Tests that need git-ignored checkpoints (`runs/checkpoints/`) skip when the files are absent;
 the 7 demo networks are tracked in `artifacts/checkpoints/` and always available.
 
+### Tests that need the reference machine
+
+The marker `reference_machine` is on the tests whose expected value needs PyTorch to give bit-identical floating
+point. Such a value reproduces only on the reference machine: the Windows PC with V1's `.venv` and its CPU build of
+PyTorch. Another machine, operating system or PyTorch build may differ in the last bit of a result, and these tests
+then fail without anything being wrong.
+
+```bash
+python -m pytest                              # everything, on the reference machine
+python -m pytest -m "not reference_machine"   # the portable tests; continuous integration runs this
+python -m pytest -m reference_machine         # only the machine-bound pins
+```
+
+How we choose it for a new test:
+
+- Mark the test when it compares with a stored value that a one-bit change in a network's arithmetic would break.
+  Examples are the digest of trained weights, a stored loss or return of a training run, and a network output that
+  must equal a record exactly.
+- Leave it unmarked when the stored value comes from the engine, the exact solver, integer or pure Python logic, or
+  the SHA-256 of a file in the repository.
+- Leave it unmarked when it compares two results computed in the same run, such as two training runs with one seed.
+- Leave it unmarked when a network only chooses the actions and the test checks the game that follows, such as a
+  research recording that must replay. A last-bit difference changes a sampled action only when a draw falls exactly
+  on a boundary. If such a test fails on another machine, mark it then and say why in the same change.
+
+The marker never changes what a test checks, and it is not a way to retire a failing pin. On the reference machine
+every marked test must still pass.
+
 - Library CLI: `python -m lanegame <command>` (the module docstring of `lanegame/__main__.py` lists them): `solve`,
   `scenarios`, `exploit`, `simulate`, `reach`, `strategy` (exact game, `--model siege|revised|v1`), `env-demo`
   (scripted agents through the env), `rl-train`, `rl-selfplay`, `rl-shared --model <preset>`, `rl-eval`, `rl-br`.

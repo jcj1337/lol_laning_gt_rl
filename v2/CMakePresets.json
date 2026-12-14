@@ -1,0 +1,125 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "$env{LANESIM_BUILD_ROOT}/${presetName}"
+    },
+    {
+      "name": "ninja",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja"
+    },
+    {
+      "name": "clang",
+      "hidden": true,
+      "inherits": "ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_LINKER_TYPE": "LLD"
+      }
+    },
+    {
+      "name": "gcc",
+      "hidden": true,
+      "inherits": "ninja",
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" }
+    },
+    {
+      "name": "python",
+      "hidden": true,
+      "cacheVariables": {
+        "LANESIM_BUILD_PYTHON": "ON",
+        "Python_EXECUTABLE": "$env{LANESIM_PY}",
+        "pybind11_DIR": "$env{LANESIM_PYBIND11_DIR}"
+      }
+    },
+    {
+      "name": "wasm",
+      "hidden": true,
+      "inherits": "ninja",
+      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
+    },
+    {
+      "name": "clang-release",
+      "displayName": "Clang, optimized. The main build, and the one that is measured.",
+      "inherits": ["clang", "python"],
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "clang-sanitize",
+      "displayName": "Clang with AddressSanitizer and UndefinedBehaviorSanitizer.",
+      "inherits": "clang",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "LANESIM_SANITIZE": "address,undefined,float-divide-by-zero"
+      }
+    },
+    {
+      "name": "msvc-release",
+      "displayName": "Microsoft compiler, optimized. A second compiler for warnings and digests.",
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64"
+    },
+    {
+      "name": "wasm-release",
+      "displayName": "WebAssembly through Emscripten, optimized. Builds the viewer's module.",
+      "inherits": "wasm",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "wasm-sanitize",
+      "displayName": "WebAssembly with AddressSanitizer and UndefinedBehaviorSanitizer, run under Node.",
+      "inherits": "wasm",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "LANESIM_SANITIZE": "address,undefined"
+      }
+    },
+    {
+      "name": "gcc-release",
+      "displayName": "GCC on Linux, optimized. A third native compiler for the digests.",
+      "inherits": "gcc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "gcc-sanitize",
+      "displayName": "GCC on Linux with AddressSanitizer and UndefinedBehaviorSanitizer.",
+      "inherits": "gcc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "LANESIM_SANITIZE": "address,undefined,float-divide-by-zero,float-cast-overflow"
+      }
+    },
+    {
+      "name": "gcc-tsan",
+      "displayName": "GCC on Linux with ThreadSanitizer, which does not exist on Windows.",
+      "inherits": "gcc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "LANESIM_SANITIZE": "thread" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "clang-release", "configurePreset": "clang-release" },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize" },
+    { "name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release" },
+    { "name": "wasm-release", "configurePreset": "wasm-release" },
+    { "name": "wasm-sanitize", "configurePreset": "wasm-sanitize" },
+    { "name": "gcc-release", "configurePreset": "gcc-release" },
+    { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize" },
+    { "name": "gcc-tsan", "configurePreset": "gcc-tsan" }
+  ],
+  "testPresets": [
+    { "name": "clang-release", "configurePreset": "clang-release", "output": { "outputOnFailure": true } },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize", "output": { "outputOnFailure": true } },
+    { "name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "wasm-release", "configurePreset": "wasm-release", "output": { "outputOnFailure": true } },
+    { "name": "wasm-sanitize", "configurePreset": "wasm-sanitize", "output": { "outputOnFailure": true } },
+    { "name": "gcc-release", "configurePreset": "gcc-release", "output": { "outputOnFailure": true } },
+    { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize", "output": { "outputOnFailure": true } },
+    { "name": "gcc-tsan", "configurePreset": "gcc-tsan", "output": { "outputOnFailure": true } }
+  ]
+}

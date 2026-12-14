@@ -1,0 +1,28 @@
+# The V2 Python package, lanesim. `pip install ./v2` compiles the C++ engine with CMake
+# through scikit-build-core and installs it with the Python sources (decision D-42).
+# Install into the V2 virtual environment only, never into V1's .venv.
+[build-system]
+requires = ["scikit-build-core>=0.11", "pybind11>=3.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "lanesim"
+version = "0.1.0"
+description = "V2 of the laning project: a real-time 2D lane simulator with a C++ engine"
+requires-python = ">=3.10"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[tool.scikit-build]
+cmake.version = ">=3.25"
+cmake.build-type = "Release"
+wheel.packages = ["python/lanesim"]
+
+[tool.scikit-build.cmake.define]
+LANESIM_BUILD_PYTHON = "ON"
+LANESIM_BUILD_TESTS = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

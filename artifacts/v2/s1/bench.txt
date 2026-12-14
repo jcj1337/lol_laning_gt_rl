@@ -1,0 +1,32 @@
+lanesim_bench, 2026-12-14, raw output, compilers alternated, three rounds.
+processor load before the runs: 36%
+--- clang-release, round 1
+standard lane, 50 games of 36000 ticks per run, 7 runs after one warm-up
+ticks per second: median 12475015, min 11964648, max 12596151
+minions spawned per team per game: 268
+final digest of every run: c71e95bb8bca4d8f59009f5019bd2ffe28aaac634160e623d66e47ae01ac5df2
+--- msvc-release, round 1
+standard lane, 50 games of 36000 ticks per run, 7 runs after one warm-up
+ticks per second: median 8611291, min 7984482, max 8896577
+minions spawned per team per game: 268
+final digest of every run: c71e95bb8bca4d8f59009f5019bd2ffe28aaac634160e623d66e47ae01ac5df2
+--- clang-release, round 2
+standard lane, 50 games of 36000 ticks per run, 7 runs after one warm-up
+ticks per second: median 12413862, min 11901724, max 12972945
+minions spawned per team per game: 268
+final digest of every run: c71e95bb8bca4d8f59009f5019bd2ffe28aaac634160e623d66e47ae01ac5df2
+--- msvc-release, round 2
+standard lane, 50 games of 36000 ticks per run, 7 runs after one warm-up
+ticks per second: median 8557293, min 6968374, max 8897224
+minions spawned per team per game: 268
+final digest of every run: c71e95bb8bca4d8f59009f5019bd2ffe28aaac634160e623d66e47ae01ac5df2
+--- clang-release, round 3
+standard lane, 50 games of 36000 ticks per run, 7 runs after one warm-up
+ticks per second: median 12276391, min 11762476, max 12993894
+minions spawned per team per game: 268
+final digest of every run: c71e95bb8bca4d8f59009f5019bd2ffe28aaac634160e623d66e47ae01ac5df2
+--- msvc-release, round 3
+standard lane, 50 games of 36000 ticks per run, 7 runs after one warm-up
+ticks per second: median 8675949, min 8360583, max 8897756
+minions spawned per team per game: 268
+final digest of every run: c71e95bb8bca4d8f59009f5019bd2ffe28aaac634160e623d66e47ae01ac5df2

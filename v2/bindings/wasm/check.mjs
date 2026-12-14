@@ -1,0 +1,65 @@
+// Drives the browser module under Node exactly as the viewer does: through the ls_ functions
+// and the module's own memory.
+//
+//   node check.mjs <lanesim.wasm> <ruleset.toml> record <dir>   record a session, save <dir>/wasm_node.lsreplay
+//   node check.mjs <lanesim.wasm> <ruleset.toml> verify <dir>   play every *.lsreplay in <dir> and check its digests
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const [wasmPath, rulesetPath, mode, dir] = process.argv.slice(2);
+const noop = () => 0;
+// The C runtime asks for the environment at start. The answer is "no variables", written
+// into the two numbers it passes pointers to.
+const noEnvironment = (countPointer, sizePointer) => {
+  new Uint32Array(ls.memory.buffer, countPointer, 1)[0] = 0;
+  new Uint32Array(ls.memory.buffer, sizePointer, 1)[0] = 0;
+  return 0;
+};
+const { instance } = await WebAssembly.instantiate(readFileSync(wasmPath), {
+  env: { emscripten_notify_memory_growth: noop },
+  wasi_snapshot_preview1: { fd_close: noop, environ_sizes_get: noEnvironment, environ_get: noop },
+});
+const ls = instance.exports;
+ls._initialize();
+
+const send = (bytes) => new Uint8Array(ls.memory.buffer, ls.ls_input(bytes.length), bytes.length).set(bytes);
+const output = () => new Uint8Array(ls.memory.buffer, ls.ls_output(), ls.ls_output_size()).slice();
+const outputText = () => new TextDecoder().decode(output());
+const hex = (pointer) => Buffer.from(new Uint8Array(ls.memory.buffer, pointer, 32)).toString("hex");
+const must = (ok, what) => {
+  if (!ok) {
+    console.error(`FAILED: ${what}: ${outputText()}`);
+    process.exit(1);
+  }
+};
+
+if (mode === "record") {
+  send(readFileSync(rulesetPath));
+  must(ls.ls_start(30), "ls_start");
+  for (let i = 0; i < 60; i++) {
+    const team = i % 2;
+    const x = (team === 0 ? -1 : 1) * (i * 110.25);
+    must(ls.ls_place_minion(team, i % 3, x, (i % 7) * 40.5 - 120), "ls_place_minion");
+    must(ls.ls_step(100) === 100, "ls_step");
+  }
+  must(!ls.ls_place_minion(0, 0, 0, 601), "a placement outside the lane must be refused");
+  must(ls.ls_save_replay(), "ls_save_replay");
+  writeFileSync(join(dir, "wasm_node.lsreplay"), output());
+  console.log(`recorded ${ls.ls_tick()} ticks in the browser module, final digest ${hex(ls.ls_digest())}`);
+} else if (mode === "verify") {
+  const files = readdirSync(dir).filter((name) => name.endsWith(".lsreplay")).sort();
+  must(files.length > 0, `no replays in ${dir}`);
+  for (const name of files) {
+    send(readFileSync(join(dir, name)));
+    must(ls.ls_open_replay(), `ls_open_replay ${name}`);
+    ls.ls_step(ls.ls_replay_ticks() + 1);
+    if (ls.ls_playback_status() !== 1) {
+      console.error(`FAILED: ${name} diverged in the browser module at tick ${ls.ls_tick()}`);
+      process.exit(1);
+    }
+    console.log(`verified ${name}: ${ls.ls_tick()} ticks, final digest ${hex(ls.ls_digest())}`);
+  }
+} else {
+  console.error("usage: node check.mjs <lanesim.wasm> <ruleset.toml> record|verify <dir>");
+  process.exit(1);
+}

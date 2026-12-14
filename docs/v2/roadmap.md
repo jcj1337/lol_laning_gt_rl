@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: proposed, 2026-12-12. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). Stage S0 is under way. Its three feasibility gates passed with the Rust toy and passed again with the C++ toy.
+Status: in progress, 2026-12-14. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). The S0 feasibility gates passed. Stage S1 is built and has passed its acceptance checks on the reference machine. It waits for the owner's review H1 and for the first run of continuous integration.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today.
 
@@ -10,8 +10,8 @@ Stages named S build the simulator. Stages named R are reinforcement learning. S
 
 | Stage | Name | Status |
 |---|---|---|
-| S0 | Foundations and feasibility gates | in progress. All three gates passed on 2026-12-12, first with a Rust toy and then with the C++ toy after the owner chose C++ (see decisions.md "Measurements"). Left: the owner's dossier review and answers (H0), continuous integration, the `v1-final` tag, the `lanesim` package and Vite app skeletons. |
-| S1 | Walking skeleton | not started |
+| S0 | Foundations and feasibility gates | Engineering done. All three gates passed on 2026-12-12. On 2026-12-14 the owner agreed D-35 and D-41 to D-46 and answered O-20 and O-21, the continuous integration workflows were written, and S1 delivered the `lanesim` package and the viewer app. Left, all with the owner: the dossier review H0 (D-14 is kept provisionally, unverified), the first push that runs continuous integration, and the `v1-final` tag. |
+| S1 | Walking skeleton | Built 2026-12-14. Every acceptance check that can run on the reference machine passes (`v2/tools/accept_s1.sh`, `v2/tools/linux_checks.sh`). Not yet done: the owner's review H1, the first continuous integration run, the merge and the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
 | S2 | Waves and towers | not started |
 | S3 | Champion basics and farming | not started |
 | S4 | Abilities | not started |
@@ -67,7 +67,7 @@ flowchart TD
     R3 -.- A4
 ```
 
-R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be built on a lane with basic attacks only, while S4 and S5 proceed. R1 trains on single-agent tasks only. No self-play on the lane runs before the ruleset freeze at S5 (decision D-35, which awaits the owner).
+R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be built on a lane with basic attacks only, while S4 and S5 proceed. R1 trains on single-agent tasks only. No self-play on the lane runs before the ruleset freeze at S5 (decision D-35, agreed by the owner on 2026-12-14).
 
 ## Rules for every stage
 
@@ -159,6 +159,19 @@ R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be
 **Human review H1.** The owner runs the viewer, steps through ticks, and reads the state layout. The walkthrough explains the layout and the tick pipeline.
 
 **Risks.** The state layout is the decision that is most expensive to change later. The walkthrough for this stage must explain it fully, and the owner should challenge it here.
+
+**Result (2026-12-14).** Built as specified, with these differences, each recorded in decisions.md.
+
+- The state names its entities by a serial that is never reused, in place of a generation counter per slot (D-47), and each team fills its own slots (D-48).
+- With no champions, the one command is a sandbox tool that places a minion (D-52). Replays record it.
+- A minion that walks the whole lane is removed at the far end, as a placeholder until S2 (D-53).
+- The property test varies wave sizes and spawn schedules against the fixed capacity of 48 minions per team. The capacity itself is a compile-time constant and is not varied.
+- "All tests pass in continuous integration" is not met yet. The workflows are written and have not run, because nothing has been pushed. The same checks pass when run by hand, on Windows and in a Linux container.
+- The viewer shows two waves meeting at the midpoint, and loads replays made in Python.
+- The timing check passes, but it is circular: the spawn distance is an assumed value chosen so that the first waves meet 24 s after spawning, and the 24 s is a recollection. The check becomes evidence only when the lane is measured.
+- "A session recorded in the browser replays in Python" was shown with the browser module driven under Node.
+
+The validation table and the measured speed are in [walkthroughs/s1.md](walkthroughs/s1.md) §10.
 
 ## S2: waves and towers
 

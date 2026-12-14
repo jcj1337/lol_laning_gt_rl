@@ -1,0 +1,6 @@
+# Two checks are off for test code only.
+# Tests read an optional right after REQUIRE(optional.has_value()), which the lint cannot
+# see through. An empty optional read here still stops the test: the hardened standard
+# library traps on it. And a test that fills a small vector in a loop needs no reserve().
+InheritParentConfig: true
+Checks: '-bugprone-unchecked-optional-access,-performance-inefficient-vector-operation'

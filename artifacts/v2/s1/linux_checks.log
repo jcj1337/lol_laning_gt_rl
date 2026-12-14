@@ -1,0 +1,57 @@
+g++ (GCC) 15.3.0
+cmake version 3.31.6
+
+=== build and test: gcc-release
+      |                                                                         ^
+Test project /build/gcc-release
+    Start 1: lanesim_tests
+1/2 Test #1: lanesim_tests ....................   Passed    0.41 sec
+    Start 2: canary_array-index
+2/2 Test #2: canary_array-index ...............   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.44 sec
+
+=== build and test: gcc-sanitize
+    Start 4: canary_use-after-free
+4/7 Test #4: canary_use-after-free ............   Passed    0.02 sec
+    Start 5: canary_signed-overflow
+5/7 Test #5: canary_signed-overflow ...........   Passed    0.02 sec
+    Start 6: canary_float-to-int
+6/7 Test #6: canary_float-to-int ..............   Passed    0.02 sec
+    Start 7: canary_divide-by-zero
+7/7 Test #7: canary_divide-by-zero ............   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   1.50 sec
+
+=== build and test: gcc-tsan
+Test project /build/gcc-tsan
+    Start 1: lanesim_tests
+1/3 Test #1: lanesim_tests ....................   Passed    5.62 sec
+    Start 2: canary_array-index
+2/3 Test #2: canary_array-index ...............   Passed    0.03 sec
+    Start 3: canary_data-race
+3/3 Test #3: canary_data-race .................   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   5.68 sec
+
+=== replays: GCC records the scene and verifies the files from Windows
+recorded 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+the GCC build on Linux and the Clang build on Windows wrote identical replay files
+gcc    native_clang.lsreplay: verified 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+gcc    native_gcc.lsreplay: verified 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+gcc    native_msvc.lsreplay: verified 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+gcc    python_scene.lsreplay: verified 6000 ticks, 60 commands, final digest 00069089a5d06f2248016447c474d34f1a5d343846621e80f37d3640b7bc3441
+gcc    wasm_node.lsreplay: verified 6000 ticks, 60 commands, final digest 9dbb26c7e201272124edffbd6b920a1aee1243e6ac1b08f88c19ba0be1d727d6
+
+=== Python module under AddressSanitizer and UndefinedBehaviorSanitizer
+...................                                                      [100%]
+19 passed in 1.42s
+
+ALL LINUX CHECKS PASSED
+docker exit 0

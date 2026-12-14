@@ -10,8 +10,9 @@ through self-play on an economic objective. It has two generations.
 - **V1** (research complete): a turn-based abstract lane game. The `lanegame` library, the `experiments` studies, the
   web demo in `web/`. Results are in `docs/findings.md`. The owner still has a few open V1 items, listed in
   `docs/agent_guide_v1.md`.
-- **V2** (planned, stage S0): a real-time 2D simulator with individually simulated minions and champions. Its engine
-  will be C++20. Only throwaway feasibility code exists, in `v2/spikes/`. The plan is in `docs/v2/`.
+- **V2** (stage S1 built, awaiting the owner's review): a real-time 2D simulator with individually simulated minions
+  and champions. Its engine is C++20 in `v2/engine/`, with Python bindings, a WebAssembly build and a viewer. So far
+  minion waves spawn and walk. `v2/spikes/` holds the throwaway S0 feasibility code. The plan is in `docs/v2/`.
 
 "V2" always means the second-generation simulator. `GameConfig.v2()` is an unrelated V1 preset.
 
@@ -22,7 +23,8 @@ through self-play on an economic objective. It has two generations.
 | Any V2 work | `docs/v2/handoff.md`, then the current stage in `docs/v2/roadmap.md` |
 | A V2 game rule or constant | `docs/v2/design.md` §3 and §15.4, `docs/v2/reference_mechanics.md`, `docs/v2/decisions.md` |
 | How V2's parts fit together | `docs/v2/architecture.md` |
-| How the C++ build, bindings and checks work | `docs/v2/walkthroughs/s0_cpp.md` |
+| How the engine, its state and its tick work | `docs/v2/walkthroughs/s1.md` |
+| How a C++ build, bindings and sanitizers work in general | `docs/v2/walkthroughs/s0_cpp.md` |
 | Why a V2 decision was made | `docs/v2/decisions.md` |
 | How the owner and agents work together, walkthroughs, audits | `docs/v2/workflow.md` |
 | Any V1 work (library, studies, demo, V1 docs) | `docs/agent_guide_v1.md`. Read it in full before changing V1. |
@@ -66,6 +68,10 @@ in `docs/v2/decisions.md` as you make them.
   `lanegame` or `experiments`. Do not install V2's packages into V1's `.venv`.
 - The engine is C++20, built with CMake (decision D-40). `v2/spikes/` is throwaway feasibility code. Production code
   never includes, links or imports anything from it. Do not grow a spike into the engine.
+- A stage's acceptance script is what a reviewer reruns. For S1 it is `v2/tools/accept_s1.sh`. Run it before saying
+  that a change to the engine works.
+- The engine fails a game explicitly (`Failure` in `v2/engine/core/types.hpp`) when a rule cannot be carried out. It
+  never drops an entity or a command silently.
 - C++ rules (`docs/v2/design.md` §5.2 and §5.5):
   - Warnings are errors. A stage does not close until the tests pass in the sanitizer presets, natively and as
     WebAssembly, and the canary tests show the sanitizers are on.
@@ -97,10 +103,27 @@ python -m pytest tests/test_m4_env.py::test_name
 python -m lanegame.demo               # the web demo on 127.0.0.1:8765
 ```
 
-V2 (venv in `C:\Users\light\.venvs\lanesim`, outside the repository; Python 3.13, CUDA torch). Only the S0 spikes
-exist so far. The C++ tools are the Visual Studio build tools (Microsoft compiler, CMake, Ninja), Clang and the
-Emscripten SDK, the last two in `C:\Users\light\.cache\lanesim-tools`. Run these in Git Bash. `env.sh` puts the tools
-on the path and sets `LANESIM_PY`, `LANESIM_BUILD_ROOT` and `LANESIM_SITE`.
+V2 (venv in `C:\Users\light\.venvs\lanesim`, outside the repository; Python 3.13, CUDA torch). The C++ tools are the
+Visual Studio build tools (Microsoft compiler, CMake, Ninja), Clang and the Emscripten SDK, the last two in
+`C:\Users\light\.cache\lanesim-tools`. Run these in Git Bash. `v2/env.sh` puts the tools on the path and sets
+`LANESIM_PY` and `LANESIM_BUILD_ROOT`.
+
+```bash
+source v2/env.sh                      # once per shell, from the repository root
+bash v2/tools/accept_s1.sh            # every S1 check on Windows: builds, tests, lint, Python, replays, viewer
+cd v2
+cmake --preset clang-release && cmake --build --preset clang-release && ctest --preset clang-release
+# other presets: msvc-release, clang-sanitize, wasm-release, wasm-sanitize (and gcc-release, gcc-sanitize, gcc-tsan on Linux)
+"$LANESIM_BUILD_ROOT/clang-release/engine/tests/lanesim_tests.exe" --test-case="*midpoint*"   # one C++ test
+"$LANESIM_BUILD_ROOT/clang-release/lanesim_bench.exe" data/ruleset.toml                       # the speed baseline
+"$LANESIM_PY" -m pip install ./ && "$LANESIM_PY" -m pytest      # the lanesim package and its tests, from v2/
+cd viewer && npm install && npm run sync && npm run dev          # the viewer; sync copies the module built by wasm-release
+```
+
+The Linux checks (GCC, ThreadSanitizer, the Python module under AddressSanitizer) run in a container. The command is
+at the top of `v2/tools/linux_checks.sh`, and Docker Desktop must be started first.
+
+The S0 spikes have their own build in `v2/spikes/cpp`, with its own `env.sh`:
 
 ```bash
 source v2/spikes/cpp/env.sh           # once per shell, from the repository root

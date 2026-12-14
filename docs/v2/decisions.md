@@ -39,12 +39,37 @@ The owner gave these in the planning conversation of 2026-12-12. The brief itsel
 | D-12 | The owner reviews modelling assumptions and mechanical behaviour at planned review points. |
 | D-40 | The engine is written in modern C++20, not Rust. Decided by the owner on 2026-12-12, after reviewing the specification and the Rust spikes. The owner wants practical C++ and systems programming experience from this project. Full record below. |
 
+## Decided by the owner on 2026-12-14
+
+The owner gave these at the start of the S1 session. The entries they settle keep their rows below, marked "agreed".
+
+| Id | Decision |
+|---|---|
+| D-41 to D-46 | Agreed as recommended: Clang as the main compiler with the Microsoft compiler for compatibility, pybind11 with scikit-build-core, Emscripten behind a plain C interface, the mandatory safety and determinism checks, the C++ worker pool, and feasibility code kept apart from production code. |
+| D-35 | Agreed, in the owner's wording: early isolated learning feasibility experiments may run once the mechanics they need exist. No full-lane self-play before the S5 mechanical validation. |
+| O-20 | Continuous integration runs on GitHub Actions with a Linux job and a Windows job. V1 stays reproducible, and its machine-specific weight-pin tests are told apart from its portable correctness tests (D-58). |
+| O-21 | The Rust spike stays for now, as historical benchmark evidence. |
+| O-17 | The isolated lane should support the study of wave management, trading, spacing, cooldown management, farming, zoning, economic conversion, recall timing and tower pressure. Roaming and external objectives are excluded on purpose. Whether the lane should be longer stays open. |
+| D-14 | The proposed reference patch and the mechanical exclusions are kept provisionally. The owner has not verified the mechanics dossier, and review H0 is not done. Agents verify reference values independently where they can and flag assumptions and values that need the owner's knowledge of the game. |
+
+The owner also passed on seven findings from an independent review of the C++ spike, as lessons for the production engine. Where each one went:
+
+| Finding | Where it is handled |
+|---|---|
+| A reused slot must not let an old projectile follow a new entity | D-47: serials that are never reused |
+| No unsafe concurrent calls into one batch while the interpreter lock is released | D-55: an "in use" flag per object. The batch at R0 takes the same guard. |
+| Fixed-capacity arrays need explicit overflow handling | D-51: the game is marked failed and reports it. Nothing is dropped. |
+| Simultaneous resolution, no iteration-order advantage between teams | D-16 and D-48, with the phase rule written at the top of `tick.cpp` and the symmetry tests |
+| Strict float reproducibility across native and WebAssembly | D-18, D-49, D-54, and the cross-build replay check of S1 |
+| Command frequency stays provisional | P-01, now with the comparison the owner asked for |
+| Targeting grid resolution stays provisional | O-10, now with the comparison the owner asked for |
+
 ## Recommended, awaiting the owner
 
 | Id | Recommendation | Reason in brief | Design section |
 |---|---|---|---|
 | D-13 | Two towers per side. The outer tower has plates and can fall. The inner tower cannot be destroyed. The fountain kills an enemy champion that enters. | The lane keeps a meaning after the first tower falls, the game never ends, and minions never pile up in a base. | §6.1 |
-| D-14 | Pin the reference patch at 26.23, the patch of the pages we collected. Exclude the season systems Bulwark, Crystalline Overgrowth, the mid-lane quest and the backdoor reduction. | Current pages are the ones we can source. The excluded systems add rules without adding a studied strategy. The owner may prefer an older patch they know better. | §8.3, §11 |
+| D-14 | **Kept provisionally by the owner, 2026-12-14. Not verified.** Pin the reference patch at 26.23, the patch of the pages we collected. Exclude the season systems Bulwark, Crystalline Overgrowth, the mid-lane quest and the backdoor reduction. | Current pages are the ones we can source. The excluded systems add rules without adding a studied strategy. The owner may prefer an older patch they know better. | §8.3, §11 |
 | D-15 | **Superseded by D-40.** Write the core engine in Rust, with Python bindings for training and a WebAssembly build for the viewer. | Full record below. | §5.2 |
 | D-16 | Use a fixed tick of 1/30 s. Each phase of a tick reads the state from the start of the phase. Ties break by a key that maps through the mirror. | Matches the reference server rate. No slot gets an advantage. | §5.4 |
 | D-17 | Keep the whole state in fixed-capacity, padding-free plain-data arrays, with mirrored slot allocation, so a snapshot is a byte copy and the game is symmetric bit for bit. | Snapshots, replays, digests and counterfactual branches all follow from it. | §5.3 |
@@ -65,27 +90,46 @@ The owner gave these in the planning conversation of 2026-12-12. The brief itsel
 | D-32 | Freeze behaviour detectors and predictions at S5. Validate each detector on labelled clips. Every detector and every "it pays" test must fail five control policies. | V1's audit found that control policies passed its behaviour tests and that no behaviour was predicted in advance. | §15.2 |
 | D-33 | Keep calibration targets (low-level measurements) and validation targets (wave-level outcomes) as separate lists. Validation targets never set a value. After a ruleset is frozen for self-play, only reference evidence that predates the run can change it. Anything else is an intervention. | V1 tuned mechanics from learned play and from scripted play. A rule about dates can be audited. A rule about motives cannot. | §3 |
 | D-34 | Use stage names S0 to S5, R0 to R4, X1 to X3 for V2. | V1 already uses M1 to M6. | roadmap |
-| D-35 | Build and test the trainer on single-agent tasks with computed optima once the basic-attack lane exists. Run no self-play on the lane before the S5 freeze. | Learning late that the trainer cannot work would be costly. This is an exception to the letter of D-11, so the owner decides. | §4.10 |
+| D-35 | **Agreed by the owner, 2026-12-14.** Build and test the trainer on single-agent tasks with computed optima once the basic-attack lane exists. Run no self-play on the lane before the S5 freeze. | Learning late that the trainer cannot work would be costly. This is an exception to the letter of D-11, so the owner decides. | §4.10 |
 | D-36 | Give each player a decision phase drawn per game. | With equal phases every reaction to an enemy command is exactly 267 ms, a rhythm agents could learn. | §12.1 |
 | D-37 | Fix the observation delay at 5 ticks from human reaction data. Study aiming noise or action caps only as named variants. | The reaction model must not be chosen by looking at what agents do. | §4.5 |
 | D-38 | The engine and evaluation are bit-reproducible. Training is reproducible statistically, by seed. | GPU recurrent layers are not deterministic by default. | §5.5 |
 | D-39 | Report every "does it pay" result both undiscounted and under the training discount. Add a brute-force plan search at S5 as a second opinion to scripted opponents. | An agent is right to ignore payoffs beyond its horizon. Without the search, a missing behaviour cannot be told apart from a failure to learn. | §13.2, §15.1 |
-| D-41 | Build with CMake presets and Ninja. Clang is the main compiler on Windows. Emscripten, which is also Clang, builds the browser module. The Microsoft compiler is a second native compiler in continuous integration. | One front end and one set of float flags for the native and browser builds. Clang has the sanitizers and the lint. A second compiler shows that the digests do not depend on one compiler. S0 measured equal speed and equal digests on all three. | §5.2, §5.5 |
-| D-42 | Bind Python with pybind11. Arrays cross as typed NumPy arrays, checked once at the boundary, never converted. The interpreter lock is released while the engine steps. Package with scikit-build-core. | pybind11 is the most documented choice and worked on the first attempt at S0. nanobind is faster per call, which does not matter at one call per decision step. scikit-build-core is not yet tried. | §5.7, §14.2 |
-| D-43 | Build the browser module with Emscripten behind a plain C interface, with no Embind and no generated JavaScript objects. The viewer wraps it in a small hand-written TypeScript module. | The S0 module is 17 KB and imports nothing. State bytes and digests are read from the module's memory, so no number passes through JavaScript. | §5.5, §16 |
-| D-44 | Replace the Rust compiler's safety checks with a fixed set: warnings as errors on two compilers, the test suite under AddressSanitizer and UndefinedBehaviorSanitizer natively and as WebAssembly, ThreadSanitizer on Linux, a canary test that proves the sanitizers are on, bounds-checked containers in release builds, and a lint that bans non-reproducible float functions. | C++ does not reject memory errors, data races or undefined behaviour. S0 showed each check working on the toy and measured bounds checking at about 4% of single-core speed. | §5.2 |
-| D-45 | Step games in parallel on an engine-owned pool of threads with a parallel loop over games. Each game is touched by one thread per call. No threads in the browser build. | Games do not interact, so no locking of game data is needed and results do not depend on the thread count. S0 verified both. A 130-line pool is enough. A library (oneTBB, OpenMP) can replace it if profiling at R0 says so. | §14.2 |
-| D-46 | Keep all S0 code under `v2/spikes/`. Production code never includes, links or imports it. | The spikes are disposable. The engine's state layout is the most expensive decision to change and should be designed at S1, not inherited. | §5.7 |
+| D-41 | **Agreed by the owner, 2026-12-14.** Build with CMake presets and Ninja. Clang is the main compiler on Windows. Emscripten, which is also Clang, builds the browser module. The Microsoft compiler is a second native compiler in continuous integration. | One front end and one set of float flags for the native and browser builds. Clang has the sanitizers and the lint. A second compiler shows that the digests do not depend on one compiler. S0 measured equal speed and equal digests on all three. | §5.2, §5.5 |
+| D-42 | **Agreed by the owner, 2026-12-14.** Bind Python with pybind11. Arrays cross as typed NumPy arrays, checked once at the boundary, never converted. The interpreter lock is released while the engine steps. Package with scikit-build-core. | pybind11 is the most documented choice and worked on the first attempt at S0. nanobind is faster per call, which does not matter at one call per decision step. scikit-build-core is not yet tried. | §5.7, §14.2 |
+| D-43 | **Agreed by the owner, 2026-12-14.** Build the browser module with Emscripten behind a plain C interface, with no Embind and no generated JavaScript objects. The viewer wraps it in a small hand-written TypeScript module. | The S0 module is 17 KB and imports nothing. State bytes and digests are read from the module's memory, so no number passes through JavaScript. | §5.5, §16 |
+| D-44 | **Agreed by the owner, 2026-12-14.** Replace the Rust compiler's safety checks with a fixed set: warnings as errors on two compilers, the test suite under AddressSanitizer and UndefinedBehaviorSanitizer natively and as WebAssembly, ThreadSanitizer on Linux, a canary test that proves the sanitizers are on, bounds-checked containers in release builds, and a lint that bans non-reproducible float functions. | C++ does not reject memory errors, data races or undefined behaviour. S0 showed each check working on the toy and measured bounds checking at about 4% of single-core speed. | §5.2 |
+| D-45 | **Agreed by the owner, 2026-12-14.** Step games in parallel on an engine-owned pool of threads with a parallel loop over games. Each game is touched by one thread per call. No threads in the browser build. | Games do not interact, so no locking of game data is needed and results do not depend on the thread count. S0 verified both. A 130-line pool is enough. A library (oneTBB, OpenMP) can replace it if profiling at R0 says so. | §14.2 |
+| D-46 | **Agreed by the owner, 2026-12-14.** Keep all S0 code under `v2/spikes/`. Production code never includes, links or imports it. | The spikes are disposable. The engine's state layout is the most expensive decision to change and should be designed at S1, not inherited. | §5.7 |
+
+## Made at stage S1, awaiting the owner's review
+
+Agents made these while building S1. Each is the working assumption until the owner accepts or rejects it at review H1. The walkthrough [walkthroughs/s1.md](walkthroughs/s1.md) explains them with the code.
+
+| Id | Decision | Reason in brief |
+|---|---|---|
+| D-47 | Every minion carries a serial: its number in its team's spawn order, from 1, never reused in a game. A reference to an entity is a slot plus a serial. This replaces the per-slot generation counter of design.md §5.3. | A stale reference is detectable, as with a generation counter. Mirrored minions share a serial, spawn order is a tie-break that maps through the mirror, and the viewer can tell a new minion in a reused slot from the old one. |
+| D-48 | Minion slots are `minions[team][slot]`, 48 per team, which is P-06's 96 in total. Each team fills its own first empty slot. Design.md §5.3 proposed allocating slots in mirrored pairs. | In a mirrored game both teams choose the same slots, so the symmetry holds without pairing. Pairing would waste a slot whenever one of the pair died. No rule reads a slot number. |
+| D-49 | Every ruleset value is an integer with a unit (world units, milliseconds, units per second, counts). The parser requires a unit, a provenance class and a source for each, and refuses unknown keys. The ruleset hash is BLAKE3 of one `key=value` line per constant. | An integer parses identically everywhere. A value the engine does not know cannot sit in the file. (Six S1 values are known but drive no rule yet: tower and fountain positions and radii, which the viewer draws.) The hash does not depend on line endings, comments or notes. |
+| D-50 | Timers count sub-ticks, thousandths of a tick, in 32 bits. One millisecond is 30 sub-ticks. A game fails with a tick-limit failure at 4,000,000 ticks, about 37 hours. | Every duration in milliseconds is a whole number of sub-ticks, so repeating timers never drift. The limit keeps every timer inside 32 bits, which keeps the state free of 64-bit fields and of padding on both targets. |
+| D-51 | When a rule cannot be carried out (no free minion slot, the tick limit, serials exhausted), the engine sets a failure code in the state and never advances that game again. A replay of a failed game records the failing step and must fail the same way on playback. | Nothing is dropped silently. The viewer shows the failure. Batched stepping at R0 counts and resets failed games. |
+| D-52 | S1's only command is the sandbox command `PlaceMinion`. Replay format 1 embeds the ruleset's TOML text, names the mechanics version, holds 16-byte command records, a state digest every 30 ticks, and the final digest. | Without champions there is nothing else to command, and a replay with no commands would test little. Embedded digests make every playback a check. |
+| D-53 | Mechanics version 1. The tick runs commands, wave spawning, marching and removal, in that order. Minions spawn at (±spawn x, 0) on the first tick at or after their due time, walk along the lane at a constant speed and keep their y. A minion that reaches the enemy's spawn point is removed. | The removal rule is a placeholder so that the lane does not fill up while nothing can die. It goes at S2. Single file follows from the reference's spawn spacing. |
+| D-54 | `Game::step` sets the processor's float control state to its default on entry and restores the caller's on exit, and the `Game` constructor does the same while it derives the tick's constants. (The constructor was not covered at first. An independent review found it, and the test now compares every tick.) The file refuses to compile for a processor other than x86-64 or WebAssembly. | A host library can change rounding or switch on flush-to-zero for the calling thread. Design.md §5.5 required this and S0 left it untested. A test now steps under a hostile mode. |
+| D-55 | Each Python object that wraps a game carries an "in use" flag. A call that finds it set raises `RuntimeError`. | The interpreter lock is released during a step. Waiting for the other thread would be memory-safe but would make a game depend on thread timing, so the call is refused. |
+| D-56 | doctest for C++ tests and toml++ for TOML, both fetched by CMake at a pinned tag. This answers O-22. The browser module imports four host functions that the page supplies as no-ops, which amends D-43's "imports nothing". | Both worked on every compiler and in the browser build at the first attempt. The four imports come from the part of the C++ runtime that toml++ uses. |
+| D-57 | Bounds-checked standard containers are on in every build, not in a separate preset. | D-44 asks for them in release builds, and S0 measured the cost at about 4%. A canary proves the check is on in each preset. |
+| D-58 | Continuous integration is two GitHub Actions workflows. The V2 workflow has a Linux job and a Windows job. The V1 workflow runs `pytest -m "not reference_machine"`. V1 tests whose pinned values depend on bit-identical PyTorch results carry the marker `reference_machine` and run on the reference machine only. | The owner's answer to O-20. A plain `pytest` on the reference machine still runs everything, so V1's reproducibility check is unchanged. |
 
 ## Provisional values
 
 | Id | Value | Tested at |
 |---|---|---|
-| P-01 | Decision interval k = 4 ticks (133 ms) | R2, by criteria that ignore strategy |
+| P-01 | Decision interval k = 4 ticks (133 ms). The owner asked on 2026-12-14 for a comparison of 1, 2 and 4 ticks per decision at 30 Hz, made independently of the reaction latency d. | R2, by criteria that ignore strategy |
 | P-03 | Discount half-life: two pre-registered arms, 60 s and 300 s | R2, R3 |
 | P-04 | Training games cut at a time drawn between 16 and 20 minutes, a share extended to 25 | R2 |
 | P-05 | Lane positions: outer towers ±1,880, inner towers ±3,650, spawns ±8,400, fountains ±9,800, half-width 600 | S0 |
-| P-06 | Capacities: 96 minions, 128 projectiles, 16 spell entities | S1 |
+| P-06 | Capacities: 96 minions (48 per team, D-48), 128 projectiles, 16 spell entities. The S1 game peaks at 14 minions per team. Fights will hold more, so the minion capacity is tested again in S2's long runs. | S1, S2 |
 | P-07 | Recurrent policy (GRU), separate value network with normalized targets, λ = 0.95, annealed entropy | R1 |
 | P-08 | Throughput: 30,000 agent decisions per second end to end. The engine needs at least 40,000 ticks per second per core to stay clear of the GPU limit. Measured 2026-12-12: the trainer alone reaches 97,000 samples per second on synthetic observations (see "Measurements"). | S0, R1 |
 | P-09 | Every minion value marked "recollection" or "unknown" in reference_mechanics.md | Sourced at S0, measured and swept at S2 |
@@ -105,20 +149,26 @@ P-02 (the observation delay) became decision D-37.
 | O-7 | Which items, in which order, and do item procs exist? | Start with stats only on the build in reference_mechanics.md. The owner fixes the list. | Owner, S5 |
 | O-8 | Bounties, first blood and the first-tower bonus? | Exclude all three. | Owner, S5 |
 | O-9 | Should projectiles in flight appear in the observation, or a per-minion summary of incoming damage? | Raw projectiles, capped in number. A summary would be computed judgment. | Owner and evidence, R0 |
-| O-10 | Is the polar grid fine enough, or is "aim at a unit plus an offset" needed? | Compute the coverage at R0 and decide from the number. | Evidence, R0 |
+| O-10 | Is the polar grid fine enough, or is "aim at a unit plus an offset" needed? The owner asked on 2026-12-14 that the grid resolution stay provisional and that polar and Cartesian grids be compared. | Compute the coverage of both grids at R0 and decide from the numbers. | Evidence, R0 |
 | O-11 | Does the critic see privileged state, and in what form? | Test a critic that sees the policy's history plus the full state. | Evidence, R2 |
 | O-12 | Opponent sampling: pure self-play, or a mix with past snapshots? | Compare on exploitability. V1 found the mix bought nothing. | Evidence, R2 |
 | O-13 | Are the lane edges walls, or open ground? | Walls until the jungle stage. | Owner, S1 |
 | O-14 | How much start-state variation in training? | A reported hyperparameter, chosen at R2. | Evidence, R2 |
 | O-15 | Potions: excluded, or an item with an explicit use command? | Excluded at the start. | Owner, S5 |
 | O-16 | Does native-to-browser replay equality hold? | Test at S0 and at every stage after. Fallbacks are in design.md §5.5. Answered yes at S0 for the toy's operation set, in Rust and in C++. | Evidence, S0 |
-| O-17 | Which strategies does a 1v1 mid lane without a jungle really show? Should the lane be longer, like a side lane, for the freeze studies? | The owner's judgment first. Then the L2 results. | Owner, S0 and S5 |
+| O-17 | **Partly answered by the owner, 2026-12-14, see above. The lane length stays open.** Which strategies does a 1v1 mid lane without a jungle really show? Should the lane be longer, like a side lane, for the freeze studies? | The owner's judgment first. Then the L2 results. | Owner, S0 and S5 |
 | O-18 | Who gets the kill when a champion's hit and a minion's hit are lethal only together on one tick? | Order by the tick the attack began, ties to the non-champion. Check against the reference in practice mode. | Owner, S3 |
 | O-19 | Which equilibrium-seeking method for one campaign arm? | Regularize toward a lagged policy. Decide after reading the current literature. | Evidence, R2 |
 
-| O-20 | Where does continuous integration run, and does it include Linux? ThreadSanitizer needs Linux, and a Linux build with GCC would be a fourth compiler for the digest comparison. | GitHub Actions with a Windows job and a Linux job. Until then the thread pool has no race detector behind it. | Owner, S0 |
-| O-21 | When is the Rust toy deleted? | When S1 closes. Its results stay in `artifacts/v2/s0/` and its code stays in git history. Until then it is the baseline for re-measuring. | Owner, S1 |
-| O-22 | Which C++ test framework and which TOML parser does the engine use? | doctest and toml++, both single-header. Decide at the start of S1 after a short trial. | Evidence, S1 |
+| O-20 | **Answered by the owner, 2026-12-14: GitHub Actions, Linux and Windows (D-58).** Where does continuous integration run, and does it include Linux? ThreadSanitizer needs Linux, and a Linux build with GCC would be a fourth compiler for the digest comparison. | GitHub Actions with a Windows job and a Linux job. Until then the thread pool has no race detector behind it. | Owner, S0 |
+| O-21 | **Answered by the owner, 2026-12-14: kept for now as historical benchmark evidence.** When is the Rust toy deleted? | When S1 closes. Its results stay in `artifacts/v2/s0/` and its code stays in git history. Until then it is the baseline for re-measuring. | Owner, S1 |
+| O-22 | **Answered at S1: doctest and toml++ (D-56).** Which C++ test framework and which TOML parser does the engine use? | doctest and toml++, both single-header. Decide at the start of S1 after a short trial. | Evidence, S1 |
+| O-23 | After 14:00 a siege minion comes "every second wave". Which waves? | We count from the last siege wave: 13:30, then 14:25, 15:15. The wiki's own sequence, read verbatim on 2026-12-14, is "12:00 / 13:30 / 14:25 / 15:15", which agrees. The owner confirms from experience. | Owner, H1 |
+| O-24 | The wiki's Minion page, read verbatim on 2026-12-14, gives schedule changes the ruleset does not model: one fewer melee minion on a siege wave after 14:00, a siege minion on every wave after 25:00, a 20 s interval and one fewer caster after 30:00. Model them? | Model the 14:00 melee change at S2, because it is inside every game. The 25:00 and 30:00 changes matter only to the share of training games extended to 25 minutes. | Owner, S2 |
+| O-25 | Minion movement speed rises "350 / 375 / 400 / 425 / 450 (based on minutes)". At which minutes? A summary of the same page gave 325 as the old base value. | S1 keeps 350 for the whole game, labelled a simplification. The owner measures the times in practice mode, or we find a source. | Owner, S2 |
+| O-26 | The Siege minion page's patch history says the first siege minion moved to wave 4. The Minion page says wave 3 at 1:30. Which holds on the pinned patch? | Wave 3, as the Minion page and the dossier say, until the owner checks in the game. | Owner, H0 |
+| O-27 | The wiki lists a pathing radius (35.74 for melee and caster minions, 55.74 for siege) beside the gameplay radius (48, 48, 65). Which one does minion separation use? | Decide at S2 with the separation rule (O-4). The ruleset holds the gameplay radius only. | Owner, S2 |
+| O-28 | How does a game start from a varied state (design.md §13.4), and where do the seed and the random generator live? | The state has neither yet, because S1 has no random draw. Add them with the first rule that needs them, and add a starting snapshot to the replay format at S5. | Evidence, S3 to S5 |
 
 ## Research hypotheses
 
@@ -314,6 +364,36 @@ Two languages, four compilers and three platforms produce one byte sequence over
 
 **Records.** `artifacts/v2/s0_cpp/`: `native_compare.json`, `rounds/` (every batching and PPO round for both engines), `fp_probe.txt`, `sanitizer_tests.txt`, `linux_checks.txt`, `wasm_speed_node.txt`, `toy_digests_native_clang.txt`. The commands are in the root `CLAUDE.md`, and [walkthroughs/s0_cpp.md](walkthroughs/s0_cpp.md) explains the code.
 
+### Stage S1, the walking skeleton (2026-12-14): acceptance checks passed on the reference machine
+
+**What ran.** `v2/tools/accept_s1.sh` on Windows and `v2/tools/linux_checks.sh` in a Linux container. Compilers: Clang 23.1.7, Microsoft C++ 19.51, Emscripten 7.0.5, GCC 15.3. [walkthroughs/s1.md](walkthroughs/s1.md) §10 has the full table.
+
+- The C++ suite (40 test cases natively, 37 as WebAssembly, which leaves out the thread test and the two x86 float-mode tests) passes in eight presets: Clang, the Microsoft compiler and GCC optimized, Clang and GCC under AddressSanitizer and UndefinedBehaviorSanitizer, GCC under ThreadSanitizer, and WebAssembly optimized and under the sanitizers. Every preset reproduces the same three pinned digests.
+- A replay recorded by any of five builds (Clang, Microsoft, GCC, the browser module under Node, Python) verifies in all the others. The Clang, Microsoft and GCC files of the 36,000-tick scripted scene are byte-identical.
+- The safety canary is caught in every preset for every error that preset is responsible for. The float lint reports 6 of 6 banned calls in its probe.
+- The Python package installs with `pip install ./v2` through scikit-build-core, and its 18 tests pass, also with the module built under AddressSanitizer on Linux.
+
+**Speed baseline.** The standard lane with marching minions steps at about 12 million ticks per second on one core with Clang: medians of 12.5, 12.4 and 12.3 million over three rounds of the benchmark, each 7 runs of 50 twenty-minute games, range 11.8 to 13.0 million, with the processor load at 36% just before the runs. The Microsoft build, run in alternation, gave 8.6 to 8.7 million. An earlier set of rounds on a quieter machine gave 14.3 to 15.1 million for Clang, and its output was not kept. The benchmark stops with an error if two runs end on different digests. The limiter was not profiled. From the code the work is two passes over 96 minion slots. The tick is almost empty at this stage, so this number says nothing about S2, where targeting and separation arrive.
+
+**What the V1 marker work found.** Three of V1's 1,502 tests depend on bit-identical PyTorch results and carry `reference_machine`. The set was found by reading the code and by running the suite with every network output perturbed by a few units in the last place. The same work found that V1's first continuous integration run will fail for reasons the marker does not cover, and these are left for the owner because they touch V1 records and tests:
+
+- `test_m5_corrections.py::test_the_real_preregistration_chain_verifies` fails on the reference machine today. The recorded hashes match the committed bytes with LF line endings, and git's `core.autocrlf` checks the files out with CRLF.
+- `test_evidence.py::test_the_committed_manifest_matches_the_records` is the opposite case: its hashes are of the CRLF bytes, so it fails on a Linux checkout. No single line-ending setting passes both.
+- Seven tests in `test_m46a.py` and `test_m46b.py` need git-ignored checkpoints under `runs/` and raise an error without them.
+- One unmarked test, `test_demo_session.py::test_the_seed0_research_recordings_reproduce_exactly_through_the_session_core`, passes under a one-unit perturbation and fails under four, so it may fail on another machine.
+
+**Limits.**
+
+- Continuous integration has not run. The workflow files are written and unpushed. They use GCC 14 and a clang-tidy installed on the runner, neither of which has compiled or linted this code, and they leave out the headless page check.
+- Restore does not check that a snapshot's wave timers are reachable by play, only that the state is safe to step.
+- The timing test checks the engine's arithmetic against a spawn distance that was chosen to give 24 s. It is not evidence about the reference game.
+- "A session recorded in the browser replays in Python" was shown with the browser module driven under Node, not with a file saved by the page.
+- The sanitized Python module has no canary of its own.
+- The browser module was driven under Node and in headless Edge. No other browser was tried.
+- ThreadSanitizer ran in a container on this machine, on a test that steps eight games on eight threads. The engine has no thread pool yet (it arrives at R0).
+
+**Records.** `artifacts/v2/s1/`: `accept_s1.log` and `linux_checks.log` (the raw logs with the lint's progress lines removed), `bench.txt`, and `wiki_wave_values_2026-12-14.md`.
+
 ## Full decision records
 
 ### D-15: the engine language (superseded by D-40)
@@ -373,3 +453,4 @@ Two languages, four compilers and three platforms produce one byte sequence over
 | 2026-12-12 | Gates G0b and G0c and the batching spike measured and passed. O-16 answered for the toy's operation set. H-3 confirmed on the toy scene. |
 | 2026-12-12 | After two independent reviews: D-13, D-16 to D-21, D-24, D-26, D-29, D-31 to D-33 revised. D-35 to D-39 added. P-02 became D-37. P-03, P-07, P-08, P-09 revised. O-11 moved to R2, O-12 repurposed for opponent sampling, O-17 to O-19 added. H-1 split into H-1a to H-1c. H-2, H-3, H-4 and H-5 given numbers. |
 | 2026-12-12 | The owner chose C++20 for the engine: D-40 added as agreed, D-15 superseded. The engine spikes were repeated in C++ and passed. D-41 to D-46 and O-20 to O-22 added. H-3 restated. The Rust toy moved to `v2/spikes/rust`. |
+| 2026-12-14 | The owner agreed D-35 and D-41 to D-46, answered O-20 and O-21, answered O-17 in part, and kept D-14 provisionally without verifying the dossier. Stage S1 built: D-47 to D-58 added, O-22 answered, O-23 to O-28 added, P-01, P-06 and O-10 extended, S1 measurements recorded. |

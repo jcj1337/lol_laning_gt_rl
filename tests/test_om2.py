@@ -103,6 +103,7 @@ def test_widened_network_computes_the_source_exactly():
         widen_inputs(src, 80)
 
 
+@pytest.mark.reference_machine
 def test_collector_hooks_leave_default_training_bit_identical():
     """The digest was produced by the committed trainer before the hooks existed (HEAD e051b427) and reproduced with
     them: a run with current-policy and historical games."""

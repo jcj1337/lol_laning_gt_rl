@@ -256,6 +256,7 @@ def test_a_simulation_bundle_is_labelled_consistent_and_replays(client, reg):
     assert client.post("/api/simulations", json={"a": "g_shove"}).status_code == 400
 
 
+@pytest.mark.reference_machine
 def test_the_research_replays_are_verified_bundles(client):
     if not os.path.isfile(os.path.join(TRACES, "h2h_om_s0_vs_sp_s0.json")):
         pytest.skip("artifacts/m5/traces is not on disk")

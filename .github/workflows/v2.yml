@@ -1,0 +1,129 @@
+# Continuous integration for V2 (docs/v2/decisions.md, D-58).
+#
+# Status: written at stage S1 and not yet run. The same kinds of check were run by hand on
+# the reference machine and in a Linux container, with other tool versions: GCC 15 there and
+# GCC 14 here, Clang 23 there and the runners' own Clang and clang-tidy here. Expect to
+# adjust this file on the first run. It does not run the viewer's headless page check
+# (v2/viewer/scripts/check-page.mjs), which the acceptance script runs on Windows.
+#
+# The Linux job is the complete one: three GCC presets (optimized, AddressSanitizer with
+# UndefinedBehaviorSanitizer, ThreadSanitizer), both WebAssembly presets, the lint, the
+# Python package, and the replay check across builds. The Windows job repeats the native
+# tests with the Microsoft compiler and with Clang, then verifies the replays that the
+# Linux job recorded, so every run compares two operating systems and five builds.
+name: v2
+
+on:
+  push:
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+  pull_request:
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+
+env:
+  EMSDK_VERSION: "7.0.5"   # pinned: design.md section 5.5
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    env:
+      LANESIM_BUILD_ROOT: ${{ github.workspace }}/build
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build gcc-14 g++-14
+          # The float lint needs clang-tidy 20 or later, newer than the one Ubuntu 24.04 packages.
+          wget -q https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && sudo ./llvm.sh 20
+          sudo apt-get install -y -qq clang-tidy-20
+          sudo ln -sf /usr/bin/clang-tidy-20 /usr/local/bin/clang-tidy
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100 --slave /usr/bin/g++ g++ /usr/bin/g++-14
+          python -m pip install --quiet pybind11 numpy pytest
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: ${{ env.EMSDK_VERSION }}
+
+      - name: GCC, optimized
+        run: cmake --preset gcc-release && cmake --build --preset gcc-release && ctest --preset gcc-release
+      - name: GCC, AddressSanitizer and UndefinedBehaviorSanitizer
+        run: cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
+      - name: GCC, ThreadSanitizer
+        # setarch -R gives the fixed memory layout that ThreadSanitizer needs.
+        run: cmake --preset gcc-tsan && cmake --build --preset gcc-tsan && setarch "$(uname -m)" -R ctest --preset gcc-tsan
+      - name: WebAssembly, optimized
+        run: cmake --preset wasm-release && cmake --build --preset wasm-release && ctest --preset wasm-release
+      - name: WebAssembly, sanitizers
+        run: cmake --preset wasm-sanitize && cmake --build --preset wasm-sanitize && ctest --preset wasm-sanitize
+
+      - name: Lint
+        # The probe fails if the installed clang-tidy does not know the float lint's option.
+        run: |
+          clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/gcc-release" engine/core/*.cpp apps/*.cpp
+          reports=$(clang-tidy --quiet engine/tests/lint_probe.cpp -- -std=c++20 2>/dev/null | grep -c "bugprone-unsafe-functions" || true)
+          test "$reports" = 6 || { echo "the float lint reported $reports of 6 banned calls"; exit 1; }
+
+      - name: Replays, recorded by GCC and by the browser module
+        run: |
+          mkdir -p "$LANESIM_BUILD_ROOT/cross-build"
+          "$LANESIM_BUILD_ROOT/gcc-release/lanesim_replay" record data/ruleset.toml "$LANESIM_BUILD_ROOT/cross-build/native_gcc.lsreplay" 36000
+          node bindings/wasm/check.mjs "$LANESIM_BUILD_ROOT/wasm-release/bindings/wasm/lanesim.wasm" data/ruleset.toml record "$LANESIM_BUILD_ROOT/cross-build"
+      - name: Python package and tests
+        run: |
+          python -m pip install ./
+          LANESIM_CROSS_BUILD_DIR="$LANESIM_BUILD_ROOT/cross-build" python -m pytest -q -rs
+      - name: Replays, verified by GCC and by the browser module
+        run: |
+          for file in "$LANESIM_BUILD_ROOT"/cross-build/*.lsreplay; do "$LANESIM_BUILD_ROOT/gcc-release/lanesim_replay" verify "$file"; done
+          node bindings/wasm/check.mjs "$LANESIM_BUILD_ROOT/wasm-release/bindings/wasm/lanesim.wasm" data/ruleset.toml verify "$LANESIM_BUILD_ROOT/cross-build"
+
+      - name: Viewer
+        working-directory: v2/viewer
+        run: npm ci && npm run sync && npm run typecheck && npm test && npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replays-linux
+          path: build/cross-build/*.lsreplay
+
+  windows:
+    needs: linux
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: bash
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: replays-linux
+          path: replays
+      - name: Microsoft compiler
+        # No preset here: the msvc-release preset names the Visual Studio version of the
+        # reference machine, and the runner has its own.
+        run: |
+          cmake -S . -B ../build/msvc -A x64
+          cmake --build ../build/msvc --config Release
+          ctest --test-dir ../build/msvc -C Release --output-on-failure
+      - name: Clang
+        run: |
+          cmake -S . -B ../build/clang -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          cmake --build ../build/clang
+          ctest --test-dir ../build/clang --output-on-failure
+      - name: Replays from Linux verify on Windows, and the Windows recording is identical
+        run: |
+          for file in ../replays/*.lsreplay; do
+            ../build/msvc/Release/lanesim_replay.exe verify "$file"
+            ../build/clang/lanesim_replay.exe verify "$file"
+          done
+          ../build/msvc/Release/lanesim_replay.exe record data/ruleset.toml ../replays/native_msvc.lsreplay 36000
+          cmp ../replays/native_msvc.lsreplay ../replays/native_gcc.lsreplay

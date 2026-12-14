@@ -444,6 +444,7 @@ def test_run_monitor_matches_the_post_hoc_scan_and_stops_only_on_defects(tmp_pat
     assert HL.alarms(str(tmp_path / "d"))[0]["class"] == "defect"
 
 
+@pytest.mark.reference_machine
 def test_monitored_training_is_bit_identical_to_the_unmonitored_pin(tmp_path):
     """The OM2 trainer pin (test_om2) reproduced with the runtime monitor attached."""
     torch = pytest.importorskip("torch")

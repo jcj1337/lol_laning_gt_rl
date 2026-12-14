@@ -1,0 +1,293 @@
+// The Python module lanesim._core: one game, a recorder and a replay player.
+//
+// Two rules hold for every class here.
+//
+// The interpreter lock is released while the engine steps, so other Python threads run
+// during a long step. That would let two threads enter the same game at once, which is a
+// data race and would also make the game depend on thread timing. So each object carries
+// an "in use" flag, and a call that finds it set raises RuntimeError instead of going in.
+//
+// Everything that comes from Python is checked here, at the boundary: a bad ruleset, an
+// invalid command, a damaged snapshot or replay raises ValueError and changes nothing.
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include <pybind11/native_enum.h>
+#include <pybind11/numpy.h>
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
+
+#include "replay.hpp"
+#include "ruleset_toml.hpp"
+#include "view.hpp"
+
+namespace py = pybind11;
+using namespace lanesim;
+
+namespace {
+
+// Held for the length of one call into an object. Raises if another call is inside.
+class InUse {
+public:
+    explicit InUse(std::atomic_flag& flag) : flag_(flag) {
+        if (flag_.test_and_set(std::memory_order_acquire)) {
+            throw std::runtime_error("this object is in use by another thread");
+        }
+    }
+    ~InUse() { flag_.clear(std::memory_order_release); }
+    InUse(const InUse&) = delete;
+    InUse& operator=(const InUse&) = delete;
+    InUse(InUse&&) = delete;
+    InUse& operator=(InUse&&) = delete;
+
+private:
+    std::atomic_flag& flag_;
+};
+
+// An engine object together with its "in use" flag. The flag cannot be copied or moved, so
+// neither can a Guarded: the factories below build each one in place behind a unique_ptr.
+template <typename T>
+struct Guarded {
+    explicit Guarded(T initial) : value(std::move(initial)) {}
+    T value;
+    std::atomic_flag in_use;
+};
+
+Ruleset ruleset_from_text(std::string_view text) {
+    std::string error;
+    std::optional<Ruleset> rules = parse_ruleset(text, error);
+    if (!rules) {
+        throw py::value_error(error);
+    }
+    return *rules;
+}
+
+py::bytes to_bytes(std::span<const std::byte> bytes) {
+    return py::bytes(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+}
+
+py::bytes to_bytes(const Digest& digest) { return to_bytes(std::as_bytes(std::span(digest))); }
+
+std::span<const std::byte> as_span(const std::string& bytes) { return std::as_bytes(std::span(bytes)); }
+
+py::array_t<MinionView> minions_of(const Game& game) {
+    MinionViews views{};
+    const std::size_t count = collect_minions(game.state(), views);
+    return py::array_t<MinionView>(static_cast<py::ssize_t>(count), views.data());
+}
+
+py::dict values_of(const Ruleset& rules) {
+    py::dict out;
+    for (const RulesetField& field : RULESET_FIELDS) {
+        out[py::str(std::string(field.key))] = rules.values().*field.member;
+    }
+    return out;
+}
+
+const char* status_name(PlaybackStatus status) {
+    switch (status) {
+        case PlaybackStatus::Playing:
+            return "playing";
+        case PlaybackStatus::Finished:
+            return "finished";
+        case PlaybackStatus::Diverged:
+            return "diverged";
+    }
+    return "unknown";
+}
+
+// Steps a Game or a Recorder up to `ticks` times with the interpreter lock released.
+// `commands` are applied on the first tick. Returns how many ticks were completed.
+template <typename Stepper>
+std::uint32_t step_many(Guarded<Stepper>& self, const std::vector<Command>& commands, std::uint32_t ticks) {
+    const InUse in_use(self.in_use);
+    if (ticks == 0 && !commands.empty()) {
+        throw py::value_error("commands need at least one tick to be applied in");
+    }
+    std::uint32_t done = 0;
+    StepResult result = StepResult::Advanced;
+    {
+        const py::gil_scoped_release release;
+        while (done < ticks) {
+            result = self.value.step(done == 0 ? std::span<const Command>(commands) : std::span<const Command>());
+            if (result != StepResult::Advanced) {
+                break;
+            }
+            done += 1;
+        }
+    }
+    if (result == StepResult::InvalidCommand) {
+        throw py::value_error("the engine refused a command, and the game did not advance");
+    }
+    return done;
+}
+
+std::unique_ptr<Guarded<Recorder>> start_recorder(const std::string& ruleset_text, std::uint32_t digest_interval) {
+    std::string error;
+    std::optional<Recorder> recorder = Recorder::start(ruleset_text, digest_interval, error);
+    if (!recorder) {
+        throw py::value_error(error);
+    }
+    return std::make_unique<Guarded<Recorder>>(std::move(*recorder));
+}
+
+std::unique_ptr<Guarded<Player>> open_player(const std::string& replay_bytes) {
+    std::string error;
+    std::optional<Replay> replay = decode_replay(as_span(replay_bytes), error);
+    if (!replay) {
+        throw py::value_error(error);
+    }
+    std::optional<Player> player = Player::open(std::move(*replay), error);
+    if (!player) {
+        throw py::value_error(error);
+    }
+    return std::make_unique<Guarded<Player>>(std::move(*player));
+}
+
+// The Game inside each of the three classes.
+const Game& game_of(const Guarded<Game>& self) { return self.value; }
+const Game& game_of(const Guarded<Recorder>& self) { return self.value.game(); }
+const Game& game_of(const Guarded<Player>& self) { return self.value.game(); }
+
+// The read-only properties every game-like class shares.
+template <typename T>
+void add_game_properties(py::class_<Guarded<T>>& cls) {
+    cls.def_property_readonly("tick", [](Guarded<T>& self) {
+           const InUse in_use(self.in_use);
+           return game_of(self).state().tick;
+       })
+        .def_property_readonly("failure", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return game_of(self).state().failure;
+        }, "Why the game stopped. Failure.NONE while it runs.")
+        .def_property_readonly("waves_started", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return game_of(self).state().spawner.waves_started;
+        })
+        .def_property_readonly("ruleset", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return game_of(self).rules();
+        })
+        .def("digest", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return to_bytes(game_of(self).digest());
+        }, "BLAKE3 of the state bytes, 32 bytes.")
+        .def("minions", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return minions_of(game_of(self));
+        }, "A structured array with one record per living minion: x, y, serial, team, kind.");
+}
+
+}  // namespace
+
+PYBIND11_MODULE(_core, m) {
+    using namespace py::literals;
+    m.doc() = "The lanesim engine (V2), compiled from v2/engine/core.";
+    m.attr("MECHANICS_VERSION") = MECHANICS_VERSION;
+    m.attr("TICKS_PER_SECOND") = TICKS_PER_SECOND;
+    m.attr("MINIONS_PER_TEAM") = MINIONS_PER_TEAM;
+    m.attr("MAX_TICK") = MAX_TICK;
+    m.attr("STATE_SIZE") = sizeof(State);
+
+    py::native_enum<MinionKind>(m, "MinionKind", "enum.IntEnum")
+        .value("MELEE", MinionKind::Melee)
+        .value("CASTER", MinionKind::Caster)
+        .value("SIEGE", MinionKind::Siege)
+        .finalize();
+    py::native_enum<Failure>(m, "Failure", "enum.IntEnum")
+        .value("NONE", Failure::None)
+        .value("MINION_CAPACITY", Failure::MinionCapacity)
+        .value("TICK_LIMIT", Failure::TickLimit)
+        .value("SERIAL_EXHAUSTED", Failure::SerialExhausted)
+        .finalize();
+
+    PYBIND11_NUMPY_DTYPE(MinionView, x, y, serial, team, kind, reserved);
+
+    py::class_<Ruleset>(m, "Ruleset", "A validated set of game constants.")
+        .def_static("parse", &ruleset_from_text, "toml_text"_a, "Reads a ruleset from TOML text. Raises ValueError.")
+        .def_property_readonly("hash", [](const Ruleset& self) { return to_bytes(self.hash()); })
+        .def_property_readonly("values", &values_of, "The constants as a dict keyed by their TOML path.")
+        .def("canonical_text", &Ruleset::canonical_text, "The text the hash is computed over.");
+
+    py::class_<Command>(m, "Command", "One command for one tick. Build it with place_minion.")
+        .def_property_readonly("team", [](const Command& self) { return self.team; })
+        .def_property_readonly("kind", [](const Command& self) { return self.kind; })
+        .def_property_readonly("x", [](const Command& self) { return self.pos.x; })
+        .def_property_readonly("y", [](const Command& self) { return self.pos.y; });
+
+    m.def("place_minion", [](std::uint8_t team, MinionKind kind, float x, float y) {
+        return Command{.tag = CommandTag::PlaceMinion, .team = team, .kind = kind, .reserved = 0, .pos = {x, y}};
+    }, "team"_a, "kind"_a, "x"_a, "y"_a, "The sandbox command that puts a new minion on the lane.");
+
+    py::class_<Guarded<Game>> game(m, "Game", "One game. Not recorded: use Recorder to make a replay.");
+    game.def(py::init([](const Ruleset& rules) { return std::make_unique<Guarded<Game>>(Game(rules)); }), "ruleset"_a)
+        .def("reset", [](Guarded<Game>& self) {
+            const InUse in_use(self.in_use);
+            self.value.reset();
+        }, "Back to tick 0.")
+        .def("step", &step_many<Game>, "commands"_a = std::vector<Command>{}, "ticks"_a = 1,
+             "Advances up to `ticks` ticks, applying `commands` on the first. Returns the ticks completed, "
+             "which is fewer when the game fails. Raises ValueError for a refused command.")
+        .def("snapshot", [](Guarded<Game>& self) {
+            const InUse in_use(self.in_use);
+            return to_bytes(self.value.snapshot());
+        }, "A copy of the state bytes.")
+        .def("restore", [](Guarded<Game>& self, const std::string& snapshot) {
+            const InUse in_use(self.in_use);
+            const std::string_view error = self.value.restore(as_span(snapshot));
+            if (!error.empty()) {
+                throw py::value_error(std::string(error));
+            }
+        }, "snapshot"_a, "Replaces the state after checking every field. Raises ValueError and changes nothing otherwise.");
+    add_game_properties(game);
+
+    py::class_<Guarded<Recorder>> recorder(m, "Recorder", "A game that can be saved as a replay.");
+    recorder.def(py::init(&start_recorder), "ruleset_text"_a, "digest_interval"_a = 30)
+        .def("step", &step_many<Recorder>, "commands"_a = std::vector<Command>{}, "ticks"_a = 1)
+        .def("save", [](Guarded<Recorder>& self) {
+            const InUse in_use(self.in_use);
+            return to_bytes(encode_replay(self.value.replay()));
+        }, "The replay of everything so far, as the bytes of a replay file.");
+    add_game_properties(recorder);
+
+    py::class_<Guarded<Player>> player(m, "Player", "Plays a replay and checks its recorded digests.");
+    player.def(py::init(&open_player), "replay_bytes"_a)
+        .def("step", [](Guarded<Player>& self, std::uint32_t ticks) {
+            const InUse in_use(self.in_use);
+            {
+                const py::gil_scoped_release release;
+                for (std::uint32_t i = 0; i < ticks && self.value.step() == PlaybackStatus::Playing; ++i) {
+                }
+            }
+            return status_name(self.value.status());
+        }, "ticks"_a = 1, "Plays up to `ticks` ticks. Returns 'playing', 'finished' or 'diverged'.")
+        .def("run_to_end", [](Guarded<Player>& self) {
+            const InUse in_use(self.in_use);
+            {
+                const py::gil_scoped_release release;
+                self.value.run_to_end();
+            }
+            return status_name(self.value.status());
+        })
+        .def_property_readonly("status", [](Guarded<Player>& self) {
+            const InUse in_use(self.in_use);
+            return status_name(self.value.status());
+        })
+        .def_property_readonly("tick_count", [](Guarded<Player>& self) {
+            const InUse in_use(self.in_use);
+            return self.value.replay().tick_count;
+        })
+        .def_property_readonly("command_count", [](Guarded<Player>& self) {
+            const InUse in_use(self.in_use);
+            return self.value.replay().commands.size();
+        });
+    add_game_properties(player);
+}

@@ -1,0 +1,161 @@
+
+=== build and test: clang-release
+[7/7] Linking CXX shared module bindings\python\_core.cp313-win_amd64.pyd
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.34 sec
+
+=== build and test: msvc-release
+  safety_canary.vcxproj -> C:\Users\light\.cache\lanesim-build\engine\msvc-release\engine\tests\Release\safety_canary.exe
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.50 sec
+
+=== build and test: clang-sanitize
+[25/25] Linking CXX executable engine\tests\lanesim_tests.exe
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   1.19 sec
+
+=== build and test: wasm-release
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Users/light/.cache/lanesim-build/engine/wasm-release/CMakeFiles/4.3.1-msvc1/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:5 (project)
+
+
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/Platform/Emscripten.cmake:9 (include)
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/CMakeSystemSpecificInformation.cmake:32 (include)
+  CMakeLists.txt:5 (project)
+
+
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Users/light/.cache/lanesim-build/engine/wasm-release/CMakeFiles/4.3.1-msvc1/CMakeSystem.cmake:6 (include)
+  C:/Users/light/.cache/lanesim-build/engine/wasm-release/CMakeFiles/_CMakeLTOTest-CXX/src/CMakeLists.txt:2 (project)
+
+
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/Platform/Emscripten.cmake:9 (include)
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/CMakeSystemSpecificInformation.cmake:32 (include)
+  C:/Users/light/.cache/lanesim-build/engine/wasm-release/CMakeFiles/_CMakeLTOTest-CXX/src/CMakeLists.txt:2 (project)
+
+
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Users/light/.cache/lanesim-build/engine/wasm-release/CMakeFiles/4.3.1-msvc1/CMakeSystem.cmake:6 (include)
+  C:/Users/light/.cache/lanesim-build/engine/wasm-release/CMakeFiles/_CMakeLTOTest-C/src/CMakeLists.txt:2 (project)
+
+
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/Platform/Emscripten.cmake:9 (include)
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/CMakeSystemSpecificInformation.cmake:32 (include)
+  C:/Users/light/.cache/lanesim-build/engine/wasm-release/CMakeFiles/_CMakeLTOTest-C/src/CMakeLists.txt:2 (project)
+
+
+[24/24] Linking CXX executable engine\tests\lanesim_tests.js
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.40 sec
+
+=== build and test: wasm-sanitize
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Users/light/.cache/lanesim-build/engine/wasm-sanitize/CMakeFiles/4.3.1-msvc1/CMakeSystem.cmake:6 (include)
+  CMakeLists.txt:5 (project)
+
+
+CMake Warning at C:/Users/light/.cache/lanesim-tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake:26 (message):
+  This version of cmake (4.3.1-msvc1) does not support emscripten shared
+  libraries.  Use a cmake version outside of 4.2.0-4.2.5 and 4.3.0-4.3.2 if
+  you need shared library support
+Call Stack (most recent call first):
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/Platform/Emscripten.cmake:9 (include)
+  C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/CMakeSystemSpecificInformation.cmake:32 (include)
+  CMakeLists.txt:5 (project)
+
+
+em++: warning: running limited binaryen optimizations because DWARF info requested (or indirectly required) [-Wlimited-postlink-optimizations]
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   4.74 sec
+
+=== lint: the engine, the bindings, the apps and the tests
+clean
+
+=== lint probe: the float lint must report six banned calls
+6 of 6 reported
+
+=== Python package: pip install through scikit-build-core
+
+=== replays: record one in each build
+recorded 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+recorded 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+the Clang and Microsoft builds wrote identical replay files
+recorded 6000 ticks in the browser module, final digest 9dbb26c7e201272124edffbd6b920a1aee1243e6ac1b08f88c19ba0be1d727d6
+
+=== Python tests, which verify the native and browser replays and record one more
+...................                                                      [100%]
+19 passed in 1.10s
+
+=== replays: verify every file in every build
+clang  native_clang.lsreplay: verified 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+msvc   native_clang.lsreplay: verified 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+clang  native_msvc.lsreplay: verified 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+msvc   native_msvc.lsreplay: verified 36000 ticks, 602 commands, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+clang  python_scene.lsreplay: verified 6000 ticks, 60 commands, final digest 00069089a5d06f2248016447c474d34f1a5d343846621e80f37d3640b7bc3441
+msvc   python_scene.lsreplay: verified 6000 ticks, 60 commands, final digest 00069089a5d06f2248016447c474d34f1a5d343846621e80f37d3640b7bc3441
+clang  wasm_node.lsreplay: verified 6000 ticks, 60 commands, final digest 9dbb26c7e201272124edffbd6b920a1aee1243e6ac1b08f88c19ba0be1d727d6
+msvc   wasm_node.lsreplay: verified 6000 ticks, 60 commands, final digest 9dbb26c7e201272124edffbd6b920a1aee1243e6ac1b08f88c19ba0be1d727d6
+verified native_clang.lsreplay: 36000 ticks, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+verified native_msvc.lsreplay: 36000 ticks, final digest c86d4206f7909af9aa32d4958fd7f7a16bbfb1bddab7db25d5f008fbf9056269
+verified python_scene.lsreplay: 6000 ticks, final digest 00069089a5d06f2248016447c474d34f1a5d343846621e80f37d3640b7bc3441
+verified wasm_node.lsreplay: 6000 ticks, final digest 9dbb26c7e201272124edffbd6b920a1aee1243e6ac1b08f88c19ba0be1d727d6
+
+=== viewer: copy the module, typecheck, test, build
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  03:45:48
+   Duration  601ms (transform 33%, tests 31%, import 26%, worker 10%)
+
+[2mdist/[22m[36massets/index-A4Q75tZi.js   [39m[1m[2m250.48 kB[22m[1m[22m[2m │ gzip: 78.86 kB[22m
+[32m✓ built in 580ms[39m
+
+=== viewer: the built page in headless Edge, with the replay that Python recorded
+pass        a file that is not a replay is refused with the engine message  (junk.lsreplay is not a replay this engine can play: not a lanesim replay)
+pass        a replay recorded in Python plays back verified in the page  (tick 6,000)
+screenshot  C:\Users\light\OneDrive\Desktop\projects\lol_gt_laning\runs\v2\s1\viewer\playback-python.png
+pass        details show the full digests and the ruleset
+screenshot  C:\Users\light\OneDrive\Desktop\projects\lol_gt_laning\runs\v2\s1\viewer\details-light.png
+pass        the page logged no errors
+
+all page checks passed
+
+S1 ACCEPTANCE PASSED
+accept exit 0

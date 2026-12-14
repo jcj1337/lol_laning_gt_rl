@@ -1,6 +1,6 @@
 # V2 design specification
 
-Status: proposed, 2026-12-12. Nothing in this document is implemented. Two independent agent reviews (one scientific, one engineering) were applied on the same day. The owner then reviewed the specification, agreed with the overall direction, and chose C++20 for the engine in place of Rust (decision D-40), which changed §5.1, §5.2, §5.3, §5.5 and §5.7. The other recommendations still await the owner's item-by-item answers.
+Status: proposed, 2026-12-12. Stage S1 (2026-12-14) implemented the first part of §5: the state layout, the tick pipeline with four of its phases, rulesets, snapshots, digests and replays. Where S1 departs from the text below, the paragraph says so and names the decision. The rest is not implemented. Two independent agent reviews (one scientific, one engineering) were applied on the same day. The owner then reviewed the specification, agreed with the overall direction, and chose C++20 for the engine in place of Rust (decision D-40), which changed §5.1, §5.2, §5.3, §5.5 and §5.7. On 2026-12-14 the owner agreed D-35 and D-41 to D-46 and answered O-17 in part, O-20 and O-21 (decisions.md). The other recommendations still await the owner's item-by-item answers.
 
 Diagrams for this document are in [architecture.md](architecture.md): the system, the tick pipeline, the state, the minion and champion state machines, observation delay, the economy, and the learning loop.
 
@@ -215,10 +215,10 @@ Raw engine speed does not separate these languages here, because all of them far
 
 The whole game state is one fixed-size value with no pointers and no heap allocation.
 
-- Entity storage is a set of fixed-capacity arrays, one per kind: 2 champions, 4 towers, 96 minions, 128 projectiles, 16 spell entities. A slot holds an alive flag and a generation counter, so a stale reference to a dead minion is detectable.
-- Slots are allocated in mirrored pairs: slot i of team A corresponds to slot i of team B. The symmetry of §6.1 then holds exactly in value. It cannot hold in every bit: a sum that reaches zero is +0 on both sides, so the sign bit of a zero is not mirrored. The S0 spike showed this, and the symmetry test compares values.
+- Entity storage is a set of fixed-capacity arrays, one per kind: 2 champions, 4 towers, 96 minions, 128 projectiles, 16 spell entities. A slot holds an alive flag and a serial, the entity's number in its team's spawn order, which is never reused within a game. A stale reference to a dead minion is therefore detectable. (As built at S1, decision D-47. The first draft had a generation counter per slot.)
+- Each team has its own slots and fills its first empty one. In a mirrored game both teams choose the same slots, so slot i of team A corresponds to slot i of team B, and the symmetry of §6.1 holds exactly in value. (As built at S1, decision D-48. The first draft allocated slots in pairs.) It cannot hold in every bit: a sum that reaches zero is +0 on both sides, so the sign bit of a zero is not mirrored. The S0 spike showed this, and the symmetry test compares values.
 - Every state type is a padding-free plain-data struct with a fixed layout: a trivially copyable standard-layout struct of fixed-width integers and 32-bit floats, with flags stored as bytes and commands stored as a tag plus parameter fields. `static_assert` checks of size, alignment and trivial copyability reject any type with padding, and they hold on both build targets.
-- Positions and speeds are 32-bit floats. Gold, experience and HP are integers in hundredths. Time is an integer count of ticks.
+- Positions and speeds are 32-bit floats. Gold, experience and HP are integers in hundredths. Time is an integer count of ticks, and timers count thousandths of a tick (decision D-50).
 
 Three properties follow, and the rest of the project depends on them.
 
@@ -228,7 +228,7 @@ Three properties follow, and the rest of the project depends on them.
 
 Reference durations are rarely whole ticks: a level-1 attack takes 45.6 ticks and the minion spawn spacing is 23.76. Each timer that repeats keeps a fractional accumulator in integer sub-tick units, so long-run rates match the reference exactly and no rounding rule changes damage per second.
 
-Capacity is a design constant. If a game would exceed it, the engine marks that game as failed and reports it. It never drops an entity silently. Batched stepping records the failure, resets that game, and counts the occurrences.
+Capacity is a design constant. If a game would exceed it, the engine marks that game as failed in the state and reports it (decision D-51). It never drops an entity silently. Batched stepping records the failure, resets that game, and counts the occurrences.
 
 A counterfactual branch with learned agents needs more than the engine state. An **agent snapshot** holds each player's observation delay buffer, pending commands and recurrent network state. Branching restores both.
 
@@ -259,7 +259,7 @@ IEEE 754 defines correctly rounded results for addition, subtraction, multiplica
 - The compiler performs the operations as written. Every build sets `-ffp-contract=off` (Clang and Emscripten otherwise fuse `a * b + c` into one instruction with one rounding) and never sets `-ffast-math` or `/fp:fast`. The Microsoft compiler uses `/fp:precise`. S0 confirmed on the toy scene that breaking either rule changes the digests (decisions.md "Measurements").
 - All arithmetic is in 32-bit floats. `-Wdouble-promotion` as an error stops a value from widening to 64 bits inside a formula.
 - Directions are unit vectors. The direction table and the cone cosine are stored as literal bit patterns, never computed at load.
-- Both builds parse the ruleset from the same TOML text with the same C++ code, so no number passes through JavaScript.
+- Both builds parse the ruleset from the same TOML text with the same C++ code, so no number passes through JavaScript. Every ruleset value is an integer in a stated unit, so no decimal number is parsed at all (decision D-49).
 - No state field may hold a NaN. Iteration never uses hash-map order.
 - The engine sets the floating-point control state at step entry, because a host library can change denormal handling on the calling thread.
 - The compiler versions for both build targets are pinned, and a second native compiler builds the same digests in continuous integration.
@@ -272,7 +272,7 @@ Randomness enters only through an explicit seed in the initial state and a count
 
 ### 5.6 Rulesets and versions
 
-- A ruleset is a set of TOML files under `v2/data/`. Each value has a provenance class (§3) and a source or a reason.
+- A ruleset is a TOML file under `v2/data/`. Each value has a unit, a provenance class (§3) and a source or a reason, and the loader refuses a file that lacks one or that holds a value the engine does not read.
 - The **ruleset hash** is computed over a canonical encoding of the parsed values, not over file bytes, so line endings cannot change it. The repository also pins line endings in `.gitattributes`.
 - The **mechanics version** is an integer constant in the core. It changes whenever a rule in code changes, and each change needs an entry in decisions.md.
 - A replay embeds its ruleset and mechanics version. Loading a replay under a different mechanics version is refused.
@@ -287,6 +287,8 @@ Tests do not pin digests of long replays, because every legitimate calibration w
 ```text
 v2/
   CMakeLists.txt        the C++ build, with CMakePresets.json beside it
+  apps/                 small native programs: the benchmark, the replay tool
+  tools/                acceptance scripts
   engine/core/          the simulation
   engine/obs/           visibility, latency, observation and action encoding
   engine/bots/          scripted controllers
