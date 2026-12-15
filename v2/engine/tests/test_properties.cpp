@@ -61,6 +61,33 @@ RulesetValues random_values(support::Rng& rng) {
     v.lane_inner_tower_y = rng.between(0, v.lane_half_width);
     v.lane_minion_spawn_x = v.lane_inner_tower_x + rng.between(100, 5000);
     v.lane_fountain_x = v.lane_minion_spawn_x + 1000;
+    v.lane_fountain_radius = rng.between(1, 999);
+
+    v.minion_help_range = rng.between(0, 2000);
+    v.minion_help_duration_ms = rng.between(0, 6000);
+    v.minion_champion_damage_share = rng.between(0, 20'000);
+    v.champion_radius = rng.between(5, 200);
+    v.champion_move_speed = rng.between(50, 2000);
+    v.champion_attack_range = rng.between(0, 900);
+    v.champion_missile_speed = rng.between(1, 4000);
+    v.champion_hp = rng.between(100, 200'000);
+    v.champion_hp_per_level = rng.between(0, 20'000);
+    v.champion_hp_regen = rng.between(0, 5000);
+    v.champion_ad = rng.between(0, 30'000);
+    v.champion_armor = rng.between(0, 200'000);
+    v.champion_attack_speed = rng.between(200, 3000);
+    v.champion_attack_windup_share = rng.between(0, 9000);
+    v.champion_xp_first_level = rng.between(100, 60'000);
+    v.champion_xp_range = rng.between(0, 3000);
+    v.champion_recall_ms = rng.between(0, 12'000);
+    v.champion_respawn_level_1_ms = rng.between(1, 20'000);
+    v.champion_fountain_heal_share = rng.between(0, 1000);
+    v.tower_ad = rng.between(0, 30'000);
+    v.tower_ad_max = v.tower_ad + rng.between(0, 30'000);
+    v.tower_ramp_share = rng.between(0, 10'000);
+    v.tower_ramp_max_steps = rng.between(0, 6);
+    v.tower_ramp_reset_ms = rng.between(0, 10'000);
+    v.tower_champion_switch_range = rng.between(0, 3000);
 
     v.waves_first_spawn_ms = rng.between(0, 5000);
     v.waves_melee_count = rng.between(0, 12);
@@ -111,6 +138,7 @@ struct Outcome {
     Failure failure;
     std::uint64_t departed;
     std::uint64_t attacks_timed;
+    std::uint64_t champion_attacks_timed;
     bool outer_tower_fell;
 };
 
@@ -141,7 +169,7 @@ Outcome play_checked(Game& game, int ticks, CommandsFor commands_for) {
     }
     REQUIRE(census.everyone_accounted_for(game.state()));
     const bool fell = game.state().towers[0][OUTER_TOWER].alive == 0 || game.state().towers[1][OUTER_TOWER].alive == 0;
-    return {game.state().failure, census.departed(), census.attacks_timed(), fell};
+    return {game.state().failure, census.departed(), census.attacks_timed(), census.champion_attacks_timed(), fell};
 }
 
 }  // namespace
@@ -162,6 +190,8 @@ TEST_CASE("the scripted scene keeps every invariant for 20 minutes") {
     CHECK(outcome.failure == Failure::None);
     CHECK(outcome.departed > 100);
     CHECK(outcome.attacks_timed > 1000);
+    CHECK(outcome.champion_attacks_timed > 100);
+    CHECK(game.state().champions[0].creep_score + game.state().champions[1].creep_score > 5);
 }
 
 TEST_CASE("random rulesets and random commands keep every invariant, and a capacity that runs out is reported") {
@@ -185,6 +215,12 @@ TEST_CASE("random rulesets and random commands keep every invariant, and a capac
                     commands.push_back(c);
                 }
             }
+            if (rng.between(0, 5) == 0) {
+                for (const Command& c : support::random_champion_order(rng, state, values.lane_fountain_x, values.lane_half_width)) {
+                    commands.push_back(c);
+                }
+            }
+            support::drop_attacks_on_tooled_minions(commands);
             return commands;
         });
         minion_capacity += outcome.failure == Failure::MinionCapacity ? 1 : 0;

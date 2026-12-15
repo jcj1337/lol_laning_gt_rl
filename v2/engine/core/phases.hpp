@@ -14,6 +14,16 @@
 
 namespace lanesim {
 
+// One hit on a minion by a minion or a tower, kept so that kill credit can be decided.
+struct Hit {
+    std::uint32_t began;  // sub-ticks: when the attack that caused it began
+    std::int32_t amount;  // hundredths
+    std::uint8_t team;    // the team of the minion that was hit
+    std::uint8_t slot;
+};
+// Each minion lands at most one melee hit in a tick, and each projectile lands at most once.
+inline constexpr std::size_t MAX_HITS = TEAMS * (MINIONS_PER_TEAM + PROJECTILES_PER_TEAM);
+
 // The damage of one tick, collected by the attack and projectile phases and applied
 // together afterwards, so that two units can kill each other on the same tick.
 struct Damage {
@@ -23,6 +33,13 @@ struct Damage {
     std::array<std::array<std::int64_t, MINIONS_PER_TEAM>, TEAMS> minions_from_minions{};
     std::array<std::array<std::int64_t, MINIONS_PER_TEAM>, TEAMS> minions_from_towers{};
     std::array<std::array<std::int64_t, TOWERS_PER_TEAM>, TEAMS> towers{};
+    // A champion's hits on minions, and when the earliest of those attacks began.
+    std::array<std::array<std::int64_t, MINIONS_PER_TEAM>, TEAMS> minions_from_champion{};
+    std::array<std::array<std::uint32_t, MINIONS_PER_TEAM>, TEAMS> champion_hit_began{};
+    std::array<std::int64_t, TEAMS> champions{};                 // by team hit
+    std::array<std::uint8_t, TEAMS> champions_hit_by_champion{};  // 1 when the enemy champion was among the sources
+    std::array<Hit, MAX_HITS> hits{};
+    std::size_t hit_count = 0;
 };
 
 inline Team enemy_of(Team team) { return static_cast<Team>(1 - team); }
@@ -42,6 +59,9 @@ inline Vec2 tower_position(const Tuning& t, Team team, std::size_t slot) {
     return team == 0 ? Vec2{-p.x, -p.y} : p;
 }
 
+// Where a team's champion appears at the start, after a recall and after a death.
+inline Vec2 fountain_position(const Tuning& t, Team team) { return {team == 0 ? -t.fountain_x : t.fountain_x, 0.0f}; }
+
 // A tower can be attacked while it stands, and the inner one only after the outer has fallen.
 inline bool tower_is_exposed(const State& s, Team team, std::size_t slot) {
     return s.towers[team][slot].alive == 1 && (slot == OUTER_TOWER || s.towers[team][OUTER_TOWER].alive == 0);
@@ -58,7 +78,8 @@ TargetSpot locate_target(const State& s, const Tuning& t, Team team, EntityRef r
 
 // Phase 3. Minions and towers choose whom to attack.
 void select_targets(State& s, const Tuning& t);
-// Phase 4. Minions walk, then overlapping minions push apart.
+// Phase 4, second half. Minions walk, then overlapping minions push apart. They read the
+// champions' new positions.
 void move_minions(State& s, const Tuning& t);
 // Phase 5. Windups end in a hit or a launch, and new windups begin. Returns false after
 // setting state.failure when a projectile has no free slot.
@@ -67,8 +88,23 @@ bool run_attacks(State& s, const Tuning& t, Damage& damage);
 void fly_projectiles(State& s, const Tuning& t, Damage& damage);
 // Phase 7. All of the tick's damage is applied at once.
 void apply_damage(State& s, const Tuning& t, const Damage& damage);
-// Phase 8. Minions at zero HP, or past their grace time, leave the lane. An outer tower at zero HP falls.
-void remove_dead(State& s);
+// Phase 8. Minions at zero HP, or past their grace time, leave the lane and give experience.
+// An outer tower at zero HP falls. A champion at zero HP, or inside the enemy fountain, dies.
+void remove_dead(State& s, const Tuning& t);
+
+// Champions (champion.cpp).
+// The living unit an Attack command names, or an empty reference.
+EntityRef command_target(const State& s, const Command& command);
+// Phase 1, for an order or a sandbox command on a champion.
+void apply_champion_command(State& s, const Tuning& t, const Command& command);
+// Phase 2. A dead champion whose time has come stands at its fountain again.
+void respawn_champions(State& s, const Tuning& t);
+// Phase 4, first half. Champions walk: to a point, or into range of what they attack.
+void move_champions(State& s, const Tuning& t);
+// Part of phase 8.
+void kill_champions(State& s, const Tuning& t);
+// Phase 9. Levels, the end of a recall, regeneration, the fountain's healing.
+void champion_upkeep(State& s, const Tuning& t);
 
 
 }  // namespace lanesim

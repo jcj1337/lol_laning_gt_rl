@@ -36,13 +36,25 @@ const must = (ok, what) => {
 if (mode === "record") {
   send(readFileSync(rulesetPath));
   must(ls.ls_start(30), "ls_start");
+  // Team 0's champion is driven by hand and team 1's by the pushing controller.
+  must(ls.ls_place_champion(0, -1800, 0) && ls.ls_place_champion(1, 1800, 0), "ls_place_champion");
+  must(ls.ls_set_bot(1, 3), "ls_set_bot");
+  // A step cannot hold a placement and an order for one champion, so the placement goes first.
+  must(!ls.ls_champion_stop(0), "an order on the tick of a placement must be refused");
+  must(ls.ls_step(1) === 1, "ls_step");
   for (let i = 0; i < 60; i++) {
     const team = i % 2;
     const x = (team === 0 ? -1 : 1) * (i * 110.25);
     must(ls.ls_place_minion(team, i % 3, x, (i % 7) * 40.5 - 120), "ls_place_minion");
+    if (new Uint8Array(ls.memory.buffer, ls.ls_champion_buffer(), ls.ls_collect_champions() * ls.ls_champion_view_size())[80 + 1] === 1) {
+      // Byte 81 of a ChampionView is `alive`. Orders for a dead champion are refused.
+      must(i % 5 === 4 ? ls.ls_champion_stop(0) : ls.ls_champion_move(0, -900 + (i % 9) * 200.5, (i % 5) * 60 - 120), "a champion order");
+    }
     must(ls.ls_step(100) === 100, "ls_step");
   }
   must(!ls.ls_place_minion(0, 0, 0, 601), "a placement outside the lane must be refused");
+  must(!ls.ls_champion_move(0, 0, 601), "a walk off the field must be refused");
+  must(!ls.ls_champion_attack(0, 1, 4000000), "an attack on a minion that does not exist must be refused");
   must(ls.ls_save_replay(), "ls_save_replay");
   writeFileSync(join(dir, "wasm_node.lsreplay"), output());
   console.log(`recorded ${ls.ls_tick()} ticks in the browser module, final digest ${hex(ls.ls_digest())}`);

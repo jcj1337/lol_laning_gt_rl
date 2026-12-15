@@ -1,6 +1,7 @@
 // Whom a minion chooses to attack. A target is chosen before anything moves, so most checks
 // read the state right after the step that placed the minions.
 #include <array>
+#include <cstring>
 #include <utility>
 
 #include <doctest/doctest.h>
@@ -158,4 +159,20 @@ TEST_CASE("a minion whose target is gone takes a new one in the same step") {
     REQUIRE(target_of(game, 0, 1).serial == 1);
     support::step_with(game, {support::remove(1, 1)});
     CHECK(target_of(game, 0, 1).serial == 2);
+}
+
+TEST_CASE("a minion keeps its target however far away the target is") {
+    // Audit A1: "no leash" (decision D-66) had no test. The target is moved by editing a
+    // snapshot, because no rule of the game carries a minion that far from its attacker.
+    Game game(support::rules_from(slow_minions()));
+    support::step_with(game, {support::place(0, C, 0.0f, 0.0f), support::place(1, M, 600.0f, 0.0f)});
+    REQUIRE(target_of(game, 0, 1).serial == 1);
+    State moved = game.state();
+    moved.minions[1][0].pos = {3000.0f, 0.0f};
+    Snapshot bytes;
+    std::memcpy(bytes.data(), &moved, sizeof(State));
+    REQUIRE(game.restore(bytes).empty());
+    support::run(game, 200);  // past two retarget times
+    CHECK(target_of(game, 0, 1).kind == RefKind::Minion);
+    CHECK(target_of(game, 0, 1).serial == 1);
 }

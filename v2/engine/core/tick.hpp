@@ -23,6 +23,7 @@ struct KindTuning {
     std::int32_t minion_bonus_share;
     std::int32_t tower_shot_share;
     std::int32_t tower_damage_share;
+    std::int32_t xp;  // hundredths, to a champion in range when it dies
 };
 
 inline constexpr std::size_t MAX_SPEED_STEPS = 100;
@@ -73,6 +74,27 @@ struct Tuning {
     std::int32_t tower_outer_hp;
     std::int32_t tower_armor;
     std::int32_t tower_armor_decay_per_minute;
+
+    // Stage S3.
+    RulesetValues values;  // for the formulas that depend on time or on a minion's upgrades
+    float fountain_x;
+    float fountain_radius;
+    float champion_radius;
+    float champion_attack_range;  // between the edges of attacker and target
+    float champion_move_per_tick;
+    float champion_missile_per_tick;
+    float xp_range;
+    float help_range;
+    float tower_switch_range;
+    std::uint32_t recall_time;
+    std::uint32_t fountain_heal_interval;
+    std::uint32_t help_duration;
+    std::uint32_t tower_ramp_reset;
+    std::int32_t fountain_heal_share;
+    std::int32_t minion_champion_damage_share;
+    std::int32_t tower_ramp_share;
+    std::int32_t tower_ramp_max_steps;
+    std::array<ChampionStats, CHAMPION_MAX_LEVEL + 1> champion;  // by level. Entry 0 is unused.
 };
 
 // How many stat upgrades a minion that appears at `time` (sub-ticks) has.

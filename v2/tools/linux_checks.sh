@@ -6,9 +6,9 @@
 #   source v2/env.sh
 #   docker run --rm --security-opt seccomp=unconfined \
 #     -v "$(cd v2 && pwd -W):/src:ro" -v "$LANESIM_BUILD_ROOT/cross-build:/cross" \
-#     gcc:15 bash /src/tools/linux_checks.sh
+#     gcc:14 bash /src/tools/linux_checks.sh
 #
-# /cross holds the replays that v2/tools/accept_s2.sh recorded on Windows. This script
+# /cross holds the replays that v2/tools/accept_s3.sh recorded on Windows. This script
 # verifies them with the GCC build and adds one recorded on Linux.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -26,7 +26,9 @@ fixed_layout="setarch $(uname -m) -R"
 for preset in gcc-release gcc-sanitize gcc-tsan; do
   step "build and test: $preset"
   cmake --preset "$preset" >/dev/null
-  cmake --build --preset "$preset" | tail -1
+  # A failed build prints its errors. A good one prints its last line only.
+  cmake --build --preset "$preset" >/tmp/build.log 2>&1 || { grep -E -A6 "error|FAILED" /tmp/build.log; exit 1; }
+  tail -1 /tmp/build.log
   $fixed_layout ctest --preset "$preset" | tail -12
 done
 
@@ -47,7 +49,8 @@ python3 -m venv /venv
 cmake -S /src -B /build/python-sanitize -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DLANESIM_SANITIZE=address,undefined -DLANESIM_BUILD_PYTHON=ON -DLANESIM_BUILD_TESTS=OFF \
   -DPython_EXECUTABLE=/venv/bin/python -Dpybind11_DIR="$(/venv/bin/python -m pybind11 --cmakedir)" >/dev/null
-cmake --build /build/python-sanitize | tail -1
+cmake --build /build/python-sanitize >/tmp/build.log 2>&1 || { grep -E -A6 "error|FAILED" /tmp/build.log; exit 1; }
+tail -1 /tmp/build.log
 mkdir -p /package && cp -r /src/python/lanesim /package/ && cp /build/python-sanitize/bindings/python/_core*.so /package/lanesim/
 # The interpreter itself is not instrumented, so the sanitizer runtime is loaded first by
 # hand, and leak checking is off: CPython keeps memory until exit by design.

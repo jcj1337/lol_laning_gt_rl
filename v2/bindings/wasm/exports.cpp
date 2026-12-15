@@ -8,6 +8,7 @@
 //
 // Functions that can fail return 1 on success and 0 on failure, with the reason as text
 // in the output buffer.
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -18,6 +19,7 @@
 
 #include <emscripten/emscripten.h>
 
+#include "bots.hpp"
 #include "replay.hpp"
 #include "view.hpp"
 
@@ -29,7 +31,11 @@ std::vector<std::byte> g_input;
 std::vector<std::byte> g_output;
 std::optional<Recorder> g_recorder;
 std::optional<Player> g_player;
-std::vector<Command> g_pending;  // placed since the last step, applied by the next one
+std::vector<Command> g_pending;  // queued since the last step, applied by the next one
+// The scripted controller of each team's champion, if it has one. A controller's commands
+// are recorded like any others, so a replay needs no controller to play back.
+std::array<std::optional<bots::BotKind>, TEAMS> g_bots{};
+ChampionViews g_champions{};
 MinionViews g_minions{};
 TowerViews g_towers{};
 ProjectileViews g_projectiles{};
@@ -62,6 +68,50 @@ int queue(const Command& command) {
     return 1;
 }
 
+// Queues an order for a champion. A later order for the same champion replaces an earlier
+// one that has not been applied yet, because a step takes one order per champion.
+int queue_order(const Command& command) {
+    const Game& game = g_recorder->game();
+    const std::string_view error = command_error(command, game.rules(), game.state());
+    if (!error.empty()) {
+        return fail(error);
+    }
+    for (const Command& c : g_pending) {
+        if (c.tag == CommandTag::PlaceChampion && c.team == command.team) {
+            return fail("this champion is being placed on this tick, and a step cannot also order it");
+        }
+    }
+    std::erase_if(g_pending, [&command](const Command& c) { return is_champion_order(c.tag) && c.team == command.team; });
+    g_pending.push_back(command);
+    return 1;
+}
+
+Command champion_command(CommandTag tag, std::uint32_t team) {
+    return {.tag = tag, .team = static_cast<Team>(team), .kind = MinionKind::Melee, .target_kind = RefKind::None, .pos = {}, .serial = 0, .amount = 0};
+}
+
+// Adds the command of each team's controller for the coming tick, unless an order for that
+// champion, or a placement of it, is already queued.
+void add_bot_commands() {
+    const Game& game = g_recorder->game();
+    for (Team team = 0; team < TEAMS; ++team) {
+        if (!g_bots[team]) {
+            continue;
+        }
+        bool ordered = false;
+        for (const Command& c : g_pending) {
+            ordered = ordered || ((is_champion_order(c.tag) || c.tag == CommandTag::PlaceChampion) && c.team == team);
+        }
+        if (ordered) {
+            continue;
+        }
+        const std::optional<Command> command = bots::decide(*g_bots[team], game.state(), game.rules().values(), team);
+        if (command && command_error(*command, game.rules(), game.state()).empty()) {
+            g_pending.push_back(*command);
+        }
+    }
+}
+
 std::string_view input_text() { return {reinterpret_cast<const char*>(g_input.data()), g_input.size()}; }
 
 }  // namespace
@@ -89,6 +139,7 @@ EMSCRIPTEN_KEEPALIVE int ls_start(std::uint32_t digest_interval) {
     }
     g_player.reset();
     g_pending.clear();
+    g_bots = {};
     g_recorder = std::move(recorder);
     return 1;
 }
@@ -106,6 +157,7 @@ EMSCRIPTEN_KEEPALIVE int ls_open_replay() {
     }
     g_recorder.reset();
     g_pending.clear();
+    g_bots = {};
     g_player = std::move(player);
     return 1;
 }
@@ -124,7 +176,7 @@ EMSCRIPTEN_KEEPALIVE int ls_place_minion(std::uint32_t team, std::uint32_t kind,
     return queue({.tag = CommandTag::PlaceMinion,
                   .team = static_cast<Team>(team),
                   .kind = static_cast<MinionKind>(kind),
-                  .reserved = 0,
+                  .target_kind = lanesim::RefKind::None,
                   .pos = {x, y},
                   .serial = 0,
                   .amount = 0});
@@ -136,14 +188,87 @@ EMSCRIPTEN_KEEPALIVE int ls_remove_minion(std::uint32_t team, std::uint32_t seri
     if (!g_recorder || team >= TEAMS) {
         return fail("minions can be removed in a live game only, from a team that exists");
     }
-    return queue({.tag = CommandTag::RemoveMinion, .team = static_cast<Team>(team), .kind = MinionKind::Melee, .reserved = 0, .pos = {}, .serial = serial, .amount = 0});
+    return queue({.tag = CommandTag::RemoveMinion, .team = static_cast<Team>(team), .kind = MinionKind::Melee, .target_kind = lanesim::RefKind::None, .pos = {}, .serial = serial, .amount = 0});
 }
 
 EMSCRIPTEN_KEEPALIVE int ls_damage_minion(std::uint32_t team, std::uint32_t serial, std::int32_t amount) {
     if (!g_recorder || team >= TEAMS) {
         return fail("minions can be damaged in a live game only, on a team that exists");
     }
-    return queue({.tag = CommandTag::DamageMinion, .team = static_cast<Team>(team), .kind = MinionKind::Melee, .reserved = 0, .pos = {}, .serial = serial, .amount = amount});
+    return queue({.tag = CommandTag::DamageMinion, .team = static_cast<Team>(team), .kind = MinionKind::Melee, .target_kind = lanesim::RefKind::None, .pos = {}, .serial = serial, .amount = amount});
+}
+
+// Champion orders. Each queues an order for the next step of a live game and refuses one the
+// engine would refuse: a dead champion, a target that is not alive, a point off the field.
+// For an attack, `target_kind` is a RefKind and `serial` is the enemy minion's serial, the
+// enemy tower's slot, or 0 for the enemy champion.
+EMSCRIPTEN_KEEPALIVE int ls_champion_move(std::uint32_t team, float x, float y) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a champion can be ordered in a live game only, on a team that exists");
+    }
+    Command command = champion_command(CommandTag::Move, team);
+    command.pos = {x, y};
+    return queue_order(command);
+}
+
+EMSCRIPTEN_KEEPALIVE int ls_champion_attack(std::uint32_t team, std::uint32_t target_kind, std::uint32_t serial) {
+    if (!g_recorder || team >= TEAMS || target_kind > static_cast<std::uint32_t>(RefKind::Champion)) {
+        return fail("a champion can be ordered in a live game only, on a team that exists, at a kind of target that exists");
+    }
+    Command command = champion_command(CommandTag::Attack, team);
+    command.target_kind = static_cast<RefKind>(target_kind);
+    command.serial = serial;
+    return queue_order(command);
+}
+
+EMSCRIPTEN_KEEPALIVE int ls_champion_stop(std::uint32_t team) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a champion can be ordered in a live game only, on a team that exists");
+    }
+    return queue_order(champion_command(CommandTag::Stop, team));
+}
+
+EMSCRIPTEN_KEEPALIVE int ls_champion_recall(std::uint32_t team) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a champion can be ordered in a live game only, on a team that exists");
+    }
+    return queue_order(champion_command(CommandTag::Recall, team));
+}
+
+// The sandbox tools for champions.
+EMSCRIPTEN_KEEPALIVE int ls_place_champion(std::uint32_t team, float x, float y) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a champion can be placed in a live game only, on a team that exists");
+    }
+    Command command = champion_command(CommandTag::PlaceChampion, team);
+    command.pos = {x, y};
+    // A placement clears the champion's order, so an order still waiting for this tick goes.
+    std::erase_if(g_pending, [team](const Command& c) { return is_champion_order(c.tag) && c.team == team; });
+    return queue(command);
+}
+
+EMSCRIPTEN_KEEPALIVE int ls_set_champion_level(std::uint32_t team, std::int32_t level) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a champion's level can be set in a live game only, on a team that exists");
+    }
+    Command command = champion_command(CommandTag::SetChampionLevel, team);
+    command.amount = level;
+    return queue(command);
+}
+
+// Gives a team's champion a scripted controller (a BotKind as a number), or takes it away
+// with any larger number. The controller decides before every tick of ls_step.
+EMSCRIPTEN_KEEPALIVE int ls_set_bot(std::uint32_t team, std::uint32_t kind) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a controller can be set in a live game only, on a team that exists");
+    }
+    g_bots[team] = kind < bots::BOT_KIND_COUNT ? std::optional(static_cast<bots::BotKind>(kind)) : std::nullopt;
+    return 1;
+}
+
+// The controller of a team's champion as a number, or 255 when it has none.
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_bot(std::uint32_t team) {
+    return team < TEAMS && g_bots[team] ? static_cast<std::uint32_t>(*g_bots[team]) : 255;
 }
 
 // Advances up to `ticks` ticks and returns how many were completed. It stops early when a
@@ -154,7 +279,11 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t ls_step(std::uint32_t ticks) {
         return 0;  // queued minions wait for a step that runs
     }
     if (g_recorder) {
-        while (done < ticks && g_recorder->step(g_pending) == StepResult::Advanced) {
+        while (done < ticks) {
+            add_bot_commands();
+            if (g_recorder->step(g_pending) != StepResult::Advanced) {
+                break;
+            }
             g_pending.clear();
             done += 1;
         }
@@ -243,6 +372,14 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_minions() {
 }
 EMSCRIPTEN_KEEPALIVE const MinionView* ls_minion_buffer() { return g_minions.data(); }
 EMSCRIPTEN_KEEPALIVE std::uint32_t ls_minion_view_size() { return sizeof(MinionView); }
+
+// Both champions, team 0 first. The layout is ChampionView.
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_champions() {
+    const Game* game = current_game();
+    return game != nullptr ? static_cast<std::uint32_t>(collect_champions(game->state(), game->rules().values(), g_champions)) : 0;
+}
+EMSCRIPTEN_KEEPALIVE const ChampionView* ls_champion_buffer() { return g_champions.data(); }
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_champion_view_size() { return sizeof(ChampionView); }
 
 EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_towers() {
     const Game* game = current_game();

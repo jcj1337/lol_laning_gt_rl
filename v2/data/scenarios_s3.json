@@ -1,0 +1,1075 @@
+{
+ "format": 1,
+ "scenarios": [
+  {
+   "id": "farm-lasthit",
+   "group": "Farming",
+   "title": "Last-hitting against an empty lane",
+   "setup": "The standard game. Team 0's champion starts beside its outer tower under the last-hitting controller. Team 1's champion stays at its fountain.",
+   "watch": "How many of the enemy minions that die are credited to the champion, and where the fight goes.",
+   "prediction": "The controller attacks a minion once one attack would kill it (54 HP at level 1). Its hit lands about half a second later, and in that time an allied minion can kill the target first. We expect between 50% and 75% of the enemy minions that die in 5 minutes to be credited to it. The fight should drift toward team 1's side, slowly. (Written after the benchmark had shown 104 credited minions in 20 minutes for this controller against the pushing one, which is a different pairing.)",
+   "bots": [
+    "last_hitter",
+    null
+   ],
+   "play_as": null,
+   "ruleset": {},
+   "start_s": 0,
+   "duration_s": 300,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1800.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "id": "farm-push",
+   "group": "Farming",
+   "title": "Attacking without pause against an empty lane",
+   "setup": "The standard game. Team 0's champion starts beside its outer tower under the pushing controller. Team 1's champion stays at its fountain.",
+   "watch": "How soon team 0's wave reaches team 1's tower, and how many kills the champion gets compared with last-hitting.",
+   "prediction": "A champion's 54 damage every 1.52 s is about as much as three melee minions deal. With that added to every fight, team 0's wave should reach team 1's tower before 3:00. The champion is credited with fewer than half of the minions that die, because it spends attacks on minions at full HP.",
+   "bots": [
+    "pusher",
+    null
+   ],
+   "play_as": null,
+   "ruleset": {},
+   "start_s": 0,
+   "duration_s": 300,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1800.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "id": "farm-mirror",
+   "group": "Farming",
+   "title": "Two last-hitting champions",
+   "setup": "The standard game. Both champions start beside their outer towers under the last-hitting controller.",
+   "watch": "Whether the game stays a mirror image of itself, and how the creep score compares with the empty-lane run.",
+   "prediction": "The game is an exact mirror: equal creep score, gold and level at every second, and the fight never leaves x = 0. Each champion's creep score is within a few minions of the farm-lasthit run.",
+   "bots": [
+    "last_hitter",
+    "last_hitter"
+   ],
+   "play_as": null,
+   "ruleset": {},
+   "start_s": 0,
+   "duration_s": 300,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1800.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 1,
+     "x": 1800.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "id": "lasthit-vs-push",
+   "group": "Farming",
+   "title": "Last-hitting against a champion that attacks without pause",
+   "setup": "The standard game. Team 0's champion last-hits and team 1's attacks without pause. Neither attacks the other champion.",
+   "watch": "Where the fight goes, whether team 0 ends up farming under its tower, and who has more gold at 5:00.",
+   "prediction": "Team 1's wave pushes into team 0's tower within 3 minutes. Under the tower the last-hitting controller loses minions to tower shots, so its share of credited minions falls below its empty-lane share. Team 1's champion follows its wave into the tower's range only while minions take the shots. We do not predict who has more gold.",
+   "bots": [
+    "last_hitter",
+    "pusher"
+   ],
+   "play_as": null,
+   "ruleset": {},
+   "start_s": 0,
+   "duration_s": 300,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1800.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 1,
+     "x": 1800.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "id": "under-tower",
+   "group": "Farming",
+   "title": "Last-hitting under the tower against a double wave",
+   "setup": "No wave spawning. Two team 1 waves (six melee, six casters) walk into team 0's outer tower with no team 0 minions on the lane. Team 0's champion stands at its tower under the last-hitting controller.",
+   "watch": "Which minions the tower leaves for one champion attack, and how many of the twelve the champion is credited with.",
+   "prediction": "A tower shot removes 45% of a melee minion's HP and 70% of a caster's. After two shots a melee minion has 10% of 430 HP = 43 HP, which one attack of 54 kills. After one shot a caster has 82.5 HP, which one attack does not kill, and the second shot kills it. So the controller, which never attacks a minion it cannot kill, is credited with most of the six melee minions and almost none of the six casters: between 4 and 7 of 12.",
+   "bots": [
+    "last_hitter",
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000,
+    "minion.upgrade_first_ms": 3600000
+   },
+   "start_s": 0,
+   "duration_s": 90,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1864.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -700.0,
+     "y": -275.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -680.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -700.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -680.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -700.0,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -680.0,
+     "y": 275.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -280.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -280.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -280.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -280.0,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -170.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -170.0,
+     "y": -55.0
+    }
+   ]
+  },
+  {
+   "id": "hold-1-lasthit",
+   "group": "Holding a wave",
+   "title": "Fight outside team 0's tower, team 1 has 1 extra casters, the last-hitting controller",
+   "setup": "The S2 scenario hold-1: at 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower, and team 1 has 1 extra caster minions. Waves spawn every 30 s from 0:05. Team 0's champion stands behind its wave under the last-hitting controller. Team 1's champion stays at its fountain.",
+   "watch": "How long the fight stays outside the tower's reach, and which way it leaves.",
+   "prediction": "Hypothesis H-2: with the last-hitting controller the fight stays outside the reach of team 0's tower for at least 90 s. We expect it to hold: a last hit removes a minion slightly earlier than its wave would have, which can only help team 0's wave. We do not expect the champion to change by much where the fight goes, because it attacks only minions that are about to die.",
+   "bots": [
+    "last_hitter",
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 240,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1500.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "id": "hold-1-empty",
+   "group": "Holding a wave",
+   "title": "Fight outside team 0's tower, team 1 has 1 extra casters, no champion",
+   "setup": "The S2 scenario hold-1: at 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower, and team 1 has 1 extra caster minions. Waves spawn every 30 s from 0:05. Team 0's champion stays at its fountain. Team 1's champion stays at its fountain.",
+   "watch": "How long the fight stays outside the tower's reach, and which way it leaves.",
+   "prediction": "The S2 result for this scenario, measured again as the comparison for the run with a champion.",
+   "bots": [
+    null,
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 240,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 165.0
+    }
+   ]
+  },
+  {
+   "id": "hold-3-lasthit",
+   "group": "Holding a wave",
+   "title": "Fight outside team 0's tower, team 1 has 3 extra casters, the last-hitting controller",
+   "setup": "The S2 scenario hold-3: at 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower, and team 1 has 3 extra caster minions. Waves spawn every 30 s from 0:05. Team 0's champion stands behind its wave under the last-hitting controller. Team 1's champion stays at its fountain.",
+   "watch": "How long the fight stays outside the tower's reach, and which way it leaves.",
+   "prediction": "Hypothesis H-2: with the last-hitting controller the fight stays outside the reach of team 0's tower for at least 90 s. We expect it to hold: a last hit removes a minion slightly earlier than its wave would have, which can only help team 0's wave. We do not expect the champion to change by much where the fight goes, because it attacks only minions that are about to die.",
+   "bots": [
+    "last_hitter",
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 240,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1500.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "id": "hold-3-empty",
+   "group": "Holding a wave",
+   "title": "Fight outside team 0's tower, team 1 has 3 extra casters, no champion",
+   "setup": "The S2 scenario hold-3: at 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower, and team 1 has 3 extra caster minions. Waves spawn every 30 s from 0:05. Team 0's champion stays at its fountain. Team 1's champion stays at its fountain.",
+   "watch": "How long the fight stays outside the tower's reach, and which way it leaves.",
+   "prediction": "The S2 result for this scenario, measured again as the comparison for the run with a champion.",
+   "bots": [
+    null,
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 240,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554.0,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444.0,
+     "y": -55.0
+    }
+   ]
+  },
+  {
+   "id": "trade-into-wave",
+   "group": "Trading",
+   "title": "Three attacks on the enemy champion beside two fighting waves",
+   "setup": "No wave spawning. Two waves of three melee and three caster minions fight at the lane. Champion 1 stands still at (400, 200). Champion 0 stands at (-150, 200), attacks champion 1 at 0:01, and after its third attack has left walks back to x = -900.",
+   "watch": "How much HP each champion loses, which minions turn on champion 0, and when they give up.",
+   "prediction": "The three attacks deal 3 x 43.2 = 129.6 HP to champion 1. Each team 1 minion that has champion 0 inside its acquisition range answers the call for help as soon as it is between attacks: from the positions, the three melee minions and one or two casters. They keep at it until 2.5 s after the last attack began and then until their next look for a better target, 6 to 9 s in all. We expect champion 0 to lose between 80 and 200 HP, the same order as what it deals. Team 0's minions do not answer: champion 1 attacks nobody.",
+   "bots": [
+    null,
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000,
+    "minion.upgrade_first_ms": 3600000
+   },
+   "start_s": 0,
+   "duration_s": 30,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -150.0,
+     "y": 200.0
+    },
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 1,
+     "x": 400.0,
+     "y": 200.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -103.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -123.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -103.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -523.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -523.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -523.0,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 103.0,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 123.0,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 103.0,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 523.0,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 523.0,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 523.0,
+     "y": 55.0
+    },
+    {
+     "tick": 30,
+     "op": "attack",
+     "team": 0,
+     "target": "champion",
+     "serial": 0
+    },
+    {
+     "tick": 135,
+     "op": "move",
+     "team": 0,
+     "x": -900.0,
+     "y": 200.0
+    }
+   ]
+  },
+  {
+   "id": "trade-alone",
+   "group": "Trading",
+   "title": "Three attacks on the enemy champion, no minions near",
+   "setup": "No wave spawning. Champion 1 stands still at (400, 200). Champion 0 stands at (-150, 200), attacks champion 1 at 0:01, and after its third attack has left walks back to x = -900.",
+   "watch": "How much HP each champion loses, which minions turn on champion 0, and when they give up.",
+   "prediction": "The three attacks deal 3 x 43.2 = 129.6 HP to champion 1. Champion 0 loses no HP.",
+   "bots": [
+    null,
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000,
+    "minion.upgrade_first_ms": 3600000
+   },
+   "start_s": 0,
+   "duration_s": 30,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -150.0,
+     "y": 200.0
+    },
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 1,
+     "x": 400.0,
+     "y": 200.0
+    },
+    {
+     "tick": 30,
+     "op": "attack",
+     "team": 0,
+     "target": "champion",
+     "serial": 0
+    },
+    {
+     "tick": 135,
+     "op": "move",
+     "team": 0,
+     "x": -900.0,
+     "y": 200.0
+    }
+   ]
+  },
+  {
+   "id": "tower-dive",
+   "group": "Trading",
+   "title": "Attacking a champion under its tower",
+   "setup": "No wave spawning. Champion 1 stands 236 units behind its own outer tower, so champion 0 must enter the tower's range to reach it. A team 0 melee minion stands in the tower's range, so the tower shoots the minion. Champion 0 walks in and attacks champion 1 from 0:01 until it dies.",
+   "watch": "The tick the tower turns from the minion to champion 0, and how many shots champion 0 survives.",
+   "prediction": "The tower turns to champion 0 on the tick after its first attack lands, not when the attack begins. Its shots deal 145.6, 218.4 and 291.2 HP, so champion 0 (583 HP, less what champion 1 does not deal because it stands still) dies to the third shot, about 2.4 s after the tower's first shot at it. It lands three or four attacks first.",
+   "bots": [
+    null,
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000,
+    "minion.upgrade_first_ms": 3600000,
+    "melee.tower_shot_share": 0,
+    "melee.hp": 1000000,
+    "melee.hp_max": 1000000
+   },
+   "start_s": 0,
+   "duration_s": 20,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": 1000.0,
+     "y": -321.0
+    },
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 1,
+     "x": 2100.0,
+     "y": -321.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": 1500.0,
+     "y": -100.0
+    },
+    {
+     "tick": 30,
+     "op": "attack",
+     "team": 0,
+     "target": "champion",
+     "serial": 0
+    }
+   ]
+  },
+  {
+   "id": "recall-return",
+   "group": "Recall",
+   "title": "Recall from the lane and walk back",
+   "setup": "No wave spawning. Champion 0 stands at x = -1000, recalls at 0:01, and at 0:10 is ordered to walk back to x = -1000.",
+   "watch": "When the recall completes and when the champion is back.",
+   "prediction": "The recall completes 8.0 s after the order, at 0:09.0. The walk back covers 8800 units at 330 per second, 26.7 s, so the champion is back at x = -1000 at 0:36.7, 35.7 s after it left. Homeguard is not modelled, so the reference game would be faster.",
+   "bots": [
+    null,
+    null
+   ],
+   "play_as": null,
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000
+   },
+   "start_s": 0,
+   "duration_s": 45,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place_champion",
+     "team": 0,
+     "x": -1000.0,
+     "y": 0.0
+    },
+    {
+     "tick": 30,
+     "op": "recall",
+     "team": 0
+    },
+    {
+     "tick": 300,
+     "op": "move",
+     "team": 0,
+     "x": -1000.0,
+     "y": 0.0
+    }
+   ]
+  }
+ ]
+}

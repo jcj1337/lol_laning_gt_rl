@@ -13,7 +13,7 @@ from conftest import with_value
 
 
 def test_the_module_constants_match_the_engine():
-    assert lanesim.MECHANICS_VERSION == 2
+    assert lanesim.MECHANICS_VERSION == 3
     assert lanesim.REPLAY_FORMAT_VERSION == 2
     assert lanesim.TICKS_PER_SECOND == 30
     assert lanesim.SUBTICKS_PER_TICK == 1000
@@ -21,12 +21,12 @@ def test_the_module_constants_match_the_engine():
     assert (lanesim.OUTER_TOWER, lanesim.INNER_TOWER) == (0, 1)
     assert (lanesim.HP_SCALE, lanesim.SHARE_SCALE) == (100, 10_000)
     assert [f.name for f in Failure] == ["NONE", "MINION_CAPACITY", "TICK_LIMIT", "SERIAL_EXHAUSTED", "PROJECTILE_CAPACITY"]
-    assert lanesim.STATE_SIZE == 4 + 4 + 32 + 4 + 8 + 24 + 24 * 2 * 2 + 48 * 48 * 2 + 24 * 64 * 2
+    assert lanesim.STATE_SIZE == 4 + 4 + 32 + 4 + 8 + 24 + 80 * 2 + 28 * 2 * 2 + 48 * 48 * 2 + 28 * 64 * 2
 
 
 def test_the_ruleset_exposes_every_constant(rules):
     values = rules.values
-    assert len(values) == 98
+    assert len(values) == 169
     assert values["lane.minion_spawn_x"] == 7632
     assert values["caster.attack_period_ms"] == 1499
     assert values["tower.attack_range"] == 750
@@ -252,3 +252,50 @@ def test_commands_with_zero_ticks_are_refused_not_dropped(game):
         game.step([place_minion(0, MinionKind.MELEE, 0.0, 0.0)], ticks=0)
     assert game.step(ticks=0) == 0
     assert game.tick == 0 and len(game.minions()) == 0
+
+
+def test_a_champion_walks_attacks_and_is_paid_for_the_kill(rules):
+    game = lanesim.Game(rules)
+    game.step([lanesim.place_champion(0, 0.0, 0.0), place_minion(1, MinionKind.CASTER, 400.0, 0.0)])
+    champions = game.champions()
+    assert champions.shape == (2,)
+    assert (champions["level"] == 1).all() and (champions["alive"] == 1).all()
+    assert champions["hp"][0] == 58_300 and champions["x"][1] == 9800.0
+    game.step([damage_minion(1, 1, 27_000), lanesim.attack_minion(0, 1)])
+    assert game.champions()["order"][0] == lanesim.Order.ATTACK
+    game.step(ticks=60)
+    me = game.champions()[0]
+    assert (me["creep_score"], me["gold"], me["xp"]) == (1, 1400, 3100)
+    assert me["order"] == lanesim.Order.NONE
+
+
+def test_the_engine_refuses_an_order_for_a_target_that_does_not_exist(rules):
+    game = lanesim.Game(rules)
+    with pytest.raises(ValueError):
+        game.step([lanesim.attack_minion(0, 99)])
+    with pytest.raises(ValueError):
+        game.step([lanesim.move(0, 0.0, 10_000.0)])
+    with pytest.raises(ValueError):
+        game.step([lanesim.stop(0), lanesim.recall(0)])
+    assert game.tick == 0
+
+
+def test_scripted_controllers_play_a_game_the_same_way_twice(rules):
+    digests = []
+    for _ in range(2):
+        game = lanesim.Game(rules)
+        game.step([lanesim.place_champion(0, -1800.0, 0.0), lanesim.place_champion(1, 1800.0, 0.0)])
+        assert game.step(ticks=30 * 60 * 3, bots=(lanesim.BotKind.LAST_HITTER, lanesim.BotKind.PUSHER)) == 30 * 60 * 3
+        assert game.champions()["creep_score"].sum() > 5
+        digests.append(game.digest())
+    assert digests[0] == digests[1]
+
+
+def test_a_recorded_game_with_a_controller_replays_without_one(ruleset_text):
+    recorder = lanesim.Recorder(ruleset_text)
+    recorder.step([lanesim.place_champion(0, -1800.0, 0.0)])
+    recorder.step(ticks=30 * 90, bots=(lanesim.BotKind.PUSHER, None))
+    player = lanesim.Player(recorder.save())
+    assert player.command_count > 5
+    assert player.run_to_end() == "finished"
+    assert player.digest() == recorder.digest()

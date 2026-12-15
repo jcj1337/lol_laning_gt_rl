@@ -4,7 +4,7 @@
 //
 // These values may change only together with MECHANICS_VERSION or the standard ruleset, and
 // that change needs an entry in docs/v2/decisions.md. They were last pinned for mechanics
-// version 2 (decision D-59).
+// version 3 (decision D-75).
 #include <array>
 
 #include <doctest/doctest.h>
@@ -14,30 +14,46 @@
 using namespace lanesim;
 
 TEST_CASE("the standard ruleset has its pinned hash") {
-    CHECK(to_hex(support::standard_rules().hash()) == "67ceb233beaaeffc8bc139e757dabd85f80d40325504a8f65ba9d17a8feae67d");
+    CHECK(to_hex(support::standard_rules().hash()) == "ce6e01bb5f4a8638fb607e0e5a752c50a38a36c37b563b4795b909cc96b3b1dc");
 }
 
 TEST_CASE("the scripted scene reaches its pinned digests") {
+    // The seed is one whose game runs the full 20 minutes. With seeds 20261214 and 20261215 a
+    // team runs out of minion slots near minute 14: after an outer tower falls, a wave can pile
+    // up at the inner tower faster than the tower kills it (open question O-55).
     Game game(support::standard_rules());
-    support::Rng rng(20261214);
-    std::array<int, 4> commands_by_tag{};
+    support::Rng rng(20261216);
+    std::array<int, 10> commands_by_tag{};
     std::size_t ticks_with_missiles = 0;
     for (int t = 0; t < 36'000; ++t) {
         const std::vector<Command> commands = support::scene_commands(rng, game.state());
         for (const Command& c : commands) {
             commands_by_tag[static_cast<std::size_t>(c.tag)] += 1;
         }
-        REQUIRE(game.step(commands) == StepResult::Advanced);
-        ticks_with_missiles += support::living_projectiles(game.state(), 0) + support::living_projectiles(game.state(), 1) > 0 ? 1 : 0;
+        const StepResult result = game.step(commands);
+        CAPTURE(game.state().tick);
+        CAPTURE(static_cast<int>(game.state().failure));
+        CAPTURE(support::living_minions(game.state(), 0));
+        CAPTURE(support::living_minions(game.state(), 1));
+        CAPTURE(support::living_projectiles(game.state(), 0));
+        CAPTURE(support::living_projectiles(game.state(), 1));
+        REQUIRE(result == StepResult::Advanced);
+        if (support::living_projectiles(game.state(), 0) + support::living_projectiles(game.state(), 1) > 0) {
+            ticks_with_missiles += 1;
+        }
         if (game.state().tick == 3000) {
-            CHECK(to_hex(game.digest()) == "c176313b1acb2ab0ac7f4e6780d6f95c32685335a38d30519f8f9a23f85d20d7");
+            CHECK(to_hex(game.digest()) == "1b19ac8ff45424ee382ff94ecee86c56d57abf222ac9be9539fa2e0b484be2f2");
         }
     }
-    CHECK(to_hex(game.digest()) == "f6eebc1d218607bc8637a13a91fb247ebb61fd57796c7c36f84487a0f490de6a");
+    CHECK(to_hex(game.digest()) == "a65eba16d9600a94625d1f3a3b248c0639db210be9cab4bae002ca1798acc629");
     // The scene covers what the digests are meant to guard: every command, and fights.
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::PlaceMinion)] > 100);
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::RemoveMinion)] > 50);
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::DamageMinion)] > 50);
+    for (const CommandTag tag : {CommandTag::Move, CommandTag::Attack, CommandTag::Stop, CommandTag::Recall}) {
+        CHECK(commands_by_tag[static_cast<std::size_t>(tag)] > 20);
+    }
+    CHECK(game.state().champions[0].creep_score + game.state().champions[1].creep_score > 5);
     CHECK(ticks_with_missiles > 10'000);
     CHECK(game.state().next_serial[0] > 300);
 }

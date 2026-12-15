@@ -1,6 +1,8 @@
 // Helpers shared by the tests.
 #pragma once
 
+#include <array>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
@@ -115,6 +117,65 @@ inline void run_until_tick(lanesim::Game& game, std::uint32_t tick) {
     while (game.state().tick < tick) {
         run(game, 1);
     }
+}
+
+// A coordinate can be +0 or -0, which are equal as values and differ as bytes. Adding zero
+// turns both into +0, so that states can then be compared byte for byte, which covers every field.
+inline lanesim::State with_plain_zeros(const lanesim::State& state) {
+    using namespace lanesim;
+    State out = state;
+    for (auto& slots : out.minions) {
+        for (Minion& m : slots) {
+            m.pos = {m.pos.x + 0.0f, m.pos.y + 0.0f};
+        }
+    }
+    for (auto& slots : out.projectiles) {
+        for (Projectile& p : slots) {
+            p.pos = {p.pos.x + 0.0f, p.pos.y + 0.0f};
+        }
+    }
+    for (Champion& c : out.champions) {
+        c.pos = {c.pos.x + 0.0f, c.pos.y + 0.0f};
+        c.destination = {c.destination.x + 0.0f, c.destination.y + 0.0f};
+    }
+    return out;
+}
+
+template <typename T>
+inline bool same_bytes(const T& a, const T& b) {
+    using Bytes = std::array<std::uint8_t, sizeof(T)>;
+    return std::bit_cast<Bytes>(a) == std::bit_cast<Bytes>(b);
+}
+
+// Where two states first differ by value, or an empty text.
+inline std::string difference(const lanesim::State& first, const lanesim::State& second) {
+    using namespace lanesim;
+    const State a = with_plain_zeros(first);
+    const State b = with_plain_zeros(second);
+    if (same_bytes(a, b)) {
+        return {};
+    }
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        if (!same_bytes(a.champions[team], b.champions[team])) {
+            return "the champion of team " + std::to_string(team);
+        }
+        for (std::size_t i = 0; i < MINIONS_PER_TEAM; ++i) {
+            if (!same_bytes(a.minions[team][i], b.minions[team][i])) {
+                return "minion slot " + std::to_string(i) + " of team " + std::to_string(team);
+            }
+        }
+        for (std::size_t i = 0; i < PROJECTILES_PER_TEAM; ++i) {
+            if (!same_bytes(a.projectiles[team][i], b.projectiles[team][i])) {
+                return "projectile slot " + std::to_string(i) + " of team " + std::to_string(team);
+            }
+        }
+        for (std::size_t i = 0; i < TOWERS_PER_TEAM; ++i) {
+            if (!same_bytes(a.towers[team][i], b.towers[team][i])) {
+                return "tower " + std::to_string(i) + " of team " + std::to_string(team);
+            }
+        }
+    }
+    return "the tick, the failure, the serial counters or the spawner";
 }
 
 inline float distance(lanesim::Vec2 a, lanesim::Vec2 b) {

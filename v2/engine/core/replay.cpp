@@ -91,7 +91,7 @@ std::vector<std::byte> encode_replay(const Replay& replay) {
         put_u8(out, static_cast<std::uint8_t>(command.tag));
         put_u8(out, command.team);
         put_u8(out, static_cast<std::uint8_t>(command.kind));
-        put_u8(out, command.reserved);
+        put_u8(out, static_cast<std::uint8_t>(command.target_kind));
         put_u32(out, std::bit_cast<std::uint32_t>(command.pos.x));
         put_u32(out, std::bit_cast<std::uint32_t>(command.pos.y));
         put_u32(out, command.serial);
@@ -153,12 +153,12 @@ std::optional<Replay> decode_replay(std::span<const std::byte> bytes, std::strin
         const auto tag = static_cast<CommandTag>(in.u8());
         const Team team = in.u8();
         const auto kind = static_cast<MinionKind>(in.u8());
-        const std::uint8_t reserved = in.u8();
+        const auto target_kind = static_cast<RefKind>(in.u8());
         const float x = std::bit_cast<float>(in.u32());
         const float y = std::bit_cast<float>(in.u32());
         const std::uint32_t serial = in.u32();
         const auto amount = static_cast<std::int32_t>(in.u32());
-        const Command command{.tag = tag, .team = team, .kind = kind, .reserved = reserved, .pos = {x, y}, .serial = serial, .amount = amount};
+        const Command command{.tag = tag, .team = team, .kind = kind, .target_kind = target_kind, .pos = {x, y}, .serial = serial, .amount = amount};
         if (tick < previous_tick || tick >= command_tick_end) {
             error = "the replay's commands are out of order or beyond its end";
             return std::nullopt;

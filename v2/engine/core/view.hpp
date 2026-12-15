@@ -48,7 +48,8 @@ struct TowerView {
     std::uint8_t action;
     std::uint8_t target_kind;
     std::uint8_t exposed;  // 1 when it can be attacked
-    std::uint16_t reserved;
+    std::uint8_t ramp;     // hits in a row on a champion
+    std::uint8_t reserved;
 };
 static_assert(sizeof(TowerView) == 36);
 
@@ -63,6 +64,39 @@ struct ProjectileView {
 };
 static_assert(sizeof(ProjectileView) == 16);
 
+struct ChampionView {
+    float x;
+    float y;
+    float destination_x;  // where a Move order leads, otherwise 0
+    float destination_y;
+    std::int32_t hp;             // hundredths
+    std::int32_t max_hp;         // hundredths
+    std::int32_t attack_damage;  // hundredths
+    std::int32_t armor;          // thousandths
+    std::int32_t gold;           // hundredths
+    std::int32_t xp;             // hundredths
+    std::int32_t xp_for_next;    // hundredths
+    std::uint32_t creep_score;
+    std::uint32_t target_serial;
+    std::uint32_t attack_ready_at;  // sub-ticks
+    std::uint32_t windup_began_at;  // sub-ticks, 0 unless winding up
+    std::uint32_t windup_ends_at;   // sub-ticks, 0 unless winding up
+    std::uint32_t attack_period;    // sub-ticks
+    std::uint32_t respawn_at;       // sub-ticks, 0 unless dead
+    std::uint32_t recall_ends_at;   // sub-ticks, 0 unless recalling
+    std::uint32_t help_until;       // sub-ticks: until then enemy minions near its victim rank it first
+    std::uint8_t team;
+    std::uint8_t alive;
+    std::uint8_t level;
+    std::uint8_t order;   // Order as a number
+    std::uint8_t action;  // Action as a number
+    std::uint8_t target_kind;
+    std::uint8_t target_slot;
+    std::uint8_t reserved;
+};
+static_assert(sizeof(ChampionView) == 88);
+
+using ChampionViews = std::array<ChampionView, TEAMS>;
 using MinionViews = std::array<MinionView, TEAMS * MINIONS_PER_TEAM>;
 using TowerViews = std::array<TowerView, TEAMS * TOWERS_PER_TEAM>;
 using ProjectileViews = std::array<ProjectileView, TEAMS * PROJECTILES_PER_TEAM>;
@@ -72,5 +106,7 @@ using ProjectileViews = std::array<ProjectileView, TEAMS * PROJECTILES_PER_TEAM>
 std::size_t collect_minions(const State& state, const RulesetValues& v, MinionViews& out);
 std::size_t collect_towers(const State& state, const RulesetValues& v, TowerViews& out);
 std::size_t collect_projectiles(const State& state, ProjectileViews& out);
+// Writes both champions, team 0 first, dead ones included with alive set to 0. Returns 2.
+std::size_t collect_champions(const State& state, const RulesetValues& v, ChampionViews& out);
 
 }  // namespace lanesim

@@ -47,10 +47,14 @@ Minion* minion_with_serial(State& s, Team team, std::uint32_t serial) {
     return nullptr;
 }
 
-// Phase 1. Each team fills its own slots, so the order of two teams' commands cannot
-// matter. command_error has checked that a named minion is alive.
+// Phase 1. Each team fills its own slots and orders its own champion, so the order of two
+// teams' commands cannot matter. command_error has checked that a named minion is alive.
 bool apply_commands(State& s, const Tuning& t, std::span<const Command> commands) {
     for (const Command& c : commands) {
+        if (is_champion_order(c.tag) || c.tag == CommandTag::PlaceChampion || c.tag == CommandTag::SetChampionLevel) {
+            apply_champion_command(s, t, c);
+            continue;
+        }
         if (c.tag == CommandTag::PlaceMinion) {
             if (!spawn_minion(s, t, c.team, c.kind, c.pos, upgrades_at(t, now_subticks(s)))) {
                 return false;
@@ -143,7 +147,8 @@ KindTuning kind_tuning(const RulesetValues& v, MinionKind kind) {
             .attack_windup = subticks(k.attack_windup_ms),
             .minion_bonus_share = k.minion_bonus_share,
             .tower_shot_share = k.tower_shot_share,
-            .tower_damage_share = k.tower_damage_share};
+            .tower_damage_share = k.tower_damage_share,
+            .xp = minion_xp(v, kind)};
 }
 
 }  // namespace
@@ -185,7 +190,29 @@ Tuning::Tuning(const RulesetValues& v)
       tower_armor_decay_from(subticks(v.tower_armor_decay_from_ms)),
       tower_outer_hp(v.tower_outer_hp),
       tower_armor(v.tower_armor),
-      tower_armor_decay_per_minute(v.tower_armor_decay_per_minute) {
+      tower_armor_decay_per_minute(v.tower_armor_decay_per_minute),
+      values(v),
+      fountain_x(static_cast<float>(v.lane_fountain_x)),
+      fountain_radius(static_cast<float>(v.lane_fountain_radius)),
+      champion_radius(static_cast<float>(v.champion_radius)),
+      champion_attack_range(static_cast<float>(v.champion_attack_range)),
+      champion_move_per_tick(per_tick(v.champion_move_speed)),
+      champion_missile_per_tick(per_tick(v.champion_missile_speed)),
+      xp_range(static_cast<float>(v.champion_xp_range)),
+      help_range(static_cast<float>(v.minion_help_range)),
+      tower_switch_range(static_cast<float>(v.tower_champion_switch_range)),
+      recall_time(subticks(v.champion_recall_ms)),
+      fountain_heal_interval(subticks(v.champion_fountain_heal_interval_ms)),
+      help_duration(subticks(v.minion_help_duration_ms)),
+      tower_ramp_reset(subticks(v.tower_ramp_reset_ms)),
+      fountain_heal_share(v.champion_fountain_heal_share),
+      minion_champion_damage_share(v.minion_champion_damage_share),
+      tower_ramp_share(v.tower_ramp_share),
+      tower_ramp_max_steps(v.tower_ramp_max_steps),
+      champion{} {
+    for (std::int32_t level = 1; level <= CHAMPION_MAX_LEVEL; ++level) {
+        champion[static_cast<std::size_t>(level)] = champion_level_stats(v, level);
+    }
     for (std::size_t step = 0; step < march_per_tick.size(); ++step) {
         march_per_tick[step] = per_tick(v.minion_move_speed + static_cast<std::int32_t>(step) * v.minion_move_speed_step);
     }
@@ -215,20 +242,25 @@ void advance(State& s, const Tuning& t, std::span<const Command> commands) {
     if (!apply_commands(s, t, commands)) {  //  1. commands issued for this tick
         return;
     }
-    if (!spawn_waves(s, t)) {               //  2. minions due this tick
+    if (!spawn_waves(s, t)) {               //  2. minions due this tick, and champions due to respawn
         return;
     }
+    respawn_champions(s, t);
     select_targets(s, t);                   //  3. minions and towers choose targets
-    move_minions(s, t);                     //  4. walk, then push overlapping minions apart
+    // Champions first: a minion that chases a champion then closes in on where the champion
+    // is now. In the other order it would stop at the edge of its reach of where the champion
+    // was, and a champion that keeps walking could never be hit (audit of S3, finding M-1).
+    move_champions(s, t);                   //  4. champions walk, then minions walk and push apart
+    move_minions(s, t);
     Damage damage;
     if (!run_attacks(s, t, damage)) {       //  5. windups end in hits and launches, new windups begin
         return;
     }
     fly_projectiles(s, t, damage);          //  6. projectiles fly and hit
-    apply_damage(s, t, damage);             //  7. the tick's damage, all at once
-    remove_dead(s);                         //  8. deaths
-    //                                          9. cooldowns, regeneration, gold, levels: stages S3 to S5
-    //                                         10. the tick's reward and events: stages S3 and R0
+    apply_damage(s, t, damage);             //  7. the tick's damage, all at once, and the gold for kills
+    remove_dead(s, t);                      //  8. deaths, and the experience they give
+    champion_upkeep(s, t);                  //  9. levels, recall, regeneration, the fountain
+    //                                         10. the tick's reward and events: stage R0
     s.tick += 1;
 }
 

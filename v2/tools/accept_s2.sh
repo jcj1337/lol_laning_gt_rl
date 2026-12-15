@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# The acceptance script of stage S2 (docs/v2/roadmap.md). Run it from Git Bash:
+# The acceptance script of stage S2 (docs/v2/roadmap.md). From stage S3 on, run
+# v2/tools/accept_s3.sh instead: it holds every check below and the lint of the newer files.
+# Run it from Git Bash:
 #
 #   source v2/env.sh && bash v2/tools/accept_s2.sh
 #
@@ -28,7 +30,7 @@ done
 
 step "lint: the engine, the bindings, the apps and the tests"
 clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/clang-release" \
-  engine/core/*.cpp engine/tests/test_*.cpp engine/tests/safety_canary.cpp apps/*.cpp bindings/python/module.cpp
+  engine/core/*.cpp engine/bots/*.cpp engine/tests/test_*.cpp engine/tests/safety_canary.cpp apps/*.cpp bindings/python/module.cpp
 echo "clean"
 
 step "lint probe: the float lint must report six banned calls"
@@ -54,6 +56,9 @@ node bindings/wasm/check.mjs "$wasm" data/ruleset.toml record "$cross"
 
 step "Python tests, which verify the native and browser replays and record one more"
 LANESIM_CROSS_BUILD_DIR="$cross" "$LANESIM_PY" -m pytest -q -rs
+
+step "the wave validation book: every scenario still measures what is on record"
+"$LANESIM_PY" studies/s2_waves/run_book.py --check
 
 step "replays: verify every file in every build"
 for file in "$cross"/*.lsreplay; do

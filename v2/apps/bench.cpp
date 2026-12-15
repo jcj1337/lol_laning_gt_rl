@@ -1,5 +1,9 @@
 // The speed baseline: ticks per second on one core, for two scenes.
 //
+// From stage S3 both scenes have two champions driven by scripted controllers, team 0's by
+// the last-hitting one and team 1's by the pushing one, and the timed work includes their
+// decisions.
+//
 //   standard lane    the standard game for 20 minutes: waves spawn, meet and fight.
 //   crowded fight    the stage S2 benchmark scene of docs/v2/roadmap.md, about 40 minions and
 //                    20 missiles. On top of the standard waves, each team is kept at 2 melee,
@@ -20,9 +24,11 @@
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "bots.hpp"
 #include "game.hpp"
 #include "ruleset_toml.hpp"
 
@@ -50,7 +56,6 @@ constexpr std::size_t CROWD_PER_TEAM = 20;
 // Fills `commands` with one placement for every minion the crowd is short of. `placed`
 // counts each team's placements and spreads them across the lane.
 void refill_crowd(const State& state, std::array<std::uint32_t, TEAMS>& placed, std::vector<Command>& commands) {
-    commands.clear();
     for (std::size_t team = 0; team < TEAMS; ++team) {
         std::array<int, MINION_KINDS> living{};
         for (const Minion& m : state.minions[team]) {
@@ -66,7 +71,7 @@ void refill_crowd(const State& state, std::array<std::uint32_t, TEAMS>& placed, 
                 commands.push_back({.tag = CommandTag::PlaceMinion,
                                     .team = static_cast<Team>(team),
                                     .kind = static_cast<MinionKind>(kind),
-                                    .reserved = 0,
+                                    .target_kind = lanesim::RefKind::None,
                                     .pos = {side * CROWD_X[kind], -side * y},
                                     .serial = 0,
                                     .amount = 0});
@@ -79,7 +84,28 @@ struct Census {
     std::uint64_t ticks = 0;
     std::uint64_t minions = 0;
     std::uint64_t projectiles = 0;
+    std::uint64_t champion_orders = 0;
 };
+
+// The champions start beside their outer towers, and each controller adds its command.
+void add_champion_commands(const Game& game, std::vector<Command>& commands) {
+    const Command blank{.tag = CommandTag::PlaceChampion, .team = 0, .kind = MinionKind::Melee, .target_kind = RefKind::None, .pos = {0.0f, 0.0f}, .serial = 0, .amount = 0};
+    if (game.state().tick == 0) {
+        for (Team team = 0; team < TEAMS; ++team) {
+            Command place = blank;
+            place.team = team;
+            place.pos = {team == 0 ? -1800.0f : 1800.0f, 0.0f};
+            commands.push_back(place);
+        }
+        return;  // a step cannot hold a placement and an order for one champion
+    }
+    constexpr std::array<bots::BotKind, TEAMS> CONTROLLERS{bots::BotKind::LastHitter, bots::BotKind::Pusher};
+    for (Team team = 0; team < TEAMS; ++team) {
+        if (const std::optional<Command> c = bots::decide(CONTROLLERS[team], game.state(), game.rules().values(), team)) {
+            commands.push_back(*c);
+        }
+    }
+}
 
 void count_living(const State& state, Census& census) {
     census.ticks += 1;
@@ -99,13 +125,19 @@ void count_living(const State& state, Census& census) {
 bool play(Game& game, const Scene& scene, Census* census) {
     // Room for a whole crowd, taken once: no step of a timed run allocates.
     std::vector<Command> commands;
-    commands.reserve(TEAMS * CROWD_PER_TEAM);
+    commands.reserve(TEAMS * CROWD_PER_TEAM + 2 * TEAMS);
     for (int g = 0; g < scene.games_per_run; ++g) {
         game.reset();
         std::array<std::uint32_t, TEAMS> placed{};
         for (int t = 0; t < scene.ticks_per_game; ++t) {
+            commands.clear();
             if (scene.crowded) {
                 refill_crowd(game.state(), placed, commands);
+            }
+            const std::size_t before_champions = commands.size();
+            add_champion_commands(game, commands);
+            if (census != nullptr) {
+                census->champion_orders += commands.size() - before_champions;
             }
             if (game.step(commands) != StepResult::Advanced) {
                 return false;
@@ -145,6 +177,9 @@ bool measure(const Ruleset& rules, const Scene& scene) {
     std::printf("  living per tick, mean over the run: %.1f minions, %.1f missiles\n", static_cast<double>(census.minions) / ticks,
                 static_cast<double>(census.projectiles) / ticks);
     std::printf("  minions created per team in the last game: %u\n", game.state().next_serial[0] - 1);
+    std::printf("  champion orders per game: %.0f. Creep score at the end of the last game: %u and %u\n",
+                static_cast<double>(census.champion_orders) / scene.games_per_run, game.state().champions[0].creep_score,
+                game.state().champions[1].creep_score);
     std::printf("  final digest of every run: %s\n", to_hex(expected).c_str());
     return true;
 }

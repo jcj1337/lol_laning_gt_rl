@@ -9,6 +9,7 @@
 //
 // Everything that comes from Python is checked here, at the boundary: a bad ruleset, an
 // invalid command, a damaged snapshot or replay raises ValueError and changes nothing.
+#include <array>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -25,6 +26,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include "bots.hpp"
 #include "replay.hpp"
 #include "ruleset_toml.hpp"
 #include "view.hpp"
@@ -96,6 +98,12 @@ py::array_t<ProjectileView> projectiles_of(const Game& game) {
     return py::array_t<ProjectileView>(static_cast<py::ssize_t>(count), views.data());
 }
 
+py::array_t<ChampionView> champions_of(const Game& game) {
+    ChampionViews views{};
+    const std::size_t count = collect_champions(game.state(), game.rules().values(), views);
+    return py::array_t<ChampionView>(static_cast<py::ssize_t>(count), views.data());
+}
+
 py::dict values_of(const Ruleset& rules) {
     py::dict out;
     for (const RulesetField& field : RULESET_FIELDS) {
@@ -116,10 +124,20 @@ const char* status_name(PlaybackStatus status) {
     return "unknown";
 }
 
+// The scripted controller of each team's champion, or none.
+using Controllers = std::array<std::optional<bots::BotKind>, TEAMS>;
+
+// The Game inside each of the three classes.
+const Game& game_of(const Guarded<Game>& self) { return self.value; }
+const Game& game_of(const Guarded<Recorder>& self) { return self.value.game(); }
+const Game& game_of(const Guarded<Player>& self) { return self.value.game(); }
+
 // Steps a Game or a Recorder up to `ticks` times with the interpreter lock released.
-// `commands` are applied on the first tick. Returns how many ticks were completed.
+// `commands` are applied on the first tick. Before every tick each controller adds its
+// command, unless `commands` already orders or places that champion on that tick. Returns how many
+// ticks were completed.
 template <typename Stepper>
-std::uint32_t step_many(Guarded<Stepper>& self, const std::vector<Command>& commands, std::uint32_t ticks) {
+std::uint32_t step_many(Guarded<Stepper>& self, const std::vector<Command>& commands, std::uint32_t ticks, const Controllers& controllers) {
     const InUse in_use(self.in_use);
     if (ticks == 0 && !commands.empty()) {
         throw py::value_error("commands need at least one tick to be applied in");
@@ -128,8 +146,26 @@ std::uint32_t step_many(Guarded<Stepper>& self, const std::vector<Command>& comm
     StepResult result = StepResult::Advanced;
     {
         const py::gil_scoped_release release;
+        std::vector<Command> now;
         while (done < ticks) {
-            result = self.value.step(done == 0 ? std::span<const Command>(commands) : std::span<const Command>());
+            now.clear();
+            if (done == 0) {
+                now = commands;
+            }
+            const Game& game = game_of(self);
+            for (Team team = 0; team < TEAMS; ++team) {
+                bool ordered = false;
+                for (const Command& c : now) {
+                    ordered = ordered || ((is_champion_order(c.tag) || c.tag == CommandTag::PlaceChampion) && c.team == team);
+                }
+                const std::optional<bots::BotKind> controller = controllers[team];
+                if (controller && !ordered) {
+                    if (const std::optional<Command> c = bots::decide(*controller, game.state(), game.rules().values(), team)) {
+                        now.push_back(*c);
+                    }
+                }
+            }
+            result = self.value.step(now);
             if (result != StepResult::Advanced) {
                 break;
             }
@@ -164,11 +200,6 @@ std::unique_ptr<Guarded<Player>> open_player(const std::string& replay_bytes) {
     return std::make_unique<Guarded<Player>>(std::move(*player));
 }
 
-// The Game inside each of the three classes.
-const Game& game_of(const Guarded<Game>& self) { return self.value; }
-const Game& game_of(const Guarded<Recorder>& self) { return self.value.game(); }
-const Game& game_of(const Guarded<Player>& self) { return self.value.game(); }
-
 // The read-only properties every game-like class shares.
 template <typename T>
 void add_game_properties(py::class_<Guarded<T>>& cls) {
@@ -197,6 +228,11 @@ void add_game_properties(py::class_<Guarded<T>>& cls) {
             return minions_of(game_of(self));
         }, "A structured array with one record per living minion, team 0 first: position, serial, HP, "
            "stats, target, attack timers in sub-ticks, team, kind, action. HP and damage are in hundredths.")
+        .def("champions", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return champions_of(game_of(self));
+        }, "A structured array with the two champions, team 0 first: position, HP, gold, experience, level, "
+           "order, target, attack and respawn timers in sub-ticks. A dead champion has alive 0.")
         .def("towers", [](Guarded<T>& self) {
             const InUse in_use(self.in_use);
             return towers_of(game_of(self));
@@ -242,6 +278,19 @@ PYBIND11_MODULE(_core, m) {
         .value("NONE", RefKind::None)
         .value("MINION", RefKind::Minion)
         .value("TOWER", RefKind::Tower)
+        .value("CHAMPION", RefKind::Champion)
+        .finalize();
+    py::native_enum<Order>(m, "Order", "enum.IntEnum")
+        .value("NONE", Order::None)
+        .value("MOVE", Order::Move)
+        .value("ATTACK", Order::Attack)
+        .value("RECALL", Order::Recall)
+        .finalize();
+    py::native_enum<bots::BotKind>(m, "BotKind", "enum.IntEnum")
+        .value("STILL", bots::BotKind::Still)
+        .value("PASSIVE", bots::BotKind::Passive)
+        .value("LAST_HITTER", bots::BotKind::LastHitter)
+        .value("PUSHER", bots::BotKind::Pusher)
         .finalize();
     py::native_enum<Action>(m, "Action", "enum.IntEnum")
         .value("FREE", Action::Free)
@@ -251,17 +300,27 @@ PYBIND11_MODULE(_core, m) {
         .value("CASTER", ProjectileSource::Caster)
         .value("SIEGE", ProjectileSource::Siege)
         .value("TOWER", ProjectileSource::Tower)
+        .value("CHAMPION", ProjectileSource::Champion)
         .finalize();
     py::native_enum<CommandTag>(m, "CommandTag", "enum.IntEnum")
         .value("PLACE_MINION", CommandTag::PlaceMinion)
         .value("REMOVE_MINION", CommandTag::RemoveMinion)
         .value("DAMAGE_MINION", CommandTag::DamageMinion)
+        .value("MOVE", CommandTag::Move)
+        .value("ATTACK", CommandTag::Attack)
+        .value("STOP", CommandTag::Stop)
+        .value("RECALL", CommandTag::Recall)
+        .value("PLACE_CHAMPION", CommandTag::PlaceChampion)
+        .value("SET_CHAMPION_LEVEL", CommandTag::SetChampionLevel)
         .finalize();
 
     PYBIND11_NUMPY_DTYPE(MinionView, x, y, serial, hp, max_hp, attack_damage, target_serial, attack_ready_at, windup_ends_at, retarget_at, team,
                          kind, action, engaged, upgrades, target_kind, target_slot, doomed);
     PYBIND11_NUMPY_DTYPE(TowerView, x, y, hp, max_hp, target_serial, attack_ready_at, windup_ends_at, team, slot, alive, action, target_kind,
-                         exposed, reserved);
+                         exposed, ramp, reserved);
+    PYBIND11_NUMPY_DTYPE(ChampionView, x, y, destination_x, destination_y, hp, max_hp, attack_damage, armor, gold, xp, xp_for_next, creep_score,
+                         target_serial, attack_ready_at, windup_began_at, windup_ends_at, attack_period, respawn_at, recall_ends_at, help_until,
+                         team, alive, level, order, action, target_kind, target_slot, reserved);
     PYBIND11_NUMPY_DTYPE(ProjectileView, x, y, target_serial, team, source, target_kind, target_slot);
 
     py::class_<Ruleset>(m, "Ruleset", "A validated set of game constants.")
@@ -274,21 +333,62 @@ PYBIND11_MODULE(_core, m) {
         .def_property_readonly("tag", [](const Command& self) { return self.tag; })
         .def_property_readonly("team", [](const Command& self) { return self.team; })
         .def_property_readonly("kind", [](const Command& self) { return self.kind; })
+        .def_property_readonly("target_kind", [](const Command& self) { return self.target_kind; })
         .def_property_readonly("x", [](const Command& self) { return self.pos.x; })
         .def_property_readonly("y", [](const Command& self) { return self.pos.y; })
         .def_property_readonly("serial", [](const Command& self) { return self.serial; })
         .def_property_readonly("amount", [](const Command& self) { return self.amount; });
 
     m.def("place_minion", [](std::uint8_t team, MinionKind kind, float x, float y) {
-        return Command{.tag = CommandTag::PlaceMinion, .team = team, .kind = kind, .reserved = 0, .pos = {x, y}, .serial = 0, .amount = 0};
+        return Command{.tag = CommandTag::PlaceMinion, .team = team, .kind = kind, .target_kind = lanesim::RefKind::None, .pos = {x, y}, .serial = 0, .amount = 0};
     }, "team"_a, "kind"_a, "x"_a, "y"_a, "The sandbox command that puts a new minion on the lane.");
     m.def("remove_minion", [](std::uint8_t team, std::uint32_t serial) {
-        return Command{.tag = CommandTag::RemoveMinion, .team = team, .kind = MinionKind::Melee, .reserved = 0, .pos = {0.0f, 0.0f}, .serial = serial, .amount = 0};
+        return Command{.tag = CommandTag::RemoveMinion, .team = team, .kind = MinionKind::Melee, .target_kind = lanesim::RefKind::None, .pos = {0.0f, 0.0f}, .serial = serial, .amount = 0};
     }, "team"_a, "serial"_a, "The sandbox command that takes a team's minion off the lane. The minion must be alive.");
     m.def("damage_minion", [](std::uint8_t team, std::uint32_t serial, std::int32_t amount) {
-        return Command{.tag = CommandTag::DamageMinion, .team = team, .kind = MinionKind::Melee, .reserved = 0, .pos = {0.0f, 0.0f}, .serial = serial, .amount = amount};
+        return Command{.tag = CommandTag::DamageMinion, .team = team, .kind = MinionKind::Melee, .target_kind = lanesim::RefKind::None, .pos = {0.0f, 0.0f}, .serial = serial, .amount = amount};
     }, "team"_a, "serial"_a, "amount"_a,
           "The sandbox command that takes `amount` hundredths of a hit point from a team's minion. The minion must be alive.");
+
+    const auto champion_command = [](CommandTag tag, std::uint8_t team) {
+        return Command{.tag = tag, .team = team, .kind = MinionKind::Melee, .target_kind = RefKind::None, .pos = {0.0f, 0.0f}, .serial = 0, .amount = 0};
+    };
+    m.def("move", [champion_command](std::uint8_t team, float x, float y) {
+        Command c = champion_command(CommandTag::Move, team);
+        c.pos = {x, y};
+        return c;
+    }, "team"_a, "x"_a, "y"_a, "The order that walks a team's champion to a point.");
+    m.def("attack_minion", [champion_command](std::uint8_t team, std::uint32_t serial) {
+        Command c = champion_command(CommandTag::Attack, team);
+        c.target_kind = RefKind::Minion;
+        c.serial = serial;
+        return c;
+    }, "team"_a, "serial"_a, "The order that makes a team's champion attack the enemy minion with this serial.");
+    m.def("attack_tower", [champion_command](std::uint8_t team, std::uint32_t slot) {
+        Command c = champion_command(CommandTag::Attack, team);
+        c.target_kind = RefKind::Tower;
+        c.serial = slot;
+        return c;
+    }, "team"_a, "slot"_a, "The order that makes a team's champion attack an enemy tower.");
+    m.def("attack_champion", [champion_command](std::uint8_t team) {
+        Command c = champion_command(CommandTag::Attack, team);
+        c.target_kind = RefKind::Champion;
+        return c;
+    }, "team"_a, "The order that makes a team's champion attack the enemy champion.");
+    m.def("stop", [champion_command](std::uint8_t team) { return champion_command(CommandTag::Stop, team); }, "team"_a,
+          "The order that makes a team's champion drop what it is doing and stand still.");
+    m.def("recall", [champion_command](std::uint8_t team) { return champion_command(CommandTag::Recall, team); }, "team"_a,
+          "The order that starts a team's champion's recall to its fountain.");
+    m.def("place_champion", [champion_command](std::uint8_t team, float x, float y) {
+        Command c = champion_command(CommandTag::PlaceChampion, team);
+        c.pos = {x, y};
+        return c;
+    }, "team"_a, "x"_a, "y"_a, "The sandbox command that puts a team's champion at a point.");
+    m.def("set_champion_level", [champion_command](std::uint8_t team, std::int32_t level) {
+        Command c = champion_command(CommandTag::SetChampionLevel, team);
+        c.amount = level;
+        return c;
+    }, "team"_a, "level"_a, "The sandbox command that gives a team's champion a level, with full HP.");
 
     py::class_<Guarded<Game>> game(m, "Game", "One game. Not recorded: use Recorder to make a replay.");
     game.def(py::init([](const Ruleset& rules) { return std::make_unique<Guarded<Game>>(Game(rules)); }), "ruleset"_a)
@@ -296,9 +396,10 @@ PYBIND11_MODULE(_core, m) {
             const InUse in_use(self.in_use);
             self.value.reset();
         }, "Back to tick 0.")
-        .def("step", &step_many<Game>, "commands"_a = std::vector<Command>{}, "ticks"_a = 1,
-             "Advances up to `ticks` ticks, applying `commands` on the first. Returns the ticks completed, "
-             "which is fewer when the game fails. Raises ValueError for a refused command.")
+        .def("step", &step_many<Game>, "commands"_a = std::vector<Command>{}, "ticks"_a = 1, "bots"_a = Controllers{},
+             "Advances up to `ticks` ticks, applying `commands` on the first. `bots` is a pair of BotKind or None: "
+             "the scripted controller of each team's champion, which adds its command before every tick. Returns "
+             "the ticks completed, which is fewer when the game fails. Raises ValueError for a refused command.")
         .def("snapshot", [](Guarded<Game>& self) {
             const InUse in_use(self.in_use);
             return to_bytes(self.value.snapshot());
@@ -314,7 +415,7 @@ PYBIND11_MODULE(_core, m) {
 
     py::class_<Guarded<Recorder>> recorder(m, "Recorder", "A game that can be saved as a replay.");
     recorder.def(py::init(&start_recorder), "ruleset_text"_a, "digest_interval"_a = 30)
-        .def("step", &step_many<Recorder>, "commands"_a = std::vector<Command>{}, "ticks"_a = 1)
+        .def("step", &step_many<Recorder>, "commands"_a = std::vector<Command>{}, "ticks"_a = 1, "bots"_a = Controllers{})
         .def("save", [](Guarded<Recorder>& self) {
             const InUse in_use(self.in_use);
             return to_bytes(encode_replay(self.value.replay()));

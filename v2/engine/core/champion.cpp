@@ -1,0 +1,246 @@
+// Champions: orders, walking, respawning, and the upkeep at the end of a tick.
+//
+// A champion carries one order at a time (docs/v2/design.md section 9.2). An order stays
+// until it completes or a command replaces it. An idle champion does nothing: it never
+// picks a target on its own. The champion's attacks are in combat.cpp with every other
+// unit's, because they follow the same windup, launch and timer rules.
+#include <algorithm>
+#include <cmath>
+
+#include "phases.hpp"
+
+namespace lanesim {
+namespace {
+
+// An attack that was winding up does not happen, and the attack timer goes back to where
+// the attack began: a cancelled attack costs nothing and gains nothing.
+void cancel_windup(Champion& c) {
+    if (c.action == Action::WindingUp) {
+        c.attack_ready_at = c.windup_began_at;
+        c.windup_began_at = 0;
+        c.windup_ends_at = 0;
+        c.action = Action::Free;
+    }
+}
+
+void clear_order(Champion& c) {
+    c.order = Order::None;
+    c.destination = {0.0f, 0.0f};
+    c.target = {};
+    c.recall_ends_at = 0;
+}
+
+bool same_target(EntityRef a, EntityRef b) { return a.kind == b.kind && a.slot == b.slot && a.serial == b.serial; }
+
+void die(Champion& c, const Tuning& t, Team team, std::uint32_t now) {
+    const std::uint8_t level = c.level;
+    cancel_windup(c);
+    clear_order(c);
+    c.alive = 0;
+    c.hp = 0;
+    c.pos = fountain_position(t, team);
+    c.respawn_at = now + t.champion[level].respawn;
+    c.fountain_heal_at = 0;
+    c.help_until = 0;
+    c.regen_carry = 0;
+    c.hit_champion = 0;
+}
+
+}  // namespace
+
+EntityRef command_target(const State& s, const Command& command) {
+    const Team enemy = enemy_of(command.team);
+    if (command.target_kind == RefKind::Minion) {
+        for (std::size_t slot = 0; slot < MINIONS_PER_TEAM; ++slot) {
+            const Minion& m = s.minions[enemy][slot];
+            if (m.alive == 1 && m.serial == command.serial) {
+                return {.serial = m.serial, .kind = RefKind::Minion, .slot = static_cast<std::uint8_t>(slot), .reserved = 0};
+            }
+        }
+        return {};
+    }
+    if (command.target_kind == RefKind::Tower && command.serial < TOWERS_PER_TEAM && tower_is_exposed(s, enemy, command.serial)) {
+        return {.serial = 0, .kind = RefKind::Tower, .slot = static_cast<std::uint8_t>(command.serial), .reserved = 0};
+    }
+    if (command.target_kind == RefKind::Champion && command.serial == 0 && s.champions[enemy].alive == 1) {
+        return {.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
+    }
+    return {};
+}
+
+void apply_champion_command(State& s, const Tuning& t, const Command& command) {
+    Champion& c = s.champions[command.team];
+    // command_error has refused a command for a dead champion. This guards a caller that skipped it.
+    if (c.alive == 0) {
+        return;
+    }
+    const std::uint32_t now = now_subticks(s);
+    switch (command.tag) {
+        case CommandTag::Move:
+            cancel_windup(c);
+            clear_order(c);
+            c.order = Order::Move;
+            c.destination = command.pos;
+            break;
+        case CommandTag::Attack: {
+            const EntityRef target = command_target(s, command);
+            // The same order again changes nothing, so repeating it does not cancel a windup.
+            if (target.kind == RefKind::None || (c.order == Order::Attack && same_target(c.target, target))) {
+                break;
+            }
+            cancel_windup(c);
+            clear_order(c);
+            c.order = Order::Attack;
+            c.target = target;
+            break;
+        }
+        case CommandTag::Stop:
+            cancel_windup(c);
+            clear_order(c);
+            break;
+        case CommandTag::Recall:
+            if (c.order != Order::Recall) {
+                cancel_windup(c);
+                clear_order(c);
+                c.order = Order::Recall;
+                c.recall_ends_at = now + t.recall_time;
+            }
+            break;
+        case CommandTag::PlaceChampion:
+            cancel_windup(c);
+            clear_order(c);
+            c.pos = command.pos;
+            break;
+        case CommandTag::SetChampionLevel: {
+            const auto level = static_cast<std::uint8_t>(command.amount);
+            cancel_windup(c);
+            c.level = level;
+            c.xp = level == 1 ? 0 : t.champion[level - 1].xp_for_next;
+            c.hp = t.champion[level].max_hp;
+            break;
+        }
+        case CommandTag::PlaceMinion:
+        case CommandTag::RemoveMinion:
+        case CommandTag::DamageMinion:
+            break;
+    }
+}
+
+void respawn_champions(State& s, const Tuning& t) {
+    const std::uint32_t now = now_subticks(s);
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        Champion& c = s.champions[team];
+        if (c.alive == 0 && c.respawn_at <= now) {
+            c.alive = 1;
+            c.respawn_at = 0;
+            c.hp = t.champion[c.level].max_hp;
+            c.pos = fountain_position(t, static_cast<Team>(team));
+        }
+    }
+}
+
+void move_champions(State& s, const Tuning& t) {
+    const State before = s;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        Champion& c = s.champions[team];
+        if (c.alive == 0) {
+            continue;
+        }
+        if (c.order == Order::Attack) {
+            const TargetSpot target = locate_target(before, t, static_cast<Team>(team), c.target);
+            if (!target.found) {
+                // The target died or can no longer be attacked. The order ends, and so does
+                // an attack that was winding up on it.
+                cancel_windup(c);
+                clear_order(c);
+                continue;
+            }
+            if (c.action == Action::WindingUp) {
+                continue;
+            }
+            const float reach = t.champion_attack_range + t.champion_radius + target.radius;
+            const float dx = target.pos.x - c.pos.x;
+            const float dy = target.pos.y - c.pos.y;
+            const float distance = std::sqrt(dx * dx + dy * dy);
+            if (distance > reach) {
+                // Stops half a unit inside its range, as a minion does (decision D-73).
+                const float move = std::min(t.champion_move_per_tick, distance - reach + 0.5f);
+                c.pos = {c.pos.x + dx / distance * move, c.pos.y + dy / distance * move};
+            }
+        } else if (c.order == Order::Move) {
+            const float dx = c.destination.x - c.pos.x;
+            const float dy = c.destination.y - c.pos.y;
+            const float distance = std::sqrt(dx * dx + dy * dy);
+            if (distance <= t.champion_move_per_tick) {
+                c.pos = c.destination;
+                clear_order(c);
+            } else {
+                c.pos = {c.pos.x + dx / distance * t.champion_move_per_tick, c.pos.y + dy / distance * t.champion_move_per_tick};
+            }
+        }
+        // A champion may leave the minions' part of the lane and walk on to a fountain.
+        c.pos.x = std::clamp(c.pos.x, -t.fountain_x, t.fountain_x);
+        c.pos.y = std::clamp(c.pos.y, -t.half_width, t.half_width);
+    }
+}
+
+void kill_champions(State& s, const Tuning& t) {
+    const std::uint32_t now = now_subticks(s);
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        Champion& c = s.champions[team];
+        if (c.alive == 0) {
+            continue;
+        }
+        // The enemy fountain kills a champion that enters it (decision D-13).
+        const float r = t.fountain_radius;
+        const bool in_enemy_fountain = distance_squared(c.pos, fountain_position(t, enemy_of(static_cast<Team>(team)))) <= r * r;
+        if (c.hp <= 0 || in_enemy_fountain) {
+            die(c, t, static_cast<Team>(team), now);
+        }
+    }
+}
+
+void champion_upkeep(State& s, const Tuning& t) {
+    const std::uint32_t now = now_subticks(s);
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        Champion& c = s.champions[team];
+        if (c.alive == 0) {
+            continue;
+        }
+        // Levels. A new level adds its HP to the champion's current HP as well.
+        while (c.level < CHAMPION_MAX_LEVEL && c.xp >= t.champion[c.level].xp_for_next) {
+            c.hp += t.champion[c.level + 1].max_hp - t.champion[c.level].max_hp;
+            c.level += 1;
+        }
+        const ChampionStats& stats = t.champion[c.level];
+
+        // A recall that was not interrupted ends at the fountain.
+        if (c.order == Order::Recall && c.recall_ends_at <= now) {
+            clear_order(c);
+            c.pos = fountain_position(t, static_cast<Team>(team));
+        }
+
+        // Regeneration is given per five seconds. The remainder of each tick's share is
+        // carried, so the long-run rate is exact.
+        constexpr std::uint32_t TICKS_PER_FIVE_SECONDS = 5 * TICKS_PER_SECOND;
+        c.regen_carry += static_cast<std::uint32_t>(stats.regen_per_5s);
+        c.hp += static_cast<std::int32_t>(c.regen_carry / TICKS_PER_FIVE_SECONDS);
+        c.regen_carry %= TICKS_PER_FIVE_SECONDS;
+
+        const float r = t.fountain_radius;
+        if (distance_squared(c.pos, fountain_position(t, static_cast<Team>(team))) <= r * r) {
+            if (c.fountain_heal_at == 0) {
+                c.fountain_heal_at = now + t.fountain_heal_interval;
+            } else if (c.fountain_heal_at <= now) {
+                const std::int64_t healed = c.hp + std::int64_t{stats.max_hp} * t.fountain_heal_share / SHARE_SCALE;
+                c.hp = static_cast<std::int32_t>(std::min<std::int64_t>(healed, stats.max_hp));
+                c.fountain_heal_at += t.fountain_heal_interval;
+            }
+        } else {
+            c.fountain_heal_at = 0;
+        }
+        c.hp = std::min(c.hp, stats.max_hp);
+    }
+}
+
+}  // namespace lanesim

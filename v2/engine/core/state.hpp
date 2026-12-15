@@ -53,20 +53,54 @@ struct Tower {
     std::uint8_t alive;  // 1 or 0. A fallen tower is all zero bytes.
     Action action;
     std::uint8_t engaged;  // 1 once it has begun an attack on its current target
-    std::uint8_t reserved;  // always 0
+    // Consecutive hits on a champion, from 0 to the ruleset's limit. Each one raises the
+    // damage of the next shot at a champion.
+    std::uint8_t ramp;
+    std::uint32_t ramp_resets_at;  // sub-ticks, 0 while ramp is 0
 };
 
-// None is what an empty slot holds. A projectile in flight always has one of the other three.
-enum class ProjectileSource : std::uint8_t { None = 0, Caster = 1, Siege = 2, Tower = 3 };
+// None is what an empty slot holds. A projectile in flight always has one of the others.
+enum class ProjectileSource : std::uint8_t { None = 0, Caster = 1, Siege = 2, Tower = 3, Champion = 4 };
 
 // A shot in flight. It follows its target and lands unless the target dies first.
 struct Projectile {
     Vec2 pos;
     EntityRef target;
-    std::int32_t attack_damage;  // hundredths, the attacker's value when it fired. 0 for a tower.
+    std::int32_t attack_damage;  // hundredths, the attacker's value when it fired
+    // Sub-ticks: when the attack that fired it began. Kill credit goes by this (design.md section 5.4).
+    std::uint32_t began_at;
     std::uint8_t alive;  // 1 or 0. An empty slot is all zero bytes.
     ProjectileSource source;
-    std::uint16_t reserved;  // always 0
+    std::uint8_t tower_slot;  // which tower fired it, 0 for every other source
+    std::uint8_t reserved;    // always 0
+};
+
+// A champion is never an empty slot: it keeps its gold, experience and level while dead.
+struct Champion {
+    Vec2 pos;
+    Vec2 destination;  // where a Move order leads, otherwise 0
+    EntityRef target;  // what an Attack order aims at, otherwise empty
+    std::int32_t hp;    // hundredths, 0 while dead
+    std::int32_t gold;  // hundredths, earned from the minions it killed
+    std::int32_t xp;    // hundredths, all it has ever gained
+    std::uint32_t creep_score;      // minions it was credited with
+    std::uint32_t attack_ready_at;  // sub-ticks, separate from the order as for a minion
+    std::uint32_t windup_began_at;  // sub-ticks, 0 unless action is WindingUp
+    std::uint32_t windup_ends_at;   // sub-ticks, 0 unless action is WindingUp
+    std::uint32_t respawn_at;       // sub-ticks, 0 unless dead
+    std::uint32_t recall_ends_at;   // sub-ticks, 0 unless the order is Recall
+    std::uint32_t fountain_heal_at; // sub-ticks: the next heal while it stands in its fountain, otherwise 0
+    // Sub-ticks. Until then it counts as "attacking an enemy champion" for the minions near
+    // its victim (the call for help). 0 when it has not attacked the enemy champion lately.
+    std::uint32_t help_until;
+    std::uint32_t regen_carry;  // the part of its regeneration not yet a whole hundredth
+    std::uint8_t alive;  // 1 or 0
+    std::uint8_t level;  // 1 to CHAMPION_MAX_LEVEL
+    Order order;
+    Action action;
+    // 1 during the tick after one in which it damaged the enemy champion. Towers read it.
+    std::uint8_t hit_champion;
+    std::array<std::uint8_t, 3> reserved;  // always 0
 };
 
 // Both teams spawn at the same instants, so one spawner serves both.
@@ -91,6 +125,7 @@ struct State {
     std::array<std::uint8_t, 3> reserved;  // always 0
     std::array<std::uint32_t, TEAMS> next_serial;
     WaveSpawner spawner;
+    std::array<Champion, TEAMS> champions;  // champions[team]
     std::array<std::array<Tower, TOWERS_PER_TEAM>, TEAMS> towers;              // towers[team][OUTER_TOWER or INNER_TOWER]
     std::array<std::array<Minion, MINIONS_PER_TEAM>, TEAMS> minions;           // minions[team][slot]
     std::array<std::array<Projectile, PROJECTILES_PER_TEAM>, TEAMS> projectiles;  // projectiles[team that fired][slot]
@@ -99,11 +134,12 @@ struct State {
 static_assert(sizeof(Vec2) == 8 && alignof(Vec2) == 4);
 static_assert(sizeof(EntityRef) == 8 && alignof(EntityRef) == 4);
 static_assert(sizeof(Minion) == 48 && alignof(Minion) == 4);
-static_assert(sizeof(Tower) == 24 && alignof(Tower) == 4);
-static_assert(sizeof(Projectile) == 24 && alignof(Projectile) == 4);
+static_assert(sizeof(Tower) == 28 && alignof(Tower) == 4);
+static_assert(sizeof(Projectile) == 28 && alignof(Projectile) == 4);
+static_assert(sizeof(Champion) == 80 && alignof(Champion) == 4);
 static_assert(sizeof(WaveSpawner) == 24 && alignof(WaveSpawner) == 4);
-static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 24 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
-                                   24 * PROJECTILES_PER_TEAM * TEAMS);
+static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 80 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
+                                   28 * PROJECTILES_PER_TEAM * TEAMS);
 static_assert(alignof(State) == 4);
 static_assert(std::is_trivially_copyable_v<State> && std::is_standard_layout_v<State>);
 

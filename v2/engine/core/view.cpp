@@ -54,6 +54,7 @@ std::size_t collect_towers(const State& state, const RulesetValues& v, TowerView
                           .action = static_cast<std::uint8_t>(tower.action),
                           .target_kind = static_cast<std::uint8_t>(tower.target.kind),
                           .exposed = static_cast<std::uint8_t>(exposed ? 1 : 0),
+                          .ramp = tower.ramp,
                           .reserved = 0};
             count += 1;
         }
@@ -78,6 +79,42 @@ std::size_t collect_projectiles(const State& state, ProjectileViews& out) {
         }
     }
     return count;
+}
+
+std::size_t collect_champions(const State& state, const RulesetValues& v, ChampionViews& out) {
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        const Champion& c = state.champions[team];
+        const ChampionStats stats = champion_level_stats(v, c.level);
+        out[team] = {.x = c.pos.x,
+                     .y = c.pos.y,
+                     .destination_x = c.destination.x,
+                     .destination_y = c.destination.y,
+                     .hp = c.hp,
+                     .max_hp = stats.max_hp,
+                     .attack_damage = stats.attack_damage,
+                     .armor = stats.armor,
+                     .gold = c.gold,
+                     .xp = c.xp,
+                     .xp_for_next = stats.xp_for_next,
+                     .creep_score = c.creep_score,
+                     .target_serial = c.target.serial,
+                     .attack_ready_at = c.attack_ready_at,
+                     .windup_began_at = c.windup_began_at,
+                     .windup_ends_at = c.windup_ends_at,
+                     .attack_period = stats.attack_period,
+                     .respawn_at = c.respawn_at,
+                     .recall_ends_at = c.recall_ends_at,
+                     .help_until = c.help_until,
+                     .team = static_cast<std::uint8_t>(team),
+                     .alive = c.alive,
+                     .level = c.level,
+                     .order = static_cast<std::uint8_t>(c.order),
+                     .action = static_cast<std::uint8_t>(c.action),
+                     .target_kind = static_cast<std::uint8_t>(c.target.kind),
+                     .target_slot = c.target.slot,
+                     .reserved = 0};
+    }
+    return TEAMS;
 }
 
 }  // namespace lanesim

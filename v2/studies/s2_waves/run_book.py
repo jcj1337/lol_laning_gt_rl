@@ -1,14 +1,19 @@
 """Runs the wave validation book in the engine and writes what the documents and the viewer read.
 
     python v2/studies/s2_waves/run_book.py
+    python v2/studies/s2_waves/run_book.py --check
 
-Writes artifacts/v2/s2/book_results.json (every scenario's summary and history, next to
+With --check it writes nothing: it runs every scenario and fails unless each measured
+summary equals the one on record. The acceptance scripts run it that way.
+
+Without it, writes artifacts/v2/s2/book_results.json (every scenario's summary and history, next to
 the coarse model's prediction), v2/data/scenarios.json and v2/data/scenario_results.json
 (the viewer's scenario library).
 """
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
@@ -39,7 +44,23 @@ def write(path: Path, value) -> None:
     path.write_text(json.dumps(value, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
+def check() -> int:
+    recorded = json.loads((ARTIFACT / "book_results.json").read_text(encoding="utf-8"))
+    changed = []
+    for s in SCENARIOS:
+        h = run(s)
+        if summarize(h, h["tower_reach_x"]) != recorded[s.id]["engine"]:
+            changed.append(s.id)
+    if changed:
+        print("FAILED: these scenarios no longer measure what is on record: " + ", ".join(changed))
+        return 1
+    print(f"the wave book: {len(SCENARIOS)} of {len(SCENARIOS)} scenarios measure what is on record")
+    return 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        sys.exit(check())
     coarse = json.loads((ARTIFACT / "coarse_predictions.json").read_text(encoding="utf-8"))
     book, results = {}, {}
     for s in SCENARIOS:

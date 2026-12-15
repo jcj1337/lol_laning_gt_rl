@@ -34,7 +34,7 @@ int record(const char* ruleset_path, const char* out_path, int ticks) {
         std::fprintf(stderr, "%s\n", error.c_str());
         return EXIT_FAILURE;
     }
-    support::Rng rng(20261214);
+    support::Rng rng(20261216);
     for (int t = 0; t < ticks; ++t) {
         recorder->step(support::scene_commands(rng, recorder->game().state()));
     }

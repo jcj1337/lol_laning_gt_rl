@@ -1,11 +1,14 @@
 # Continuous integration for V2 (docs/v2/decisions.md, D-58).
 #
-# Status: first run on 2026-12-14. The Linux job passed. The Windows job failed in its Clang
-# step: the runner image's own Clang was 20.1.8, and the Microsoft standard library on the
-# same image refuses any Clang older than 22. The job now downloads the Clang release that
-# the reference machine uses, so the compiler no longer changes with the runner image. That
-# change has not run yet. This file does not run the viewer's headless page check
-# (v2/viewer/scripts/check-page.mjs), which the acceptance script runs on Windows.
+# Status: two runs so far, both failed. On 2026-12-14 the Linux job passed and the Windows
+# job failed in its Clang step: the runner image's own Clang was 20.1.8, and the Microsoft
+# standard library on the same image refuses any Clang older than 22. The job now downloads
+# the Clang release that the reference machine uses. On 2026-12-15 the Linux job failed in
+# its first step: GCC rejects an int added to a size_t in two tests, which Clang and the
+# Microsoft compiler accept. Both tests are fixed, and the three GCC presets pass in a
+# gcc:14 container on the reference machine. Neither fix has run here yet, so the Windows
+# job has still never run past its first step. This file does not run the viewer's headless
+# page check (v2/viewer/scripts/check-page.mjs), which the acceptance script runs on Windows.
 #
 # The Linux job is the complete one: three GCC presets (optimized, AddressSanitizer with
 # UndefinedBehaviorSanitizer, ThreadSanitizer), both WebAssembly presets, the lint, the
@@ -69,7 +72,7 @@ jobs:
       - name: Lint
         # The probe fails if the installed clang-tidy does not know the float lint's option.
         run: |
-          clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/gcc-release" engine/core/*.cpp apps/*.cpp
+          clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/gcc-release" engine/core/*.cpp engine/bots/*.cpp apps/*.cpp
           reports=$(clang-tidy --quiet engine/tests/lint_probe.cpp -- -std=c++20 2>/dev/null | grep -c "bugprone-unsafe-functions" || true)
           test "$reports" = 6 || { echo "the float lint reported $reports of 6 banned calls"; exit 1; }
 
@@ -82,6 +85,8 @@ jobs:
         run: |
           python -m pip install ./
           LANESIM_CROSS_BUILD_DIR="$LANESIM_BUILD_ROOT/cross-build" python -m pytest -q -rs
+          python studies/s2_waves/run_book.py --check
+          python studies/s3_lane/run_lane_book.py --check
       - name: Replays, verified by GCC and by the browser module
         run: |
           for file in "$LANESIM_BUILD_ROOT"/cross-build/*.lsreplay; do "$LANESIM_BUILD_ROOT/gcc-release/lanesim_replay" verify "$file"; done

@@ -58,7 +58,7 @@ source = "Game data 26.24 (Community Dragon): barracks to barracks along MinionP
 value = 9800
 unit = "units"
 provenance = "assumed"
-source = "P-05. A guess. No rule reads it before stage S3."
+source = "P-05. A guess. From stage S3 it is where a champion starts, respawns and arrives after a recall, and the centre of the fountain."
 
 # ---------------------------------------------------------------- waves
 
@@ -725,3 +725,431 @@ value = 1200
 unit = "units_per_s"
 provenance = "reference"
 source = "Game data 26.24 (Community Dragon): TurretBasicAttack missile mSpeed 1200."
+
+# ---------------------------------------------------------------- stage S3: champions, gold, experience
+
+[lane.fountain_radius]
+value = 1000
+unit = "units"
+provenance = "assumed"
+source = "No source. The fountain platform was not found in the map file. A champion inside this distance of its own fountain point is healed, and an enemy champion inside it dies (D-13)."
+
+[minion.help_range]
+value = 1000
+unit = "units"
+provenance = "reference"
+source = "Wiki, Minion page: 'Allied champions being attacked by an enemy champion may be within 1000 range of the minion'."
+
+[minion.help_duration_ms]
+value = 2500
+unit = "ms"
+provenance = "assumed"
+source = "The wiki says 'a short time' and gives no number. 2 to 3 s is a recollection (O-45)."
+
+[minion.champion_damage_share]
+value = 6000
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Minion page: 'Against champions and structures, minions deal 60% damage.'"
+
+[melee.gold]
+value = 2000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): goldGivenOnDeath 20."
+
+[caster.gold]
+value = 1400
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): goldGivenOnDeath 14."
+
+[siege.gold]
+value = 4900
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): goldGivenOnDeath 49. With the wiki's '50 + 1 every upgrade' this is the value before the first upgrade."
+
+[melee.gold_per_upgrade]
+value = 0
+unit = "hundredths"
+provenance = "assumed"
+source = "No growth of melee minion gold was found in the game data or on the wiki. An absence, not a statement."
+
+[caster.gold_per_upgrade]
+value = 0
+unit = "hundredths"
+provenance = "assumed"
+source = "No growth of caster minion gold was found in the game data or on the wiki. An absence, not a statement."
+
+[siege.gold_per_upgrade]
+value = 100
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Siege minion page: '50 + 1 every upgrade'."
+
+[melee.gold_max]
+value = 2000
+unit = "hundredths"
+provenance = "assumed"
+source = "No growth, so the cap is the base value."
+
+[caster.gold_max]
+value = 1400
+unit = "hundredths"
+provenance = "assumed"
+source = "No growth, so the cap is the base value."
+
+[siege.gold_max]
+value = 9000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon), barracks configuration: GoldMax 90."
+
+[melee.xp]
+value = 6200
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): expGivenOnDeath 62. Whether it grows with time is not known (O-47)."
+
+[caster.xp]
+value = 3100
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): expGivenOnDeath 31. Whether it grows with time is not known (O-47)."
+
+[siege.xp]
+value = 7500
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): expGivenOnDeath 75. Whether it grows with time is not known (O-47)."
+
+[tower.ad]
+value = 18200
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): SR_Outer baseDamageModifiable 182. Used against champions only: a shot at a minion removes a share of its HP."
+
+[tower.ad_per_step]
+value = 1200
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Turret page: '182 + 12 at 00:30 and every minute after that, capped at 350 at 13:30.'"
+
+[tower.ad_first_step_ms]
+value = 30000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Turret page: the first step is at 00:30."
+
+[tower.ad_step_interval_ms]
+value = 60000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Turret page: 'every minute after that'."
+
+[tower.ad_max]
+value = 35000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Turret page: capped at 350."
+
+[tower.inner_ad]
+value = 18700
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): SR_Inner baseDamageModifiable 187."
+
+[tower.inner_ad_per_step]
+value = 1600
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Turret page: '187 + 16 at 3:00 and every minute after that, capped at 427 at 17:00.'"
+
+[tower.inner_ad_first_step_ms]
+value = 180000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Turret page: the first step is at 3:00."
+
+[tower.inner_ad_max]
+value = 42700
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Turret page: capped at 427."
+
+[tower.ramp_share]
+value = 5000
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Turret page: 'The damage dealt by turrets increases by 50% each time they hit a champion'."
+
+[tower.ramp_max_steps]
+value = 3
+unit = "count"
+provenance = "reference"
+source = "Wiki, Turret page: 'up to 150% bonus damage', which is three steps of 50%."
+
+[tower.ramp_reset_ms]
+value = 5000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Turret page: 'This effect resets 5 seconds after the last shot hits a champion'."
+
+[tower.champion_switch_range]
+value = 1400
+unit = "units"
+provenance = "reference"
+source = "Wiki, Turret page: it switches 'once an enemy champion deals damage to an allied champion who is within 1400 range of a turret.'"
+
+[champion.radius]
+value = 65
+unit = "units"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.move_speed]
+value = 330
+unit = "units_per_s"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.attack_range]
+value = 550
+unit = "units"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Measured between edges, as for minions (D-65)."
+
+[champion.missile_speed]
+value = 1800
+unit = "units_per_s"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.hp]
+value = 58300
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.hp_per_level]
+value = 10000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.hp_regen]
+value = 650
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Per 5 s."
+
+[champion.hp_regen_per_level]
+value = 60
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Per 5 s."
+
+[champion.ad]
+value = 5400
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.ad_per_level]
+value = 290
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.armor]
+value = 25000
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.armor_per_level]
+value = 4000
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.attack_speed]
+value = 658
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Attacks per second at level 1."
+
+[champion.attack_speed_ratio]
+value = 625
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Bonus attack speed is multiplied by this ratio."
+
+[champion.attack_speed_per_level]
+value = 200
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Bonus attack speed per level, 2%."
+
+[champion.attack_windup_share]
+value = 1875
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The windup is 18.75% of the attack time."
+
+[champion.growth_base_share]
+value = 7025
+unit = "ten_thousandths"
+provenance = "assumed"
+source = "The reference game's level formula: a per-level statistic g gives g * (n - 1) * (0.7025 + 0.0175 * (n - 1)) at level n. From recollection of the wiki's champion statistics page, not read for this ruleset (O-48)."
+
+[champion.growth_step_share]
+value = 175
+unit = "ten_thousandths"
+provenance = "assumed"
+source = "The 0.0175 of the level formula. See champion.growth_base_share (O-48)."
+
+[champion.xp_first_level]
+value = 28000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Experience page, through a summarizing tool: 280 for level 2."
+
+[champion.xp_level_step]
+value = 10000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Experience page, through a summarizing tool: 100 more per level, up to 1880 for level 18."
+
+[champion.xp_range]
+value = 1500
+unit = "units"
+provenance = "assumed"
+source = "A conflict in the sources: 1500 on the wiki and in the barracks configuration (ExpRadius), 1400 in each minion's record (experienceRadius). O-46."
+
+[champion.recall_ms]
+value = 8000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Recall page, through a summarizing tool: an 8 s channel."
+
+[champion.fountain_heal_share]
+value = 200
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Fountain page, through a summarizing tool: 2% of maximum HP every 0.25 s."
+
+[champion.fountain_heal_interval_ms]
+value = 250
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Fountain page, through a summarizing tool: every 0.25 s."
+
+[champion.respawn_level_1_ms]
+value = 10000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 1. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_2_ms]
+value = 10000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 2. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_3_ms]
+value = 12000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 3. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_4_ms]
+value = 12000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 4. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_5_ms]
+value = 14000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 5. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_6_ms]
+value = 16000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 6. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_7_ms]
+value = 20000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 7. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_8_ms]
+value = 25000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 8. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_9_ms]
+value = 28000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 9. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_10_ms]
+value = 32500
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 10. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_11_ms]
+value = 35000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 11. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_12_ms]
+value = 37500
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 12. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_13_ms]
+value = 40000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 13. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_14_ms]
+value = 42500
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 14. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_15_ms]
+value = 45000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 15. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_16_ms]
+value = 47500
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 16. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_17_ms]
+value = 50000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 17. The time factor after 15:00 is not modelled."
+
+[champion.respawn_level_18_ms]
+value = 52500
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Death page, through a summarizing tool: the respawn time at level 18. The time factor after 15:00 is not modelled."

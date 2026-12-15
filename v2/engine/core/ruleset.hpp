@@ -241,6 +241,78 @@ struct RulesetValues {
     std::int32_t tower_attack_windup_ms;
     std::int32_t tower_attack_range;
     std::int32_t tower_missile_speed;
+    // Stage S3: champions, gold and experience, and what towers and minions do to champions.
+    std::int32_t lane_fountain_radius;
+    std::int32_t minion_help_range;
+    std::int32_t minion_help_duration_ms;
+    std::int32_t minion_champion_damage_share;
+    std::int32_t melee_gold;
+    std::int32_t caster_gold;
+    std::int32_t siege_gold;
+    std::int32_t melee_gold_per_upgrade;
+    std::int32_t caster_gold_per_upgrade;
+    std::int32_t siege_gold_per_upgrade;
+    std::int32_t melee_gold_max;
+    std::int32_t caster_gold_max;
+    std::int32_t siege_gold_max;
+    std::int32_t melee_xp;
+    std::int32_t caster_xp;
+    std::int32_t siege_xp;
+    std::int32_t tower_ad;
+    std::int32_t tower_ad_per_step;
+    std::int32_t tower_ad_first_step_ms;
+    std::int32_t tower_ad_step_interval_ms;
+    std::int32_t tower_ad_max;
+    std::int32_t tower_inner_ad;
+    std::int32_t tower_inner_ad_per_step;
+    std::int32_t tower_inner_ad_first_step_ms;
+    std::int32_t tower_inner_ad_max;
+    std::int32_t tower_ramp_share;
+    std::int32_t tower_ramp_max_steps;
+    std::int32_t tower_ramp_reset_ms;
+    std::int32_t tower_champion_switch_range;
+    std::int32_t champion_radius;
+    std::int32_t champion_move_speed;
+    std::int32_t champion_attack_range;
+    std::int32_t champion_missile_speed;
+    std::int32_t champion_hp;
+    std::int32_t champion_hp_per_level;
+    std::int32_t champion_hp_regen;
+    std::int32_t champion_hp_regen_per_level;
+    std::int32_t champion_ad;
+    std::int32_t champion_ad_per_level;
+    std::int32_t champion_armor;
+    std::int32_t champion_armor_per_level;
+    std::int32_t champion_attack_speed;
+    std::int32_t champion_attack_speed_ratio;
+    std::int32_t champion_attack_speed_per_level;
+    std::int32_t champion_attack_windup_share;
+    std::int32_t champion_growth_base_share;
+    std::int32_t champion_growth_step_share;
+    std::int32_t champion_xp_first_level;
+    std::int32_t champion_xp_level_step;
+    std::int32_t champion_xp_range;
+    std::int32_t champion_recall_ms;
+    std::int32_t champion_fountain_heal_share;
+    std::int32_t champion_fountain_heal_interval_ms;
+    std::int32_t champion_respawn_level_1_ms;
+    std::int32_t champion_respawn_level_2_ms;
+    std::int32_t champion_respawn_level_3_ms;
+    std::int32_t champion_respawn_level_4_ms;
+    std::int32_t champion_respawn_level_5_ms;
+    std::int32_t champion_respawn_level_6_ms;
+    std::int32_t champion_respawn_level_7_ms;
+    std::int32_t champion_respawn_level_8_ms;
+    std::int32_t champion_respawn_level_9_ms;
+    std::int32_t champion_respawn_level_10_ms;
+    std::int32_t champion_respawn_level_11_ms;
+    std::int32_t champion_respawn_level_12_ms;
+    std::int32_t champion_respawn_level_13_ms;
+    std::int32_t champion_respawn_level_14_ms;
+    std::int32_t champion_respawn_level_15_ms;
+    std::int32_t champion_respawn_level_16_ms;
+    std::int32_t champion_respawn_level_17_ms;
+    std::int32_t champion_respawn_level_18_ms;
 };
 
 struct RulesetField {
@@ -255,7 +327,7 @@ inline constexpr std::int32_t MAX_DURATION_MS = 3'600'000;
 // The latest time a timer can hold is the last tick plus one longest duration. It must fit in 32 bits.
 static_assert(std::uint64_t{MAX_TICK} * SUBTICKS_PER_TICK + std::uint64_t{MAX_DURATION_MS} * SUBTICKS_PER_MS < (std::uint64_t{1} << 32));
 
-inline constexpr std::array<RulesetField, 98> RULESET_FIELDS{{
+inline constexpr std::array<RulesetField, 169> RULESET_FIELDS{{
     {"lane.half_width", &RulesetValues::lane_half_width, 1, 100'000},
     {"lane.outer_tower_x", &RulesetValues::lane_outer_tower_x, 1, 1'000'000},
     {"lane.outer_tower_y", &RulesetValues::lane_outer_tower_y, 0, 100'000},
@@ -354,6 +426,77 @@ inline constexpr std::array<RulesetField, 98> RULESET_FIELDS{{
     {"tower.attack_windup_ms", &RulesetValues::tower_attack_windup_ms, 0, MAX_DURATION_MS},
     {"tower.attack_range", &RulesetValues::tower_attack_range, 1, 10'000},
     {"tower.missile_speed", &RulesetValues::tower_missile_speed, 1, 100'000},
+    {"lane.fountain_radius", &RulesetValues::lane_fountain_radius, 1, 100'000},
+    {"minion.help_range", &RulesetValues::minion_help_range, 0, 100'000},
+    {"minion.help_duration_ms", &RulesetValues::minion_help_duration_ms, 0, MAX_DURATION_MS},
+    {"minion.champion_damage_share", &RulesetValues::minion_champion_damage_share, 0, 100'000},
+    {"melee.gold", &RulesetValues::melee_gold, 0, 100'000'000},
+    {"caster.gold", &RulesetValues::caster_gold, 0, 100'000'000},
+    {"siege.gold", &RulesetValues::siege_gold, 0, 100'000'000},
+    {"melee.gold_per_upgrade", &RulesetValues::melee_gold_per_upgrade, 0, 100'000'000},
+    {"caster.gold_per_upgrade", &RulesetValues::caster_gold_per_upgrade, 0, 100'000'000},
+    {"siege.gold_per_upgrade", &RulesetValues::siege_gold_per_upgrade, 0, 100'000'000},
+    {"melee.gold_max", &RulesetValues::melee_gold_max, 0, 100'000'000},
+    {"caster.gold_max", &RulesetValues::caster_gold_max, 0, 100'000'000},
+    {"siege.gold_max", &RulesetValues::siege_gold_max, 0, 100'000'000},
+    {"melee.xp", &RulesetValues::melee_xp, 0, 100'000'000},
+    {"caster.xp", &RulesetValues::caster_xp, 0, 100'000'000},
+    {"siege.xp", &RulesetValues::siege_xp, 0, 100'000'000},
+    {"tower.ad", &RulesetValues::tower_ad, 0, 100'000'000},
+    {"tower.ad_per_step", &RulesetValues::tower_ad_per_step, 0, 100'000'000},
+    {"tower.ad_first_step_ms", &RulesetValues::tower_ad_first_step_ms, 0, MAX_DURATION_MS},
+    {"tower.ad_step_interval_ms", &RulesetValues::tower_ad_step_interval_ms, 1000, MAX_DURATION_MS},
+    {"tower.ad_max", &RulesetValues::tower_ad_max, 0, 100'000'000},
+    {"tower.inner_ad", &RulesetValues::tower_inner_ad, 0, 100'000'000},
+    {"tower.inner_ad_per_step", &RulesetValues::tower_inner_ad_per_step, 0, 100'000'000},
+    {"tower.inner_ad_first_step_ms", &RulesetValues::tower_inner_ad_first_step_ms, 0, MAX_DURATION_MS},
+    {"tower.inner_ad_max", &RulesetValues::tower_inner_ad_max, 0, 100'000'000},
+    {"tower.ramp_share", &RulesetValues::tower_ramp_share, 0, 100'000},
+    {"tower.ramp_max_steps", &RulesetValues::tower_ramp_max_steps, 0, 100},
+    {"tower.ramp_reset_ms", &RulesetValues::tower_ramp_reset_ms, 0, MAX_DURATION_MS},
+    {"tower.champion_switch_range", &RulesetValues::tower_champion_switch_range, 0, 100'000},
+    {"champion.radius", &RulesetValues::champion_radius, 1, 500},
+    {"champion.move_speed", &RulesetValues::champion_move_speed, 1, 5000},
+    {"champion.attack_range", &RulesetValues::champion_attack_range, 0, 10'000},
+    {"champion.missile_speed", &RulesetValues::champion_missile_speed, 1, 100'000},
+    {"champion.hp", &RulesetValues::champion_hp, 100, 10'000'000},
+    {"champion.hp_per_level", &RulesetValues::champion_hp_per_level, 0, 1'000'000},
+    {"champion.hp_regen", &RulesetValues::champion_hp_regen, 0, 60'000},
+    {"champion.hp_regen_per_level", &RulesetValues::champion_hp_regen_per_level, 0, 60'000},
+    {"champion.ad", &RulesetValues::champion_ad, 0, 10'000'000},
+    {"champion.ad_per_level", &RulesetValues::champion_ad_per_level, 0, 1'000'000},
+    {"champion.armor", &RulesetValues::champion_armor, 0, 10'000'000},
+    {"champion.armor_per_level", &RulesetValues::champion_armor_per_level, 0, 1'000'000},
+    {"champion.attack_speed", &RulesetValues::champion_attack_speed, 100, 10'000},
+    {"champion.attack_speed_ratio", &RulesetValues::champion_attack_speed_ratio, 0, 10'000},
+    {"champion.attack_speed_per_level", &RulesetValues::champion_attack_speed_per_level, 0, 2'000},
+    {"champion.attack_windup_share", &RulesetValues::champion_attack_windup_share, 0, 9999},
+    {"champion.growth_base_share", &RulesetValues::champion_growth_base_share, 0, 20'000},
+    {"champion.growth_step_share", &RulesetValues::champion_growth_step_share, 0, 2'000},
+    {"champion.xp_first_level", &RulesetValues::champion_xp_first_level, 100, 10'000'000},
+    {"champion.xp_level_step", &RulesetValues::champion_xp_level_step, 0, 1'000'000},
+    {"champion.xp_range", &RulesetValues::champion_xp_range, 0, 100'000},
+    {"champion.recall_ms", &RulesetValues::champion_recall_ms, 0, MAX_DURATION_MS},
+    {"champion.fountain_heal_share", &RulesetValues::champion_fountain_heal_share, 0, 10'000},
+    {"champion.fountain_heal_interval_ms", &RulesetValues::champion_fountain_heal_interval_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_1_ms", &RulesetValues::champion_respawn_level_1_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_2_ms", &RulesetValues::champion_respawn_level_2_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_3_ms", &RulesetValues::champion_respawn_level_3_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_4_ms", &RulesetValues::champion_respawn_level_4_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_5_ms", &RulesetValues::champion_respawn_level_5_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_6_ms", &RulesetValues::champion_respawn_level_6_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_7_ms", &RulesetValues::champion_respawn_level_7_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_8_ms", &RulesetValues::champion_respawn_level_8_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_9_ms", &RulesetValues::champion_respawn_level_9_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_10_ms", &RulesetValues::champion_respawn_level_10_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_11_ms", &RulesetValues::champion_respawn_level_11_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_12_ms", &RulesetValues::champion_respawn_level_12_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_13_ms", &RulesetValues::champion_respawn_level_13_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_14_ms", &RulesetValues::champion_respawn_level_14_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_15_ms", &RulesetValues::champion_respawn_level_15_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_16_ms", &RulesetValues::champion_respawn_level_16_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_17_ms", &RulesetValues::champion_respawn_level_17_ms, 1, MAX_DURATION_MS},
+    {"champion.respawn_level_18_ms", &RulesetValues::champion_respawn_level_18_ms, 1, MAX_DURATION_MS},
 }};
 
 // The values of one minion kind, so that code can treat the three kinds alike.
@@ -387,6 +530,26 @@ struct MinionStats {
     std::int32_t armor;          // thousandths
 };
 MinionStats minion_stats(const RulesetValues& v, MinionKind kind, std::int32_t upgrades);
+// The gold a minion of a kind pays the champion that kills it. Hundredths.
+std::int32_t minion_gold(const RulesetValues& v, MinionKind kind, std::int32_t upgrades);
+// The experience a minion of a kind gives. Hundredths.
+std::int32_t minion_xp(const RulesetValues& v, MinionKind kind);
+
+// What a champion has at a level, from 1 to CHAMPION_MAX_LEVEL.
+struct ChampionStats {
+    std::int32_t max_hp;         // hundredths
+    std::int32_t attack_damage;  // hundredths
+    std::int32_t armor;          // thousandths
+    std::int32_t regen_per_5s;   // hundredths
+    std::int32_t xp_for_next;    // hundredths: the total that reaches the next level. The largest int at the last level.
+    std::uint32_t attack_period;  // sub-ticks from the start of one attack to the start of the next
+    std::uint32_t attack_windup;  // sub-ticks
+    std::uint32_t respawn;        // sub-ticks from death to respawn
+};
+ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level);
+
+// A tower's attack damage against champions at a time in sub-ticks. Hundredths.
+std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time);
 
 // Every member of RulesetValues has a row in RULESET_FIELDS. A member without one would never be read from a file.
 static_assert(sizeof(RulesetValues) == RULESET_FIELDS.size() * sizeof(std::int32_t));

@@ -1,0 +1,11 @@
+39425ba9bb59806ceb952b3f20906ca7e32581fadd1faf6e06a8e46cc3f9dd82 *studies/s3_lane/lane_book.py
+2026-12-15T07:52:20Z
+second hash, after the first run: the tower-dive setup was corrected (champion 1 moved behind its tower), no prediction text changed
+c2f4e6e6b4bfff57382290cbf88dae04680b51b7d118977abd236aca9a65027e *studies/s3_lane/lane_book.py
+2026-12-15T07:54:25Z
+third hash: play_as set to none in every scenario so the viewer plays them as recorded; no setup or prediction text changed
+d828db2799627e8ba66a0eeaa90ac3d855d36bfff10d32e1179286b9bcb88706 *studies/s3_lane/lane_book.py
+2026-12-15T08:10:12Z
+after the S3 audit: the engine was corrected (champions move before minions, D-89) and the book was run again; lane_book.py is unchanged since the third hash
+d828db2799627e8ba66a0eeaa90ac3d855d36bfff10d32e1179286b9bcb88706 *lane_book.py
+2026-12-15T08:37:15Z

@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: in progress, 2026-12-14. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). The S0 feasibility gates passed. Stage S1 is committed, and the owner accepted its review H1 for progression. Stage S2 is built and has passed its acceptance checks on the reference machine. It waits for the owner's review H2.
+Status: in progress, 2026-12-15. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). The S0 feasibility gates passed. Stages S1 and S2 are committed. The owner accepted review H1 for progression and approved review H2 provisionally on 2026-12-15, with the comparison against real play still to be done. Stage S3 is built on the branch `v2/s3`, uncommitted, and has passed its acceptance checks on the reference machine. It waits for the owner's review H3.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today.
 
@@ -11,9 +11,9 @@ Stages named S build the simulator. Stages named R are reinforcement learning. S
 | Stage | Name | Status |
 |---|---|---|
 | S0 | Foundations and feasibility gates | Engineering done. All three gates passed on 2026-12-12. On 2026-12-14 the owner agreed D-35 and D-41 to D-46 and answered O-20 and O-21, the continuous integration workflows were written, and S1 delivered the `lanesim` package and the viewer app. Left, all with the owner: the dossier review H0 (D-14 is kept provisionally, unverified), the first push that runs continuous integration, and the `v1-final` tag. |
-| S1 | Walking skeleton | Built 2026-12-14 and committed to `main`. The owner accepted review H1 for progression. The first continuous integration run failed on the Windows Clang step and on V1 tests, and the fixes are written and not yet run. Not yet done: the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
-| S2 | Waves and towers | Built 2026-12-14 on the branch `v2/s2`, uncommitted. `v2/tools/accept_s2.sh` passes on Windows. Not yet done: the owner's review H2 and validation targets, the Linux checks, a continuous integration run, the three open findings of audit A1, the merge and the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
-| S3 | Champion basics and farming | not started |
+| S1 | Walking skeleton | Built 2026-12-14 and committed to `main`. The owner accepted review H1 for progression. Continuous integration has run twice and failed twice (the Windows Clang step, then a GCC-only error in two tests). Both are fixed and neither fix has run there yet. Not yet done: the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
+| S2 | Waves and towers | Built 2026-12-14 and committed to `main`. The owner approved review H2 provisionally on 2026-12-15 after looking at the viewer. Closed out the same day on the branch `v2/s3`: the GCC errors, the three open findings of audit A1 (D-73, D-74), and a review of minion targeting ([targeting_review.md](targeting_review.md)). Not yet done, all with the owner: the comparison with real play (no value has been measured in the reference game, and the validation targets are not supplied), a green continuous integration run, the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
+| S3 | Champion basics and farming | Built 2026-12-15 on the branch `v2/s3`, uncommitted. `v2/tools/accept_s3.sh` passes on Windows and in a Linux container. An independent audit ran and is answered (D-89). Four parts of the scope are moved to later stages (D-87). Not yet done: the owner's review H3, the owner's decision on the audit's open item (O-53), a continuous integration run, the merge and the tag. See [walkthroughs/s3.md](walkthroughs/s3.md) and [lane_results.md](lane_results.md). |
 | S4 | Abilities | not started |
 | S5 | Economy, full lane, and what the game rewards | not started |
 | R0 | Learning interface | not started |
@@ -236,6 +236,12 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 - The audit A1 ran. Its report is `artifacts/v2/s2/audit_a1_2026-12-14.md`. It found no critical defect and no tuned value, and it corrected how the wave study was reported. The walkthrough lists each finding with its answer. Three are open.
 - The Linux checks and continuous integration did not run on S2.
 
+**Closed out (2026-12-15).** The owner approved H2 provisionally after looking at the viewer, so that S3 could start. What that approval does not cover is recorded here so that it is not lost: nothing in the ruleset has been measured in the reference game, the owner's wave-level validation targets have not been supplied, and the practice-mode checks of handoff.md are open.
+
+- Continuous integration failed on the S2 commit because GCC rejects an int added to a size_t in two tests. Both are fixed. The three GCC presets, ThreadSanitizer and the Python module under AddressSanitizer pass in a `gcc:14` container. The fix has not run in continuous integration.
+- The three open findings of audit A1 are closed: tests for the two rules that survived mutation, the wave book inside the acceptance script in a mode that writes nothing, and a decision entry for the small constants in code (D-73, D-74).
+- [targeting_review.md](targeting_review.md) compares the engine's target selection with what is documented about the reference, including a 2016 developer post the first collection did not have. It changes no rule. It adds ten open questions (O-35 to O-44) and a measurement for each. The main one: no source says which enemy the three casters of a later wave shoot, and the wave results rest on focused fire.
+
 ## S3: champion basics and farming
 
 **Objective.** A champion that moves, attacks and farms under human or scripted control, with gold, experience, death and recall. The first playable lane.
@@ -271,6 +277,20 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 **Human review H3.** The owner plays. Things to judge by feel: last-hit timing, attack cancelling, how minions respond to being attacked near them, tower aggro. The owner also checks the kill-credit rule against the reference in practice mode.
 
 **Risks.** Feel is subjective. The review produces a written list, and each item ends as a correction, a calibration, a simplification or "matches the reference".
+
+**Result (2026-12-15).** Built with these differences from the scope above, each recorded in decisions.md (D-75 to D-89).
+
+- Built: the four orders, champion basic attacks with windup, cancel and missile, kill credit and gold, experience and levels, minions and towers that target champions with the call for help, the tower switch and the damage ramp, death, respawn, the fountain, regeneration and recall, four scripted controllers in `engine/bots`, viewer v2 with manual control, a heads-up display and a scripted opponent, and thirteen scenarios with champions.
+- Moved to later stages (D-87): the observation module with visibility and the delay buffer (R0), the single command buffer (S4a), homeguard (S5), the search-based last-hit oracle (R1). The viewer has its own "agent timing" option, which is an approximation and says so.
+- Champions do not collide with minions (D-84), which answers O-3 provisionally.
+- "The level-1 last-hit window on each minion type" has no scenario of its own. The attack timings it would rest on are pinned by tests. "Kill credit on a shared tick" has three tests and has not been checked against the reference (O-18). "The tower shots a champion can take at level 1" is three, by test. Respawn and recall times are tested.
+- "No command sequence attacks faster than attack speed" is checked on random order streams, as a bound on each gap between two launches. Drift over many attacks is pinned separately for a champion that attacks without pause.
+- The last-hitter's creep score is a regression value in the acceptance script. It is not a fraction of an oracle's, because the oracle is not built.
+- Hypothesis H-2 is not supported: in the two scenarios that test it the fight entered the tower's reach after 14 s and 11 s.
+- Symmetry and determinism with two scripted champions hold, by test, on every build. The native and browser builds replay each other's games with champions.
+- An independent audit ran, on a different model from the builder. It found one defect in the engine that matters to the research question, of which one half is corrected (champions now move before minions, so a faster minion can hit a champion that walks away) and the other half waits for the owner (O-53: a caster's attack is cancelled when its target leaves the search range, so drawing casters costs a moving champion nothing). It also corrected how the results were reported. D-89 lists every answer and what was not done.
+- The acceptance criterion "the owner has played ten minutes against a scripted opponent" is review H3 and is open. The scripted opponents are weak: neither attacking controller looks at its own HP.
+- The benchmark scenes now include two scripted champions. They do not include observation building, which is not built. The numbers are in the walkthrough.
 
 ## S4: abilities
 

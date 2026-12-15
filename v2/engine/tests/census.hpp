@@ -50,11 +50,41 @@ public:
                 }
             }
         }
-        if (result == StepResult::Advanced) {
-            return check_attack_rates(before, after);
+        if (result != StepResult::Advanced) {
+            return {};
         }
-        return {};
+        // A champion never loses gold or experience, and it is credited with no more minions
+        // than the enemy lost in this step.
+        for (std::size_t team = 0; team < TEAMS; ++team) {
+            const Champion& was = before.champions[team];
+            const Champion& is = after.champions[team];
+            const std::size_t enemy_gone = serials(before, 1 - team).size() + (after.next_serial[1 - team] - before.next_serial[1 - team]) -
+                                           serials(after, 1 - team).size();
+            if (is.gold < was.gold || is.xp < was.xp || is.level < was.level || is.creep_score < was.creep_score ||
+                is.creep_score - was.creep_score > enemy_gone) {
+                return "a champion lost gold, experience or a level, or was credited with a minion that did not die";
+            }
+            if ((is.gold > was.gold) != (is.creep_score > was.creep_score)) {
+                return "a champion's gold and creep score did not rise together";
+            }
+            // An attack is released when the windup ends in a launch. The next one comes no
+            // sooner than one attack period later, less the tick a release is rounded to.
+            const bool launched = was.action == Action::WindingUp && is.action == Action::Free && is.attack_ready_at == was.attack_ready_at &&
+                                  was.alive == 1 && is.alive == 1 && was.windup_ends_at <= before.tick * SUBTICKS_PER_TICK;
+            if (launched) {
+                champion_attacks_timed_ += 1;
+                const std::uint32_t period = champion_level_stats(values_, is.level).attack_period;
+                if (champion_launched_[team] && (before.tick - champion_last_launch_[team] + 1) * SUBTICKS_PER_TICK <= period) {
+                    return "a champion attacked faster than its attack speed";
+                }
+                champion_launched_[team] = true;
+                champion_last_launch_[team] = before.tick;
+            }
+        }
+        return check_attack_rates(before, after);
     }
+
+    std::uint64_t champion_attacks_timed() const { return champion_attacks_timed_; }
 
     // Every minion ever created is on the lane or was seen to leave it.
     bool everyone_accounted_for(const lanesim::State& state) const {
@@ -92,7 +122,8 @@ private:
 
     static bool named_by(std::span<const lanesim::Command> commands, std::size_t team, std::uint32_t serial) {
         for (const lanesim::Command& c : commands) {
-            if (c.tag != lanesim::CommandTag::PlaceMinion && c.team == team && c.serial == serial) {
+            const bool on_minion = c.tag == lanesim::CommandTag::RemoveMinion || c.tag == lanesim::CommandTag::DamageMinion;
+            if (on_minion && c.team == team && c.serial == serial) {
                 return true;
             }
         }
@@ -148,6 +179,9 @@ private:
     lanesim::RulesetValues values_;
     std::uint64_t departed_ = 0;
     std::uint64_t attacks_timed_ = 0;
+    std::uint64_t champion_attacks_timed_ = 0;
+    std::array<bool, lanesim::TEAMS> champion_launched_{};
+    std::array<std::uint32_t, lanesim::TEAMS> champion_last_launch_{};
     std::map<std::pair<std::size_t, std::uint32_t>, AttackRecord> minion_attacks_;
     std::array<std::array<AttackRecord, lanesim::TOWERS_PER_TEAM>, lanesim::TEAMS> tower_attacks_{};
 };

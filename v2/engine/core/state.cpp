@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "command.hpp"
+#include "phases.hpp"
 
 namespace lanesim {
 namespace {
@@ -22,10 +23,17 @@ bool inside_lane(Vec2 pos, const RulesetValues& v) {
            std::fabs(pos.y) <= static_cast<float>(v.lane_half_width);
 }
 
+// Champions and the shots that follow them may also be between a spawn point and a fountain.
+bool inside_field(Vec2 pos, const RulesetValues& v) {
+    return std::isfinite(pos.x) && std::isfinite(pos.y) && std::fabs(pos.x) <= static_cast<float>(v.lane_fountain_x) &&
+           std::fabs(pos.y) <= static_cast<float>(v.lane_half_width);
+}
+
 // No timer can lie further ahead than this: the last tick plus the longest duration.
 constexpr std::uint64_t LATEST_TIME = std::uint64_t{MAX_TICK} * SUBTICKS_PER_TICK + std::uint64_t{MAX_DURATION_MS} * SUBTICKS_PER_MS;
 
-// A reference is empty, or names a minion slot with a serial, or names a tower.
+// A reference is empty, or names a minion slot with a serial, or names a tower, or names
+// the enemy champion.
 bool is_valid_ref(EntityRef ref, bool may_be_tower) {
     if (ref.reserved != 0) {
         return false;
@@ -37,6 +45,8 @@ bool is_valid_ref(EntityRef ref, bool may_be_tower) {
             return ref.serial != 0 && ref.slot < MINIONS_PER_TEAM;
         case RefKind::Tower:
             return may_be_tower && ref.serial == 0 && ref.slot < TOWERS_PER_TEAM;
+        case RefKind::Champion:
+            return ref.serial == 0 && ref.slot == 0;
     }
     return false;
 }
@@ -104,8 +114,11 @@ std::string_view towers_error(const State& state, const RulesetValues& v) {
                 }
                 continue;
             }
-            if (tower.alive != 1 || tower.reserved != 0 || tower.hp < 1 || tower.hp > v.tower_outer_hp) {
+            if (tower.alive != 1 || tower.hp < 1 || tower.hp > v.tower_outer_hp) {
                 return "a tower has an invalid flag or HP";
+            }
+            if (tower.ramp > v.tower_ramp_max_steps || tower.ramp_resets_at > LATEST_TIME || (tower.ramp == 0) != (tower.ramp_resets_at == 0)) {
+                return "a tower's count of hits on a champion is invalid";
             }
             if (!is_valid_ref(tower.target, false) || !is_valid_attack_state(tower.action, tower.attack_ready_at, tower.windup_ends_at, tower.engaged)) {
                 return "a tower's target or timers are invalid";
@@ -129,19 +142,67 @@ std::string_view projectiles_error(const State& state, const RulesetValues& v) {
                 continue;
             }
             const bool known_source = p.source == ProjectileSource::Caster || p.source == ProjectileSource::Siege ||
-                                      p.source == ProjectileSource::Tower;
+                                      p.source == ProjectileSource::Tower || p.source == ProjectileSource::Champion;
             // No attacker has more attack damage than the largest maximum in the ruleset.
-            const std::int32_t most_damage = std::max(v.melee_ad_max, std::max(v.caster_ad_max, v.siege_ad_max));
-            if (p.alive != 1 || p.reserved != 0 || !known_source || p.attack_damage < 0 || p.attack_damage > most_damage) {
-                return "a projectile has an invalid flag, source or damage";
+            const std::int32_t most_damage =
+                std::max({v.melee_ad_max, v.caster_ad_max, v.siege_ad_max, v.tower_ad_max, v.tower_inner_ad_max,
+                          champion_level_stats(v, CHAMPION_MAX_LEVEL).attack_damage});
+            if (p.alive != 1 || p.reserved != 0 || !known_source || p.attack_damage < 0 || p.attack_damage > most_damage ||
+                p.began_at > LATEST_TIME || p.tower_slot >= TOWERS_PER_TEAM || (p.source != ProjectileSource::Tower && p.tower_slot != 0)) {
+                return "a projectile has an invalid flag, source, damage or time";
             }
-            // A tower shoots minions only. A minion's shot may be at a minion or at a tower.
+            // A tower shoots minions and champions. Any other shot may also be at a tower.
             if (!is_valid_ref(p.target, p.source != ProjectileSource::Tower) || p.target.kind == RefKind::None) {
                 return "a projectile's target is invalid";
             }
-            if (!inside_lane(p.pos, v)) {
+            if (!inside_field(p.pos, v)) {
                 return "a projectile is outside the lane or its position is not a number";
             }
+        }
+    }
+    return {};
+}
+
+std::string_view champions_error(const State& state, const RulesetValues& v) {
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        const Champion& c = state.champions[team];
+        if (c.alive > 1 || c.level < 1 || c.level > CHAMPION_MAX_LEVEL || c.hit_champion > 1 || c.reserved != std::array<std::uint8_t, 3>{}) {
+            return "a champion has an invalid flag or level";
+        }
+        const ChampionStats stats = champion_level_stats(v, c.level);
+        if (!inside_field(c.pos, v) || !inside_field(c.destination, v)) {
+            return "a champion or its destination is outside the field, or not a number";
+        }
+        if (c.gold < 0 || c.xp < 0 || c.hp < 0 || c.hp > stats.max_hp || (c.alive == 1) != (c.hp > 0)) {
+            return "a champion's HP, gold or experience is invalid";
+        }
+        if (c.attack_ready_at > LATEST_TIME || c.windup_began_at > c.windup_ends_at || c.windup_ends_at > LATEST_TIME ||
+            c.respawn_at > LATEST_TIME || c.recall_ends_at > LATEST_TIME || c.fountain_heal_at > LATEST_TIME || c.help_until > LATEST_TIME ||
+            c.regen_carry >= 5 * TICKS_PER_SECOND) {
+            return "a champion's timers are invalid";
+        }
+        if (!is_valid_ref(c.target, true)) {
+            return "a champion's target is invalid";
+        }
+        // The order decides which of its fields are in use.
+        const bool move = c.order == Order::Move;
+        const bool attack = c.order == Order::Attack;
+        const bool recall = c.order == Order::Recall;
+        if (!(c.order == Order::None || move || attack || recall) || (!move && !is_zero(c.destination)) ||
+            attack != (c.target.kind != RefKind::None) || recall != (c.recall_ends_at != 0)) {
+            return "a champion's order does not match its fields";
+        }
+        const bool winding = c.action == Action::WindingUp;
+        if ((!winding && c.action != Action::Free) || winding != (c.windup_ends_at != 0) || (winding && !attack) ||
+            (!winding && c.windup_began_at != 0)) {
+            return "a champion's attack state is invalid";
+        }
+        if (c.alive == 0 && (c.order != Order::None || winding || c.respawn_at == 0 || c.fountain_heal_at != 0 || c.help_until != 0 ||
+                             c.hit_champion != 0 || c.regen_carry != 0)) {
+            return "a dead champion still acts";
+        }
+        if (c.alive == 1 && c.respawn_at != 0) {
+            return "a living champion waits to respawn";
         }
     }
     return {};
@@ -160,6 +221,14 @@ State initial_state(const Ruleset& rules) {
             tower.hp = rules.values().tower_outer_hp;
             tower.alive = 1;
         }
+    }
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        Champion& c = s.champions[team];
+        const float x = static_cast<float>(rules.values().lane_fountain_x);
+        c.pos = {team == 0 ? -x : x, 0.0f};
+        c.hp = champion_level_stats(rules.values(), 1).max_hp;
+        c.alive = 1;
+        c.level = 1;
     }
     return s;
 }
@@ -187,6 +256,9 @@ std::string_view state_error(const State& state, const Ruleset& rules) {
         w.reserved != std::array<std::uint8_t, 3>{}) {
         return "the wave spawner is inconsistent";
     }
+    if (const std::string_view error = champions_error(state, v); !error.empty()) {
+        return error;
+    }
     if (const std::string_view error = towers_error(state, v); !error.empty()) {
         return error;
     }
@@ -202,6 +274,13 @@ State mirrored(const State& state) {
     out.towers = {state.towers[1], state.towers[0]};
     out.minions = {state.minions[1], state.minions[0]};
     out.projectiles = {state.projectiles[1], state.projectiles[0]};
+    out.champions = {state.champions[1], state.champions[0]};
+    for (Champion& c : out.champions) {
+        c.pos = {-c.pos.x, -c.pos.y};
+        if (c.order == Order::Move) {
+            c.destination = {-c.destination.x, -c.destination.y};
+        }
+    }
     // A reference names a unit of the other team by slot and serial, and both survive the
     // swap unchanged. Only positions change.
     for (auto& slots : out.minions) {
@@ -229,9 +308,43 @@ const Minion* find_minion(const State& state, Team team, EntityRef ref) {
     return m.alive == 1 && m.serial == ref.serial ? &m : nullptr;
 }
 
+namespace {
+
+// The check of the commands that act on a champion.
+std::string_view champion_command_error(const Command& command, const Ruleset& rules, const State& state) {
+    const bool has_pos = command.tag == CommandTag::Move || command.tag == CommandTag::PlaceChampion;
+    const bool has_amount = command.tag == CommandTag::SetChampionLevel;
+    const bool has_target = command.tag == CommandTag::Attack;
+    if (command.kind != MinionKind::Melee || (!has_pos && !is_zero(command.pos)) || (!has_amount && command.amount != 0) ||
+        (!has_target && (command.target_kind != RefKind::None || command.serial != 0))) {
+        return "a command on a champion carries fields it does not use";
+    }
+    if (state.champions[command.team].alive == 0) {
+        return "a command names a champion that is dead";
+    }
+    if (has_pos && !inside_field(command.pos, rules.values())) {
+        return "a command sends or places a champion outside the field";
+    }
+    if (has_amount && (command.amount < 1 || command.amount > CHAMPION_MAX_LEVEL)) {
+        return "a command sets a champion level that does not exist";
+    }
+    if (has_target && command_target(state, command).kind == RefKind::None) {
+        return "an attack names a target that is not alive or cannot be attacked";
+    }
+    return {};
+}
+
+}  // namespace
+
 std::string_view command_error(const Command& command, const Ruleset& rules, const State& state) {
-    if (command.team >= TEAMS || command.reserved != 0) {
+    if (command.team >= TEAMS) {
         return "a command names a team that does not exist";
+    }
+    if (is_champion_order(command.tag) || command.tag == CommandTag::PlaceChampion || command.tag == CommandTag::SetChampionLevel) {
+        return champion_command_error(command, rules, state);
+    }
+    if (command.target_kind != RefKind::None) {
+        return "a command on a minion carries fields it does not use";
     }
     if (command.tag == CommandTag::PlaceMinion) {
         if (static_cast<std::size_t>(command.kind) >= MINION_KINDS || command.serial != 0 || command.amount != 0) {

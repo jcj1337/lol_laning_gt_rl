@@ -27,7 +27,7 @@ bool mentions(const std::string& error, const char* part) { return error.find(pa
 
 TEST_CASE("the standard ruleset loads with the values in the file") {
     const RulesetValues v = support::standard_rules().values();
-    CHECK(RULESET_FIELDS.size() == 98);
+    CHECK(RULESET_FIELDS.size() == 169);
     CHECK(v.lane_half_width == 600);
     CHECK(v.lane_minion_spawn_x == 7632);
     CHECK(v.lane_outer_tower_y == 321);

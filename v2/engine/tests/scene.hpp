@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "command.hpp"
@@ -35,24 +36,71 @@ private:
 };
 
 inline lanesim::Command place(lanesim::Team team, lanesim::MinionKind kind, float x, float y) {
-    return {.tag = lanesim::CommandTag::PlaceMinion, .team = team, .kind = kind, .reserved = 0, .pos = {x, y}, .serial = 0, .amount = 0};
+    return {.tag = lanesim::CommandTag::PlaceMinion, .team = team, .kind = kind, .target_kind = lanesim::RefKind::None, .pos = {x, y}, .serial = 0, .amount = 0};
 }
 
 inline lanesim::Command remove(lanesim::Team team, std::uint32_t serial) {
-    return {.tag = lanesim::CommandTag::RemoveMinion, .team = team, .kind = lanesim::MinionKind::Melee, .reserved = 0, .pos = {0.0f, 0.0f}, .serial = serial, .amount = 0};
+    return {.tag = lanesim::CommandTag::RemoveMinion, .team = team, .kind = lanesim::MinionKind::Melee, .target_kind = lanesim::RefKind::None, .pos = {0.0f, 0.0f}, .serial = serial, .amount = 0};
 }
 
 // `amount` is in hundredths of a hit point.
 inline lanesim::Command damage(lanesim::Team team, std::uint32_t serial, std::int32_t amount) {
-    return {.tag = lanesim::CommandTag::DamageMinion, .team = team, .kind = lanesim::MinionKind::Melee, .reserved = 0, .pos = {0.0f, 0.0f}, .serial = serial, .amount = amount};
+    return {.tag = lanesim::CommandTag::DamageMinion, .team = team, .kind = lanesim::MinionKind::Melee, .target_kind = lanesim::RefKind::None, .pos = {0.0f, 0.0f}, .serial = serial, .amount = amount};
 }
 
-// The same command for the other team, seen in the mirror. A removal or a damage command
-// carries no position, and its zero must stay a plain zero.
+// A command on `team`'s champion with every unused field at zero.
+inline lanesim::Command champion_command(lanesim::CommandTag tag, lanesim::Team team) {
+    return {.tag = tag, .team = team, .kind = lanesim::MinionKind::Melee, .target_kind = lanesim::RefKind::None, .pos = {0.0f, 0.0f}, .serial = 0, .amount = 0};
+}
+
+inline lanesim::Command move(lanesim::Team team, float x, float y) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::Move, team);
+    c.pos = {x, y};
+    return c;
+}
+
+// An attack by `team`'s champion on the enemy minion with this serial.
+inline lanesim::Command attack_minion(lanesim::Team team, std::uint32_t serial) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::Attack, team);
+    c.target_kind = lanesim::RefKind::Minion;
+    c.serial = serial;
+    return c;
+}
+
+inline lanesim::Command attack_tower(lanesim::Team team, std::size_t slot) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::Attack, team);
+    c.target_kind = lanesim::RefKind::Tower;
+    c.serial = static_cast<std::uint32_t>(slot);
+    return c;
+}
+
+inline lanesim::Command attack_champion(lanesim::Team team) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::Attack, team);
+    c.target_kind = lanesim::RefKind::Champion;
+    return c;
+}
+
+inline lanesim::Command stop(lanesim::Team team) { return champion_command(lanesim::CommandTag::Stop, team); }
+inline lanesim::Command recall(lanesim::Team team) { return champion_command(lanesim::CommandTag::Recall, team); }
+
+inline lanesim::Command place_champion(lanesim::Team team, float x, float y) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::PlaceChampion, team);
+    c.pos = {x, y};
+    return c;
+}
+
+inline lanesim::Command set_level(lanesim::Team team, std::int32_t level) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::SetChampionLevel, team);
+    c.amount = level;
+    return c;
+}
+
+// The same command for the other team, seen in the mirror. A command that carries no
+// position keeps its plain zero.
 inline lanesim::Command mirrored_command(const lanesim::Command& c) {
     lanesim::Command out = c;
     out.team = static_cast<lanesim::Team>(1 - c.team);
-    if (c.tag == lanesim::CommandTag::PlaceMinion) {
+    if (c.tag == lanesim::CommandTag::PlaceMinion || c.tag == lanesim::CommandTag::Move || c.tag == lanesim::CommandTag::PlaceChampion) {
         out.pos = {-c.pos.x, -c.pos.y};
     }
     return out;
@@ -102,10 +150,70 @@ inline std::vector<lanesim::Command> random_hand_tool(Rng& rng, const lanesim::S
     return {removes ? remove(team, serial) : damage(team, serial, amount)};
 }
 
+// A random order for one team's living champion: mostly a walk to a point near the middle of
+// the lane or an attack on a living enemy unit, now and then a stop or a recall. Empty when
+// the champion it picked is dead.
+inline std::vector<lanesim::Command> random_champion_order(Rng& rng, const lanesim::State& state, std::int32_t max_x = 2600, std::int32_t max_y = 500) {
+    const auto team = static_cast<lanesim::Team>(rng.between(0, 1));
+    const std::int32_t choice = rng.between(0, 19);
+    const float x = static_cast<float>(rng.between(-max_x * 8, max_x * 8)) / 8.0f;
+    const float y = static_cast<float>(rng.between(-max_y * 8, max_y * 8)) / 8.0f;
+    const std::uint32_t serial = random_living_serial(rng, state, static_cast<lanesim::Team>(1 - team));
+    if (state.champions[team].alive == 0) {
+        return {};
+    }
+    if (choice < 8) {
+        return {move(team, x, y)};
+    }
+    if (choice < 15) {
+        if (serial == 0) {
+            return {};
+        }
+        return {attack_minion(team, serial)};
+    }
+    if (choice < 17) {
+        if (state.champions[1 - team].alive == 0) {
+            return {};
+        }
+        return {attack_champion(team)};
+    }
+    if (choice == 17) {
+        return {attack_tower(team, state.towers[1 - team][lanesim::OUTER_TOWER].alive == 1 ? lanesim::OUTER_TOWER : lanesim::INNER_TOWER)};
+    }
+    return {choice == 18 ? stop(team) : recall(team)};
+}
+
+// The engine refuses a step in which a champion attacks a minion that a hand tool takes
+// away. A random scene can draw that pair, so the attack is left out.
+inline void drop_attacks_on_tooled_minions(std::vector<lanesim::Command>& commands) {
+    std::vector<lanesim::Command> kept;
+    for (const lanesim::Command& c : commands) {
+        bool tooled = false;
+        for (const lanesim::Command& tool : commands) {
+            const bool is_tool = tool.tag == lanesim::CommandTag::RemoveMinion || tool.tag == lanesim::CommandTag::DamageMinion;
+            tooled = tooled || (is_tool && tool.team != c.team && tool.serial == c.serial);
+        }
+        if (!(c.tag == lanesim::CommandTag::Attack && c.target_kind == lanesim::RefKind::Minion && tooled)) {
+            kept.push_back(c);
+        }
+    }
+    commands = std::move(kept);
+}
+
 // The commands of the scripted scene for the tick that `state` is about to play: now and
-// then one to three random placements, and now and then the hand tool on one minion.
+// then one to three random placements, now and then the hand tool on one minion, and now
+// and then an order for one of the two champions, which start beside their outer towers.
 inline std::vector<lanesim::Command> scene_commands(Rng& rng, const lanesim::State& state) {
     std::vector<lanesim::Command> commands;
+    if (state.tick == 0) {
+        commands.push_back(place_champion(0, -1800.0f, 0.0f));
+        commands.push_back(place_champion(1, 1800.0f, 0.0f));
+    }
+    if (rng.between(0, 24) == 0) {
+        for (const lanesim::Command& c : random_champion_order(rng, state)) {
+            commands.push_back(c);
+        }
+    }
     if (rng.between(0, 119) == 0) {
         const std::int32_t count = rng.between(1, 3);
         for (std::int32_t i = 0; i < count; ++i) {
@@ -117,6 +225,7 @@ inline std::vector<lanesim::Command> scene_commands(Rng& rng, const lanesim::Sta
             commands.push_back(c);
         }
     }
+    drop_attacks_on_tooled_minions(commands);
     return commands;
 }
 

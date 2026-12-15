@@ -8,7 +8,8 @@ namespace lanesim {
 
 // Changes whenever a rule in code changes. Each change needs an entry in docs/v2/decisions.md.
 // 1: stage S1, waves spawn and walk. 2: stage S2, minions and towers fight (D-59).
-inline constexpr std::uint32_t MECHANICS_VERSION = 2;
+// 3: stage S3, champions that move, attack, earn gold and experience, die and recall (D-75).
+inline constexpr std::uint32_t MECHANICS_VERSION = 3;
 
 inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 
@@ -27,6 +28,8 @@ inline constexpr std::size_t MINIONS_PER_TEAM = 48;
 inline constexpr std::size_t MINION_KINDS = 3;
 inline constexpr std::size_t TOWERS_PER_TEAM = 2;
 inline constexpr std::size_t PROJECTILES_PER_TEAM = 64;
+// One champion per team. A champion's level runs from 1 to this.
+inline constexpr std::uint8_t CHAMPION_MAX_LEVEL = 18;
 
 // Minion stats rise in steps. A minion remembers how many steps had passed when it spawned.
 inline constexpr std::int32_t MAX_UPGRADES = 255;
@@ -64,17 +67,21 @@ struct Vec2 {
 // What an attacker is aiming at. A reference always names a unit of the other team, so it
 // does not store a team. `serial` makes a stale reference detectable: when the minion dies
 // and its slot is reused, the new minion has another serial (decision D-47).
-enum class RefKind : std::uint8_t { None = 0, Minion = 1, Tower = 2 };
+enum class RefKind : std::uint8_t { None = 0, Minion = 1, Tower = 2, Champion = 3 };
 
 struct EntityRef {
-    std::uint32_t serial;  // the minion's serial. 0 for a tower and for None.
+    std::uint32_t serial;  // the minion's serial. 0 for a tower, a champion and None.
     RefKind kind;
-    std::uint8_t slot;     // the minion slot, or OUTER_TOWER or INNER_TOWER
+    std::uint8_t slot;     // the minion slot, or OUTER_TOWER or INNER_TOWER. 0 for a champion.
     std::uint16_t reserved;  // always 0
 };
 
 // What an attacking unit is doing. An attack is a windup, during which the unit stands
 // still, and then the hit or the launch of a projectile.
 enum class Action : std::uint8_t { Free = 0, WindingUp = 1 };
+
+// The order a champion is carrying out. It stays until it completes or a command replaces
+// it (docs/v2/design.md section 9.2). None means the champion stands still.
+enum class Order : std::uint8_t { None = 0, Move = 1, Attack = 2, Recall = 3 };
 
 }  // namespace lanesim

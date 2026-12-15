@@ -8,6 +8,8 @@ FetchContent_MakeAvailable(doctest)
 
 add_executable(lanesim_tests
   main.cpp
+  test_bots.cpp
+  test_champions.cpp
   test_combat.cpp
   test_commands.cpp
   test_determinism.cpp
@@ -24,7 +26,7 @@ add_executable(lanesim_tests
   test_waves.cpp)
 target_include_directories(lanesim_tests SYSTEM PRIVATE ${doctest_SOURCE_DIR})
 target_compile_definitions(lanesim_tests PRIVATE LANESIM_RULESET_PATH="${PROJECT_SOURCE_DIR}/data/ruleset.toml")
-target_link_libraries(lanesim_tests PRIVATE lanesim_core lanesim_flags)
+target_link_libraries(lanesim_tests PRIVATE lanesim_core lanesim_bots lanesim_flags)
 if(EMSCRIPTEN)
   # Node runs the test program, so it may read the ruleset file from disk.
   # Memory may grow: the sanitizer build keeps freed memory aside and needs more than the fixed default.

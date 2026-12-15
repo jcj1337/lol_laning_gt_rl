@@ -3,8 +3,8 @@
 The engine is C++ (v2/engine/core). This package is its Python face: one game that can be
 stepped, snapshotted and restored, a recorder that saves replays, and a player that checks them.
 
-A game is read through three NumPy structured arrays: `minions()`, `towers()` and
-`projectiles()`. HP and damage are whole hundredths of a point (`HP_SCALE`), and timers are
+A game is read through four NumPy structured arrays: `champions()`, `minions()`,
+`towers()` and `projectiles()`. HP and damage are whole hundredths of a point (`HP_SCALE`), and timers are
 sub-ticks (`SUBTICKS_PER_TICK` to a tick).
 """
 
@@ -23,19 +23,29 @@ from lanesim._core import (
     TICKS_PER_SECOND,
     TOWERS_PER_TEAM,
     Action,
+    BotKind,
     Command,
     CommandTag,
     Failure,
     Game,
     MinionKind,
+    Order,
     Player,
     ProjectileSource,
     Recorder,
     RefKind,
     Ruleset,
+    attack_champion,
+    attack_minion,
+    attack_tower,
     damage_minion,
+    move,
+    place_champion,
     place_minion,
+    recall,
     remove_minion,
+    set_champion_level,
+    stop,
 )
 from lanesim.files import load_ruleset, read_replay, read_ruleset_text, verify_replay, write_replay
 
@@ -54,22 +64,32 @@ __all__ = [
     "TICKS_PER_SECOND",
     "TOWERS_PER_TEAM",
     "Action",
+    "BotKind",
     "Command",
     "CommandTag",
     "Failure",
     "Game",
     "MinionKind",
+    "Order",
     "Player",
     "ProjectileSource",
     "Recorder",
     "RefKind",
     "Ruleset",
+    "attack_champion",
+    "attack_minion",
+    "attack_tower",
     "damage_minion",
     "load_ruleset",
+    "move",
+    "place_champion",
     "place_minion",
     "read_replay",
     "read_ruleset_text",
+    "recall",
     "remove_minion",
+    "set_champion_level",
+    "stop",
     "verify_replay",
     "write_replay",
 ]

@@ -94,6 +94,7 @@ Routine decisions get one row in decisions.md. A significant architectural or ma
 | When | Question | By |
 |---|---|---|
 | After S2 | Do the wave mechanics follow the dossier, and was any value tuned toward an outcome? | Independent agent |
+| After S3, at the owner's request | Do the champion mechanics follow the decision log, does any rule read intent, and which rules survive mutation? | Independent agent |
 | After S5, before any self-play on the lane | What could this simulator hand to an agent? | Independent agent |
 | After R1 | Is the trainer correct, and is the feasibility estimate honest? | Independent agent |
 | After R3, before any claim | Do the results support the claims? What else could explain them? | Independent agent, then the owner |

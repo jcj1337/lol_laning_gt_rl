@@ -208,11 +208,13 @@ TEST_CASE("restore refuses every kind of damaged state and leaves the game uncha
             s.projectiles[0][PROJECTILES_PER_TEAM - 1] = {.pos = {0.0f, 0.0f},
                                                            .target = {.serial = 1, .kind = RefKind::Minion, .slot = 0, .reserved = 0},
                                                            .attack_damage = 2'000'000'000,
+                                                           .began_at = 0,
                                                            .alive = 1,
                                                            .source = ProjectileSource::Caster,
+                                                           .tower_slot = 0,
                                                            .reserved = 0};
         }) != "");
-        CHECK(restore_damaged(game, [](State& s) { first_living(s).target.kind = static_cast<RefKind>(3); }) != "");
+        CHECK(restore_damaged(game, [](State& s) { first_living(s).target.kind = static_cast<RefKind>(4); }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).target.reserved = 1; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).target = {.serial = 0, .kind = RefKind::Minion, .slot = 0, .reserved = 0}; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).target = {.serial = 1, .kind = RefKind::Minion, .slot = MINIONS_PER_TEAM, .reserved = 0}; }) != "");
@@ -230,7 +232,9 @@ TEST_CASE("restore refuses every kind of damaged state and leaves the game uncha
     }
     SUBCASE("a tower") {
         CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).alive = 2; }) != "");
-        CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).reserved = 1; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).ramp = 4; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).ramp = 1; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).ramp_resets_at = 1; }) != "");
         CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).hp = 0; }) != "");
         CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).hp = 900'001; }) != "");
         CHECK(restore_damaged(game, [](State& s) { shooting_tower(s).alive = 0; }) != "");
@@ -251,8 +255,10 @@ TEST_CASE("restore refuses every kind of damaged state and leaves the game uncha
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).alive = 2; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).reserved = 1; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).source = static_cast<ProjectileSource>(0); }) != "");
-        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).source = static_cast<ProjectileSource>(4); }) != "");
+        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).source = static_cast<ProjectileSource>(5); }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).attack_damage = -1; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).began_at = TOO_LATE; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).tower_slot = 1; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).target = {}; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).target.reserved = 1; }) != "");
         CHECK(restore_damaged(game, [](State& s) {
@@ -260,7 +266,7 @@ TEST_CASE("restore refuses every kind of damaged state and leaves the game uncha
             first_projectile(s).target = {.serial = 0, .kind = RefKind::Tower, .slot = 0, .reserved = 0};
         }) != "");
         CHECK(restore_damaged(game, [nan](State& s) { first_projectile(s).pos.y = nan; }) != "");
-        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).pos.x = 7633.0f; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).pos.x = 9801.0f; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).alive = 0; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_empty_projectile_slot(s).attack_damage = 1; }) != "");
     }

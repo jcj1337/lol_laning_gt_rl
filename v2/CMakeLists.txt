@@ -74,6 +74,7 @@ target_compile_definitions(blake3 PRIVATE BLAKE3_NO_SSE2 BLAKE3_NO_SSE41 BLAKE3_
 set_target_properties(blake3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(lanesim_core STATIC
+  engine/core/champion.cpp
   engine/core/combat.cpp
   engine/core/digest.cpp
   engine/core/float_env.cpp
@@ -92,6 +93,12 @@ target_include_directories(lanesim_core SYSTEM PRIVATE ${tomlplusplus_SOURCE_DIR
 target_link_libraries(lanesim_core PRIVATE lanesim_flags blake3)
 set_target_properties(lanesim_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# The scripted controllers, outside the core (design.md section 5.1).
+add_library(lanesim_bots STATIC engine/bots/bots.cpp)
+target_include_directories(lanesim_bots PUBLIC engine/bots)
+target_link_libraries(lanesim_bots PUBLIC lanesim_core PRIVATE lanesim_flags)
+set_target_properties(lanesim_bots PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 if(LANESIM_BUILD_TESTS)
   enable_testing()
   add_subdirectory(engine/tests)
@@ -103,7 +110,7 @@ if(LANESIM_BUILD_TESTS)
     target_link_options(lanesim_replay PRIVATE -sNODERAWFS=1)
   else()
     add_executable(lanesim_bench apps/bench.cpp)
-    target_link_libraries(lanesim_bench PRIVATE lanesim_core lanesim_flags)
+    target_link_libraries(lanesim_bench PRIVATE lanesim_core lanesim_bots lanesim_flags)
   endif()
 endif()
 
