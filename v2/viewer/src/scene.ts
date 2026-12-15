@@ -11,14 +11,44 @@ import {
   type ViewName,
   type Viewport,
 } from './camera';
-import type { MinionKind, Team } from './engine';
-import { insideLane, type Lane, type Simulation } from './sim';
+import type { Minion, MinionKind, Projectile, TargetRef, Team, Tower } from './engine';
+import { minionKey } from './interpolate';
+import { insideLane, type DrawFrame, type Simulation } from './sim';
+
+export type ToolMode = 'inspect' | 'place' | 'remove' | 'damage';
 
 export interface Tool {
-  armed: boolean;
+  mode: ToolMode;
+  /** For the place tool. */
   team: Team;
   kind: MinionKind;
+  /** False while the place tool cannot place for its team. */
+  canPlace: boolean;
+  /** For the damage tool: take `hp` away, or bring the minion down to `hp`. In whole hit points. */
+  damage: { how: 'by' | 'to'; hp: number };
 }
+
+export interface Overlays {
+  attackRange: boolean;
+  acquisition: boolean;
+  towerRange: boolean;
+  targets: boolean;
+  collision: boolean;
+  windup: boolean;
+  centreLine: boolean;
+  grid: boolean;
+}
+
+export const DEFAULT_OVERLAYS: Overlays = {
+  attackRange: false,
+  acquisition: false,
+  towerRange: true,
+  targets: true,
+  collision: false,
+  windup: true,
+  centreLine: true,
+  grid: true,
+};
 
 interface Palette {
   page: string;
@@ -30,6 +60,8 @@ interface Palette {
   label: string;
   mid: string;
   window: string;
+  bad: string;
+  barBack: string;
   team: [string, string];
 }
 
@@ -41,8 +73,10 @@ interface Label {
 
 const DRAG_THRESHOLD = 4;
 const MIN_MINION_PIXELS = 3.6;
+const MIN_TOWER_PIXELS = 7;
+const PICK_SLACK_PIXELS = 7;
 const LABEL_FONT = '11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const MARKER_HALF = 6;
+const TAU = Math.PI * 2;
 
 function readPalette(): Palette {
   const style = getComputedStyle(document.documentElement);
@@ -57,6 +91,8 @@ function readPalette(): Palette {
     label: read('--scene-label'),
     mid: read('--scene-mid'),
     window: read('--scene-window'),
+    bad: read('--bad'),
+    barBack: read('--scene-bar-back'),
     team: [read('--team-0'), read('--team-1')],
   };
 }
@@ -68,7 +104,7 @@ function formatUnits(value: number): string {
 function minionPath(ctx: CanvasRenderingContext2D, kind: MinionKind, x: number, y: number, r: number, dir: number): void {
   ctx.beginPath();
   if (kind === 0) {
-    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, TAU);
   } else if (kind === 1) {
     ctx.moveTo(x + dir * r * 1.05, y);
     ctx.lineTo(x - dir * r * 0.75, y - r * 0.95);
@@ -85,15 +121,18 @@ export class Scene {
   private readonly overviewCtx: CanvasRenderingContext2D;
   private palette = readPalette();
   private camera: Camera = { x: 0, y: 0, scale: 0.05 };
-  private viewport: Viewport = { width: 0, height: 0, top: 0, bottom: 0 };
+  private viewport: Viewport = { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 };
   // The quick view the camera still shows. It is re-fitted when the window changes, until the camera is moved by hand.
   private followed: ViewName | null;
-  private tool: Tool = { armed: false, team: 0, kind: 0 };
+  private tool: Tool = { mode: 'inspect', team: 0, kind: 0, canPlace: true, damage: { how: 'by', hp: 100 } };
+  private overlays: Overlays = DEFAULT_OVERLAYS;
   private hover: { x: number; y: number } | null = null;
   private press: { x: number; y: number; dragged: boolean } | null = null;
   private frameRequest = 0;
   private lastFrameMs: number | null = null;
   private readonly stop = new AbortController();
+  // Where each minion of the frame being drawn stands, by team and serial. Refilled every frame.
+  private readonly drawn = new Map<number, Minion>();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -127,17 +166,30 @@ export class Scene {
 
   setTool(tool: Tool): void {
     this.tool = tool;
-    this.canvas.style.cursor = tool.armed ? 'crosshair' : 'grab';
+    this.canvas.style.cursor = this.restingCursor();
   }
 
-  setInsets(top: number, bottom: number): void {
-    this.viewport = { ...this.viewport, top, bottom };
+  setOverlays(overlays: Overlays): void {
+    this.overlays = overlays;
+  }
+
+  setInsets(top: number, bottom: number, left: number, right: number): void {
+    this.viewport = { ...this.viewport, top, bottom, left, right };
     this.refit();
   }
 
   setView(view: ViewName): void {
     this.followed = view;
     this.refit();
+  }
+
+  /** Where a world point is drawn, in CSS pixels of the page. The page check uses it to click a unit. */
+  screenOf(x: number, y: number): { x: number; y: number } {
+    return toScreen(this.camera, this.viewport, x, y);
+  }
+
+  private restingCursor(): string {
+    return this.tool.mode === 'inspect' ? 'grab' : 'crosshair';
   }
 
   private refit(): void {
@@ -159,8 +211,9 @@ export class Scene {
     this.frameRequest = requestAnimationFrame(this.onFrame);
     this.sim.advance(this.lastFrameMs === null ? 0 : nowMs - this.lastFrameMs);
     this.lastFrameMs = nowMs;
-    this.drawMain();
-    this.drawOverview();
+    const frame = this.sim.frame();
+    this.drawMain(frame);
+    this.drawOverview(frame);
   };
 
   /** Sizes a canvas's bitmap to its box and the display's pixel ratio. Returns the box in CSS pixels. */
@@ -179,7 +232,7 @@ export class Scene {
     return { width, height };
   }
 
-  private drawMain(): void {
+  private drawMain(frame: DrawFrame): void {
     const ctx = this.ctx;
     const { width, height } = this.fit(this.canvas, ctx);
     if (width !== this.viewport.width || height !== this.viewport.height) {
@@ -190,6 +243,7 @@ export class Scene {
     const cam = this.camera;
     const vp = this.viewport;
     const p = this.palette;
+    const show = this.overlays;
     const at = (x: number, y: number) => toScreen(cam, vp, x, y);
 
     const topLeft = at(-lane.fountainX, -lane.halfWidth);
@@ -208,15 +262,17 @@ export class Scene {
     const step = scaleStep(cam.scale, 84);
     const firstMark = Math.ceil(Math.max(toWorld(cam, vp, 0, 0).x, -lane.fountainX) / step) * step;
     const lastMark = Math.min(toWorld(cam, vp, width, 0).x, lane.fountainX);
-    ctx.strokeStyle = p.grid;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = firstMark; x <= lastMark; x += step) {
-      const sx = Math.round(at(x, 0).x) + 0.5;
-      ctx.moveTo(sx, wallTop);
-      ctx.lineTo(sx, wallBottom);
+    if (show.grid) {
+      ctx.strokeStyle = p.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = firstMark; x <= lastMark; x += step) {
+        const sx = Math.round(at(x, 0).x) + 0.5;
+        ctx.moveTo(sx, wallTop);
+        ctx.lineTo(sx, wallBottom);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
 
     const crossLine = (x: number, colour: string, dash: number[], lineWidth: number) => {
       const sx = Math.round(at(x, 0).x) + 0.5;
@@ -236,39 +292,159 @@ export class Scene {
       ctx.globalAlpha = 0.7;
       crossLine(side * lane.spawnX, p.team[team], [5, 4], 1.5);
       ctx.globalAlpha = 1;
-      for (const towerX of [lane.outerTowerX, lane.innerTowerX]) {
-        const sx = Math.round(at(side * towerX, 0).x) + 0.5;
-        crossLine(side * towerX, p.mark, [2, 4], 1);
-        ctx.fillStyle = p.lane;
-        ctx.strokeStyle = p.mark;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.rect(sx - MARKER_HALF, Math.round(centre) + 0.5 - MARKER_HALF, MARKER_HALF * 2, MARKER_HALF * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
       const fountain = at(side * lane.fountainX, 0).x;
       ctx.fillStyle = p.base;
       ctx.strokeStyle = p.mark;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(fountain - side * (MARKER_HALF + 5), centre, MARKER_HALF, 0, Math.PI * 2);
+      ctx.arc(fountain - side * 11, centre, 6, 0, TAU);
       ctx.fill();
       ctx.stroke();
     }
     crossLine(0, p.mid, [], 1.5);
+    if (show.centreLine) {
+      ctx.strokeStyle = p.mark;
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(spawnLeft, Math.round(centre) + 0.5);
+      ctx.lineTo(spawnRight, Math.round(centre) + 0.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
 
     ctx.strokeStyle = p.wall;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(topLeft.x, wallTop, bottomRight.x - topLeft.x, laneHeight);
 
-    this.drawLabels(wallTop, wallBottom, step, firstMark, lastMark);
+    const drawn = this.drawn;
+    drawn.clear();
+    for (const m of frame.minions) {
+      drawn.set(minionKey(m.team, m.serial), m);
+    }
+    const selected = this.sim.getStatus().inspection;
+    const selectedId = selected !== null && selected.present ? selected.id : null;
+    const isSelected = (team: Team, serial: number) =>
+      selectedId !== null && selectedId.type === 'minion' && selectedId.team === team && selectedId.serial === serial;
+    const isSelectedTower = (t: Tower) =>
+      selectedId !== null && selectedId.type === 'tower' && selectedId.team === t.team && selectedId.slot === t.slot;
 
-    const frame = this.sim.frame();
+    const circle = (x: number, y: number, worldRadius: number) => {
+      const s = at(x, y);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, worldRadius * cam.scale, 0, TAU);
+      ctx.stroke();
+    };
+    const visible = (x: number, reach: number) => {
+      const sx = at(x, 0).x;
+      const r = reach * cam.scale;
+      return sx > -r && sx < width + r;
+    };
+
+    // Ranges. An attack range is drawn from the centre out to where the edge of a target must be:
+    // the range plus the unit's own radius for a minion, the range alone for a tower.
+    ctx.lineWidth = 1;
+    for (const t of frame.towers) {
+      if (t.alive && (show.towerRange || isSelectedTower(t)) && visible(t.x, lane.tower.attackRange)) {
+        const s = at(t.x, t.y);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, lane.tower.attackRange * cam.scale, 0, TAU);
+        ctx.globalAlpha = 0.07;
+        ctx.fillStyle = p.team[t.team];
+        ctx.fill();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = p.team[t.team];
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+    }
+    for (const m of frame.minions) {
+      const k = lane.kinds[m.kind];
+      const chosen = isSelected(m.team, m.serial);
+      if (!visible(m.x, k.acquisitionRange)) {
+        continue;
+      }
+      ctx.strokeStyle = p.team[m.team];
+      if (show.acquisition || chosen) {
+        ctx.globalAlpha = chosen ? 0.8 : 0.22;
+        ctx.setLineDash([2, 4]);
+        circle(m.x, m.y, k.acquisitionRange);
+        ctx.setLineDash([]);
+      }
+      if (show.attackRange || chosen) {
+        ctx.globalAlpha = chosen ? 0.95 : 0.38;
+        circle(m.x, m.y, k.attackRange + k.radius);
+      }
+      if (show.collision || chosen) {
+        ctx.globalAlpha = chosen ? 0.9 : 0.55;
+        ctx.strokeStyle = p.mid;
+        circle(m.x, m.y, k.collisionRadius);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const targetSpot = (team: Team, target: TargetRef): { x: number; y: number } | null => {
+      const enemy = team === 0 ? 1 : 0;
+      if (target.kind === 'minion') {
+        return drawn.get(minionKey(enemy, target.serial)) ?? null;
+      }
+      if (target.kind === 'tower') {
+        return frame.towers.find((t) => t.team === enemy && t.slot === target.slot) ?? null;
+      }
+      return null;
+    };
+    // Target lines. Solid while the attacker winds up, dashed while it walks to its target or waits for its attack timer.
+    const targetLine = (from: { x: number; y: number }, team: Team, target: TargetRef, windingUp: boolean, weight: number, strong: boolean) => {
+      const to = targetSpot(team, target);
+      if (to === null) {
+        return;
+      }
+      const a = at(from.x, from.y);
+      const b = at(to.x, to.y);
+      ctx.strokeStyle = p.team[team];
+      ctx.lineWidth = windingUp ? weight * 1.6 : weight;
+      ctx.globalAlpha = strong ? 1 : windingUp ? 0.8 : 0.45;
+      ctx.setLineDash(windingUp ? [] : [4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      // A dot at the target's end tells the two ends apart.
+      ctx.setLineDash([]);
+      ctx.fillStyle = p.team[team];
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, weight + 1, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    for (const m of frame.minions) {
+      const involved =
+        isSelected(m.team, m.serial) ||
+        (selectedId !== null &&
+          selectedId.team !== m.team &&
+          ((selectedId.type === 'minion' && m.target.kind === 'minion' && m.target.serial === selectedId.serial) ||
+            (selectedId.type === 'tower' && m.target.kind === 'tower' && m.target.slot === selectedId.slot)));
+      if (m.target.kind !== 'none' && (show.targets || involved)) {
+        targetLine(m, m.team, m.target, m.windingUp, 1, involved);
+      }
+    }
+    for (const t of frame.towers) {
+      if (t.alive && t.target.kind !== 'none' && (show.targets || isSelectedTower(t))) {
+        targetLine(t, t.team, t.target, t.windingUp, 2, true);
+      }
+    }
+    ctx.setLineDash([]);
+
+    this.drawTowers(frame, wallTop, wallBottom);
+
     const outline = Math.max(1, Math.min(2, cam.scale * 6));
     for (const m of frame.minions) {
       const s = at(m.x, m.y);
-      const r = this.minionPixels(lane, m.kind);
+      const r = this.minionPixels(m.kind);
       if (s.x < -r * 2 || s.x > width + r * 2) {
         continue;
       }
@@ -291,6 +467,34 @@ export class Scene {
         ctx.lineCap = 'round';
         ctx.stroke();
       }
+      // Zoomed far out, a ring and a bar per minion would hide the minions themselves.
+      const detailed = r >= 5;
+      if (show.windup && m.windingUp && detailed) {
+        const windup = lane.kinds[m.kind].windup;
+        const done = windup > 0 ? 1 - (m.windupEndsAt - frame.nowSubticks) / windup : 1;
+        ctx.strokeStyle = p.mid;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 3, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, Math.min(1, done)));
+        ctx.stroke();
+      }
+      if (detailed) {
+        this.hpBar(s.x, s.y - r - (show.windup ? 9 : 7), Math.max(r * 2, 14), m.kind === 2 ? 4 : 3, m.hp / m.maxHp, m.doomed ? p.bad : p.team[m.team]);
+      }
+      if (isSelected(m.team, m.serial)) {
+        ctx.strokeStyle = p.mid;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 7, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    for (const shot of frame.projectiles) {
+      this.drawProjectile(shot, selected !== null && selected.present && selected.projectile === shot);
     }
 
     // Minions placed while paused exist only from the next tick, so until then they are drawn as outlines.
@@ -298,29 +502,192 @@ export class Scene {
     ctx.lineWidth = 1.5;
     for (const q of frame.queued) {
       const s = at(q.x, q.y);
-      minionPath(ctx, q.kind, s.x, s.y, this.minionPixels(lane, q.kind), q.team === 0 ? 1 : -1);
+      minionPath(ctx, q.kind, s.x, s.y, this.minionPixels(q.kind), q.team === 0 ? 1 : -1);
       ctx.strokeStyle = p.team[q.team];
       ctx.stroke();
     }
     ctx.setLineDash([]);
 
-    if (this.tool.armed && this.hover !== null && this.press === null) {
-      const world = toWorld(cam, vp, this.hover.x, this.hover.y);
-      if (insideLane(lane, world.x, world.y) && this.sim.placeBlocked(this.tool.team) === null) {
-        const r = this.minionPixels(lane, this.tool.kind);
-        minionPath(ctx, this.tool.kind, this.hover.x, this.hover.y, r, this.tool.team === 0 ? 1 : -1);
-        ctx.globalAlpha = 0.4;
-        ctx.fillStyle = p.team[this.tool.team];
-        ctx.fill();
-        ctx.globalAlpha = 1;
+    this.drawToolHint();
+    this.drawLabels(wallTop, wallBottom, show.grid ? step : 0, firstMark, lastMark);
+  }
+
+  private hpBar(centreX: number, top: number, barWidth: number, barHeight: number, share: number, colour: string): void {
+    const ctx = this.ctx;
+    const left = Math.round(centreX - barWidth / 2);
+    const y = Math.round(top);
+    ctx.fillStyle = this.palette.barBack;
+    ctx.fillRect(left - 1, y - 1, barWidth + 2, barHeight + 2);
+    ctx.fillStyle = colour;
+    ctx.fillRect(left, y, Math.max(1, barWidth * Math.max(0, Math.min(1, share))), barHeight);
+  }
+
+  private drawTowers(frame: DrawFrame, wallTop: number, wallBottom: number): void {
+    const ctx = this.ctx;
+    const p = this.palette;
+    const lane = this.sim.lane;
+    const cam = this.camera;
+    const selected = this.sim.getStatus().inspection;
+    ctx.font = LABEL_FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    for (const t of frame.towers) {
+      const s = toScreen(cam, this.viewport, t.x, t.y);
+      const half = Math.max(lane.tower.radius * cam.scale, MIN_TOWER_PIXELS);
+      if (s.x < -80 || s.x > this.viewport.width + 80) {
+        continue;
       }
+      // A faint line marks the tower's x across the lane, since the tower stands beside the centre line.
+      ctx.strokeStyle = p.mark;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(s.x) + 0.5, wallTop);
+      ctx.lineTo(Math.round(s.x) + 0.5, wallBottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      let note = '';
+      if (!t.alive) {
+        // Rubble: an empty dashed outline with a cross.
+        ctx.strokeStyle = p.mark;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(s.x - half, s.y - half, half * 2, half * 2);
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(s.x - half * 0.6, s.y - half * 0.6);
+        ctx.lineTo(s.x + half * 0.6, s.y + half * 0.6);
+        ctx.moveTo(s.x + half * 0.6, s.y - half * 0.6);
+        ctx.lineTo(s.x - half * 0.6, s.y + half * 0.6);
+        ctx.stroke();
+        note = 'fallen';
+      } else {
+        ctx.fillStyle = p.lane;
+        ctx.strokeStyle = p.team[t.team];
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.rect(s.x - half, s.y - half, half * 2, half * 2);
+        ctx.fill();
+        ctx.stroke();
+        // The core is filled while the tower can be attacked and hollow while it cannot.
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, half * 0.45, 0, TAU);
+        if (t.exposed) {
+          ctx.fillStyle = p.team[t.team];
+          ctx.fill();
+        } else {
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        if (this.overlays.windup && t.windingUp) {
+          const windup = lane.tower.windup;
+          const done = windup > 0 ? 1 - (t.windupEndsAt - frame.nowSubticks) / windup : 1;
+          ctx.strokeStyle = p.mid;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, half * 1.42 + 3, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, Math.min(1, done)));
+          ctx.stroke();
+        }
+        if (t.slot === 0) {
+          this.hpBar(s.x, s.y - half - 10, Math.max(half * 2, 22), 4, t.hp / t.maxHp, p.team[t.team]);
+          note = `${Math.ceil(t.hp / 100).toLocaleString('en-US')} HP`;
+        } else {
+          note = t.exposed ? 'exposed' : 'cannot be attacked';
+        }
+      }
+      const selectedHere =
+        selected !== null && selected.id.type === 'tower' && selected.id.team === t.team && selected.id.slot === t.slot;
+      if (selectedHere) {
+        ctx.strokeStyle = p.mid;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(s.x - half - 6, s.y - half - 6, half * 2 + 12, half * 2 + 12);
+        ctx.setLineDash([]);
+      }
+      const inFreeArea = s.x > this.viewport.left + 40 && s.x < this.viewport.width - this.viewport.right - 40;
+      if (half >= 10 && inFreeArea) {
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = p.lane;
+        ctx.strokeText(note, s.x, s.y + half + 15);
+        ctx.fillStyle = p.label;
+        ctx.fillText(note, s.x, s.y + half + 15);
+      }
+    }
+    ctx.textAlign = 'left';
+  }
+
+  /** A caster's shot is a small dot, a siege minion's a larger one, a tower's a diamond. */
+  private drawProjectile(shot: Projectile, selected: boolean): void {
+    const ctx = this.ctx;
+    const s = toScreen(this.camera, this.viewport, shot.x, shot.y);
+    const grow = Math.max(1, Math.min(1.8, this.camera.scale * 5));
+    const r = (shot.source === 'caster' ? 2.4 : shot.source === 'siege' ? 3.8 : 4.6) * grow;
+    ctx.beginPath();
+    if (shot.source === 'tower') {
+      ctx.moveTo(s.x, s.y - r);
+      ctx.lineTo(s.x + r, s.y);
+      ctx.lineTo(s.x, s.y + r);
+      ctx.lineTo(s.x - r, s.y);
+      ctx.closePath();
+    } else {
+      ctx.arc(s.x, s.y, r, 0, TAU);
+    }
+    ctx.fillStyle = this.palette.team[shot.team];
+    ctx.fill();
+    ctx.strokeStyle = this.palette.mid;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    if (selected) {
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r + 6, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
   }
 
-  private minionPixels(lane: Lane, kind: MinionKind): number {
-    const smallest = Math.min(...lane.radius);
-    return Math.max(lane.radius[kind] * this.camera.scale, (MIN_MINION_PIXELS * lane.radius[kind]) / smallest);
+  /** What a click would do: the ghost of the minion to place, or a ring on the minion a tool would change. */
+  private drawToolHint(): void {
+    if (this.hover === null || this.press !== null || this.tool.mode === 'inspect') {
+      return;
+    }
+    const ctx = this.ctx;
+    const world = toWorld(this.camera, this.viewport, this.hover.x, this.hover.y);
+    if (this.tool.mode === 'place') {
+      if (this.tool.canPlace && insideLane(this.sim.lane, world.x, world.y)) {
+        const r = this.minionPixels(this.tool.kind);
+        minionPath(ctx, this.tool.kind, this.hover.x, this.hover.y, r, this.tool.team === 0 ? 1 : -1);
+        ctx.globalAlpha = 0.4;
+        ctx.fillStyle = this.palette.team[this.tool.team];
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      return;
+    }
+    const minion = this.sim.pickMinion(world.x, world.y, this.pickReach);
+    const found = minion === null ? undefined : this.drawn.get(minionKey(minion.team, minion.serial));
+    if (found !== undefined) {
+      const s = toScreen(this.camera, this.viewport, found.x, found.y);
+      ctx.strokeStyle = this.palette.bad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, this.minionPixels(found.kind) + 5, 0, TAU);
+      ctx.stroke();
+    }
   }
+
+  private minionPixels(kind: MinionKind): number {
+    const kinds = this.sim.lane.kinds;
+    const smallest = Math.min(kinds[0].radius, kinds[1].radius, kinds[2].radius);
+    return Math.max(kinds[kind].radius * this.camera.scale, (MIN_MINION_PIXELS * kinds[kind].radius) / smallest);
+  }
+
+  /** How far from a unit's centre, in units, a click still picks it. */
+  private pickReach = (radius: number): number =>
+    Math.max(radius, MIN_MINION_PIXELS / this.camera.scale) + PICK_SLACK_PIXELS / this.camera.scale;
 
   private drawLabels(wallTop: number, wallBottom: number, step: number, firstMark: number, lastMark: number): void {
     const ctx = this.ctx;
@@ -334,6 +701,8 @@ export class Scene {
     // Both rows stay inside the free area when the walls are zoomed out of it.
     const namesY = Math.max(wallTop - 9, vp.top + 16);
     const marksY = Math.min(wallBottom + 20, vp.height - vp.bottom - 8);
+    const freeLeft = vp.left + 6;
+    const freeRight = vp.width - vp.right - 6;
 
     const labels: Label[] = [{ x: sx(0), text: 'the lane', strong: true }];
     for (const side of [-1, 1]) {
@@ -348,8 +717,8 @@ export class Scene {
     ctx.lineWidth = 4;
     const place = (centre: number, text: string, y: number, colour: string, halo: string) => {
       const textWidth = ctx.measureText(text).width;
-      const left = Math.max(6, Math.min(vp.width - 6 - textWidth, centre - textWidth / 2));
-      // A label pushed far from its mark by the window edge would point at nothing.
+      const left = Math.max(freeLeft, Math.min(freeRight - textWidth, centre - textWidth / 2));
+      // A label pushed far from its mark by a panel or the window edge would point at nothing.
       if (Math.abs(left + textWidth / 2 - centre) > textWidth / 2 + 4) {
         return;
       }
@@ -369,9 +738,12 @@ export class Scene {
       place(label.x, label.text, namesY, label.strong ? p.mid : p.label, namesHalo);
     }
 
+    if (step === 0) {
+      return;
+    }
     taken.length = 0;
     const caption = 'x, units';
-    place(12 + ctx.measureText(caption).width / 2, caption, marksY, p.label, marksHalo);
+    place(freeLeft + 6 + ctx.measureText(caption).width / 2, caption, marksY, p.label, marksHalo);
     for (let x = firstMark; x <= lastMark; x += step) {
       const markX = Math.round(sx(x)) + 0.5;
       ctx.strokeStyle = p.wall;
@@ -390,7 +762,7 @@ export class Scene {
     return ((worldX + reach) / (2 * reach)) * width;
   }
 
-  private drawOverview(): void {
+  private drawOverview(frame: DrawFrame): void {
     const ctx = this.overviewCtx;
     const { width, height } = this.fit(this.overview, ctx);
     const lane = this.sim.lane;
@@ -402,23 +774,23 @@ export class Scene {
     ctx.fillStyle = p.lane;
     ctx.fillRect(x(-lane.spawnX), 0, x(lane.spawnX) - x(-lane.spawnX), height);
 
-    ctx.fillStyle = p.mark;
-    for (const side of [-1, 1]) {
-      for (const towerX of [lane.outerTowerX, lane.innerTowerX]) {
-        ctx.fillRect(Math.round(x(side * towerX)) - 1, height / 2 - 3, 3, 6);
-      }
+    for (const t of frame.towers) {
+      ctx.fillStyle = t.alive ? p.team[t.team] : p.mark;
+      ctx.globalAlpha = t.alive ? 1 : 0.5;
+      ctx.fillRect(Math.round(x(t.x)) - 1, height / 2 - 4, 3, 8);
     }
+    ctx.globalAlpha = 1;
     ctx.fillStyle = p.mid;
     ctx.fillRect(Math.round(x(0)), 0, 1, height);
 
     // Team 0 runs along the upper half and team 1 along the lower, so two waves that pass each other stay readable.
-    for (const m of this.sim.frame().minions) {
+    for (const m of frame.minions) {
       ctx.fillStyle = p.team[m.team];
       ctx.fillRect(x(m.x) - 1.5, m.team === 0 ? height * 0.5 - 7 : height * 0.5 + 2, 3, 5);
     }
 
-    const left = Math.max(0, x(toWorld(this.camera, this.viewport, 0, 0).x));
-    const right = Math.min(width, x(toWorld(this.camera, this.viewport, this.viewport.width, 0).x));
+    const left = Math.max(0, x(toWorld(this.camera, this.viewport, this.viewport.left, 0).x));
+    const right = Math.min(width, x(toWorld(this.camera, this.viewport, this.viewport.width - this.viewport.right, 0).x));
     ctx.fillStyle = p.window;
     ctx.globalAlpha = 0.14;
     ctx.fillRect(left, 0, right - left, height);
@@ -457,15 +829,31 @@ export class Scene {
   private onPointerUp = (event: PointerEvent): void => {
     const press = this.press;
     this.press = null;
-    this.canvas.style.cursor = this.tool.armed ? 'crosshair' : 'grab';
-    if (press === null || press.dragged || !this.tool.armed) {
+    this.canvas.style.cursor = this.restingCursor();
+    if (press === null || press.dragged) {
       return;
     }
     const world = toWorld(this.camera, this.viewport, event.offsetX, event.offsetY);
-    if (!insideLane(this.sim.lane, world.x, world.y)) {
-      return;
+    const tool = this.tool;
+    if (tool.mode === 'inspect') {
+      this.sim.selectAt(world.x, world.y, this.pickReach);
+    } else if (tool.mode === 'place') {
+      if (tool.canPlace && insideLane(this.sim.lane, world.x, world.y)) {
+        this.sim.place({ team: tool.team, kind: tool.kind, x: world.x, y: world.y });
+      }
+    } else {
+      const minion = this.sim.pickMinion(world.x, world.y, this.pickReach);
+      if (minion === null) {
+        return;
+      }
+      if (tool.mode === 'remove') {
+        this.sim.remove(minion.team, minion.serial);
+      } else if (tool.damage.how === 'by') {
+        this.sim.damage(minion.team, minion.serial, tool.damage.hp * 100);
+      } else {
+        this.sim.damageTo(minion.team, minion.serial, tool.damage.hp * 100);
+      }
     }
-    this.sim.place({ team: this.tool.team, kind: this.tool.kind, x: world.x, y: world.y });
   };
 
   private onWheel = (event: WheelEvent): void => {

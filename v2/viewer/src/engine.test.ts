@@ -38,20 +38,80 @@ describe('the engine in WebAssembly', () => {
     const engine = await liveGame();
     const rules = engine.rules();
     expect(rules.get('lane.half_width')).toBe(600);
-    expect(rules.get('minion.siege_radius')).toBe(65);
-    expect(rules.size).toBe(19);
+    expect(rules.get('siege.radius')).toBe(65);
+    expect(rules.size).toBe(98);
   });
 
-  it('brings the first minion of each team to the midpoint after 1,620 ticks', async () => {
+  it('decodes the first wave: full HP, serials from 1, mirrored positions, no target yet', async () => {
     const engine = await liveGame();
-    engine.step(1620);
-    const minions = engine.minions();
-    const left = first(minions, 0);
-    const right = first(minions, 1);
-    expect(Math.abs(left.x)).toBeLessThan(12);
-    expect(Math.abs(right.x)).toBeLessThan(12);
-    expect(left.x * right.x).toBeLessThanOrEqual(0);
+    engine.step(960);
+    const frame = engine.frame();
+    expect(frame.tick).toBe(960);
     expect(engine.wavesStarted()).toBe(1);
+    const left = first(frame.minions, 0);
+    const right = first(frame.minions, 1);
+    expect(left).toMatchObject({ serial: 1, kind: 0, hp: left.maxHp, windingUp: false, doomed: false, target: { kind: 'none' } });
+    expect(left.maxHp).toBeGreaterThanOrEqual(engine.rules().get('melee.hp')!);
+    expect(left.attackDamage).toBe(engine.rules().get('melee.ad'));
+    expect(right.x).toBeCloseTo(-left.x, 3);
+    expect(engine.nextWaveDue()).toBe(60 * engine.ticksPerSecond * engine.subticksPerTick);
+  });
+
+  it('reports the four towers, with team 0 at negative x and positive y', async () => {
+    const engine = await liveGame();
+    const rules = engine.rules();
+    const towers = engine.towers();
+    expect(towers.map((t) => [t.team, t.slot])).toEqual([
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [1, 1],
+    ]);
+    expect(towers[0]).toMatchObject({
+      x: -rules.get('lane.outer_tower_x')!,
+      y: rules.get('lane.outer_tower_y')!,
+      alive: true,
+      exposed: true,
+      hp: rules.get('tower.outer_hp'),
+      target: { kind: 'none' },
+    });
+    expect(towers[1].exposed).toBe(false);
+    expect(towers[3]).toMatchObject({ x: rules.get('lane.inner_tower_x')!, y: -rules.get('lane.inner_tower_y')! });
+  });
+
+  it('shows a fight: targets, windups, shots in flight and lost HP', async () => {
+    const engine = await liveGame();
+    engine.placeMinion(0, 0, -200, 0);
+    engine.placeMinion(0, 1, -500, 0);
+    engine.placeMinion(1, 0, 200, 0);
+    engine.placeMinion(1, 1, 500, 0);
+    const seen = { target: false, windup: false, shot: false, hurt: false };
+    for (let tick = 0; tick < 300; tick += 1) {
+      engine.step(1);
+      const frame = engine.frame();
+      seen.target ||= frame.minions.some((m) => m.target.kind === 'minion');
+      seen.windup ||= frame.minions.some((m) => m.windingUp && m.windupEndsAt > 0);
+      seen.shot ||= frame.projectiles.some((p) => p.source === 'caster' && p.target.kind === 'minion');
+      seen.hurt ||= frame.minions.some((m) => m.hp < m.maxHp);
+    }
+    expect(seen).toEqual({ target: true, windup: true, shot: true, hurt: true });
+  });
+
+  it('removes and damages a named minion on the next step, and refuses one that is not alive', async () => {
+    const engine = await liveGame();
+    engine.placeMinion(0, 0, -3000, 0);
+    engine.placeMinion(0, 2, -3200, 0);
+    engine.step(1);
+    const [melee, siege] = engine.minions();
+    engine.damageMinion(0, siege.serial, 12_345);
+    engine.removeMinion(0, melee.serial);
+    expect(engine.minions()).toHaveLength(2);
+    engine.step(1);
+    const after = engine.minions();
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ serial: siege.serial, hp: siege.maxHp - 12_345 });
+    expect(() => engine.removeMinion(0, melee.serial)).toThrow('not alive');
+    expect(() => engine.damageMinion(1, 1, 100)).toThrow('not alive');
   });
 
   it('turns an engine error into a thrown Error with the engine message', async () => {
@@ -102,7 +162,24 @@ describe('the engine in WebAssembly', () => {
 });
 
 describe('interpolation', () => {
-  const at = (serial: number, x: number): Minion => ({ x, y: 0, serial, team: 0, kind: 0 });
+  const at = (serial: number, x: number, team: Team = 0): Minion => ({
+    x,
+    y: 0,
+    serial,
+    team,
+    kind: 0,
+    hp: 100,
+    maxHp: 100,
+    attackDamage: 0,
+    upgrades: 0,
+    windingUp: false,
+    engaged: false,
+    doomed: false,
+    attackReadyAt: 0,
+    windupEndsAt: 0,
+    retargetAt: 0,
+    target: { kind: 'none' },
+  });
 
   it('draws a minion part of the way from its previous position', () => {
     const [drawn] = blend(positionsOf([at(7, 100)]), [at(7, 110)], 0.25);
@@ -115,7 +192,7 @@ describe('interpolation', () => {
   });
 
   it('keeps the serials of the two teams apart', () => {
-    const other: Minion = { x: 500, y: 0, serial: 7, team: 1, kind: 0 };
+    const other = at(7, 500, 1);
     const [drawn] = blend(positionsOf([at(7, -500)]), [other], 0.5);
     expect(drawn).toEqual(other);
   });

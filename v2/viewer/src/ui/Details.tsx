@@ -4,13 +4,14 @@ const KEYS: ReadonlyArray<[string, string]> = [
   ['Space', 'Play or pause'],
   ['.', 'Step one tick while paused'],
   ['+ and -', 'Faster and slower'],
-  ['Esc', 'Put the place tool down'],
+  ['Esc', 'Back to the inspect tool'],
+  ['Click', 'Pin a unit, or use the chosen hand tool'],
   ['Wheel and drag', 'Zoom and pan the lane'],
 ];
 
 export function Details({ sim, status }: { sim: Simulation; status: Status }) {
   return (
-    <aside className="panel details">
+    <aside className="panel side-card details">
       <dl>
         <dt>State digest</dt>
         <dd className="hash">{status.digest}</dd>

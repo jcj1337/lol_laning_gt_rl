@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { clampCamera, minScale, scaleStep, toScreen, toWorld, viewOf, zoomAround, type Viewport } from './camera';
-import type { Lane } from './sim';
+import { clampCamera, minScale, scaleStep, toScreen, toWorld, viewOf, zoomAround, type Lane, type Viewport } from './camera';
 
-const lane: Lane = { halfWidth: 600, spawnX: 8400, outerTowerX: 1880, innerTowerX: 3650, fountainX: 9800, radius: [48, 48, 65] };
-const vp: Viewport = { width: 1440, height: 900, top: 70, bottom: 130 };
+const lane: Lane = { halfWidth: 600, outerTowerX: 1864, fountainX: 9800 };
+const vp: Viewport = { width: 1440, height: 900, top: 70, bottom: 130, left: 0, right: 0 };
 
 describe('the camera', () => {
   it('maps a screen point to the world and back', () => {
@@ -25,6 +24,14 @@ describe('the camera', () => {
     expect(toScreen(cam, vp, lane.outerTowerX, 0).x).toBeLessThan(vp.width);
     expect(toScreen(cam, vp, 0, -lane.halfWidth).y).toBeGreaterThan(vp.top);
     expect(toScreen(cam, vp, 0, lane.halfWidth).y).toBeLessThan(vp.height - vp.bottom);
+  });
+
+  it('fits the midpoint view between the side panels', () => {
+    const between: Viewport = { ...vp, left: 320, right: 280 };
+    const cam = viewOf('mid', lane, between);
+    expect(toScreen(cam, between, -lane.outerTowerX, 0).x).toBeGreaterThan(between.left);
+    expect(toScreen(cam, between, lane.outerTowerX, 0).x).toBeLessThan(between.width - between.right);
+    expect(toScreen(cam, between, 0, 0).x).toBeCloseTo(320 + (1440 - 600) / 2);
   });
 
   it('keeps the point under the cursor still while zooming', () => {

@@ -7,6 +7,20 @@ export function count(value: number): string {
   return value.toLocaleString('en-US');
 }
 
+/** Hit points from the engine's hundredths, with a decimal only when there is one. */
+export function hitPoints(hundredths: number): string {
+  return (hundredths / 100).toLocaleString('en-US', { maximumFractionDigits: 1 });
+}
+
+/** A lane distance or position in whole units, with a real minus sign. "none" for a value that does not exist. */
+export function units(value: number): string {
+  return Number.isNaN(value) ? 'none' : Math.round(value).toLocaleString('en-US').replace('-', '−');
+}
+
+export function seconds(value: number): string {
+  return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
+}
+
 export function failureText(failure: number, minionsPerTeam: number): string {
   switch (failure) {
     case 1:
@@ -15,6 +29,8 @@ export function failureText(failure: number, minionsPerTeam: number): string {
       return 'the game reached the last tick the engine can count';
     case 3:
       return 'a team ran out of minion serial numbers';
+    case 4:
+      return 'an attack had to launch a shot and its team had no place left for one';
     default:
       return `the engine reported failure ${failure}`;
   }

@@ -53,16 +53,25 @@ function Session({ sim, status }: { sim: Simulation; status: Status }) {
   );
 }
 
+export interface PanelsOpen {
+  scenarios: boolean;
+  side: boolean;
+  plot: boolean;
+  details: boolean;
+}
+
 interface Props {
   sim: Simulation;
   status: Status;
-  detailsOpen: boolean;
-  onToggleDetails(): void;
+  open: PanelsOpen;
+  onOpen(open: PanelsOpen): void;
   onView(view: ViewName): void;
 }
 
-export function TopBar({ sim, status, detailsOpen, onToggleDetails, onView }: Props) {
+export function TopBar({ sim, status, open, onOpen, onView }: Props) {
   const engine = sim.engine;
+  const scenario = sim.scenario();
+  const sessionName = scenario !== null ? scenario.title : status.session.kind === 'replay' ? 'Playback' : 'Free play';
   return (
     <>
       <div className="top-left">
@@ -70,6 +79,10 @@ export function TopBar({ sim, status, detailsOpen, onToggleDetails, onView }: Pr
           <div className="clock">
             <span className="clock-time">{clock(status.tick, engine.ticksPerSecond)}</span>
             <span className="quiet">tick {count(status.tick)}</span>
+          </div>
+          <div className="readout session-name" title={sessionName}>
+            <span className="quiet">{scenario !== null ? 'Scenario' : 'Session'}</span>
+            <span className="session-name-text">{sessionName}</span>
           </div>
           <div className="readout">
             <span className="quiet">Waves</span>
@@ -91,20 +104,30 @@ export function TopBar({ sim, status, detailsOpen, onToggleDetails, onView }: Pr
       </div>
 
       <div className="panel views">
-        <button onClick={() => onView('lane')}>Whole lane</button>
-        <button onClick={() => onView('mid')}>Midpoint</button>
-        <button className="details-toggle" aria-expanded={detailsOpen} onClick={onToggleDetails}>
-          {detailsOpen ? (
-            'Hide details'
-          ) : (
-            <>
-              <span className="quiet">State</span> {status.digest.slice(0, 8)}
-              <span className="quiet wide-only"> Ruleset</span>
-              <span className="wide-only"> {status.rulesetHash.slice(0, 8)}</span>
-              <span className="quiet wide-only"> Mechanics</span>
-              <span className="wide-only"> {engine.mechanicsVersion}</span>
-            </>
-          )}
+        <span className="quiet group-label">View</span>
+        <button title="Fit the lane from fountain to fountain" onClick={() => onView('lane')}>
+          Whole lane
+        </button>
+        <button title="Fit the stretch between the outer towers" onClick={() => onView('mid')}>
+          Midpoint
+        </button>
+        <span className="quiet group-label">Panels</span>
+        <button aria-pressed={open.scenarios} onClick={() => onOpen({ ...open, scenarios: !open.scenarios })}>
+          Scenarios
+        </button>
+        <button aria-pressed={open.plot} onClick={() => onOpen({ ...open, plot: !open.plot })}>
+          Plot
+        </button>
+        <button aria-pressed={open.side} onClick={() => onOpen({ ...open, side: !open.side })}>
+          Overlays
+        </button>
+        <button
+          className="details-toggle"
+          aria-pressed={open.details}
+          title="State digest, ruleset hash, every ruleset value, and the keys"
+          onClick={() => onOpen({ ...open, details: !open.details })}
+        >
+          <span className="quiet">State</span> {status.digest.slice(0, 8)}
         </button>
       </div>
     </>
