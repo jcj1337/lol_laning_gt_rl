@@ -1,4 +1,4 @@
-import type { Minion } from './engine';
+import type { Champion, Minion } from './engine';
 
 export interface Point {
   x: number;
@@ -36,4 +36,25 @@ export function blend(previous: Positions | null, current: readonly Minion[], al
     }
     return { ...m, x: from.x + (m.x - from.x) * alpha, y: from.y + (m.y - from.y) * alpha };
   });
+}
+
+/**
+ * The champions of the current tick, each drawn `alpha` of the way from where it stood a tick earlier.
+ * A champion that went further than a few ticks of walking was moved, by a recall, a death or a respawn, and is
+ * drawn where it is.
+ */
+export function blendChampions(
+  previous: readonly [Champion, Champion] | null,
+  current: readonly [Champion, Champion],
+  alpha: number,
+  movePerTick: number,
+): readonly [Champion, Champion] {
+  if (previous === null || alpha >= 1) {
+    return current;
+  }
+  const one = (from: Champion, to: Champion): Champion => {
+    const walked = from.alive && to.alive && Math.hypot(to.x - from.x, to.y - from.y) <= movePerTick * 3;
+    return walked ? { ...to, x: from.x + (to.x - from.x) * alpha, y: from.y + (to.y - from.y) * alpha } : to;
+  };
+  return [one(previous[0], current[0]), one(previous[1], current[1])];
 }

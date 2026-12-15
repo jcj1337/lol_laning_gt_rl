@@ -6,9 +6,11 @@ import type { Trace } from './scenario';
 import { DEFAULT_OVERLAYS, Scene, type Overlays } from './scene';
 import type { Simulation, Status } from './sim';
 import { Details } from './ui/Details';
+import { ChampionHud } from './ui/ChampionHud';
 import { Dock, type ToolChoice } from './ui/Dock';
 import { Inspector } from './ui/Inspector';
 import { OverlayPanel } from './ui/Overlays';
+import { PlayPanel } from './ui/PlayPanel';
 import { PlotPanel, type CompareChoice } from './ui/PlotPanel';
 import { ScenarioPanel, type Library } from './ui/ScenarioPanel';
 import { TopBar, type PanelsOpen } from './ui/TopBar';
@@ -35,6 +37,12 @@ function hint(sim: Simulation, status: Status, tool: ToolChoice, placeBlocked: s
   const when = status.running ? '' : ' It takes effect on the next tick.';
   if (status.pendingHand > 0) {
     return `${status.pendingHand} hand ${status.pendingHand === 1 ? 'action waits' : 'actions wait'} for the next tick. Step or play to apply.`;
+  }
+  if (tool.mode === 'play') {
+    if (status.control === null) {
+      return 'Choose the champion you control in the Play panel.';
+    }
+    return `Right click the lane to move team ${status.control}'s champion, or an enemy unit to attack it. S stops, B recalls.`;
   }
   if (tool.mode === 'place') {
     return placeBlocked !== null
@@ -70,6 +78,8 @@ export function App({ sim, view, library }: { sim: Simulation; view: ViewName; l
   const [compare, setCompare] = useState<CompareChoice>({ kind: 'none' });
   const [pinned, setPinned] = useState<Trace | null>(null);
   const [dropping, setDropping] = useState(false);
+  const [follow, setFollow] = useState(false);
+  const modeRef = useRef<ToolChoice['mode']>('inspect');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overviewRef = useRef<HTMLCanvasElement>(null);
   const middleRef = useRef<HTMLDivElement>(null);
@@ -84,7 +94,7 @@ export function App({ sim, view, library }: { sim: Simulation; view: ViewName; l
   const scenarioId = status.session.kind === 'scenario' ? status.session.id : null;
 
   useEffect(() => {
-    const scene = new Scene(canvasRef.current!, overviewRef.current!, sim, view);
+    const scene = new Scene(canvasRef.current!, overviewRef.current!, sim, view, () => setFollow(false));
     sceneRef.current = scene;
     window.lanesim = { sim, scene };
     const middle = middleRef.current!;
@@ -119,8 +129,13 @@ export function App({ sim, view, library }: { sim: Simulation; view: ViewName; l
   }, [sim, view]);
 
   useEffect(() => {
+    modeRef.current = mode;
     sceneRef.current?.setTool({ mode, team: tool.team, kind: tool.kind, canPlace: placeBlocked === null, damage: tool.damage });
   }, [mode, tool, placeBlocked]);
+
+  useEffect(() => {
+    sceneRef.current?.setFollow(follow && status.control !== null);
+  }, [follow, status.control]);
 
   useEffect(() => {
     sceneRef.current?.setOverlays(overlays);
@@ -159,6 +174,10 @@ export function App({ sim, view, library }: { sim: Simulation; view: ViewName; l
         sim.changeSpeed(1);
       } else if (event.key === '-' || event.key === '_') {
         sim.changeSpeed(-1);
+      } else if ((event.key === 's' || event.key === 'S') && modeRef.current === 'play' && sim.getStatus().control !== null) {
+        sim.order({ op: 'stop' });
+      } else if ((event.key === 'b' || event.key === 'B') && modeRef.current === 'play' && sim.getStatus().control !== null) {
+        sim.order({ op: 'recall' });
       } else if (event.key === 'Escape') {
         setTool((current) => ({ ...current, mode: 'inspect' }));
       }
@@ -213,6 +232,7 @@ export function App({ sim, view, library }: { sim: Simulation; view: ViewName; l
           </div>
           <div className="side-right" ref={rightRef}>
             {status.inspection !== null && <Inspector sim={sim} status={status} inspection={status.inspection} damage={tool.damage} />}
+            {mode === 'play' && <PlayPanel sim={sim} status={status} follow={follow} onFollow={setFollow} />}
             {open.side && <OverlayPanel overlays={overlays} onChange={setOverlays} />}
             {open.details && <Details sim={sim} status={status} />}
           </div>
@@ -224,6 +244,7 @@ export function App({ sim, view, library }: { sim: Simulation; view: ViewName; l
               {message}
             </p>
           )}
+          {(mode === 'play' || status.control !== null) && <ChampionHud sim={sim} status={status} />}
           {open.plot && (
             <PlotPanel sim={sim} status={status} library={library} compare={compare} pinned={pinned} onCompare={setCompare} onPin={pin} />
           )}

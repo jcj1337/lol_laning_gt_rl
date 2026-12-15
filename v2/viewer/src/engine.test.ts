@@ -39,7 +39,8 @@ describe('the engine in WebAssembly', () => {
     const rules = engine.rules();
     expect(rules.get('lane.half_width')).toBe(600);
     expect(rules.get('siege.radius')).toBe(65);
-    expect(rules.size).toBe(98);
+    expect(rules.get('champion.attack_range')).toBe(550);
+    expect(rules.size).toBe(169);
   });
 
   it('decodes the first wave: full HP, serials from 1, mirrored positions, no target yet', async () => {

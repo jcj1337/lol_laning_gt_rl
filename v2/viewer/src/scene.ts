@@ -11,11 +11,11 @@ import {
   type ViewName,
   type Viewport,
 } from './camera';
-import type { Minion, MinionKind, Projectile, TargetRef, Team, Tower } from './engine';
+import type { Champion, Minion, MinionKind, Projectile, TargetRef, Team, Tower } from './engine';
 import { minionKey } from './interpolate';
 import { insideLane, type DrawFrame, type Simulation } from './sim';
 
-export type ToolMode = 'inspect' | 'place' | 'remove' | 'damage';
+export type ToolMode = 'inspect' | 'play' | 'place' | 'remove' | 'damage';
 
 export interface Tool {
   mode: ToolMode;
@@ -74,6 +74,10 @@ interface Label {
 const DRAG_THRESHOLD = 4;
 const MIN_MINION_PIXELS = 3.6;
 const MIN_TOWER_PIXELS = 7;
+const MIN_CHAMPION_PIXELS = 9;
+// How much of the lane's length the view shows when it starts to follow a champion from far out.
+const FOLLOW_SPAN_UNITS = 4200;
+const ORDER_MARK_MS = 450;
 const PICK_SLACK_PIXELS = 7;
 const LABEL_FONT = '11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const TAU = Math.PI * 2;
@@ -128,6 +132,9 @@ export class Scene {
   private overlays: Overlays = DEFAULT_OVERLAYS;
   private hover: { x: number; y: number } | null = null;
   private press: { x: number; y: number; dragged: boolean } | null = null;
+  private follow = false;
+  // Where the last order was clicked, for a mark that fades. The order itself is drawn from the engine's report.
+  private orderMark: { x: number; y: number; attack: boolean; atMs: number } | null = null;
   private frameRequest = 0;
   private lastFrameMs: number | null = null;
   private readonly stop = new AbortController();
@@ -139,6 +146,8 @@ export class Scene {
     private readonly overview: HTMLCanvasElement,
     private readonly sim: Simulation,
     view: ViewName,
+    /** Called when the camera stops following the controlled champion because the view was moved by hand. */
+    private readonly onFollowEnd: () => void = () => {},
   ) {
     this.ctx = canvas.getContext('2d')!;
     this.overviewCtx = overview.getContext('2d')!;
@@ -151,6 +160,8 @@ export class Scene {
     canvas.addEventListener('pointercancel', () => (this.press = null), { signal });
     canvas.addEventListener('pointerleave', () => (this.hover = null), { signal });
     canvas.addEventListener('wheel', this.onWheel, { signal, passive: false });
+    // The right button gives orders, so the browser's menu must not open over the lane.
+    canvas.addEventListener('contextmenu', (event) => event.preventDefault(), { signal });
     overview.addEventListener('pointerdown', this.onOverviewPointer, { signal });
     overview.addEventListener('pointermove', this.onOverviewPointer, { signal });
     const schemes = window.matchMedia('(prefers-color-scheme: dark)');
@@ -179,8 +190,39 @@ export class Scene {
   }
 
   setView(view: ViewName): void {
+    this.endFollow();
     this.followed = view;
     this.refit();
+  }
+
+  /** Keeps the controlled champion in the middle of the view, or stops doing so. */
+  setFollow(follow: boolean): void {
+    this.follow = follow;
+    if (follow && this.viewport.width > 0) {
+      const free = this.viewport.width - this.viewport.left - this.viewport.right;
+      this.followed = null;
+      this.camera = clampCamera({ ...this.camera, scale: Math.max(this.camera.scale, free / FOLLOW_SPAN_UNITS) }, this.sim.lane, this.viewport);
+    }
+  }
+
+  private endFollow(): void {
+    if (this.follow) {
+      this.follow = false;
+      this.onFollowEnd();
+    }
+  }
+
+  private followChampion(frame: DrawFrame): void {
+    const team = this.sim.getStatus().control;
+    if (!this.follow || team === null || this.viewport.width === 0) {
+      return;
+    }
+    const champion = frame.champions[team];
+    const lane = this.sim.lane;
+    // While the whole width of the lane fits, only x follows, so the lane does not bob up and down.
+    const free = this.viewport.height - this.viewport.top - this.viewport.bottom;
+    const y = 2 * lane.halfWidth * this.camera.scale <= free ? 0 : champion.y;
+    this.camera = clampCamera({ ...this.camera, x: champion.x, y }, lane, this.viewport);
   }
 
   /** Where a world point is drawn, in CSS pixels of the page. The page check uses it to click a unit. */
@@ -190,6 +232,10 @@ export class Scene {
 
   private restingCursor(): string {
     return this.tool.mode === 'inspect' ? 'grab' : 'crosshair';
+  }
+
+  private championPixels(): number {
+    return Math.max(this.sim.lane.champion.radius * this.camera.scale, MIN_CHAMPION_PIXELS);
   }
 
   private refit(): void {
@@ -203,6 +249,7 @@ export class Scene {
   }
 
   private moveCamera(camera: Camera): void {
+    this.endFollow();
     this.followed = null;
     this.camera = clampCamera(camera, this.sim.lane, this.viewport);
   }
@@ -212,7 +259,8 @@ export class Scene {
     this.sim.advance(this.lastFrameMs === null ? 0 : nowMs - this.lastFrameMs);
     this.lastFrameMs = nowMs;
     const frame = this.sim.frame();
-    this.drawMain(frame);
+    this.followChampion(frame);
+    this.drawMain(frame, nowMs);
     this.drawOverview(frame);
   };
 
@@ -232,7 +280,7 @@ export class Scene {
     return { width, height };
   }
 
-  private drawMain(frame: DrawFrame): void {
+  private drawMain(frame: DrawFrame, nowMs: number): void {
     const ctx = this.ctx;
     const { width, height } = this.fit(this.canvas, ctx);
     if (width !== this.viewport.width || height !== this.viewport.height) {
@@ -301,6 +349,27 @@ export class Scene {
       ctx.fill();
       ctx.stroke();
     }
+    // The fountain areas: a champion is healed in its own and dies in the other team's.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(topLeft.x, wallTop, bottomRight.x - topLeft.x, laneHeight);
+    ctx.clip();
+    for (const team of [0, 1] as const) {
+      const spot = at(team === 0 ? -lane.fountainX : lane.fountainX, 0);
+      ctx.beginPath();
+      ctx.arc(spot.x, spot.y, lane.fountainRadius * cam.scale, 0, TAU);
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = p.team[team];
+      ctx.fill();
+      ctx.globalAlpha = 0.7;
+      ctx.strokeStyle = p.team[team];
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
     crossLine(0, p.mid, [], 1.5);
     if (show.centreLine) {
       ctx.strokeStyle = p.mark;
@@ -330,6 +399,9 @@ export class Scene {
       selectedId !== null && selectedId.type === 'minion' && selectedId.team === team && selectedId.serial === serial;
     const isSelectedTower = (t: Tower) =>
       selectedId !== null && selectedId.type === 'tower' && selectedId.team === t.team && selectedId.slot === t.slot;
+    const control = this.sim.getStatus().control;
+    // A champion's own marks are always drawn for the controlled one and for a pinned one.
+    const isMarked = (c: Champion) => c.team === control || (selectedId !== null && selectedId.type === 'champion' && selectedId.team === c.team);
 
     const circle = (x: number, y: number, worldRadius: number) => {
       const s = at(x, y);
@@ -387,6 +459,26 @@ export class Scene {
       ctx.globalAlpha = 1;
     }
 
+    for (const c of frame.champions) {
+      const reach = lane.champion.attackRange + lane.champion.radius;
+      if (c.alive && (show.attackRange || isMarked(c)) && visible(c.x, reach)) {
+        const s = at(c.x, c.y);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, reach * cam.scale, 0, TAU);
+        ctx.strokeStyle = p.team[c.team];
+        ctx.fillStyle = p.team[c.team];
+        if (isMarked(c)) {
+          ctx.globalAlpha = 0.05;
+          ctx.fill();
+        }
+        ctx.globalAlpha = isMarked(c) ? 0.95 : 0.38;
+        ctx.lineWidth = isMarked(c) ? 1.5 : 1;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1;
+      }
+    }
+
     const targetSpot = (team: Team, target: TargetRef): { x: number; y: number } | null => {
       const enemy = team === 0 ? 1 : 0;
       if (target.kind === 'minion') {
@@ -394,6 +486,9 @@ export class Scene {
       }
       if (target.kind === 'tower') {
         return frame.towers.find((t) => t.team === enemy && t.slot === target.slot) ?? null;
+      }
+      if (target.kind === 'champion') {
+        return frame.champions[enemy].alive ? frame.champions[enemy] : null;
       }
       return null;
     };
@@ -427,7 +522,8 @@ export class Scene {
         (selectedId !== null &&
           selectedId.team !== m.team &&
           ((selectedId.type === 'minion' && m.target.kind === 'minion' && m.target.serial === selectedId.serial) ||
-            (selectedId.type === 'tower' && m.target.kind === 'tower' && m.target.slot === selectedId.slot)));
+            (selectedId.type === 'tower' && m.target.kind === 'tower' && m.target.slot === selectedId.slot) ||
+            (selectedId.type === 'champion' && m.target.kind === 'champion')));
       if (m.target.kind !== 'none' && (show.targets || involved)) {
         targetLine(m, m.team, m.target, m.windingUp, 1, involved);
       }
@@ -435,6 +531,35 @@ export class Scene {
     for (const t of frame.towers) {
       if (t.alive && t.target.kind !== 'none' && (show.targets || isSelectedTower(t))) {
         targetLine(t, t.team, t.target, t.windingUp, 2, true);
+      }
+    }
+    for (const c of frame.champions) {
+      if (!c.alive || !(show.targets || isMarked(c))) {
+        continue;
+      }
+      if (c.order === 'attack') {
+        targetLine(c, c.team, c.target, c.windingUp, 2, true);
+      } else if (c.order === 'move') {
+        // A Move order: a dashed line to a cross at the destination.
+        const a = at(c.x, c.y);
+        const b = at(c.destinationX, c.destinationY);
+        ctx.strokeStyle = p.team[c.team];
+        ctx.globalAlpha = 0.8;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([2, 5]);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(b.x - 5, b.y - 5);
+        ctx.lineTo(b.x + 5, b.y + 5);
+        ctx.moveTo(b.x + 5, b.y - 5);
+        ctx.lineTo(b.x - 5, b.y + 5);
+        ctx.stroke();
       }
     }
     ctx.setLineDash([]);
@@ -493,6 +618,10 @@ export class Scene {
       }
     }
 
+    for (const c of frame.champions) {
+      this.drawChampion(c, frame.nowSubticks, c.team === control, selectedId !== null && selectedId.type === 'champion' && selectedId.team === c.team);
+    }
+
     for (const shot of frame.projectiles) {
       this.drawProjectile(shot, selected !== null && selected.present && selected.projectile === shot);
     }
@@ -508,6 +637,7 @@ export class Scene {
     }
     ctx.setLineDash([]);
 
+    this.drawOrderMark(nowMs);
     this.drawToolHint();
     this.drawLabels(wallTop, wallBottom, show.grid ? step : 0, firstMark, lastMark);
   }
@@ -520,6 +650,113 @@ export class Scene {
     ctx.fillRect(left - 1, y - 1, barWidth + 2, barHeight + 2);
     ctx.fillStyle = colour;
     ctx.fillRect(left, y, Math.max(1, barWidth * Math.max(0, Math.min(1, share))), barHeight);
+  }
+
+  /**
+   * A champion: a disc in its team's colour with its level inside, larger than any minion. Around it, from the
+   * inside out: the windup ring that fills while an attack winds up, the attack timer that fills until the next
+   * attack may begin, and the recall ring that fills while a recall is channelled.
+   */
+  private drawChampion(c: Champion, nowSubticks: number, controlled: boolean, selected: boolean): void {
+    const ctx = this.ctx;
+    const p = this.palette;
+    const s = toScreen(this.camera, this.viewport, c.x, c.y);
+    const r = this.championPixels();
+    if (s.x < -80 || s.x > this.viewport.width + 80) {
+      return;
+    }
+    const subticksPerSecond = this.sim.engine.ticksPerSecond * this.sim.engine.subticksPerTick;
+    const secondsUntil = (time: number) => Math.max(0, (time - nowSubticks) / subticksPerSecond).toFixed(1);
+    const arc = (radius: number, share: number, colour: string, lineWidth: number) => {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, radius, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, Math.min(1, share)));
+      ctx.stroke();
+    };
+    const caption = (text: string, y: number, colour: string) => {
+      ctx.font = LABEL_FONT;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      // A champion at its fountain stands at the edge of the view, and its caption stays clear of the panels.
+      const textWidth = ctx.measureText(text).width;
+      const vp = this.viewport;
+      const left = Math.max(vp.left + 6, Math.min(vp.width - vp.right - 6 - textWidth, s.x - textWidth / 2));
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = p.lane;
+      ctx.strokeText(text, left, y);
+      ctx.fillStyle = colour;
+      ctx.fillText(text, left, y);
+    };
+
+    ctx.globalAlpha = c.alive ? 1 : 0.35;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r, 0, TAU);
+    ctx.fillStyle = p.team[c.team];
+    ctx.fill();
+    ctx.strokeStyle = p.mid;
+    ctx.lineWidth = controlled ? 3 : 2;
+    ctx.stroke();
+    ctx.font = `700 ${Math.max(10, Math.min(16, Math.round(r * 1.05)))}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = p.lane;
+    ctx.fillText(String(c.level), s.x, s.y + 0.5);
+    ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+
+    if (!c.alive) {
+      caption(`respawns in ${secondsUntil(c.respawnAt)} s`, s.y + r + 15, p.label);
+      return;
+    }
+    const marked = controlled || selected;
+    if ((this.overlays.windup || marked) && c.windingUp) {
+      const length = c.windupEndsAt - c.windupBeganAt;
+      arc(r + 4, length > 0 ? (nowSubticks - c.windupBeganAt) / length : 1, p.mid, 3);
+    } else if (marked && c.attackReadyAt > nowSubticks && c.attackPeriod > 0) {
+      arc(r + 4, 1 - (c.attackReadyAt - nowSubticks) / c.attackPeriod, p.label, 1.5);
+    }
+    if (c.order === 'recall') {
+      const length = this.sim.lane.champion.recall;
+      arc(r + 9, length > 0 ? 1 - (c.recallEndsAt - nowSubticks) / length : 1, p.window, 3);
+      caption(`recall ${secondsUntil(c.recallEndsAt)} s`, s.y + r + 24, p.label);
+    } else if (controlled) {
+      caption('you', s.y + r + (selected ? 28 : 18), p.label);
+    }
+    this.hpBar(s.x, s.y - r - 16, Math.max(r * 2.6, 36), 5, c.hp / c.maxHp, p.team[c.team]);
+    if (selected) {
+      ctx.strokeStyle = p.mid;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r + 13, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  /** Where the last order was clicked: a ring that shrinks and fades. */
+  private drawOrderMark(nowMs: number): void {
+    const mark = this.orderMark;
+    if (mark === null) {
+      return;
+    }
+    const age = (nowMs - mark.atMs) / ORDER_MARK_MS;
+    if (age >= 1) {
+      this.orderMark = null;
+      return;
+    }
+    const ctx = this.ctx;
+    const s = toScreen(this.camera, this.viewport, mark.x, mark.y);
+    ctx.globalAlpha = 1 - Math.max(0, age);
+    ctx.strokeStyle = mark.attack ? this.palette.bad : this.palette.mid;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 4 + 10 * (1 - Math.max(0, age)), 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   private drawTowers(frame: DrawFrame, wallTop: number, wallBottom: number): void {
@@ -596,6 +833,16 @@ export class Scene {
           note = t.exposed ? 'exposed' : 'cannot be attacked';
         }
       }
+      if (t.alive && t.ramp > 0) {
+        // The hits in a row on a champion, which raise the tower's damage.
+        const text = `ramp ${t.ramp}`;
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = p.lane;
+        ctx.strokeText(text, s.x, s.y - half - 16);
+        ctx.fillStyle = p.bad;
+        ctx.fillText(text, s.x, s.y - half - 16);
+      }
       const selectedHere =
         selected !== null && selected.id.type === 'tower' && selected.id.team === t.team && selected.id.slot === t.slot;
       if (selectedHere) {
@@ -618,12 +865,12 @@ export class Scene {
     ctx.textAlign = 'left';
   }
 
-  /** A caster's shot is a small dot, a siege minion's a larger one, a tower's a diamond. */
+  /** A caster's shot is a small dot, a siege minion's a larger one, a tower's a diamond, a champion's a dot with a heavy outline. */
   private drawProjectile(shot: Projectile, selected: boolean): void {
     const ctx = this.ctx;
     const s = toScreen(this.camera, this.viewport, shot.x, shot.y);
     const grow = Math.max(1, Math.min(1.8, this.camera.scale * 5));
-    const r = (shot.source === 'caster' ? 2.4 : shot.source === 'siege' ? 3.8 : 4.6) * grow;
+    const r = (shot.source === 'caster' ? 2.4 : shot.source === 'siege' ? 3.8 : shot.source === 'champion' ? 3.4 : 4.6) * grow;
     ctx.beginPath();
     if (shot.source === 'tower') {
       ctx.moveTo(s.x, s.y - r);
@@ -637,7 +884,7 @@ export class Scene {
     ctx.fillStyle = this.palette.team[shot.team];
     ctx.fill();
     ctx.strokeStyle = this.palette.mid;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = shot.source === 'champion' ? 2 : 1;
     ctx.stroke();
     if (selected) {
       ctx.lineWidth = 2;
@@ -656,6 +903,25 @@ export class Scene {
     }
     const ctx = this.ctx;
     const world = toWorld(this.camera, this.viewport, this.hover.x, this.hover.y);
+    if (this.tool.mode === 'play') {
+      // The unit a right click would order an attack on.
+      const aim = this.sim.pickOrderTarget(world.x, world.y, this.pickReach);
+      if (aim !== null) {
+        const pixels =
+          aim.target === 'champion'
+            ? this.championPixels()
+            : aim.target === 'tower'
+              ? Math.max(aim.radius * this.camera.scale, MIN_TOWER_PIXELS) * 1.42
+              : Math.max(aim.radius * this.camera.scale, MIN_MINION_PIXELS);
+        const s = toScreen(this.camera, this.viewport, aim.x, aim.y);
+        ctx.strokeStyle = this.palette.bad;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, pixels + 6, 0, TAU);
+        ctx.stroke();
+      }
+      return;
+    }
     if (this.tool.mode === 'place') {
       if (this.tool.canPlace && insideLane(this.sim.lane, world.x, world.y)) {
         const r = this.minionPixels(this.tool.kind);
@@ -788,6 +1054,18 @@ export class Scene {
       ctx.fillStyle = p.team[m.team];
       ctx.fillRect(x(m.x) - 1.5, m.team === 0 ? height * 0.5 - 7 : height * 0.5 + 2, 3, 5);
     }
+    for (const c of frame.champions) {
+      const centreY = c.team === 0 ? height * 0.5 - 4.5 : height * 0.5 + 4.5;
+      ctx.globalAlpha = c.alive ? 1 : 0.35;
+      ctx.beginPath();
+      ctx.arc(x(c.x), centreY, 4, 0, TAU);
+      ctx.fillStyle = p.team[c.team];
+      ctx.fill();
+      ctx.strokeStyle = p.mid;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
 
     const left = Math.max(0, x(toWorld(this.camera, this.viewport, this.viewport.left, 0).x));
     const right = Math.min(width, x(toWorld(this.camera, this.viewport, this.viewport.width - this.viewport.right, 0).x));
@@ -800,7 +1078,28 @@ export class Scene {
     ctx.strokeRect(left + 0.75, 0.75, Math.max(2, right - left - 1.5), height - 1.5);
   }
 
+  /** A right click in the play tool: one order for the controlled champion, an attack on the unit under the cursor or a move to the point. */
+  private giveOrder(event: PointerEvent): void {
+    const lane = this.sim.lane;
+    const world = toWorld(this.camera, this.viewport, event.offsetX, event.offsetY);
+    const aim = this.sim.pickOrderTarget(world.x, world.y, this.pickReach);
+    if (aim !== null) {
+      this.orderMark = { x: aim.x, y: aim.y, attack: true, atMs: performance.now() };
+      this.sim.order({ op: 'attack', target: aim.target, serial: aim.serial });
+      return;
+    }
+    // A click beside the lane sends the champion to the nearest point of the field.
+    const x = Math.max(-lane.fountainX, Math.min(lane.fountainX, world.x));
+    const y = Math.max(-lane.halfWidth, Math.min(lane.halfWidth, world.y));
+    this.orderMark = { x, y, attack: false, atMs: performance.now() };
+    this.sim.order({ op: 'move', x, y });
+  }
+
   private onPointerDown = (event: PointerEvent): void => {
+    if (event.button === 2 && this.tool.mode === 'play' && this.sim.getStatus().control !== null) {
+      this.giveOrder(event);
+      return;
+    }
     if (event.button !== 0) {
       return;
     }
@@ -835,7 +1134,7 @@ export class Scene {
     }
     const world = toWorld(this.camera, this.viewport, event.offsetX, event.offsetY);
     const tool = this.tool;
-    if (tool.mode === 'inspect') {
+    if (tool.mode === 'inspect' || tool.mode === 'play') {
       this.sim.selectAt(world.x, world.y, this.pickReach);
     } else if (tool.mode === 'place') {
       if (tool.canPlace && insideLane(this.sim.lane, world.x, world.y)) {
@@ -860,6 +1159,7 @@ export class Scene {
     event.preventDefault();
     const factor = Math.exp(-event.deltaY * 0.0015);
     this.followed = null;
+    // While the view follows a champion the next frame puts it back in the middle, so this only changes the zoom.
     this.camera = zoomAround(this.camera, this.sim.lane, this.viewport, event.offsetX, event.offsetY, factor);
   };
 

@@ -1,12 +1,24 @@
-// The scenario library: the shapes of v2/data/scenarios.json and scenario_results.json, checked when they are read,
+// The scenario library: the shapes of the scenario files and the result files in v2/data, checked when they are read,
 // and the patching of ruleset overrides into the base ruleset's TOML text.
-import { KIND_NAMES, type MinionKind, type Team } from './engine';
+import { BOT_KINDS, KIND_NAMES, type AttackTarget, type BotKind, type MinionKind, type Team } from './engine';
 
-/** One sandbox command of a script, applied by the step that leaves `tick`. Amounts are hundredths of a hit point. */
+/**
+ * One command of a script, applied by the step that leaves `tick`: a sandbox tool or a champion order.
+ * Amounts are hundredths of a hit point. An attack's `serial` is the enemy minion's serial, the enemy tower's
+ * slot, or 0 for the enemy champion.
+ */
 export type ScriptCommand =
   | { tick: number; op: 'place'; team: Team; kind: MinionKind; x: number; y: number }
   | { tick: number; op: 'remove'; team: Team; serial: number }
-  | { tick: number; op: 'damage'; team: Team; serial: number; amount: number };
+  | { tick: number; op: 'damage'; team: Team; serial: number; amount: number }
+  | { tick: number; op: 'place_champion'; team: Team; x: number; y: number }
+  | { tick: number; op: 'level'; team: Team; level: number }
+  | { tick: number; op: 'move'; team: Team; x: number; y: number }
+  | { tick: number; op: 'attack'; team: Team; target: AttackTarget; serial: number }
+  | { tick: number; op: 'stop'; team: Team }
+  | { tick: number; op: 'recall'; team: Team };
+
+const ATTACK_TARGETS: readonly AttackTarget[] = ['minion', 'tower', 'champion'];
 
 export interface Scenario {
   id: string;
@@ -23,7 +35,17 @@ export interface Scenario {
   compareWith: string | null;
   /** In file order, which is the order commands of one tick are sent in. */
   commands: readonly ScriptCommand[];
+  /** The scripted controller of each team's champion when the scenario starts, or null for none. */
+  bots: readonly [BotKind | null, BotKind | null];
+  /** The champion the person at the page controls when the scenario starts. */
+  playAs: Team | null;
 }
+
+/** The files a library is read from. The second pair is optional: a stage adds it when it has scenarios. */
+export const LIBRARY_FILES = [
+  { scenarios: 'scenarios.json', results: 'scenario_results.json', optional: false },
+  { scenarios: 'scenarios_s3.json', results: 'scenario_results_s3.json', optional: true },
+] as const;
 
 /** A wave-position history sampled at a fixed interval from 0:00. A front is NaN while its team has no minion. */
 export interface Trace {
@@ -104,7 +126,49 @@ function command(value: unknown, where: string): ScriptCommand {
   if (op === 'damage') {
     return { tick, op, team: team(from, where), serial: whole(from, 'serial', where), amount: whole(from, 'amount', where) };
   }
-  return fail(where, `"op" is "${op}", and must be place, remove or damage`);
+  if (op === 'place_champion' || op === 'move') {
+    return { tick, op, team: team(from, where), x: number(from, 'x', where), y: number(from, 'y', where) };
+  }
+  if (op === 'level') {
+    return { tick, op, team: team(from, where), level: whole(from, 'level', where) };
+  }
+  if (op === 'attack') {
+    const target = text(from, 'target', where) as AttackTarget;
+    if (!ATTACK_TARGETS.includes(target)) {
+      fail(where, `"target" must be one of ${ATTACK_TARGETS.join(', ')}`);
+    }
+    return { tick, op, team: team(from, where), target, serial: whole(from, 'serial', where) };
+  }
+  if (op === 'stop' || op === 'recall') {
+    return { tick, op, team: team(from, where) };
+  }
+  return fail(where, `"op" is "${op}", and must be place, remove, damage, place_champion, level, move, attack, stop or recall`);
+}
+
+function bots(value: unknown, where: string): [BotKind | null, BotKind | null] {
+  if (value === undefined) {
+    return [null, null];
+  }
+  if (!Array.isArray(value) || value.length !== 2) {
+    fail(where, '"bots" must be a list of two, one for each team');
+  }
+  const [a, b] = value.map((entry: unknown) => {
+    if (entry !== null && !BOT_KINDS.includes(entry as BotKind)) {
+      fail(where, `a controller in "bots" must be null or one of ${BOT_KINDS.join(', ')}`);
+    }
+    return entry as BotKind | null;
+  });
+  return [a, b];
+}
+
+function playAs(value: unknown, where: string): Team | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (value !== 0 && value !== 1) {
+    fail(where, '"play_as" must be 0, 1 or null');
+  }
+  return value;
 }
 
 function checkFormat(root: Json, file: string): void {
@@ -113,8 +177,7 @@ function checkFormat(root: Json, file: string): void {
   }
 }
 
-export function parseScenarios(json: string): Scenario[] {
-  const file = 'scenarios.json';
+export function parseScenarios(json: string, file = 'scenarios.json'): Scenario[] {
   const root = object(JSON.parse(json), file);
   checkFormat(root, file);
   if (!Array.isArray(root.scenarios)) {
@@ -156,8 +219,43 @@ export function parseScenarios(json: string): Scenario[] {
       durationSeconds: number(from, 'duration_s', where),
       compareWith: from.compare_with === undefined ? null : text(from, 'compare_with', where),
       commands,
+      bots: bots(from.bots, where),
+      playAs: playAs(from.play_as, where),
     };
   });
+}
+
+export interface Library {
+  scenarios: readonly Scenario[];
+  results: ReadonlyMap<string, ScenarioResult>;
+}
+
+/**
+ * The libraries of LIBRARY_FILES as one, in file order. `read` gives a file's text, or null when the file is not
+ * there. An optional file that is not there adds nothing. An id may be used once across all the scenario files.
+ */
+export function readLibrary(read: (file: string) => string | null): Library {
+  const scenarios: Scenario[] = [];
+  const results = new Map<string, ScenarioResult>();
+  const seen = new Set<string>();
+  for (const files of LIBRARY_FILES) {
+    const scenarioText = read(files.scenarios);
+    const resultText = read(files.results);
+    if (!files.optional && (scenarioText === null || resultText === null)) {
+      fail(scenarioText === null ? files.scenarios : files.results, 'the file is missing');
+    }
+    for (const scenario of scenarioText === null ? [] : parseScenarios(scenarioText, files.scenarios)) {
+      if (seen.has(scenario.id)) {
+        fail(`${files.scenarios}, scenario "${scenario.id}"`, 'the id is already used in another scenario file');
+      }
+      seen.add(scenario.id);
+      scenarios.push(scenario);
+    }
+    for (const [id, result] of resultText === null ? [] : parseResults(resultText, files.results)) {
+      results.set(id, result);
+    }
+  }
+  return { scenarios, results };
 }
 
 function column(from: Json, key: string, where: string): number[] {
@@ -168,8 +266,7 @@ function column(from: Json, key: string, where: string): number[] {
   return value.map((entry) => (typeof entry === 'number' ? entry : Number.NaN));
 }
 
-export function parseResults(json: string): Map<string, ScenarioResult> {
-  const file = 'scenario_results.json';
+export function parseResults(json: string, file = 'scenario_results.json'): Map<string, ScenarioResult> {
   const root = object(JSON.parse(json), file);
   checkFormat(root, file);
   const results = new Map<string, ScenarioResult>();
@@ -231,6 +328,22 @@ export function describeCommand(c: ScriptCommand): string {
   }
   if (c.op === 'remove') {
     return `remove team ${c.team}'s minion ${c.serial}`;
+  }
+  if (c.op === 'place_champion') {
+    return `place team ${c.team}'s champion at x ${c.x}, y ${c.y}`;
+  }
+  if (c.op === 'level') {
+    return `set team ${c.team}'s champion to level ${c.level}`;
+  }
+  if (c.op === 'move') {
+    return `order team ${c.team}'s champion to move to x ${Math.round(c.x)}, y ${Math.round(c.y)}`;
+  }
+  if (c.op === 'attack') {
+    const what = c.target === 'minion' ? `minion ${c.serial}` : c.target === 'tower' ? `${c.serial === 0 ? 'outer' : 'inner'} tower` : 'champion';
+    return `order team ${c.team}'s champion to attack the enemy ${what}`;
+  }
+  if (c.op === 'stop' || c.op === 'recall') {
+    return `order team ${c.team}'s champion to ${c.op}`;
   }
   return `take ${c.amount / 100} HP from team ${c.team}'s minion ${c.serial}`;
 }

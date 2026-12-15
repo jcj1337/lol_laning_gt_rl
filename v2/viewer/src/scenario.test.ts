@@ -25,6 +25,8 @@ function scenario(parts: Partial<Scenario>): Scenario {
     durationSeconds: 60,
     compareWith: null,
     commands: [],
+    bots: [null, null],
+    playAs: null,
     ...parts,
   };
 }

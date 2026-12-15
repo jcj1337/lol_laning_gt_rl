@@ -5,6 +5,8 @@ const KEYS: ReadonlyArray<[string, string]> = [
   ['.', 'Step one tick while paused'],
   ['+ and -', 'Faster and slower'],
   ['Esc', 'Back to the inspect tool'],
+  ['Right click', 'In the play tool: move, or attack the enemy unit under the cursor'],
+  ['S and B', 'In the play tool: stop, and recall'],
   ['Click', 'Pin a unit, or use the chosen hand tool'],
   ['Wheel and drag', 'Zoom and pan the lane'],
 ];

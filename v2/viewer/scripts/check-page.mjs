@@ -1,6 +1,6 @@
 // Drives the real page in headless Edge over the DevTools protocol: takes the review screenshots and
-// walks the controls (hand tools, capacity failure, a scenario with its plot and inspector, replay save, load,
-// verified and diverged playback).
+// walks the controls (playing a champion with the mouse and the keys, hand tools, capacity failure, a scenario
+// with its plot and inspector, replay save, load, verified and diverged playback).
 // Usage: node scripts/check-page.mjs [base URL] [output folder]. The viewer must already be served.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const viewer = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.argv[2] ?? 'http://localhost:5184/';
-const out = resolve(process.argv[3] ?? join(viewer, '..', '..', 'runs', 'v2', 's2', 'viewer'));
+const out = resolve(process.argv[3] ?? join(viewer, '..', '..', 'runs', 'v2', 's3', 'viewer'));
 const edge = process.env.EDGE ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const port = 9377;
 
@@ -120,6 +120,12 @@ async function click(x, y) {
   await mouse('mouseReleased', x, y);
 }
 
+async function rightClick(x, y) {
+  await mouse('mouseMoved', x, y, { button: 'none', buttons: 0 });
+  await mouse('mousePressed', x, y, { button: 'right', buttons: 2 });
+  await mouse('mouseReleased', x, y, { button: 'right', buttons: 0 });
+}
+
 async function clickButton(label, scope = 'body') {
   const box = await evaluate(`(() => {
     const button = [...document.querySelectorAll(${JSON.stringify(`${scope} button`)})].find((b) => (b.getAttribute('aria-label') ?? b.textContent).trim() === ${JSON.stringify(label)});
@@ -170,6 +176,173 @@ async function clickSelector(selector) {
   await evaluate('document.activeElement?.blur()');
 }
 
+// Plays team 0's champion with real mouse and key events, in one colour theme.
+async function playChampion(theme) {
+  const champion = (team) => sim(`JSON.parse(JSON.stringify(sim.getStatus().champions[${team}]))`);
+  const step = () => key('.', 'Period', '.');
+  const runUntil = async (what, condition, timeoutMs = 60_000) => {
+    await key(' ', 'Space', ' ');
+    await until(what, () => sim(condition), timeoutMs);
+    await key(' ', 'Space', ' ');
+  };
+
+  await open(`paused=1&view=mid&theme=${theme}`, 1440, 900);
+  await evaluate('window.addEventListener("contextmenu", (event) => { window.__menuPrevented = event.defaultPrevented; })');
+  await clickButton('Play', '.modes');
+  expect(`[${theme}] the play tool asks for a champion to control`, (await text('.hint'))?.includes('Choose the champion you control'), await text('.hint'));
+  expect(`[${theme}] both champions start at their fountains`, (await champion(0)).x === -9800 && (await champion(1)).x === 9800);
+
+  await clickSelector('.quick-start');
+  await step();
+  const outer = await sim('sim.lane.outerTowerX');
+  const placed = [await champion(0), await champion(1)];
+  expect(`[${theme}] the quick start puts both champions at their outer towers`, placed[0].x === -outer && placed[1].x === outer, `${placed[0].x}, ${placed[1].x}`);
+
+  await clickButton('Team 0', '.control');
+  expect(`[${theme}] taking control of team 0 is part of the session`, (await state()).control === 0 && (await text('.hud'))?.includes('you'), await text('.hud'));
+  await evaluate('(() => { const select = document.querySelector(".bot-1"); select.value = "passive"; select.dispatchEvent(new Event("change", { bubbles: true })); })()');
+  expect(`[${theme}] team 1 gets a scripted controller`, (await state()).bots[1] === 'passive' && (await sim('sim.engine.bot(1)')) === 'passive' && (await sim('sim.engine.bot(0)')) === null);
+
+  const logged = (await state()).handCommands;
+  const ground = await screenOf(-1250, 220);
+  await rightClick(ground.x, ground.y);
+  expect(`[${theme}] a right click on the ground records one order`, (await state()).handCommands === logged + 1, String((await state()).handCommands));
+  expect(`[${theme}] the browser's menu is kept off the lane`, (await evaluate('window.__menuPrevented')) !== false, String(await evaluate('window.__menuPrevented')));
+  await step();
+  const ordered = await champion(0);
+  expect(
+    `[${theme}] the engine reports the move order and its destination`,
+    ordered.order === 'move' && Math.abs(ordered.destinationX + 1250) < 8 && Math.abs(ordered.destinationY - 220) < 8,
+    `${ordered.order} to ${ordered.destinationX}, ${ordered.destinationY}`,
+  );
+  await runUntil('the champion to walk a part of the way', `sim.getStatus().champions[0].x > ${placed[0].x + 200}`);
+  await mouse('mouseMoved', ground.x + 60, ground.y - 160, { button: 'none', buttons: 0 });
+  await shot(`play-move-${theme}`);
+  await runUntil('the champion to arrive', 'sim.getStatus().champions[0].order === "none"');
+  const arrived = await champion(0);
+  expect(
+    `[${theme}] the champion moved to the clicked point`,
+    Math.abs(arrived.x + 1250) < 8 && Math.abs(arrived.y - 220) < 8,
+    `x ${arrived.x}, y ${arrived.y}`,
+  );
+
+  // Nothing is near yet, so no damage interrupts the recall.
+  await key('b', 'KeyB', 'b');
+  await step();
+  expect(`[${theme}] B starts a recall`, (await champion(0)).order === 'recall' && (await champion(0)).recallEndsAt > 0);
+  await runUntil('the recall to run for a while', `sim.getStatus().champions[0].recallEndsAt - sim.getStatus().tick * sim.engine.subticksPerTick < 5 * sim.engine.ticksPerSecond * sim.engine.subticksPerTick`);
+  expect(`[${theme}] the recall is still channelled, and the panel counts it down`, (await champion(0)).order === 'recall' && (await text('.hud'))?.includes('At the fountain in'), await text('.hud'));
+  await shot(`play-recall-${theme}`);
+  await key('s', 'KeyS', 's');
+  await step();
+  expect(`[${theme}] S stops the champion, and the recall with it`, (await champion(0)).order === 'none' && (await champion(0)).recallEndsAt === 0 && (await champion(0)).x === arrived.x);
+
+  await sim('sim.place({ team: 1, kind: 0, x: -700, y: 60 })');
+  await sim('sim.place({ team: 1, kind: 1, x: -560, y: -90 })');
+  await step();
+  const victim = await sim('sim.frame().minions.find((m) => m.team === 1 && m.kind === 0)');
+  const aim = await screenOf(victim.x, victim.y);
+  const beforeAttack = (await state()).handCommands;
+  await mouse('mouseMoved', aim.x + 3, aim.y + 2, { button: 'none', buttons: 0 });
+  const hover = await sim(`(() => { const r = (radius) => radius + 30; return sim.pickOrderTarget(${victim.x}, ${victim.y}, r); })()`);
+  expect(`[${theme}] the cursor over an enemy minion names it as the target`, hover?.target === 'minion' && hover.serial === victim.serial);
+  await shot(`play-hover-${theme}`);
+  await rightClick(aim.x + 3, aim.y + 2);
+  expect(`[${theme}] a right click on a minion records one order`, (await state()).handCommands === beforeAttack + 1);
+  await step();
+  const attacking = await champion(0);
+  expect(
+    `[${theme}] the engine reports the attack order on the clicked minion`,
+    attacking.order === 'attack' && attacking.target.kind === 'minion' && attacking.target.serial === victim.serial,
+    JSON.stringify(attacking.target),
+  );
+  await runUntil('the champion to wind up', 'sim.getStatus().champions[0].windingUp');
+  await shot(`play-attack-${theme}`);
+  await runUntil(
+    'the champion to hurt or kill the minion',
+    `(() => { const m = sim.frame().minions.find((m) => m.team === 1 && m.serial === ${victim.serial}); return m === undefined || m.hp < m.maxHp; })()`,
+  );
+  const hud = await text('.hud');
+  expect(`[${theme}] the panel shows the champion's numbers`, ['HP', 'XP', 'Gold', 'Creep score', 'Next attack', 'Order', 'Level 1'].every((part) => hud.includes(part)), hud);
+
+  const self = await champion(0);
+  const body = await screenOf(self.x, self.y);
+  await click(body.x, body.y);
+  await until('the inspector', () => text('.inspector'));
+  const pinned = await text('.inspector');
+  expect(
+    `[${theme}] a click on a champion pins it with its fields`,
+    pinned.includes('Team 0 champion') && ['Attack period', 'Armor', 'Creep score', 'Recall', 'Minions help against it'].every((part) => pinned.includes(part)),
+    pinned.slice(0, 60),
+  );
+  await shot(`play-inspector-${theme}`);
+  await clickButton('Unpin');
+  expect(`[${theme}] the champion is unpinned again`, (await text('.inspector')) === null);
+  await key('s', 'KeyS', 's');
+  await step();
+
+  await sim('sim.order({ op: "attack", target: "minion", serial: 4000 })');
+  expect(`[${theme}] a refused order shows the engine's reason`, (await text('.hint'))?.includes('not alive or cannot be attacked'), await text('.hint'));
+
+  await clickSelector('.play-check input');
+  await frames();
+  const followed = await champion(0);
+  const where = await screenOf(followed.x, followed.y);
+  const free = await evaluate('(() => { const l = document.querySelector(".side-left").getBoundingClientRect().right; const r = document.querySelector(".side-right").getBoundingClientRect().left; return (l + r) / 2; })()');
+  expect(`[${theme}] the view follows the controlled champion`, Math.abs(where.x - free) < 40, `${where.x} against ${free}`);
+  await shot(`play-follow-${theme}`);
+
+  await clickSelector('.agent-timing');
+  expect(`[${theme}] agent timing says that it is an approximation`, (await text('.play'))?.includes('not built yet') && (await state()).agentTiming);
+  const far = await screenOf(followed.x + 500, 0);
+  await sim('sim.runTicks((4 - (sim.engine.tick() % 4)) % 4 + 1)');
+  await rightClick(far.x, far.y);
+  const held = await state();
+  expect(`[${theme}] with agent timing an order waits for a decision tick`, held.waitingOrder !== null && held.tick % 4 !== held.decisionPhase, `tick ${held.tick}, ${held.waitingOrder}`);
+  await sim('sim.runTicks(12)');
+  const late = await state();
+  expect(
+    `[${theme}] the order went out, and the lane is drawn 5 ticks late`,
+    late.waitingOrder === null && late.champions[0].order === 'move' && late.shownTick === late.tick - 5 && (await text('.hud'))?.includes('5 ticks late'),
+    `shown ${late.shownTick} at ${late.tick}`,
+  );
+  await shot(`play-agent-timing-${theme}`);
+  await clickSelector('.agent-timing');
+
+  const end = await state();
+  await sim('sim.replayFromStart()');
+  await sim('sim.setRunning(false)');
+  await sim(`sim.runTicks(${end.tick} - sim.engine.tick())`);
+  const again = await state();
+  expect(
+    `[${theme}] replaying with the changes repeats the orders and the controllers`,
+    again.digest === end.digest && again.refused.length === 0 && again.control === 0 && again.bots[1] === 'passive',
+    `${again.handCommands} entries, ${JSON.stringify(again.refused)}`,
+  );
+
+  // With no minion near, the enemy outer tower aims at the champion.
+  const tower = await sim('sim.frame().towers.find((t) => t.team === 1 && t.slot === 0)');
+  await sim(`sim.startScenario({ id: "under-tower", group: "Check", title: "A champion under the enemy tower", setup: "", watch: "", prediction: "", ruleset: [["waves.first_spawn_ms", 3600000]], startSeconds: 0, durationSeconds: 60, compareWith: null, bots: [null, "still"], playAs: 0, commands: [{ tick: 0, op: "place_champion", team: 0, x: ${tower.x - 420}, y: 60 }] })`);
+  await sim('sim.setRunning(false)');
+  expect(`[${theme}] a scenario starts with the champion it lets the page control`, (await state()).control === 0 && (await state()).bots[1] === 'still');
+  await runUntil('the tower to hit the champion twice in a row', 'sim.frame().towers.some((t) => t.team === 1 && t.slot === 0 && t.ramp >= 2 && t.target.kind === "champion")');
+  await mouse('mouseMoved', 720, 80, { button: 'none', buttons: 0 });
+  await shot(`play-tower-${theme}`);
+  await clickButton('8 times speed');
+  await runUntil('the champion to die', '!sim.getStatus().champions[0].alive');
+  await clickButton('1 times speed');
+  const dead = await champion(0);
+  expect(
+    `[${theme}] a dead champion waits at its fountain, and the panel counts down to its respawn`,
+    dead.x === -9800 && dead.respawnAt > 0 && (await text('.hud'))?.includes('Respawns in'),
+    await text('.hud'),
+  );
+  await sim('sim.order({ op: "stop" })');
+  expect(`[${theme}] an order for a dead champion shows the engine's reason`, (await text('.hint'))?.includes('champion that is dead'), await text('.hint'));
+  await clickButton('Whole lane');
+  await shot(`play-dead-${theme}`);
+}
+
 // A minion of the current tick that is drawn in the free part of the lane, with where it is on screen.
 async function visibleMinion(filter = 'true') {
   return sim(`(() => { const free = document.querySelector(".middle").getBoundingClientRect(); const left = document.querySelector(".side-left").getBoundingClientRect().right; const right = document.querySelector(".side-right").getBoundingClientRect().left; for (const m of sim.frame().minions) { if (!(${filter})) continue; const s = scene.screenOf(m.x, m.y); if (s.x > left + 20 && s.x < right - 20 && s.y > free.top + 20 && s.y < free.bottom - 20) return { ...m, sx: s.x, sy: s.y }; } return null; })()`);
@@ -191,6 +364,9 @@ try {
     await open(query, width, height, deviceScaleFactor);
     await shot(name);
   }
+
+  await playChampion('dark');
+  await playChampion('light');
 
   await open('tick=1620&paused=1&view=mid&theme=dark', 1440, 900);
   expect('?tick=1620&paused=1 opens paused at tick 1,620', (await tickText()) === 'tick 1,620', await tickText());

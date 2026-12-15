@@ -1,11 +1,16 @@
 // The simulation loop: one engine session, advanced with a fixed timestep and an accumulator.
 // Nothing here touches the page, so the tests drive it under Node with the real engine.
 //
-// A live session is a ruleset plus two lists of commands: the scenario's script and what the hand tools did.
+// A live session is a ruleset plus two lists of commands: the scenario's script and what was done by hand, which
+// covers the hand tools, the orders given to a champion, and the choice of who controls each champion.
 // Both are sent to the engine at their ticks, so any moment of the session can be rebuilt from tick 0.
 import {
   Engine,
   KIND_NAMES,
+  TEAMS,
+  type AttackTarget,
+  type BotKind,
+  type Champion,
   type Frame,
   type Minion,
   type MinionKind,
@@ -17,7 +22,7 @@ import {
   type TowerSlot,
 } from './engine';
 import { fightPosition, History, SAMPLE_TICKS, waveSample } from './history';
-import { blend, positionsOf, type Positions } from './interpolate';
+import { blend, blendChampions, positionsOf, type Positions } from './interpolate';
 import { applyOverrides, describeCommand, type Scenario, type ScriptCommand } from './scenario';
 
 export const SPEEDS = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16] as const;
@@ -25,6 +30,13 @@ const DEFAULT_SPEED_INDEX = 3;
 
 // A tab that was in the background reports one very long frame. Without a cap the loop would try to catch up.
 const MAX_FRAME_MS = 250;
+
+/** With "agent timing" on, the lane is drawn as it was this many ticks ago. */
+export const OBSERVATION_DELAY_TICKS = 5;
+/** With "agent timing" on, an order is sent only on every this-many-th tick. */
+export const DECISION_INTERVAL_TICKS = 4;
+// The newest ticks are kept so that the delayed tick and the one before it, for interpolation, can be drawn.
+const RECENT_FRAMES = OBSERVATION_DELAY_TICKS + 2;
 
 export interface KindRules {
   /** The radius attack ranges are measured to. */
@@ -38,12 +50,25 @@ export interface KindRules {
   missilePerTick: number;
 }
 
+export interface ChampionRules {
+  /** The radius attack ranges are measured to. */
+  radius: number;
+  attackRange: number;
+  movePerTick: number;
+  missilePerTick: number;
+  /** Sub-ticks a recall is channelled for. */
+  recall: number;
+}
+
 export interface Lane {
   halfWidth: number;
   spawnX: number;
   outerTowerX: number;
   innerTowerX: number;
   fountainX: number;
+  /** A champion inside this distance of its own fountain is healed, and an enemy champion inside it dies. */
+  fountainRadius: number;
+  champion: ChampionRules;
   /** By kind code. */
   kinds: readonly [KindRules, KindRules, KindRules];
   tower: { radius: number; attackRange: number; windup: number; missilePerTick: number; outerY: number; innerY: number };
@@ -61,7 +86,31 @@ export interface Placement {
 export type EntityId =
   | { type: 'minion'; team: Team; serial: number }
   | { type: 'tower'; team: Team; slot: TowerSlot }
-  | { type: 'projectile'; team: Team };
+  | { type: 'projectile'; team: Team }
+  | { type: 'champion'; team: Team };
+
+/** An order for the champion the person at the page controls. */
+export type OrderRequest =
+  | { op: 'move'; x: number; y: number }
+  | { op: 'attack'; target: AttackTarget; serial: number }
+  | { op: 'stop' }
+  | { op: 'recall' };
+
+/** What an Attack order from a point on the lane would name. */
+export interface OrderTarget {
+  target: AttackTarget;
+  serial: number;
+  x: number;
+  y: number;
+  radius: number;
+}
+
+// What is kept of a session besides its script. Who controls a champion is not an engine command, and it is
+// kept here all the same, because the controllers' commands depend on it and a seek must repeat them.
+type HandEntry =
+  | ScriptCommand
+  | { tick: number; op: 'bot'; team: Team; bot: BotKind | null }
+  | { tick: number; op: 'control'; team: Team | null };
 
 /** The pinned unit: its record as last seen, and what the current tick says about it. */
 export interface Inspection {
@@ -69,7 +118,8 @@ export interface Inspection {
   minion: Minion | null;
   tower: Tower | null;
   projectile: Projectile | null;
-  /** On the lane (for a tower: standing) at the current tick. */
+  champion: Champion | null;
+  /** On the lane (for a tower: standing) at the current tick. A champion is always present, dead or alive. */
   present: boolean;
   lastSeenTick: number | null;
   /** The first tick at which it was seen to be gone. It went after lastSeenTick and by this tick. */
@@ -130,6 +180,18 @@ export interface Status {
   /** Hand actions that wait for the next tick. */
   pendingHand: number;
   inspection: Inspection | null;
+  /** Both champions at the current tick, team 0 first. */
+  champions: readonly [Champion, Champion];
+  /** The champion that takes orders from the page. */
+  control: Team | null;
+  /** The scripted controller chosen for each team. It is off while that team's champion takes orders from the page. */
+  bots: readonly [BotKind | null, BotKind | null];
+  agentTiming: boolean;
+  decisionPhase: number;
+  /** The tick the lane is drawn at: the current tick, or an earlier one with agent timing on. */
+  shownTick: number;
+  /** An order that agent timing holds back until the next decision tick, in words. */
+  waitingOrder: string | null;
 }
 
 export interface DrawFrame {
@@ -139,6 +201,7 @@ export interface DrawFrame {
   minions: Minion[];
   towers: readonly Tower[];
   projectiles: readonly Projectile[];
+  champions: readonly [Champion, Champion];
   queued: readonly Placement[];
 }
 
@@ -167,6 +230,14 @@ export function laneFromRules(rules: Map<string, number>, ticksPerSecond: number
     outerTowerX: rule(rules, 'lane.outer_tower_x'),
     innerTowerX: rule(rules, 'lane.inner_tower_x'),
     fountainX: rule(rules, 'lane.fountain_x'),
+    fountainRadius: rule(rules, 'lane.fountain_radius'),
+    champion: {
+      radius: rule(rules, 'champion.radius'),
+      attackRange: rule(rules, 'champion.attack_range'),
+      movePerTick: rule(rules, 'champion.move_speed') / ticksPerSecond,
+      missilePerTick: rule(rules, 'champion.missile_speed') / ticksPerSecond,
+      recall: rule(rules, 'champion.recall_ms') * subticksPerMs,
+    },
     kinds,
     tower: {
       radius: rule(rules, 'tower.radius'),
@@ -214,11 +285,26 @@ interface Seen {
   minion: Minion | null;
   tower: Tower | null;
   projectile: Projectile | null;
+  champion: Champion | null;
   lastSeenTick: number | null;
   goneByTick: number | null;
 }
 
-const NOTHING_SEEN: Seen = { minion: null, tower: null, projectile: null, lastSeenTick: null, goneByTick: null };
+const NOTHING_SEEN: Seen = { minion: null, tower: null, projectile: null, champion: null, lastSeenTick: null, goneByTick: null };
+
+function describeOrder(order: OrderRequest): string {
+  if (order.op === 'move') {
+    return `move to x ${Math.round(order.x)}, y ${Math.round(order.y)}`;
+  }
+  if (order.op === 'attack') {
+    return order.target === 'minion'
+      ? `attack minion ${order.serial}`
+      : order.target === 'tower'
+        ? `attack the ${order.serial === 0 ? 'outer' : 'inner'} tower`
+        : 'attack the champion';
+  }
+  return order.op;
+}
 
 export class Simulation {
   rules: Map<string, number> = new Map();
@@ -231,14 +317,24 @@ export class Simulation {
   private speedIndex = DEFAULT_SPEED_INDEX;
   private accumulatorMs = 0;
   private previous: Positions | null = null;
+  private previousChampions: readonly [Champion, Champion] | null = null;
+  // The newest ticks, oldest first. The last one is the engine's current tick.
+  private recent: Frame[] = [];
   private current: Frame;
+  // The tick that is drawn: the current one, or an older one with agent timing on.
+  private shown: Frame;
+  private control: Team | null = null;
+  private botChoice: [BotKind | null, BotKind | null] = [null, null];
+  private agentTiming = false;
+  private decisionPhase = 0;
+  private waitingOrder: (OrderRequest & { team: Team }) | null = null;
   private queued: Placement[] = [];
   private pendingHand = 0;
   private source: Source = { kind: 'free' };
   private sessionRuleset: string;
   private script: readonly ScriptCommand[] = [];
   private scriptIndex = 0;
-  private hand: ScriptCommand[] = [];
+  private hand: HandEntry[] = [];
   private handIndex = 0;
   private refused: Refusal[] = [];
   private waveDue = 0;
@@ -258,6 +354,7 @@ export class Simulation {
     this.sessionRuleset = rulesetText;
     engine.start(rulesetText);
     this.current = engine.frame();
+    this.shown = this.current;
     this.lane = this.readSession();
     this.status = this.makeStatus();
   }
@@ -290,12 +387,14 @@ export class Simulation {
   /** What to draw now: while running, each minion on its way from the previous tick to the current one. */
   frame(): DrawFrame {
     const alpha = this.running && this.previous !== null ? this.accumulatorMs / this.tickMs : 1;
+    const shown = this.shown;
     return {
-      tick: this.current.tick,
-      nowSubticks: (this.current.tick - 1 + Math.min(alpha, 1)) * this.engine.subticksPerTick,
-      minions: blend(this.previous, this.current.minions, alpha),
-      towers: this.current.towers,
-      projectiles: this.current.projectiles,
+      tick: shown.tick,
+      nowSubticks: (shown.tick - 1 + Math.min(alpha, 1)) * this.engine.subticksPerTick,
+      minions: blend(this.previous, shown.minions, alpha),
+      towers: shown.towers,
+      projectiles: shown.projectiles,
+      champions: blendChampions(this.previousChampions, shown.champions, alpha, this.lane.champion.movePerTick),
       queued: this.queued,
     };
   }
@@ -447,7 +546,7 @@ export class Simulation {
       this.report(blocked);
       return;
     }
-    if (this.sendByHand({ tick: this.engine.tick(), op: 'place', ...placement })) {
+    if (this.byHand({ tick: this.engine.tick(), op: 'place', ...placement })) {
       this.queued = [...this.queued, placement];
       this.publish();
     }
@@ -455,7 +554,111 @@ export class Simulation {
 
   /** Queues the removal of a living minion for the next tick. */
   remove(team: Team, serial: number): void {
-    this.changeMinion({ tick: this.engine.tick(), op: 'remove', team, serial });
+    this.changeByHand({ tick: this.engine.tick(), op: 'remove', team, serial });
+  }
+
+  /** Queues both champions for a place on the centre line at their outer towers, so nobody waits for the walk. */
+  placeChampionsAtOuterTowers(): void {
+    for (const team of TEAMS) {
+      this.changeByHand({ tick: this.engine.tick(), op: 'place_champion', team, x: (team === 0 ? -1 : 1) * this.lane.outerTowerX, y: 0 });
+    }
+  }
+
+  /** Queues a level, with full HP, for a living champion. */
+  setChampionLevel(team: Team, level: number): void {
+    this.changeByHand({ tick: this.engine.tick(), op: 'level', team, level });
+  }
+
+  /** Chooses the champion that takes orders from the page, or none. That team's scripted controller is off meanwhile. */
+  takeControl(team: Team | null): void {
+    if (team !== this.control) {
+      this.waitingOrder = null;
+      this.byHand({ tick: this.engine.tick(), op: 'control', team });
+    }
+  }
+
+  /** Chooses the scripted controller of a team's champion, or none. */
+  setBot(team: Team, bot: BotKind | null): void {
+    if (bot !== this.botChoice[team]) {
+      this.byHand({ tick: this.engine.tick(), op: 'bot', team, bot });
+    }
+  }
+
+  /**
+   * An order for the controlled champion. It is one engine command, sent now. With agent timing on it is held
+   * until the next decision tick, and a later order replaces one that is still held.
+   */
+  order(order: OrderRequest): void {
+    const team = this.control;
+    const blocked = this.handBlocked();
+    if (team === null || blocked !== null) {
+      this.report(blocked ?? 'Take control of a champion to give it orders');
+      return;
+    }
+    if (this.agentTiming) {
+      this.waitingOrder = { ...order, team };
+      this.notice = null;
+      // The game rests on a tick between two steps. If that is a decision tick, the order goes out now.
+      this.feed(this.engine.tick());
+      this.publish();
+    } else {
+      this.byHand({ ...order, team, tick: this.engine.tick() });
+    }
+  }
+
+  /**
+   * An approximation of how an agent meets the game, made in this page: the lane is drawn as it was
+   * OBSERVATION_DELAY_TICKS ago, and orders go out on every DECISION_INTERVAL_TICKS-th tick only.
+   */
+  setAgentTiming(on: boolean): void {
+    this.agentTiming = on;
+    const held = this.waitingOrder;
+    this.waitingOrder = null;
+    this.show();
+    this.settle();
+    if (!on && held !== null && this.handBlocked() === null) {
+      this.byHand({ ...held, tick: this.engine.tick() });
+    } else {
+      this.publish();
+    }
+  }
+
+  /** Which ticks are decision ticks: those whose remainder by DECISION_INTERVAL_TICKS is `phase`. */
+  setDecisionPhase(phase: number): void {
+    this.decisionPhase = ((Math.round(phase) % DECISION_INTERVAL_TICKS) + DECISION_INTERVAL_TICKS) % DECISION_INTERVAL_TICKS;
+    this.publish();
+  }
+
+  /** What an Attack order of the controlled champion would name at a point: the nearest enemy unit it may attack. */
+  pickOrderTarget(x: number, y: number, reach: (radius: number) => number): OrderTarget | null {
+    if (this.control === null) {
+      return null;
+    }
+    const enemy = enemyOf(this.control);
+    let best: OrderTarget | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    const offer = (target: AttackTarget, serial: number, unit: { x: number; y: number }, radius: number) => {
+      const distance = Math.hypot(unit.x - x, unit.y - y);
+      if (distance <= reach(radius) && distance < bestDistance) {
+        best = { target, serial, x: unit.x, y: unit.y, radius };
+        bestDistance = distance;
+      }
+    };
+    for (const m of this.shown.minions) {
+      if (m.team === enemy) {
+        offer('minion', m.serial, m, this.lane.kinds[m.kind].radius);
+      }
+    }
+    for (const t of this.shown.towers) {
+      if (t.team === enemy && t.alive && t.exposed) {
+        offer('tower', t.slot, t, this.lane.tower.radius);
+      }
+    }
+    const champion = this.shown.champions[enemy];
+    if (champion.alive) {
+      offer('champion', 0, champion, this.lane.champion.radius);
+    }
+    return best;
   }
 
   /** Queues damage to a living minion for the next tick. `amount` is in hundredths of a hit point. */
@@ -465,7 +668,7 @@ export class Simulation {
       this.report('The damage must be more than 0');
       return;
     }
-    this.changeMinion({ tick: this.engine.tick(), op: 'damage', team, serial, amount: whole });
+    this.changeByHand({ tick: this.engine.tick(), op: 'damage', team, serial, amount: whole });
   }
 
   /** Queues the damage that brings a living minion down to `hp` hundredths of a hit point. */
@@ -487,6 +690,9 @@ export class Simulation {
     }
     if (id.type === 'projectile') {
       return `team ${id.team} shot`;
+    }
+    if (id.type === 'champion') {
+      return `team ${id.team} champion`;
     }
     const minion = this.current.minions.find((m) => m.team === id.team && m.serial === id.serial);
     return `team ${id.team} ${minion === undefined ? 'minion' : KIND_NAMES[minion.kind]} ${id.serial}`;
@@ -535,67 +741,115 @@ export class Simulation {
         bestDistance = distance;
       }
     };
-    for (const m of this.current.minions) {
+    // The units are picked where they are drawn, which with agent timing on is where they were some ticks ago.
+    for (const m of this.shown.minions) {
       offer({ type: 'minion', team: m.team, serial: m.serial }, m, this.lane.kinds[m.kind].radius, m, null);
     }
     if (!minionsOnly) {
-      for (const p of this.current.projectiles) {
+      for (const p of this.shown.projectiles) {
         offer({ type: 'projectile', team: p.team }, p, 0, null, p);
       }
-      for (const t of this.current.towers) {
+      for (const t of this.shown.towers) {
         offer({ type: 'tower', team: t.team, slot: t.slot }, t, this.lane.tower.radius, null, null);
+      }
+      for (const c of this.shown.champions) {
+        offer({ type: 'champion', team: c.team }, c, this.lane.champion.radius, null, null);
       }
     }
     return best;
   }
 
-  private changeMinion(command: ScriptCommand): void {
-    const blocked = this.handBlocked();
-    if (blocked !== null) {
-      this.report(blocked);
-      return;
-    }
-    if (this.sendByHand(command)) {
+  /** A sandbox tool's command, which changes the lane on the next tick. */
+  private changeByHand(command: ScriptCommand): void {
+    if (this.byHand(command)) {
       this.pendingHand += 1;
       this.publish();
     }
   }
 
-  /** Sends a hand tool's command to the engine and, when the engine takes it, keeps it in the session. */
-  private sendByHand(command: ScriptCommand): boolean {
-    try {
-      this.send(command);
-    } catch (error) {
-      this.report((error as Error).message);
+  /** Does something by hand now and publishes the outcome: the change, or the reason it was refused. */
+  private byHand(entry: HandEntry): boolean {
+    const refusal = this.handBlocked() ?? this.keep(entry);
+    if (refusal !== null) {
+      this.report(refusal);
       return false;
     }
-    // After a seek backwards, later hand commands belong to a future that this action replaces.
-    this.hand.length = this.handIndex;
-    this.hand.push(command);
-    this.handIndex = this.hand.length;
     this.notice = null;
+    this.publish();
     return true;
   }
 
-  private send(command: ScriptCommand): void {
-    if (command.op === 'place') {
-      this.engine.placeMinion(command.team, command.kind, command.x, command.y);
-    } else if (command.op === 'remove') {
-      this.engine.removeMinion(command.team, command.serial);
+  /** Applies a hand entry and, when the engine takes it, keeps it in the session. Otherwise returns the engine's reason. */
+  private keep(entry: HandEntry): string | null {
+    try {
+      this.apply(entry);
+    } catch (error) {
+      return (error as Error).message;
+    }
+    // After a seek backwards, later hand entries belong to a future that this action replaces.
+    this.hand.length = this.handIndex;
+    this.hand.push(entry);
+    this.handIndex = this.hand.length;
+    return null;
+  }
+
+  private apply(entry: HandEntry): void {
+    if (entry.op === 'control') {
+      this.control = entry.team;
+      this.setControllers();
+    } else if (entry.op === 'bot') {
+      this.botChoice[entry.team] = entry.bot;
+      this.setControllers();
     } else {
-      this.engine.damageMinion(command.team, command.serial, command.amount);
+      this.send(entry);
+    }
+  }
+
+  /** Gives each champion the controller the session says it has: none while it takes orders from the page. */
+  private setControllers(): void {
+    for (const team of TEAMS) {
+      const wanted = this.control === team ? null : this.botChoice[team];
+      if (this.engine.bot(team) !== wanted) {
+        this.engine.setBot(team, wanted);
+      }
+    }
+  }
+
+  private send(command: ScriptCommand): void {
+    const engine = this.engine;
+    switch (command.op) {
+      case 'place':
+        return engine.placeMinion(command.team, command.kind, command.x, command.y);
+      case 'remove':
+        return engine.removeMinion(command.team, command.serial);
+      case 'damage':
+        return engine.damageMinion(command.team, command.serial, command.amount);
+      case 'place_champion':
+        return engine.placeChampion(command.team, command.x, command.y);
+      case 'level':
+        return engine.setChampionLevel(command.team, command.level);
+      case 'move':
+        return engine.championMove(command.team, command.x, command.y);
+      case 'attack':
+        return engine.championAttack(command.team, command.target, command.serial);
+      case 'stop':
+        return engine.championStop(command.team);
+      case 'recall':
+        return engine.championRecall(command.team);
     }
   }
 
   /** Sends the commands that are due at `tick`. A refused one is kept with the engine's reason, never dropped silently. */
   private feed(tick: number): void {
-    const sendAll = (commands: readonly ScriptCommand[], from: number, origin: Refusal['origin']): number => {
+    const sendAll = (commands: readonly HandEntry[], from: number, origin: Refusal['origin']): number => {
       let at = from;
       while (at < commands.length && commands[at].tick <= tick) {
+        const entry = commands[at];
         try {
-          this.send(commands[at]);
+          this.apply(entry);
         } catch (error) {
-          this.refused.push({ tick: commands[at].tick, origin, what: describeCommand(commands[at]), message: (error as Error).message });
+          // Only an engine command can be refused. The choice of a controller always applies.
+          this.refused.push({ tick: entry.tick, origin, what: describeCommand(entry as ScriptCommand), message: (error as Error).message });
         }
         at += 1;
       }
@@ -603,12 +857,20 @@ export class Simulation {
     };
     this.scriptIndex = sendAll(this.script, this.scriptIndex, 'script');
     this.handIndex = sendAll(this.hand, this.handIndex, 'hand');
+    const held = this.waitingOrder;
+    if (held !== null && tick % DECISION_INTERVAL_TICKS === this.decisionPhase) {
+      this.waitingOrder = null;
+      this.notice = this.keep({ ...held, tick });
+    }
   }
 
-  private nextCommandTick(): number {
+  /** The next tick after `tick` at which something must be sent. */
+  private nextCommandTick(tick: number): number {
     const script = this.scriptIndex < this.script.length ? this.script[this.scriptIndex].tick : Number.POSITIVE_INFINITY;
     const hand = this.handIndex < this.hand.length ? this.hand[this.handIndex].tick : Number.POSITIVE_INFINITY;
-    return Math.min(script, hand);
+    const wait = (this.decisionPhase - (tick % DECISION_INTERVAL_TICKS) + DECISION_INTERVAL_TICKS) % DECISION_INTERVAL_TICKS;
+    const decision = this.waitingOrder === null ? Number.POSITIVE_INFINITY : tick + (wait === 0 ? DECISION_INTERVAL_TICKS : wait);
+    return Math.min(script, hand, decision);
   }
 
   /**
@@ -621,7 +883,7 @@ export class Simulation {
     while (tick < target) {
       this.feed(tick);
       const nextSample = (Math.floor(tick / SAMPLE_TICKS) + 1) * SAMPLE_TICKS;
-      const stop = Math.min(target, this.nextCommandTick(), nextSample);
+      const stop = Math.min(target, this.nextCommandTick(tick), nextSample);
       const done = engine.step(stop - tick);
       const reached = done === stop - tick;
       tick = engine.tick();
@@ -640,6 +902,44 @@ export class Simulation {
     return true;
   }
 
+  /**
+   * Steps the engine to `target` and collects the newest ticks on the way, so that an older tick can be drawn.
+   * Returns false when the engine stopped early.
+   */
+  private advanceTo(target: number): boolean {
+    const engine = this.engine;
+    let reached = this.stepTo(Math.max(engine.tick(), target - (RECENT_FRAMES - 1)));
+    if (this.recent.length === 0 || this.recent[this.recent.length - 1].tick !== engine.tick()) {
+      this.recent = [engine.frame()];
+    }
+    while (reached && engine.tick() < target) {
+      const before = engine.tick();
+      reached = this.stepTo(before + 1);
+      if (engine.tick() !== before) {
+        this.recent.push(engine.frame());
+      }
+    }
+    this.recent.splice(0, Math.max(0, this.recent.length - RECENT_FRAMES));
+    this.current = this.recent[this.recent.length - 1];
+    this.show();
+    if (reached) {
+      // What the session holds for this tick goes to the engine before anything done by hand at this tick,
+      // which is the order a rebuild sends them in.
+      this.feed(engine.tick());
+    }
+    return reached;
+  }
+
+  /** Chooses the tick to draw from the newest ticks, and the tick before it to draw the way from. */
+  private show(): void {
+    const wanted = this.current.tick - (this.agentTiming ? OBSERVATION_DELAY_TICKS : 0);
+    // Early in a session there is no tick that old, and the oldest one is drawn.
+    this.shown = this.recent.find((frame) => frame.tick >= wanted) ?? this.current;
+    const before = this.recent.find((frame) => frame.tick === this.shown.tick - 1);
+    this.previous = before === undefined ? null : positionsOf(before.minions);
+    this.previousChampions = before === undefined ? null : before.champions;
+  }
+
   /** Starts the session again from tick 0 and runs it silently to `target`. */
   private rebuild(target: number, running: boolean): void {
     if (this.source.kind === 'replay') {
@@ -652,8 +952,7 @@ export class Simulation {
     this.refused = [];
     this.history.clear();
     this.lane = this.readSession();
-    this.stepTo(target);
-    this.current = this.engine.frame();
+    this.advanceTo(target);
     this.seen = { ...this.seen, lastSeenTick: null, goneByTick: null };
     this.track();
     this.running = running;
@@ -672,6 +971,15 @@ export class Simulation {
     this.queued = [];
     this.pendingHand = 0;
     this.current = this.engine.frame();
+    this.recent = [this.current];
+    this.shown = this.current;
+    this.waitingOrder = null;
+    const scenario = this.source.kind === 'scenario' ? this.source.scenario : null;
+    this.control = scenario?.playAs ?? null;
+    this.botChoice = [scenario?.bots[0] ?? null, scenario?.bots[1] ?? null];
+    if (this.engine.mode() === 'live') {
+      this.setControllers();
+    }
     this.waveDue = this.engine.nextWaveDue();
     if (this.history.length === 0) {
       this.history.record(0, this.current.minions);
@@ -683,14 +991,9 @@ export class Simulation {
     // The engine applies queued commands in the first tick it runs, and drops them if that tick fails.
     this.queued = [];
     this.pendingHand = 0;
-    const target = this.engine.tick() + ticks;
-    let before: Positions | null = null;
-    if (this.stepTo(target - 1)) {
-      before = positionsOf(this.engine.minions());
-      this.stepTo(target);
+    if (!this.advanceTo(this.engine.tick() + ticks)) {
+      this.settle();
     }
-    this.previous = this.engine.tick() === target ? before : null;
-    this.current = this.engine.frame();
     this.track();
     this.publish();
     if (this.status.ended) {
@@ -719,6 +1022,8 @@ export class Simulation {
       } else {
         gone();
       }
+    } else if (id.type === 'champion') {
+      this.seen = { ...NOTHING_SEEN, champion: this.current.champions[id.team], lastSeenTick: tick };
     } else if (id.type === 'tower') {
       const tower = this.current.towers.find((t) => t.team === id.team && t.slot === id.slot)!;
       if (tower.alive) {
@@ -734,7 +1039,12 @@ export class Simulation {
         return;
       }
       // The same shot one or more ticks later: same team, source and target, and no further than it can have flown.
-      const perTick = last.source === 'tower' ? this.lane.tower.missilePerTick : this.lane.kinds[last.source === 'siege' ? 2 : 1].missilePerTick;
+      const perTick =
+        last.source === 'tower'
+          ? this.lane.tower.missilePerTick
+          : last.source === 'champion'
+            ? this.lane.champion.missilePerTick
+            : this.lane.kinds[last.source === 'siege' ? 2 : 1].missilePerTick;
       const travel = (tick - this.seen.lastSeenTick) * perTick * 1.5 + 1;
       let best: Projectile | null = null;
       let bestDistance = travel;
@@ -758,7 +1068,7 @@ export class Simulation {
     if (id === null) {
       return null;
     }
-    const { minion, tower, projectile, lastSeenTick, goneByTick } = this.seen;
+    const { minion, tower, projectile, champion, lastSeenTick, goneByTick } = this.seen;
     const present = goneByTick === null && lastSeenTick === this.current.tick;
     const enemy = enemyOf(id.team);
     const lane = this.lane;
@@ -772,10 +1082,14 @@ export class Simulation {
         const t = this.current.towers.find((other) => other.team === enemy && other.slot === ref.slot)!;
         return { id: { type: 'tower', team: enemy, slot: ref.slot }, x: t.x, y: t.y, radius: lane.tower.radius };
       }
+      if (ref.kind === 'champion') {
+        const c = this.current.champions[enemy];
+        return c.alive ? { id: { type: 'champion', team: enemy }, x: c.x, y: c.y, radius: lane.champion.radius } : null;
+      }
       return null;
     };
 
-    const self = minion ?? tower ?? projectile;
+    const self = minion ?? tower ?? projectile ?? champion;
     const aimed = present && self !== null ? resolve(self.target) : null;
     let targetGap: number | null = null;
     let attackRange: number | null = null;
@@ -783,40 +1097,46 @@ export class Simulation {
       attackRange = lane.kinds[minion.kind].attackRange;
     } else if (tower !== null) {
       attackRange = lane.tower.attackRange;
+    } else if (champion !== null) {
+      attackRange = lane.champion.attackRange;
     }
     if (aimed !== null && self !== null) {
       const centres = Math.hypot(aimed.x - self.x, aimed.y - self.y);
-      // A tower's range is measured from its centre, a minion's from its edge, and both to the target's edge.
-      const own = minion !== null ? lane.kinds[minion.kind].radius : 0;
+      // A tower's range is measured from its centre, a minion's and a champion's from the edge, and all to the target's edge.
+      const own = minion !== null ? lane.kinds[minion.kind].radius : champion !== null ? lane.champion.radius : 0;
       targetGap = centres - own - aimed.radius;
     }
 
     const targetedBy: EntityId[] = [];
     if (present && id.type !== 'projectile') {
+      const aimsHere = (target: TargetRef): boolean =>
+        id.type === 'minion'
+          ? target.kind === 'minion' && target.serial === id.serial
+          : id.type === 'tower'
+            ? target.kind === 'tower' && target.slot === id.slot
+            : target.kind === 'champion';
       for (const m of this.current.minions) {
-        const aims =
-          m.team === enemy &&
-          (id.type === 'minion'
-            ? m.target.kind === 'minion' && m.target.serial === id.serial
-            : m.target.kind === 'tower' && m.target.slot === id.slot);
-        if (aims) {
+        if (m.team === enemy && aimsHere(m.target)) {
           targetedBy.push({ type: 'minion', team: m.team, serial: m.serial });
         }
       }
-      if (id.type === 'minion') {
-        for (const t of this.current.towers) {
-          if (t.team === enemy && t.alive && t.target.kind === 'minion' && t.target.serial === id.serial) {
-            targetedBy.push({ type: 'tower', team: t.team, slot: t.slot });
-          }
+      for (const t of this.current.towers) {
+        if (t.team === enemy && t.alive && aimsHere(t.target)) {
+          targetedBy.push({ type: 'tower', team: t.team, slot: t.slot });
         }
       }
+      const other = this.current.champions[enemy];
+      if (other.alive && aimsHere(other.target)) {
+        targetedBy.push({ type: 'champion', team: enemy });
+      }
     }
-    return { id, minion, tower, projectile, present, lastSeenTick, goneByTick, target: aimed?.id ?? null, targetGap, attackRange, targetedBy };
+    return { id, minion, tower, projectile, champion, present, lastSeenTick, goneByTick, target: aimed?.id ?? null, targetGap, attackRange, targetedBy };
   }
 
   /** Drops the interpolation state, so the next frame shows the current tick exactly. */
   private settle(): void {
     this.previous = null;
+    this.previousChampions = null;
     this.accumulatorMs = 0;
   }
 
@@ -880,6 +1200,13 @@ export class Simulation {
       handCommands: this.hand.length,
       pendingHand: this.pendingHand,
       inspection: this.inspect(),
+      champions: this.current.champions,
+      control: this.control,
+      bots: [this.botChoice[0], this.botChoice[1]],
+      agentTiming: this.agentTiming,
+      decisionPhase: this.decisionPhase,
+      shownTick: this.shown.tick,
+      waitingOrder: this.waitingOrder === null ? null : describeOrder(this.waitingOrder),
     };
   }
 

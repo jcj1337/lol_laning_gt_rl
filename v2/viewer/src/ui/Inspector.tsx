@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { KIND_NAMES } from '../engine';
 import { clock, count, hitPoints, seconds, units } from '../format';
 import type { EntityId, Inspection, Simulation, Status } from '../sim';
@@ -52,7 +52,8 @@ interface Props {
 }
 
 export function Inspector({ sim, status, inspection, damage }: Props) {
-  const { id, minion, tower, projectile, present } = inspection;
+  const { id, minion, tower, projectile, champion, present } = inspection;
+  const [level, setLevel] = useState(6);
   const engine = sim.engine;
   const now = status.tick * engine.subticksPerTick;
   const subticksPerSecond = engine.ticksPerSecond * engine.subticksPerTick;
@@ -153,11 +154,52 @@ export function Inspector({ sim, status, inspection, damage }: Props) {
         <table>
           <tbody>
             <Row label="Fired by">
-              Team {projectile.team}, a {projectile.source === 'tower' ? 'tower' : `${projectile.source} minion`}
+              Team {projectile.team}, {projectile.source === 'tower' ? 'a tower' : projectile.source === 'champion' ? 'the champion' : `a ${projectile.source} minion`}
             </Row>
             <Row label="Target">{target}</Row>
             <Row label="Position">
               x {units(projectile.x)}, y {units(projectile.y)}
+            </Row>
+          </tbody>
+        </table>
+      )}
+
+      {champion !== null && (
+        <table>
+          <tbody>
+            <Row label="State">{champion.alive ? 'Alive' : `Dead, respawns in ${seconds(Math.max(0, until(champion.respawnAt)))}`}</Row>
+            <Row label="Level">{champion.level}</Row>
+            <Row label="HP">
+              {hitPoints(champion.hp)} of {hitPoints(champion.maxHp)}
+            </Row>
+            <Row label="Attack damage">{hitPoints(champion.attackDamage)}</Row>
+            <Row label="Armor">{(champion.armor / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 })}</Row>
+            <Row label="Gold">{(champion.gold / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}</Row>
+            <Row label="XP">
+              {hitPoints(champion.xp)}, next level at {hitPoints(champion.xpForNext)}
+            </Row>
+            <Row label="Creep score">{count(champion.creepScore)}</Row>
+            <Row label="Order">{capital(champion.order)}</Row>
+            {champion.order === 'move' && (
+              <Row label="Destination">
+                x {units(champion.destinationX)}, y {units(champion.destinationY)}
+              </Row>
+            )}
+            <Row label="Action">
+              {champion.windingUp
+                ? `Winding up for ${seconds(Math.max(0, -until(champion.windupBeganAt)))}, ${seconds(Math.max(0, until(champion.windupEndsAt)))} left`
+                : 'Free'}
+            </Row>
+            <Row label="Next attack">{nextAttack(champion.attackReadyAt)}</Row>
+            <Row label="Attack period">{seconds(champion.attackPeriod / subticksPerSecond)}</Row>
+            <Row label="Target">{target}</Row>
+            {reach !== null && <Row label="Edge to edge">{reach}</Row>}
+            <Row label="Recall">{champion.recallEndsAt === 0 ? 'Not recalling' : `At the fountain in ${seconds(Math.max(0, until(champion.recallEndsAt)))}`}</Row>
+            <Row label="Minions help against it">
+              {champion.helpUntil > now ? `For ${seconds(until(champion.helpUntil))} more` : 'No'}
+            </Row>
+            <Row label="Position">
+              x {units(champion.x)}, y {units(champion.y)}
             </Row>
           </tbody>
         </table>
@@ -171,6 +213,30 @@ export function Inspector({ sim, status, inspection, damage }: Props) {
               <UnitLink key={index} sim={sim} id={other} />
             ))}
           </div>
+        </div>
+      )}
+
+      {id.type === 'champion' && (
+        <div className="unit-actions">
+          <label className="field">
+            <span className="quiet">Level</span>
+            <input
+              className="champion-level"
+              type="number"
+              min={1}
+              step={1}
+              value={level}
+              aria-label="Level to set"
+              onChange={(event) => setLevel(Math.max(1, Math.floor(Number(event.target.value)) || 1))}
+            />
+          </label>
+          <button
+            disabled={blocked !== null}
+            title={blocked ?? 'Give this champion the level, with full HP, on the next tick'}
+            onClick={() => sim.setChampionLevel(id.team, level)}
+          >
+            Set level
+          </button>
         </div>
       )}
 

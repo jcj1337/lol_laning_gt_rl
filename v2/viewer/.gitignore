@@ -1,3 +1,5 @@
 # Copies made by scripts/sync.mjs. The sources are in v2/data.
 public/scenarios.json
 public/scenario_results.json
+public/scenarios_s3.json
+public/scenario_results_s3.json

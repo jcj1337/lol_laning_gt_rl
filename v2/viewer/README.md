@@ -1,8 +1,9 @@
-# Viewer v1
+# Viewer v2
 
-The viewer for the V2 lane simulator (roadmap stage S2). It runs the C++ engine in the browser as WebAssembly. No
+The viewer for the V2 lane simulator (roadmap stage S3). It runs the C++ engine in the browser as WebAssembly. No
 server simulates anything: the page, the engine module, the ruleset and the scenario files are static files. The
-viewer draws what the engine reports and never computes a game rule itself.
+viewer draws what the engine reports and never computes a game rule itself. Since stage S3 a person can control a
+champion in it and test the laning mechanics by hand.
 
 ## Commands
 
@@ -13,12 +14,12 @@ source v2/env.sh                                   # from the repository root, o
 cd v2 && cmake --preset wasm-release && cmake --build --preset wasm-release --target lanesim_wasm
 cd viewer
 npm install
-npm run sync         # copy lanesim.wasm, ruleset.toml, scenarios.json and scenario_results.json into public/
+npm run sync         # copy lanesim.wasm, ruleset.toml and the scenario files into public/
 npm run dev          # the page on http://localhost:5183
 npm run build        # typecheck, then build into dist/
-npm test             # vitest: the real engine module under Node, the scenario runner, the loop, the camera
+npm test             # vitest: the real engine module under Node, champions, the scenario runner, the loop, the camera
 npm run preview      # serve dist/ on http://localhost:5184
-npm run check:page   # headless Edge walks the served page and writes screenshots to runs/v2/s2/viewer/
+npm run check:page   # headless Edge walks the served page and writes screenshots to runs/v2/s3/viewer/
 ```
 
 `dev`, `build` and `test` run `sync` first. `sync` reads the build root from `LANESIM_BUILD_ROOT` and falls back to
@@ -35,22 +36,81 @@ replay named by `LANESIM_PYTHON_REPLAY` when that variable is set.
 | Panel | What it does |
 |---|---|
 | Top bar | Game time, tick, session, waves, minion counts, the two camera views, and the switches that show or hide panels |
-| Scenarios (left) | The library from `scenarios.json`, grouped. Choosing one starts it. Below the list: its setup, what to watch, its prediction, the measured result and verdict, the ruleset values it changes, and any command the engine refused. "Reset" starts it again without the hand tools' commands. "Replay with my changes" starts it again and sends them again at their ticks. "Free play" is the standard game from 0:00. |
-| Pinned unit (right) | Click a minion, a tower or a shot with the inspect tool. The panel follows it until it is gone, then says when it went. Targets and attackers are buttons that pin that unit. |
+| Scenarios (left) | The library from the scenario files, grouped. Choosing one starts it. Below the list: its setup, what to watch, its prediction, the measured result and verdict, the ruleset values it changes, and any command the engine refused. "Reset" starts it again without what was done by hand. "Replay with my changes" starts it again and repeats what was done by hand at the same ticks. "Free play" is the standard game from 0:00, and "Put both champions at their outer towers" skips the walk from the fountains. |
+| Pinned unit (right) | Click a minion, a champion, a tower or a shot with the inspect tool or the play tool. The panel follows it until it is gone, then says when it went. Targets and attackers are buttons that pin that unit. A pinned champion shows every field the engine reports, with its timers in seconds, and a control that sets its level. |
+| Play (right, with the play tool) | Which champion you control, the scripted controller of each team, the camera that follows your champion, and agent timing. |
+| Champions (bottom, with the play tool or while you control a champion) | For the champion you control: HP, level, XP and the XP at which the next level comes, gold, creep score, the attack timer, the order, and the countdown of a recall or a respawn. For the other champion: HP, level, gold, creep score, the order and the countdowns. |
 | Overlays (right) | Target lines, windup rings, tower ranges, attack ranges, acquisition ranges, collision radii, the centre line and the distance grid. Each checkbox has a tooltip that says what is drawn. |
 | Wave position over time | Each team's front, the fight position and the minion counts against game time, sampled every 15 ticks from the start of the session. Bands show how far each tower reaches along the centre line, and ticks at the top show wave spawns. "Compare with" overlays a recorded history from `scenario_results.json` or the run kept by "Pin this run". Clicking a time goes there by running the session again from tick 0. |
-| Bottom bar | The tools (inspect, place, remove, damage), restart, play, single step, speeds from 0.1 to 16 times, skips (10 s, 30 s, next wave), replay save and load, and the overview strip |
+| Bottom bar | The tools (inspect, play, place, remove, damage), restart, play, single step, speeds from 0.1 to 16 times, skips (10 s, 30 s, next wave), replay save and load, and the overview strip |
 
 Every hand tool action is an engine command. It is kept in the session, so a saved replay holds it and a seek or a
-replay from the start repeats it.
+replay from the start repeats it. The same holds for every order given to a champion. The choice of who controls a
+champion is kept in the session too, at the tick it was made, so a seek gives each champion the same controller again.
+
+## Playing a champion
+
+Choose the play tool in the bottom bar. The Play panel opens on the right.
+
+| Control | What it does |
+|---|---|
+| You control | Team 0's champion, team 1's champion, or nobody |
+| Right click on the ground | A Move order to that point. A click beside the field goes to the nearest point of the field. |
+| Right click on an enemy minion, an enemy tower that can be attacked, or the enemy champion | An Attack order on it. The nearest such unit under the cursor is taken, with a few pixels of tolerance, and a red ring shows it before the click. |
+| S | A Stop order |
+| B | A Recall order |
+| Left click, drag, wheel | Pin a unit, pan and zoom, as with the inspect tool |
+| Team 0 controller, team 1 controller | None, or one of the engine's scripted controllers: still, passive, last hitter, pusher |
+| Follow my champion | Keeps your champion in the middle of the view. Dragging the lane or choosing a view ends it. |
+| Agent timing | See below |
+
+Each of these orders is one engine command. The viewer adds no help: no attack-move, no automatic attack and no
+automatic last hit. A champion with no order stands still, because the engine has no automatic target acquisition
+(decision D-27). The engine checks every order. When it refuses one, for a dead champion or a target that is gone,
+the hint above the bottom bar shows its reason.
+
+The controller of the champion you control is off while you control it, and comes back when you give control to
+nobody or take the other champion. A controller's commands are recorded by the engine, so a saved replay needs no
+controller to play back.
+
+The lane view reaches from fountain to fountain. The shaded half circles at the ends are the fountain areas: a
+champion is healed in its own and dies in the other team's.
+
+| Drawn | Meaning |
+|---|---|
+| A disc with a number | A champion in its team's colour, with its level. It is larger than any minion. The bar above it is its HP. |
+| A faded disc at a fountain, "respawns in" | A dead champion and the time until it respawns |
+| A circle around your champion | Its attack range, drawn from its centre out to where the edge of a target must be. "Attack ranges" in the overlays draws it for the other champion. |
+| A thick arc close around a champion | The windup of its attack, from the tick it began to the tick it ends. The hit or the shot comes when the ring closes. |
+| A thin arc in the same place | The attack timer: it closes when the next attack may begin |
+| A wider arc, "recall" | A recall being channelled, and the time left |
+| A dashed line to a cross | The destination of a Move order |
+| A line to a unit with a dot | The target of an Attack order: solid while the attack winds up, dashed otherwise |
+| A dot with a heavy outline | A champion's shot |
+| "ramp 2" above a tower | The tower's count of hits on a champion, which resets 5 s after the last one |
+| A ring that shrinks | Where the last order was clicked |
+
+Target lines of minions and towers end on a champion when the champion is their target.
+
+### Agent timing
+
+Agent timing is off by default. It is an approximation made in the viewer. The engine's own observation module is
+not built yet, and this option does not stand in for it.
+
+With it on, the lane is drawn as it was 5 ticks ago. The panels keep showing the current tick. An order is sent only
+on a decision tick, which is a tick whose remainder by 4 equals the phase chosen in the Play panel. An order given
+between two decision ticks waits for the next one, and a later order replaces one that still waits. The session
+keeps each order at the tick it was sent, so a replay of the session does not depend on this option.
 
 The front of a team is the x of its foremost living minion. The fight position is the midpoint of the two fronts
 while they are closer than the largest acquisition range of the ruleset.
 
 ## Scenario files
 
-Both files live in `v2/data` and are generated by the S2 study scripts. The viewer checks them when it loads and
-stops with a message that names the entry it cannot read.
+The files live in `v2/data`. The S2 study scripts generate `scenarios.json` and `scenario_results.json`. Stage S3
+adds `scenarios_s3.json` and `scenario_results_s3.json` in the same shapes. The viewer reads the second pair when
+it is there and lists both libraries together. A missing second pair is normal. The viewer checks every file when it
+loads and stops with a message that names the entry it cannot read. An id may be used once across the scenario files.
 
 `scenarios.json`:
 
@@ -67,10 +127,18 @@ stops with a message that names the entry it cannot read.
       "start_s": 0,
       "duration_s": 60,
       "compare_with": "neutral",
+      "bots": [null, "last_hitter"],
+      "play_as": 0,
       "commands": [
         {"tick": 0, "op": "place", "team": 0, "kind": "melee", "x": -300, "y": 0},
         {"tick": 90, "op": "damage", "team": 1, "serial": 1, "amount": 20000},
-        {"tick": 150, "op": "remove", "team": 1, "serial": 2}
+        {"tick": 150, "op": "remove", "team": 1, "serial": 2},
+        {"tick": 0, "op": "place_champion", "team": 0, "x": -1800, "y": 0},
+        {"tick": 0, "op": "level", "team": 1, "level": 3},
+        {"tick": 30, "op": "move", "team": 1, "x": 900, "y": -100},
+        {"tick": 60, "op": "attack", "team": 1, "target": "minion", "serial": 1},
+        {"tick": 300, "op": "stop", "team": 1},
+        {"tick": 330, "op": "recall", "team": 1}
       ]
     }
   ]
@@ -83,6 +151,13 @@ stops with a message that names the entry it cannot read.
   one tick are sent in file order, and the list must be ordered by tick. `amount` is in hundredths of a hit point.
 - A command that names a serial relies on the deterministic spawn order. If the engine refuses a command, the
   scenario panel shows it with the engine's reason and the run continues.
+- `bots` is optional. It names the scripted controller of each team's champion when the scenario starts: `null`,
+  `"still"`, `"passive"`, `"last_hitter"` or `"pusher"`.
+- `play_as` is optional. It is `0`, `1` or `null`: the champion the person at the page controls when the scenario
+  starts. That team's controller is off until the person gives control back.
+- `place_champion` and `level` are sandbox commands. `move`, `attack`, `stop` and `recall` are champion orders.
+  The `target` of an attack is `"minion"`, `"tower"` or `"champion"`, always on the other team. Its `serial` is the
+  minion's serial, the tower's slot (0 outer, 1 inner), or 0 for the champion.
 - The session runs silently to `start_s` and then plays. `duration_s` sets the length of the plot's time axis when
   "Full length" is on. `compare_with` names the scenario whose recorded history is overlaid by default.
 
@@ -101,21 +176,21 @@ stops with a message that names the entry it cannot read.
 }
 ```
 
-The four history lists have one entry per `every_s` seconds from 0:00. A front is `null` while its team has no
+`history` may be `null`. The four history lists have one entry per `every_s` seconds from 0:00. A front is `null` while its team has no
 minion. The verdicts "matches" and "differs" are coloured, and any other text is shown as it is.
 
 ## Layout
 
 | File | Role |
 |---|---|
-| `src/engine.ts` | Typed wrapper over the C interface in `v2/bindings/wasm/exports.cpp`. Decodes the minion, tower and projectile records and checks their sizes against the module's at load |
-| `src/scenario.ts` | The shapes of the two scenario files, their checks, and the ruleset override patch |
-| `src/sim.ts` | The loop: fixed timestep, speeds, stepping, command feeding, seeking, replays, the hand tools, the pinned unit |
+| `src/engine.ts` | Typed wrapper over the C interface in `v2/bindings/wasm/exports.cpp`. Decodes the minion, champion, tower and projectile records and checks their sizes against the module's at load |
+| `src/scenario.ts` | The shapes of the scenario files, their checks, the joining of the libraries, and the ruleset override patch |
+| `src/sim.ts` | The loop: fixed timestep, speeds, stepping, command feeding, seeking, replays, the hand tools, champion orders, controllers, agent timing, the pinned unit |
 | `src/history.ts` | The wave-position samples of a run |
-| `src/interpolate.ts` | Positions between two ticks, keyed by team and serial |
+| `src/interpolate.ts` | Positions between two ticks, keyed by team and serial for minions and by team for champions |
 | `src/camera.ts` | Camera arithmetic: fit, zoom around a point, clamp, distance marks |
 | `src/scene.ts` | The canvas renderer and pointer input, for the main view and the overview strip |
 | `src/plot.ts` | The canvas renderer of the wave-position plot |
-| `src/App.tsx`, `src/ui/` | Panels, controls and readouts |
+| `src/App.tsx`, `src/ui/` | Panels, controls and readouts. `ui/PlayPanel.tsx` and `ui/ChampionHud.tsx` belong to the play tool |
 | `scripts/sync.mjs` | Copies the engine module and the data files into `public/` |
 | `scripts/check-page.mjs` | Drives the real page over the DevTools protocol |

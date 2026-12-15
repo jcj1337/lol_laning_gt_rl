@@ -961,3 +961,138 @@ select option {
     justify-content: center;
   }
 }
+
+/* The play panel and the champions' numbers */
+
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.play-row .swatch {
+  margin-right: 4px;
+}
+
+.play-note {
+  flex-basis: 100%;
+}
+
+.play-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 22px;
+  max-width: 100%;
+  padding: 8px 14px;
+}
+
+.hud-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 250px;
+}
+
+.hud-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud-level {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.hud-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-line > .quiet {
+  width: 20px;
+}
+
+.hud-bar {
+  flex: 1;
+  min-width: 90px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--control-on);
+  overflow: hidden;
+}
+
+.hud-bar i {
+  display: block;
+  height: 100%;
+  background: var(--quiet);
+}
+
+.hud-bar.team-0 i {
+  background: var(--team-0);
+}
+
+.hud-bar.team-1 i {
+  background: var(--team-1);
+}
+
+.hud-full .hud-bar {
+  height: 10px;
+}
+
+.hud-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-values div {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-values dt {
+  color: var(--quiet);
+}
+
+.hud-values dd {
+  margin: 0;
+}
+
+.hud-countdown {
+  color: var(--bad);
+}
+
+/* The note takes the width the cards give the panel, and never widens it. */
+.hud-timing {
+  flex-basis: 100%;
+  width: 0;
+  min-width: 100%;
+}
+
+.quick-start {
+  margin-top: 8px;
+}
+
+.champion-level {
+  width: 58px;
+}

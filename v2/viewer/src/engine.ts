@@ -10,7 +10,7 @@ export const MINION_KINDS: readonly MinionKind[] = [0, 1, 2];
 export const KIND_NAMES = ['melee', 'caster', 'siege'] as const;
 
 /** What a unit aims at. The target is always on the other team. A tower is named by its slot. */
-export type TargetRef = { kind: 'none' } | { kind: 'minion'; serial: number } | { kind: 'tower'; slot: TowerSlot };
+export type TargetRef = { kind: 'none' } | { kind: 'minion'; serial: number } | { kind: 'tower'; slot: TowerSlot } | { kind: 'champion' };
 export type TowerSlot = 0 | 1;
 export const OUTER_TOWER: TowerSlot = 0;
 export const INNER_TOWER: TowerSlot = 1;
@@ -51,10 +51,61 @@ export interface Tower {
   windingUp: boolean;
   attackReadyAt: number;
   windupEndsAt: number;
+  /** Hits in a row on a champion. */
+  ramp: number;
   target: TargetRef;
 }
 
-export type ProjectileSource = 'caster' | 'siege' | 'tower';
+export type Order = 'none' | 'move' | 'attack' | 'recall';
+
+/** One record of ls_collect_champions (ChampionView in engine/core/view.hpp). Both champions are always reported. */
+export interface Champion {
+  x: number;
+  y: number;
+  /** Where a Move order leads, otherwise 0. */
+  destinationX: number;
+  destinationY: number;
+  team: Team;
+  /** False while dead. A dead champion is reported at its fountain. */
+  alive: boolean;
+  level: number;
+  /** Hundredths. */
+  hp: number;
+  maxHp: number;
+  attackDamage: number;
+  /** Thousandths. */
+  armor: number;
+  /** Hundredths. */
+  gold: number;
+  xp: number;
+  xpForNext: number;
+  creepScore: number;
+  order: Order;
+  windingUp: boolean;
+  target: TargetRef;
+  /** Sub-ticks. */
+  attackReadyAt: number;
+  /** 0 unless winding up. */
+  windupBeganAt: number;
+  windupEndsAt: number;
+  attackPeriod: number;
+  /** 0 unless dead. */
+  respawnAt: number;
+  /** 0 unless recalling. */
+  recallEndsAt: number;
+  /** Until then enemy minions near its victim rank it first. */
+  helpUntil: number;
+}
+
+/** The scripted controllers of engine/bots/bots.hpp, in the order of their numbers. */
+export const BOT_KINDS = ['still', 'passive', 'last_hitter', 'pusher'] as const;
+export type BotKind = (typeof BOT_KINDS)[number];
+
+/** What a champion's Attack order may name. */
+export type AttackTarget = 'minion' | 'tower' | 'champion';
+const ATTACK_TARGET_KINDS: Record<AttackTarget, number> = { minion: 1, tower: 2, champion: 3 };
+
+export type ProjectileSource = 'caster' | 'siege' | 'tower' | 'champion';
 
 export interface Projectile {
   x: number;
@@ -71,6 +122,8 @@ export interface Frame {
   minions: Minion[];
   towers: Tower[];
   projectiles: Projectile[];
+  /** Team 0 first. */
+  champions: [Champion, Champion];
 }
 
 export type Mode = 'none' | 'live' | 'playback';
@@ -78,11 +131,15 @@ export type PlaybackStatus = 'playing' | 'finished' | 'diverged';
 
 const MODES: readonly Mode[] = ['none', 'live', 'playback'];
 const PLAYBACK_STATUSES: readonly PlaybackStatus[] = ['playing', 'finished', 'diverged'];
-const PROJECTILE_SOURCES: readonly (ProjectileSource | undefined)[] = [undefined, 'caster', 'siege', 'tower'];
+const PROJECTILE_SOURCES: readonly (ProjectileSource | undefined)[] = [undefined, 'caster', 'siege', 'tower', 'champion'];
+const ORDERS: readonly Order[] = ['none', 'move', 'attack', 'recall'];
+// ls_bot answers this for a champion that has no controller, and ls_set_bot takes it to remove one.
+const NO_BOT = 255;
 // The record sizes this file decodes. Engine.load compares them with the module's own.
 const MINION_RECORD_BYTES = 48;
 const TOWER_RECORD_BYTES = 36;
 const PROJECTILE_RECORD_BYTES = 16;
+const CHAMPION_RECORD_BYTES = 88;
 const DIGEST_BYTES = 32;
 
 interface Exports {
@@ -101,6 +158,14 @@ interface Exports {
   ls_place_minion(team: number, kind: number, x: number, y: number): number;
   ls_remove_minion(team: number, serial: number): number;
   ls_damage_minion(team: number, serial: number, amount: number): number;
+  ls_champion_move(team: number, x: number, y: number): number;
+  ls_champion_attack(team: number, targetKind: number, serial: number): number;
+  ls_champion_stop(team: number): number;
+  ls_champion_recall(team: number): number;
+  ls_place_champion(team: number, x: number, y: number): number;
+  ls_set_champion_level(team: number, level: number): number;
+  ls_set_bot(team: number, kind: number): number;
+  ls_bot(team: number): number;
   ls_step(ticks: number): number;
   ls_tick(): number;
   ls_failure(): number;
@@ -122,6 +187,9 @@ interface Exports {
   ls_collect_projectiles(): number;
   ls_projectile_buffer(): number;
   ls_projectile_view_size(): number;
+  ls_collect_champions(): number;
+  ls_champion_buffer(): number;
+  ls_champion_view_size(): number;
   ls_save_replay(): number;
 }
 
@@ -148,6 +216,9 @@ function targetRef(kind: number, serial: number, slot: number): TargetRef {
   if (kind === 2) {
     return { kind: 'tower', slot: slot as TowerSlot };
   }
+  if (kind === 3) {
+    return { kind: 'champion' };
+  }
   return { kind: 'none' };
 }
 
@@ -173,6 +244,7 @@ export class Engine {
       ['minion', exports.ls_minion_view_size(), MINION_RECORD_BYTES],
       ['tower', exports.ls_tower_view_size(), TOWER_RECORD_BYTES],
       ['projectile', exports.ls_projectile_view_size(), PROJECTILE_RECORD_BYTES],
+      ['champion', exports.ls_champion_view_size(), CHAMPION_RECORD_BYTES],
     ];
     for (const [name, actual, expected] of layouts) {
       if (actual !== expected) {
@@ -218,6 +290,46 @@ export class Engine {
   /** Queues damage to a living minion for the next step of a live game. `amount` is in hundredths of a hit point. */
   damageMinion(team: Team, serial: number, amount: number): void {
     this.check(this.x.ls_damage_minion(team, serial, amount));
+  }
+
+  /**
+   * Champion orders. Each queues an order for the next step of a live game, and a later order for the same
+   * champion replaces one that has not been applied yet. An order the engine refuses throws its reason.
+   */
+  championMove(team: Team, x: number, y: number): void {
+    this.check(this.x.ls_champion_move(team, x, y));
+  }
+
+  /** `serial` is the enemy minion's serial, the enemy tower's slot, or 0 for the enemy champion. */
+  championAttack(team: Team, target: AttackTarget, serial: number): void {
+    this.check(this.x.ls_champion_attack(team, ATTACK_TARGET_KINDS[target], serial));
+  }
+
+  championStop(team: Team): void {
+    this.check(this.x.ls_champion_stop(team));
+  }
+
+  championRecall(team: Team): void {
+    this.check(this.x.ls_champion_recall(team));
+  }
+
+  /** Sandbox: puts a living champion at a point on the next step. */
+  placeChampion(team: Team, x: number, y: number): void {
+    this.check(this.x.ls_place_champion(team, x, y));
+  }
+
+  /** Sandbox: gives a living champion a level, with full HP, on the next step. */
+  setChampionLevel(team: Team, level: number): void {
+    this.check(this.x.ls_set_champion_level(team, level));
+  }
+
+  /** Gives a team's champion a scripted controller, or takes it away with null. It decides before every tick. */
+  setBot(team: Team, kind: BotKind | null): void {
+    this.check(this.x.ls_set_bot(team, kind === null ? NO_BOT : BOT_KINDS.indexOf(kind)));
+  }
+
+  bot(team: Team): BotKind | null {
+    return BOT_KINDS[this.x.ls_bot(team)] ?? null;
   }
 
   tick(): number {
@@ -266,7 +378,13 @@ export class Engine {
   }
 
   frame(): Frame {
-    return { tick: this.tick(), minions: this.minions(), towers: this.towers(), projectiles: this.projectiles() };
+    return {
+      tick: this.tick(),
+      minions: this.minions(),
+      towers: this.towers(),
+      projectiles: this.projectiles(),
+      champions: this.champions(),
+    };
   }
 
   minions(): Minion[] {
@@ -315,9 +433,10 @@ export class Engine {
         slot: view.getUint8(at + 29) as TowerSlot,
         alive: view.getUint8(at + 30) === 1,
         windingUp: view.getUint8(at + 31) === 1,
-        // A tower only ever aims at a minion.
+        // A tower aims at a minion or at the champion, never at a tower, so it reports no target slot.
         target: targetRef(view.getUint8(at + 32), view.getUint32(at + 16, true), 0),
         exposed: view.getUint8(at + 33) === 1,
+        ramp: view.getUint8(at + 34),
       });
     }
     return towers;
@@ -342,6 +461,43 @@ export class Engine {
       });
     }
     return projectiles;
+  }
+
+  /** Both champions, team 0 first, dead ones included. */
+  champions(): [Champion, Champion] {
+    const count = this.x.ls_collect_champions();
+    if (count !== 2) {
+      throw new Error(`the engine reported ${count} champions, and this page reads one per team`);
+    }
+    const view = new DataView(this.x.memory.buffer, this.x.ls_champion_buffer(), count * CHAMPION_RECORD_BYTES);
+    const read = (at: number): Champion => ({
+      x: view.getFloat32(at, true),
+      y: view.getFloat32(at + 4, true),
+      destinationX: view.getFloat32(at + 8, true),
+      destinationY: view.getFloat32(at + 12, true),
+      hp: view.getInt32(at + 16, true),
+      maxHp: view.getInt32(at + 20, true),
+      attackDamage: view.getInt32(at + 24, true),
+      armor: view.getInt32(at + 28, true),
+      gold: view.getInt32(at + 32, true),
+      xp: view.getInt32(at + 36, true),
+      xpForNext: view.getInt32(at + 40, true),
+      creepScore: view.getUint32(at + 44, true),
+      attackReadyAt: view.getUint32(at + 52, true),
+      windupBeganAt: view.getUint32(at + 56, true),
+      windupEndsAt: view.getUint32(at + 60, true),
+      attackPeriod: view.getUint32(at + 64, true),
+      respawnAt: view.getUint32(at + 68, true),
+      recallEndsAt: view.getUint32(at + 72, true),
+      helpUntil: view.getUint32(at + 76, true),
+      team: view.getUint8(at + 80) as Team,
+      alive: view.getUint8(at + 81) === 1,
+      level: view.getUint8(at + 82),
+      order: ORDERS[view.getUint8(at + 83)],
+      windingUp: view.getUint8(at + 84) === 1,
+      target: targetRef(view.getUint8(at + 85), view.getUint32(at + 48, true), view.getUint8(at + 86)),
+    });
+    return [read(0), read(CHAMPION_RECORD_BYTES)];
   }
 
   /** The replay of the live game so far, as the bytes of a replay file. */

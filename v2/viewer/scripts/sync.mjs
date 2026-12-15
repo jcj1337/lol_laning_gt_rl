@@ -1,6 +1,6 @@
 // Copies the engine's WebAssembly module, the base ruleset and the scenario files into public/, where the page
 // and the tests load them.
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,8 @@ const buildRoot = process.env.LANESIM_BUILD_ROOT ?? join(homedir(), '.cache', 'l
 const wasm = join(buildRoot, 'wasm-release', 'bindings', 'wasm', 'lanesim.wasm');
 const data = resolve(viewer, '..', 'data');
 const dataFiles = ['ruleset.toml', 'scenarios.json', 'scenario_results.json'];
+// The scenario files of stage S3. The page reads them when they are there.
+const optionalFiles = ['scenarios_s3.json', 'scenario_results_s3.json'];
 
 if (!existsSync(wasm)) {
   console.error(
@@ -36,4 +38,14 @@ copyFileSync(wasm, join(target, 'lanesim.wasm'));
 for (const name of dataFiles) {
   copyFileSync(join(data, name), join(target, name));
 }
-console.log(`synced lanesim.wasm, ${dataFiles.join(', ')} into ${target}`);
+const copied = [];
+for (const name of optionalFiles) {
+  if (existsSync(join(data, name))) {
+    copyFileSync(join(data, name), join(target, name));
+    copied.push(name);
+  } else {
+    // A copy from an earlier sync would be a file the data folder no longer has.
+    rmSync(join(target, name), { force: true });
+  }
+}
+console.log(`synced lanesim.wasm, ${[...dataFiles, ...copied].join(', ')} into ${target}`);

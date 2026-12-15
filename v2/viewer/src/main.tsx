@@ -3,9 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import type { ViewName } from './camera';
 import { Engine } from './engine';
-import { parseResults, parseScenarios } from './scenario';
+import { LIBRARY_FILES, readLibrary, type Library } from './scenario';
 import { Simulation } from './sim';
-import type { Library } from './ui/ScenarioPanel';
 import './styles.css';
 
 // Deep links: ?scenario=ID starts a scenario, tick=N runs N more ticks before the first frame, paused=1 starts
@@ -26,20 +25,33 @@ async function fetchOk(path: string): Promise<Response> {
   return response;
 }
 
+/** The text of a file that may not be there, or null. */
+async function fetchOptional(path: string): Promise<string | null> {
+  const response = await fetch(path);
+  // A static host answers 404 for a file it does not have. Vite's servers answer with the page itself.
+  if (response.status === 404 || (response.headers.get('content-type') ?? '').includes('text/html')) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`${path} could not be loaded (HTTP ${response.status})`);
+  }
+  return response.text();
+}
+
 async function boot(): Promise<{ sim: Simulation; library: Library }> {
-  const [wasm, ruleset, scenarios, results] = await Promise.all([
+  const libraryFiles: string[] = LIBRARY_FILES.flatMap((files) => [files.scenarios, files.results]);
+  const [wasm, ruleset, ...libraryTexts] = await Promise.all([
     fetchOk('./lanesim.wasm').then((response) => response.arrayBuffer()),
     fetchOk('./ruleset.toml').then((response) => response.text()),
-    fetchOk('./scenarios.json').then((response) => response.text()),
-    fetchOk('./scenario_results.json').then((response) => response.text()),
+    ...libraryFiles.map((file) => fetchOptional(`./${file}`)),
   ]);
-  const library: Library = { scenarios: parseScenarios(scenarios), results: parseResults(results) };
+  const library = readLibrary((file) => libraryTexts[libraryFiles.indexOf(file)] ?? null);
   const sim = new Simulation(await Engine.load(wasm), ruleset);
   const wanted = params.get('scenario');
   if (wanted !== null) {
     const scenario = library.scenarios.find((s) => s.id === wanted);
     if (scenario === undefined) {
-      throw new Error(`the link names the scenario "${wanted}", which scenarios.json does not have`);
+      throw new Error(`the link names the scenario "${wanted}", which no scenario file has`);
     }
     sim.startScenario(scenario);
   }

@@ -23,7 +23,8 @@ interface Props {
 }
 
 const MODES: ReadonlyArray<[ToolMode, string, string]> = [
-  ['inspect', 'Inspect', 'Click a minion, a tower or a shot to pin it'],
+  ['inspect', 'Inspect', 'Click a minion, a champion, a tower or a shot to pin it'],
+  ['play', 'Play', 'Give orders to a champion: right click to move or attack, S to stop, B to recall'],
   ['place', 'Place', 'Click the lane to place a minion'],
   ['remove', 'Remove', 'Click a minion to take it off the lane'],
   ['damage', 'Damage', 'Click a minion to take hit points from it'],

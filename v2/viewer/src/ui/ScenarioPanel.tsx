@@ -1,12 +1,9 @@
 import { useMemo } from 'react';
 import { clock } from '../format';
-import type { Scenario, ScenarioResult } from '../scenario';
+import type { Library, Scenario } from '../scenario';
 import type { Simulation, Status } from '../sim';
 
-export interface Library {
-  scenarios: readonly Scenario[];
-  results: ReadonlyMap<string, ScenarioResult>;
-}
+export type { Library };
 
 function verdictTone(verdict: string): string {
   const text = verdict.trim().toLowerCase();
@@ -19,15 +16,15 @@ function RunBlock({ sim, status }: { sim: Simulation; status: Status }) {
     <div className="run-block">
       {live && (
         <div className="run-buttons">
-          <button title="Start this session again without what the hand tools did" onClick={() => sim.restart()}>
+          <button title="Start this session again without what was done by hand: the hand tools, the orders, the choice of controllers" onClick={() => sim.restart()}>
             Reset
           </button>
           <button
             disabled={status.handCommands === 0}
             title={
               status.handCommands === 0
-                ? 'The hand tools have not been used in this run'
-                : 'Start again from the beginning and repeat what the hand tools did, at the same ticks'
+                ? 'Nothing has been done by hand in this run'
+                : 'Start again from the beginning and repeat what was done by hand, orders included, at the same ticks'
             }
             onClick={() => sim.replayFromStart()}
           >
@@ -103,7 +100,20 @@ export function ScenarioPanel({ sim, status, library }: { sim: Simulation; statu
           <>
             <h2>{status.session.kind === 'replay' ? 'Playback of a replay file' : 'Free play'}</h2>
             {status.session.kind === 'free' && (
-              <p>Both teams spawn waves on the standard schedule. Use the hand tools in the bar below to change the lane.</p>
+              <>
+                <p>
+                  Both teams spawn waves on the standard schedule, and both champions start at their fountains. Use the tools in the
+                  bar below to change the lane or to play a champion.
+                </p>
+                <button
+                  className="quick-start"
+                  disabled={sim.handBlocked() !== null}
+                  title="Skips the walk from the fountain, which takes about 30 seconds"
+                  onClick={() => sim.placeChampionsAtOuterTowers()}
+                >
+                  Put both champions at their outer towers
+                </button>
+              </>
             )}
           </>
         ) : (
@@ -112,6 +122,12 @@ export function ScenarioPanel({ sim, status, library }: { sim: Simulation; statu
             <p className="quiet">
               Plays from {clock(selected.startSeconds * tps, tps)}. Planned length {clock(selected.durationSeconds * tps, tps)}.
             </p>
+            {(selected.playAs !== null || selected.bots.some((bot) => bot !== null)) && (
+              <p className="quiet">
+                {selected.playAs !== null && `You control team ${selected.playAs}'s champion. `}
+                {selected.bots.map((bot, team) => (bot === null ? '' : `Team ${team}'s controller: ${bot.replace('_', ' ')}. `))}
+              </p>
+            )}
           </>
         )}
         <RunBlock sim={sim} status={status} />
