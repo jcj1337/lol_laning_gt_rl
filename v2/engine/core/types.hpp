@@ -7,7 +7,8 @@
 namespace lanesim {
 
 // Changes whenever a rule in code changes. Each change needs an entry in docs/v2/decisions.md.
-inline constexpr std::uint32_t MECHANICS_VERSION = 1;
+// 1: stage S1, waves spawn and walk. 2: stage S2, minions and towers fight (D-59).
+inline constexpr std::uint32_t MECHANICS_VERSION = 2;
 
 inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 
@@ -24,23 +25,56 @@ inline constexpr std::uint32_t MAX_TICK = 4'000'000;
 inline constexpr std::size_t TEAMS = 2;
 inline constexpr std::size_t MINIONS_PER_TEAM = 48;
 inline constexpr std::size_t MINION_KINDS = 3;
+inline constexpr std::size_t TOWERS_PER_TEAM = 2;
+inline constexpr std::size_t PROJECTILES_PER_TEAM = 64;
+
+// Minion stats rise in steps. A minion remembers how many steps had passed when it spawned.
+inline constexpr std::int32_t MAX_UPGRADES = 255;
+
+// HP and damage are whole numbers of hundredths, so no fraction of a hit point is ever
+// rounded differently on two machines.
+inline constexpr std::int32_t HP_SCALE = 100;
+// Shares (a percentage of HP, a damage factor) are whole numbers of ten-thousandths.
+inline constexpr std::int32_t SHARE_SCALE = 10'000;
 
 // Team 0 has its base at negative x and marches toward positive x. Team 1 is its mirror image.
 using Team = std::uint8_t;
 
 enum class MinionKind : std::uint8_t { Melee = 0, Caster = 1, Siege = 2 };
 
+// A team's towers, from the lane outward to its base.
+inline constexpr std::size_t OUTER_TOWER = 0;
+inline constexpr std::size_t INNER_TOWER = 1;
+
 // Why a game stopped. A failed game never advances again and never drops anything silently.
 enum class Failure : std::uint8_t {
     None = 0,
-    MinionCapacity = 1,   // a minion had to spawn and its team had no free slot
-    TickLimit = 2,        // the game reached MAX_TICK
-    SerialExhausted = 3,  // a team spawned 2^32 - 1 minions
+    MinionCapacity = 1,      // a minion had to spawn and its team had no free slot
+    TickLimit = 2,           // the game reached MAX_TICK
+    SerialExhausted = 3,     // a team spawned 2^32 - 1 minions
+    ProjectileCapacity = 4,  // an attack had to launch a projectile and its team had no free slot
 };
+inline constexpr std::uint8_t FAILURE_COUNT = 5;
 
 struct Vec2 {
     float x;
     float y;
 };
+
+// What an attacker is aiming at. A reference always names a unit of the other team, so it
+// does not store a team. `serial` makes a stale reference detectable: when the minion dies
+// and its slot is reused, the new minion has another serial (decision D-47).
+enum class RefKind : std::uint8_t { None = 0, Minion = 1, Tower = 2 };
+
+struct EntityRef {
+    std::uint32_t serial;  // the minion's serial. 0 for a tower and for None.
+    RefKind kind;
+    std::uint8_t slot;     // the minion slot, or OUTER_TOWER or INNER_TOWER
+    std::uint16_t reserved;  // always 0
+};
+
+// What an attacking unit is doing. An attack is a windup, during which the unit stands
+// still, and then the hit or the launch of a projectile.
+enum class Action : std::uint8_t { Free = 0, WindingUp = 1 };
 
 }  // namespace lanesim

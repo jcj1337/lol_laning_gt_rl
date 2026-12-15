@@ -27,13 +27,23 @@ bool mentions(const std::string& error, const char* part) { return error.find(pa
 
 TEST_CASE("the standard ruleset loads with the values in the file") {
     const RulesetValues v = support::standard_rules().values();
+    CHECK(RULESET_FIELDS.size() == 98);
     CHECK(v.lane_half_width == 600);
-    CHECK(v.lane_minion_spawn_x == 8400);
+    CHECK(v.lane_minion_spawn_x == 7632);
+    CHECK(v.lane_outer_tower_y == 321);
     CHECK(v.waves_first_spawn_ms == 30'000);
-    CHECK(v.waves_spacing_ms == 792);
+    CHECK(v.waves_spacing_ms == 800);
     CHECK(v.waves_late_interval_ms == 25'000);
+    CHECK(v.waves_late_siege_melee_count == 2);
     CHECK(v.minion_move_speed == 350);
-    CHECK(v.minion_siege_radius == 65);
+    CHECK(v.siege_radius == 65);
+    CHECK(v.caster_attack_period_ms == 1499);
+    CHECK(v.melee_tower_shot_share == 4500);
+    CHECK(v.tower_missile_speed == 1200);
+    // The three kinds read through one function hold the same values.
+    CHECK(kind_values(v, MinionKind::Siege).radius == 65);
+    CHECK(kind_values(v, MinionKind::Caster).missile_speed == 650);
+    CHECK(kind_values(v, MinionKind::Melee).armor_growth == 85);
 }
 
 TEST_CASE("the ruleset hash depends on the values and on nothing else in the file") {
@@ -47,7 +57,7 @@ TEST_CASE("the ruleset hash depends on the values and on nothing else in the fil
         }
         crlf += c;
     }
-    const std::string notes = edited("source = \"P-05. A guess. To be measured.\"", "source = \"measured by hand\"  # a comment");
+    const std::string notes = edited("source = \"A melee attack has no missile.\"", "source = \"measured by hand\"  # a comment");
     CHECK(parse_ruleset(crlf, error)->hash() == standard);
     CHECK(parse_ruleset(notes, error)->hash() == standard);
 
@@ -63,7 +73,7 @@ TEST_CASE("a ruleset file with a mistake is refused with a message that names th
     CHECK(mentions(error_of(edited("value = 600", "value = \"600\"")), "integer"));
     CHECK(mentions(error_of(edited("provenance = \"assumed\"", "provenance = \"tuned\"")), "provenance"));
     CHECK(mentions(error_of(edited("provenance = \"assumed\"\n", "")), "provenance"));
-    CHECK(mentions(error_of(edited("source = \"P-05. A guess. To be measured.\"", "source = \"\"")), "source"));
+    CHECK(mentions(error_of(edited("source = \"A melee attack has no missile.\"", "source = \"\"")), "source"));
     CHECK(mentions(error_of(edited("unit = \"units\"\n", "")), "unit"));
     CHECK(mentions(error_of(edited("value = 600\n", "value = 600\nnote = \"extra\"\n")), "only"));
     CHECK(mentions(error_of(edited("value = 600", "value = 0")), "outside"));
@@ -88,4 +98,36 @@ TEST_CASE("values that contradict each other are refused") {
     RulesetValues late_waves_overlap = v;
     late_waves_overlap.waves_late_interval_ms = 4000;
     CHECK_FALSE(Ruleset::from_values(late_waves_overlap, error).has_value());
+
+    RulesetValues tower_outside = v;
+    tower_outside.lane_inner_tower_y = 601;
+    CHECK_FALSE(Ruleset::from_values(tower_outside, error).has_value());
+    CHECK(mentions(error, "outside the lane"));
+
+    RulesetValues more_late_melee = v;
+    more_late_melee.waves_late_siege_melee_count = 4;
+    CHECK_FALSE(Ruleset::from_values(more_late_melee, error).has_value());
+
+    RulesetValues hp_above_cap = v;
+    hp_above_cap.caster_hp = v.caster_hp_max + 1;
+    CHECK_FALSE(Ruleset::from_values(hp_above_cap, error).has_value());
+    CHECK(mentions(error, "maximum"));
+
+    RulesetValues damage_above_cap = v;
+    damage_above_cap.siege_ad = v.siege_ad_max + 1;
+    CHECK_FALSE(Ruleset::from_values(damage_above_cap, error).has_value());
+
+    RulesetValues windup_too_long = v;
+    windup_too_long.melee_attack_windup_ms = v.melee_attack_period_ms;
+    CHECK_FALSE(Ruleset::from_values(windup_too_long, error).has_value());
+    CHECK(mentions(error, "windup"));
+
+    RulesetValues tower_windup_too_long = v;
+    tower_windup_too_long.tower_attack_windup_ms = v.tower_attack_period_ms;
+    CHECK_FALSE(Ruleset::from_values(tower_windup_too_long, error).has_value());
+
+    RulesetValues collision_too_wide = v;
+    collision_too_wide.siege_collision_radius = v.siege_radius + 1;
+    CHECK_FALSE(Ruleset::from_values(collision_too_wide, error).has_value());
+    CHECK(mentions(error, "collision"));
 }

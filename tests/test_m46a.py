@@ -12,6 +12,11 @@ from experiments.m46a import policies as P
 from experiments.m46a.common import env_cfg, net_of, setup_worker, spec
 from experiments.m46a.states import freeze_gap_state, invest_pair_mult, zoning_gap_state
 
+# The M4.5c ext networks (runs/checkpoints/m45c/ext/s<seed>/final.pt) are git-ignored and are not among the 7 shipped
+# in artifacts/checkpoints/, so the tests that load one run only on the reference machine. There they must find the
+# file: a missing checkpoint is an error, not a skip.
+needs_m45c_ext = pytest.mark.reference_machine
+
 
 def test_environment_is_the_calibrated_preset():
     assert env_cfg() == GameConfig.m45_calibrated()
@@ -38,6 +43,7 @@ def _tiny_train(collector_cls=None, archive=None, mix=0.0):
                      collector_cls=collector_cls)
 
 
+@needs_m45c_ext
 def test_default_trainer_unchanged_by_the_collector_option():
     from lanegame.rl.train import Collector
     a = _tiny_train(None).net.state_dict()
@@ -45,6 +51,7 @@ def test_default_trainer_unchanged_by_the_collector_option():
     assert all(torch.equal(a[k], b[k]) for k in a)
 
 
+@needs_m45c_ext
 def test_focal_collector_mirrors_for_seat_b(tmp_path):
     from lanegame.env.starts import StartState, save_archive
     from experiments.m45c.common import agent_from_spec, ppo_config
@@ -68,6 +75,7 @@ def test_focal_collector_mirrors_for_seat_b(tmp_path):
     assert seats == {0, 1}
 
 
+@needs_m45c_ext
 def test_behavior_plan_forces_its_component_and_shares_randomness():
     from experiments.m45c import horizon as HZ
     cfg = setup_worker()
@@ -83,6 +91,7 @@ def test_behavior_plan_forces_its_component_and_shares_randomness():
         assert thr.decide(cfg, st[0], st[1], 0, 4)[0] == own.decide(cfg, st[0], st[1], 0, 4)[0]
 
 
+@needs_m45c_ext
 def test_release_hands_low_hp_turns_to_the_policy():
     from experiments.m45c import horizon as HZ
     cfg = setup_worker()
@@ -105,6 +114,7 @@ def test_variants_change_only_what_they_name():
     assert hv[1].a._replace(hp=st[1].a.hp) == st[1].a and hv[1].a.hp < st[1].a.hp
 
 
+@needs_m45c_ext
 def test_duplicate_baseline_has_zero_paired_difference():
     cfg = setup_worker()
     st = zoning_gap_state(cfg, "b_push", 6, "x1.5")

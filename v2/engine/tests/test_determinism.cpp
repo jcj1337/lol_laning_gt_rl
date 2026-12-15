@@ -13,11 +13,11 @@ TEST_CASE("two games given the same commands have equal digests at every tick") 
     support::Rng rng_a(7);
     support::Rng rng_b(7);
     for (int t = 0; t < 6000; ++t) {
-        REQUIRE(a.step(support::scene_commands(rng_a)) == StepResult::Advanced);
-        REQUIRE(b.step(support::scene_commands(rng_b)) == StepResult::Advanced);
+        REQUIRE(a.step(support::scene_commands(rng_a, a.state())) == StepResult::Advanced);
+        REQUIRE(b.step(support::scene_commands(rng_b, b.state())) == StepResult::Advanced);
         REQUIRE(a.digest() == b.digest());
     }
-    CHECK(support::living_minions(a.state(), 0) > 0);
+    CHECK(a.state().next_serial[0] > 40);
 }
 
 TEST_CASE("different commands give different digests") {

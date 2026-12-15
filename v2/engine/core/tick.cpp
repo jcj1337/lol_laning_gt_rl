@@ -1,14 +1,13 @@
 // The tick pipeline. The phases run in the fixed order of docs/v2/architecture.md section 2.1,
-// and that order is part of MECHANICS_VERSION.
-//
-// The rule every phase follows: it reads the state as it was when the phase began. A phase
-// in which one entity reads another (target selection, separation, damage) must take a copy
-// of what it reads first, so that no entity sees another's update from the same phase and a
-// slot number never gives an advantage. The S1 phases read only the entity they update, so
-// they need no copy.
+// and that order is part of MECHANICS_VERSION. This file holds the pipeline, the sandbox
+// commands and the wave spawner. The fighting phases are in targeting.cpp, movement.cpp
+// and combat.cpp, declared in phases.hpp.
 #include "tick.hpp"
 
+#include <algorithm>
 #include <limits>
+
+#include "phases.hpp"
 
 namespace lanesim {
 namespace {
@@ -17,14 +16,20 @@ constexpr Team TEAM_A = 0;
 constexpr Team TEAM_B = 1;
 
 // Puts a minion into the team's first empty slot. Fails the game when there is none.
-bool spawn_minion(State& s, Team team, MinionKind kind, Vec2 pos) {
+bool spawn_minion(State& s, const Tuning& t, Team team, MinionKind kind, Vec2 pos, std::uint8_t upgrades) {
     if (s.next_serial[team] == std::numeric_limits<std::uint32_t>::max()) {
         s.failure = Failure::SerialExhausted;
         return false;
     }
     for (Minion& slot : s.minions[team]) {
         if (slot.alive == 0) {
-            slot = {.pos = pos, .serial = s.next_serial[team], .alive = 1, .kind = kind, .reserved = 0};
+            slot = Minion{};
+            slot.pos = pos;
+            slot.serial = s.next_serial[team];
+            slot.hp = t.stats[static_cast<std::size_t>(kind)][upgrades].max_hp;
+            slot.alive = 1;
+            slot.kind = kind;
+            slot.upgrades = upgrades;
             s.next_serial[team] += 1;
             return true;
         }
@@ -33,21 +38,45 @@ bool spawn_minion(State& s, Team team, MinionKind kind, Vec2 pos) {
     return false;
 }
 
-// Phase 1. Each team fills its own slots, so the order of two teams' commands cannot matter.
-bool apply_commands(State& s, std::span<const Command> commands) {
+Minion* minion_with_serial(State& s, Team team, std::uint32_t serial) {
+    for (Minion& m : s.minions[team]) {
+        if (m.alive == 1 && m.serial == serial) {
+            return &m;
+        }
+    }
+    return nullptr;
+}
+
+// Phase 1. Each team fills its own slots, so the order of two teams' commands cannot
+// matter. command_error has checked that a named minion is alive.
+bool apply_commands(State& s, const Tuning& t, std::span<const Command> commands) {
     for (const Command& c : commands) {
-        if (!spawn_minion(s, c.team, c.kind, c.pos)) {
-            return false;
+        if (c.tag == CommandTag::PlaceMinion) {
+            if (!spawn_minion(s, t, c.team, c.kind, c.pos, upgrades_at(t, now_subticks(s)))) {
+                return false;
+            }
+            continue;
+        }
+        // Game::step has checked that the minion is alive and that no other command of
+        // this step names it. The check for nullptr guards a caller that skipped that.
+        Minion* m = minion_with_serial(s, c.team, c.serial);
+        if (m == nullptr) {
+            continue;
+        }
+        if (c.tag == CommandTag::RemoveMinion || c.amount >= m->hp) {
+            *m = Minion{};
+        } else {
+            m->hp -= c.amount;
         }
     }
     return true;
 }
 
-MinionKind kind_in_wave(const WaveSpawner& w, const Tuning& t) {
-    if (w.wave_spawned < t.melee_count) {
+MinionKind kind_in_wave(const WaveSpawner& w) {
+    if (w.wave_spawned < w.wave_melee) {
         return MinionKind::Melee;
     }
-    if (w.wave_has_siege == 1 && w.wave_spawned == t.melee_count) {
+    if (w.wave_has_siege == 1 && w.wave_spawned == w.wave_melee) {
         return MinionKind::Siege;
     }
     return MinionKind::Caster;
@@ -57,27 +86,31 @@ MinionKind kind_in_wave(const WaveSpawner& w, const Tuning& t) {
 // spacing. A minion appears on the first tick at or after its due time, and the next due
 // time is counted from the exact one, so the fraction is carried and never lost.
 bool spawn_waves(State& s, const Tuning& t) {
-    const std::uint32_t now = s.tick * SUBTICKS_PER_TICK;
+    const std::uint32_t now = now_subticks(s);
     WaveSpawner& w = s.spawner;
 
     if (w.wave_size == 0 && w.next_wave_due <= now) {
         const std::uint32_t wave_time = w.next_wave_due;
         w.waves_started += 1;
         w.waves_since_siege += 1;
-        const std::uint32_t siege_every = wave_time >= t.late_siege_from ? t.late_siege_every : t.siege_every;
-        w.wave_has_siege = w.waves_since_siege >= siege_every ? 1 : 0;
+        const bool late = wave_time >= t.late_siege_from;
+        w.wave_has_siege = w.waves_since_siege >= (late ? t.late_siege_every : t.siege_every) ? 1 : 0;
         if (w.wave_has_siege == 1) {
             w.waves_since_siege = 0;
         }
-        w.wave_size = static_cast<std::uint8_t>(t.melee_count + t.caster_count + w.wave_has_siege);
+        // From the late time on, a wave with a siege minion has fewer melee minions.
+        w.wave_melee = late && w.wave_has_siege == 1 ? t.late_siege_melee_count : t.melee_count;
+        w.wave_size = static_cast<std::uint8_t>(w.wave_melee + t.caster_count + w.wave_has_siege);
         w.wave_spawned = 0;
+        w.wave_upgrades = upgrades_at(t, wave_time);
         w.next_minion_due = wave_time;
         w.next_wave_due = wave_time + (wave_time >= t.late_interval_from ? t.late_wave_interval : t.wave_interval);
     }
 
     while (w.wave_spawned < w.wave_size && w.next_minion_due <= now) {
-        const MinionKind kind = kind_in_wave(w, t);
-        if (!spawn_minion(s, TEAM_A, kind, {-t.spawn_x, 0.0f}) || !spawn_minion(s, TEAM_B, kind, {t.spawn_x, 0.0f})) {
+        const MinionKind kind = kind_in_wave(w);
+        if (!spawn_minion(s, t, TEAM_A, kind, {-t.spawn_x, 0.0f}, w.wave_upgrades) ||
+            !spawn_minion(s, t, TEAM_B, kind, {t.spawn_x, 0.0f}, w.wave_upgrades)) {
             return false;
         }
         w.wave_spawned += 1;
@@ -87,47 +120,45 @@ bool spawn_waves(State& s, const Tuning& t) {
         w.wave_size = 0;
         w.wave_spawned = 0;
         w.wave_has_siege = 0;
+        w.wave_melee = 0;
+        w.wave_upgrades = 0;
     }
     return true;
 }
 
-// Phase 4. Minions walk straight along the lane toward the enemy base.
-void march(State& s, const Tuning& t) {
-    for (Minion& m : s.minions[TEAM_A]) {
-        if (m.alive == 1) {
-            m.pos.x += t.march_per_tick;
-        }
-    }
-    for (Minion& m : s.minions[TEAM_B]) {
-        if (m.alive == 1) {
-            m.pos.x -= t.march_per_tick;
-        }
-    }
-}
-
-// Phase 8. Nothing can kill a minion yet, so a minion that has walked the whole lane is
-// removed where the enemy's minions spawn. Without this the lane would fill up. It is a
-// placeholder of mechanics version 1: from stage S2 minions die in fights and at towers.
-void remove_arrived(State& s, const Tuning& t) {
-    for (Minion& m : s.minions[TEAM_A]) {
-        if (m.alive == 1 && m.pos.x >= t.spawn_x) {
-            m = Minion{};
-        }
-    }
-    for (Minion& m : s.minions[TEAM_B]) {
-        if (m.alive == 1 && m.pos.x <= -t.spawn_x) {
-            m = Minion{};
-        }
-    }
-}
-
 std::uint32_t subticks(std::int32_t milliseconds) { return static_cast<std::uint32_t>(milliseconds) * SUBTICKS_PER_MS; }
+
+float per_tick(std::int32_t units_per_second) {
+    return static_cast<float>(units_per_second) / static_cast<float>(TICKS_PER_SECOND);
+}
+
+KindTuning kind_tuning(const RulesetValues& v, MinionKind kind) {
+    const MinionKindValues k = kind_values(v, kind);
+    return {.radius = static_cast<float>(k.radius),
+            .collision_radius = static_cast<float>(k.collision_radius),
+            .attack_range = static_cast<float>(k.attack_range),
+            .acquisition_range = static_cast<float>(k.acquisition_range),
+            .missile_per_tick = per_tick(k.missile_speed),
+            .attack_period = subticks(k.attack_period_ms),
+            .attack_windup = subticks(k.attack_windup_ms),
+            .minion_bonus_share = k.minion_bonus_share,
+            .tower_shot_share = k.tower_shot_share,
+            .tower_damage_share = k.tower_damage_share};
+}
 
 }  // namespace
 
 Tuning::Tuning(const RulesetValues& v)
     : spawn_x(static_cast<float>(v.lane_minion_spawn_x)),
-      march_per_tick(static_cast<float>(v.minion_move_speed) / static_cast<float>(TICKS_PER_SECOND)),
+      half_width(static_cast<float>(v.lane_half_width)),
+      outer_tower{static_cast<float>(v.lane_outer_tower_x), -static_cast<float>(v.lane_outer_tower_y)},
+      inner_tower{static_cast<float>(v.lane_inner_tower_x), -static_cast<float>(v.lane_inner_tower_y)},
+      march_lookahead(static_cast<float>(v.minion_march_lookahead)),
+      separation_per_tick(per_tick(v.minion_separation_speed)),
+      march_per_tick{},
+      speed_first_step(subticks(v.minion_move_speed_first_step_ms)),
+      speed_step_interval(subticks(v.minion_move_speed_step_interval_ms)),
+      speed_max_steps(static_cast<std::uint32_t>(v.minion_move_speed_max_steps)),
       wave_interval(subticks(v.waves_interval_ms)),
       late_wave_interval(subticks(v.waves_late_interval_ms)),
       late_interval_from(subticks(v.waves_late_interval_from_ms)),
@@ -136,7 +167,42 @@ Tuning::Tuning(const RulesetValues& v)
       siege_every(static_cast<std::uint32_t>(v.waves_siege_every)),
       late_siege_every(static_cast<std::uint32_t>(v.waves_late_siege_every)),
       melee_count(static_cast<std::uint8_t>(v.waves_melee_count)),
-      caster_count(static_cast<std::uint8_t>(v.waves_caster_count)) {}
+      late_siege_melee_count(static_cast<std::uint8_t>(v.waves_late_siege_melee_count)),
+      caster_count(static_cast<std::uint8_t>(v.waves_caster_count)),
+      upgrade_first(subticks(v.minion_upgrade_first_ms)),
+      upgrade_interval(subticks(v.minion_upgrade_interval_ms)),
+      retarget_interval(subticks(v.minion_retarget_interval_ms)),
+      grace_delay(subticks(v.minion_grace_ms)),
+      grace_hp_share(v.minion_grace_hp_share),
+      grace_max_damage(v.minion_grace_max_damage),
+      kinds{kind_tuning(v, MinionKind::Melee), kind_tuning(v, MinionKind::Caster), kind_tuning(v, MinionKind::Siege)},
+      stats{},
+      tower_radius(static_cast<float>(v.tower_radius)),
+      tower_attack_range(static_cast<float>(v.tower_attack_range)),
+      tower_missile_per_tick(per_tick(v.tower_missile_speed)),
+      tower_attack_period(subticks(v.tower_attack_period_ms)),
+      tower_attack_windup(subticks(v.tower_attack_windup_ms)),
+      tower_armor_decay_from(subticks(v.tower_armor_decay_from_ms)),
+      tower_outer_hp(v.tower_outer_hp),
+      tower_armor(v.tower_armor),
+      tower_armor_decay_per_minute(v.tower_armor_decay_per_minute) {
+    for (std::size_t step = 0; step < march_per_tick.size(); ++step) {
+        march_per_tick[step] = per_tick(v.minion_move_speed + static_cast<std::int32_t>(step) * v.minion_move_speed_step);
+    }
+    for (std::size_t kind = 0; kind < MINION_KINDS; ++kind) {
+        for (std::int32_t upgrades = 0; upgrades <= MAX_UPGRADES; ++upgrades) {
+            stats[kind][static_cast<std::size_t>(upgrades)] = minion_stats(v, static_cast<MinionKind>(kind), upgrades);
+        }
+    }
+}
+
+std::uint8_t upgrades_at(const Tuning& t, std::uint32_t time) {
+    if (time < t.upgrade_first) {
+        return 0;
+    }
+    const std::uint32_t count = 1 + (time - t.upgrade_first) / t.upgrade_interval;
+    return static_cast<std::uint8_t>(std::min<std::uint32_t>(count, MAX_UPGRADES));
+}
 
 void advance(State& s, const Tuning& t, std::span<const Command> commands) {
     if (s.failure != Failure::None) {
@@ -146,20 +212,23 @@ void advance(State& s, const Tuning& t, std::span<const Command> commands) {
         s.failure = Failure::TickLimit;
         return;
     }
-    if (!apply_commands(s, commands)) {  //  1. commands issued for this tick
+    if (!apply_commands(s, t, commands)) {  //  1. commands issued for this tick
         return;
     }
-    if (!spawn_waves(s, t)) {            //  2. minions due this tick
+    if (!spawn_waves(s, t)) {               //  2. minions due this tick
         return;
     }
-    //                                       3. select targets: stage S2
-    march(s, t);                         //  4. move. Separation of overlapping minions: stage S2
-    //                                       5. windups, casts and channels: stages S2 to S4
-    //                                       6. projectiles: stage S2
-    //                                       7. apply the tick's damage together: stage S2
-    remove_arrived(s, t);                //  8. deaths
-    //                                       9. cooldowns, regeneration, gold, levels: stages S3 to S5
-    //                                      10. the tick's reward and events: stages S3 and R0
+    select_targets(s, t);                   //  3. minions and towers choose targets
+    move_minions(s, t);                     //  4. walk, then push overlapping minions apart
+    Damage damage;
+    if (!run_attacks(s, t, damage)) {       //  5. windups end in hits and launches, new windups begin
+        return;
+    }
+    fly_projectiles(s, t, damage);          //  6. projectiles fly and hit
+    apply_damage(s, t, damage);             //  7. the tick's damage, all at once
+    remove_dead(s);                         //  8. deaths
+    //                                          9. cooldowns, regeneration, gold, levels: stages S3 to S5
+    //                                         10. the tick's reward and events: stages S3 and R0
     s.tick += 1;
 }
 

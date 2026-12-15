@@ -10,19 +10,67 @@
 
 namespace lanesim {
 
+// A target is named by kind (RefKind as a number), and then by serial for a minion or by
+// slot for a tower. The target is always on the other team.
 struct MinionView {
     float x;
     float y;
     std::uint32_t serial;
+    std::int32_t hp;             // hundredths
+    std::int32_t max_hp;         // hundredths
+    std::int32_t attack_damage;  // hundredths
+    std::uint32_t target_serial;
+    std::uint32_t attack_ready_at;  // sub-ticks
+    std::uint32_t windup_ends_at;   // sub-ticks, 0 unless winding up
+    std::uint32_t retarget_at;      // sub-ticks
     std::uint8_t team;
     std::uint8_t kind;
+    std::uint8_t action;  // Action as a number
+    std::uint8_t engaged;
+    std::uint8_t upgrades;
+    std::uint8_t target_kind;
+    std::uint8_t target_slot;
+    std::uint8_t doomed;  // 1 while the last-hit grace holds it at 1 HP
+};
+static_assert(sizeof(MinionView) == 48);
+
+struct TowerView {
+    float x;
+    float y;
+    std::int32_t hp;      // hundredths
+    std::int32_t max_hp;  // hundredths
+    std::uint32_t target_serial;
+    std::uint32_t attack_ready_at;
+    std::uint32_t windup_ends_at;
+    std::uint8_t team;
+    std::uint8_t slot;    // OUTER_TOWER or INNER_TOWER
+    std::uint8_t alive;
+    std::uint8_t action;
+    std::uint8_t target_kind;
+    std::uint8_t exposed;  // 1 when it can be attacked
     std::uint16_t reserved;
 };
-static_assert(sizeof(MinionView) == 16);
+static_assert(sizeof(TowerView) == 36);
+
+struct ProjectileView {
+    float x;
+    float y;
+    std::uint32_t target_serial;
+    std::uint8_t team;  // the team that fired
+    std::uint8_t source;  // ProjectileSource as a number
+    std::uint8_t target_kind;
+    std::uint8_t target_slot;
+};
+static_assert(sizeof(ProjectileView) == 16);
 
 using MinionViews = std::array<MinionView, TEAMS * MINIONS_PER_TEAM>;
+using TowerViews = std::array<TowerView, TEAMS * TOWERS_PER_TEAM>;
+using ProjectileViews = std::array<ProjectileView, TEAMS * PROJECTILES_PER_TEAM>;
 
-// Writes one record per living minion, team 0 first, and returns how many it wrote.
-std::size_t collect_minions(const State& state, MinionViews& out);
+// Each writes one record per living unit, team 0 first, and returns how many it wrote.
+// collect_towers writes all four towers, fallen ones included, with alive set to 0.
+std::size_t collect_minions(const State& state, const RulesetValues& v, MinionViews& out);
+std::size_t collect_towers(const State& state, const RulesetValues& v, TowerViews& out);
+std::size_t collect_projectiles(const State& state, ProjectileViews& out);
 
 }  // namespace lanesim

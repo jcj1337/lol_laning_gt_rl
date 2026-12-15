@@ -1,6 +1,7 @@
 // One tick of the simulation.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <span>
 
@@ -10,13 +11,38 @@
 
 namespace lanesim {
 
+// One minion kind's values in the units the tick works in.
+struct KindTuning {
+    float radius;             // attack ranges are measured to it
+    float collision_radius;   // minions push apart inside it
+    float attack_range;       // between the edges of attacker and target
+    float acquisition_range;  // between centres
+    float missile_per_tick;   // 0 for a kind that hits at once
+    std::uint32_t attack_period;  // sub-ticks from the start of one attack to the start of the next
+    std::uint32_t attack_windup;  // sub-ticks
+    std::int32_t minion_bonus_share;
+    std::int32_t tower_shot_share;
+    std::int32_t tower_damage_share;
+};
+
+inline constexpr std::size_t MAX_SPEED_STEPS = 100;
+
 // The ruleset's values converted once into the units the tick works in: distances per tick
 // as floats, durations as sub-ticks. Derived from a Ruleset, so it is never stored in a snapshot.
 struct Tuning {
     explicit Tuning(const RulesetValues& v);
 
     float spawn_x;
-    float march_per_tick;
+    float half_width;
+    Vec2 outer_tower;  // team 1's position. Team 0's is the mirror image.
+    Vec2 inner_tower;
+    float march_lookahead;
+    float separation_per_tick;
+    std::array<float, MAX_SPEED_STEPS + 1> march_per_tick;  // by speed steps passed
+    std::uint32_t speed_first_step;
+    std::uint32_t speed_step_interval;
+    std::uint32_t speed_max_steps;
+
     std::uint32_t wave_interval;
     std::uint32_t late_wave_interval;
     std::uint32_t late_interval_from;
@@ -25,8 +51,32 @@ struct Tuning {
     std::uint32_t siege_every;
     std::uint32_t late_siege_every;
     std::uint8_t melee_count;
+    std::uint8_t late_siege_melee_count;
     std::uint8_t caster_count;
+
+    std::uint32_t upgrade_first;
+    std::uint32_t upgrade_interval;
+    std::uint32_t retarget_interval;
+    std::uint32_t grace_delay;
+    std::int32_t grace_hp_share;
+    std::int32_t grace_max_damage;
+
+    std::array<KindTuning, MINION_KINDS> kinds;
+    std::array<std::array<MinionStats, MAX_UPGRADES + 1>, MINION_KINDS> stats;  // by [kind][upgrades]
+
+    float tower_radius;
+    float tower_attack_range;  // to the target's edge
+    float tower_missile_per_tick;
+    std::uint32_t tower_attack_period;
+    std::uint32_t tower_attack_windup;
+    std::uint32_t tower_armor_decay_from;
+    std::int32_t tower_outer_hp;
+    std::int32_t tower_armor;
+    std::int32_t tower_armor_decay_per_minute;
 };
+
+// How many stat upgrades a minion that appears at `time` (sub-ticks) has.
+std::uint8_t upgrades_at(const Tuning& t, std::uint32_t time);
 
 // Advances `state` by one tick, or sets state.failure and leaves the tick number unchanged.
 // `commands` must already have passed command_error. Allocates no memory.

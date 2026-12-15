@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 FONT = 'font-family="sans-serif" font-size="12"'
 
-OUTER, INNER, SPAWN, FOUNTAIN, HALF_WIDTH = 1880, 3650, 8400, 9800, 600
+OUTER, INNER, SPAWN, FOUNTAIN, HALF_WIDTH = 1864, 3649, 7632, 9800, 600
 TOWER_RANGE = 750
 N_DIR, N_DIST = 32, 8
 ORB_RANGE, ORB_RADIUS, ATTACK_RANGE = 800, 210, 550

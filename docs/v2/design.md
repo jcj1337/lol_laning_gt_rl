@@ -1,6 +1,6 @@
 # V2 design specification
 
-Status: proposed, 2026-12-12. Stage S1 (2026-12-14) implemented the first part of §5: the state layout, the tick pipeline with four of its phases, rulesets, snapshots, digests and replays. Where S1 departs from the text below, the paragraph says so and names the decision. The rest is not implemented. Two independent agent reviews (one scientific, one engineering) were applied on the same day. The owner then reviewed the specification, agreed with the overall direction, and chose C++20 for the engine in place of Rust (decision D-40), which changed §5.1, §5.2, §5.3, §5.5 and §5.7. On 2026-12-14 the owner agreed D-35 and D-41 to D-46 and answered O-17 in part, O-20 and O-21 (decisions.md). The other recommendations still await the owner's item-by-item answers.
+Status: proposed, 2026-12-12. Stage S1 (2026-12-14) implemented the first part of §5: the state layout, the tick pipeline with four of its phases, rulesets, snapshots, digests and replays. Where S1 departs from the text below, the paragraph says so and names the decision. Stage S2 (2026-12-14) implemented the minion and tower parts of §6 to §8: lane positions from the game's map data, minion stats with upgrades, target selection, basic attacks with windups and homing missiles, collected damage with the last-hit grace, soft separation, and towers that shoot minions (decisions D-59 to D-72). Where S2 departs from or sharpens the text, a sentence beginning "As built at S2" says so. The rest is not implemented. Two independent agent reviews (one scientific, one engineering) were applied on the same day. The owner then reviewed the specification, agreed with the overall direction, and chose C++20 for the engine in place of Rust (decision D-40), which changed §5.1, §5.2, §5.3, §5.5 and §5.7. On 2026-12-14 the owner agreed D-35 and D-41 to D-46 and answered O-17 in part, O-20 and O-21 (decisions.md). The other recommendations still await the owner's item-by-item answers.
 
 Diagrams for this document are in [architecture.md](architecture.md): the system, the tick pipeline, the state, the minion and champion state machines, observation delay, the economy, and the learning loop.
 
@@ -335,13 +335,15 @@ Everything in this section is a modelling decision unless marked.
 
 The lane is a rectangle. The x axis runs along the lane with the midpoint at x = 0, which the project calls "the lane". The y axis runs across it. Team A's base is at negative x. The game is exactly symmetric under the reflection x → −x, y → −y with the teams swapped, and a test checks that symmetry on full games.
 
-| Feature | Position on x | Provenance |
-|---|---|---|
-| Outer towers | ±1,880 | assumed, to be measured at S0 |
-| Inner towers | ±3,650 | assumed, to be measured at S0 |
-| Minion spawn | ±8,400 | assumed, set so that first waves meet about 24 s after spawn |
-| Fountain | ±9,800 | assumed |
-| Half-width of the lane | 600 | assumed |
+| Feature | Position on x | Distance from the minions' path, on y | Provenance |
+|---|---|---|---|
+| Outer towers | ±1,864 | 321 | reference: game map data, patch 26.24, projected on the mid minion path (D-61) |
+| Inner towers | ±3,649 | 348 | reference: game map data, patch 26.24 (D-61) |
+| Minion spawn | ±7,632 | 0 | reference: half the barracks-to-barracks distance along the mid minion path (D-61) |
+| Fountain | ±9,800 | | assumed |
+| Half-width of the lane | 600 | | assumed |
+
+As built at S2 (D-61), the towers stand to the side of the line the minions walk, team A's (team 0 in the code) at positive y and team B's at negative y, so the reflection maps each onto the other. The lane stays straight. With these positions the first melee minions begin to fight 21.5 s after they spawn, at 0:51.5, which the owner can check with a stopwatch. The positions above replace the S1 guesses of ±1,880, ±3,650 and ±8,400.
 
 The lane edges are walls. The reference mid lane opens onto the river and has brush at its sides. V2 has neither at first. That is a simplification, and it removes flanking and brush play from what V2 can claim.
 
@@ -378,6 +380,8 @@ Damage after mitigation is D · 100 / (100 + R), where R is the target's armor f
 
 The reference's last-hit grace is included: lethal minion damage on a minion below 0.35% of its HP leaves it at 1 HP for 0.066 s.
 
+As built at S2 (D-67), HP and damage are whole hundredths of a hit point. The grace delay is 0.035 s, from the game's data files, and the grace does not apply when the minion damage on that minion in the tick exceeds 190. The minion is left at one hundredth of a hit point. A minion is removed on the first tick at or after its due time, so the 1/30 s tick turns the 0.035 s into two ticks.
+
 Gold for a kill goes to the champion credited with the killing hit under the rule of §5.4. Experience goes to champions in range, as §10 specifies.
 
 ### 7.3 Spell geometry
@@ -390,15 +394,21 @@ A spell resolves by geometry and time. A delayed area spell marks a circle and d
 
 Reference facts: a wave spawns for each side every 30 s from 0:30, as three melee minions, then a siege minion on scheduled waves, then three casters, 0.792 s apart. Stats rise every 90 s. The cadence changes at 14:00.
 
+As built at S2 (D-62, D-63), the minions of a wave are 0.8 s apart, the value in the game's data files. A minion's stats are a base value plus a step per upgrade, with an upgrade every 90 s from 0:30, so the first wave already has one (assumed, from the wiki's wording). A minion keeps the stats of the time its wave began.
+
 Each minion runs the same loop. It walks toward the enemy base along the lane. When an enemy enters its acquisition range (500), it picks a target by the reference priority list, approaches to attack range and attacks. It re-evaluates its target at an interval during its windup, and switches only to a target of higher priority.
+
+As built at S2 (D-66), the acquisition range is 500 between centres, and 700 for casters, the value in the caster's record in the game's data files. A minion re-evaluates only between attacks, never during a windup, following the wiki's "in between each attack windup". The interval is assumed to be 3 s.
 
 The call for help is a reference rule with exact triggers. When an enemy champion hits an allied champion with a basic attack or a unit-targeted ability, allied minions within 1,000 raise that enemy champion to the top of their list for a time. Area spells and skillshots do not trigger it. In V2 that means basic attacks and Barrage draw minion aggro, and Orb, Grasp and Repel do not. This asymmetry sets the price of each kind of trade.
 
 The interval, the duration of a call for help, the missile speeds and the windups are `assumed` until stage S0 sources or measures them.
 
+As built at S2 (D-60, D-65), the windups and missile speeds come from the game's data files. The re-evaluation interval is still assumed. The call for help waits for champions at S3.
+
 ### 8.2 How individual minions could produce the wave strategies
 
-This section is a hypothesis with its reasoning. Nothing in it is coded into the engine, and a first draft of it contained a sign error that a reviewer caught. Stage S2 replaces it with a worked model and numeric predictions, written before the simulator runs the scenarios.
+This section is a hypothesis with its reasoning. Nothing in it is coded into the engine, and a first draft of it contained a sign error that a reviewer caught. Stage S2 replaces it with a worked model and numeric predictions, written before the simulator runs the scenarios. That model is [wave_model.md](wave_model.md), and it supersedes the sketch below.
 
 **Numbers compound inside one fight.** Let a(t) and b(t) be the number of minions alive on each side, and let each minion remove enemy minions at rate k. Because every living minion shoots,
 
@@ -423,6 +433,8 @@ V1 imposed these effects with the packet rules and the window-strength targets. 
 Reference facts: a tower attacks the closest target in its priority order (siege, melee, caster, then champions). It switches to an enemy champion that damages an allied champion within 1,400. Its damage to champions ramps by 50% per consecutive hit, up to +150%, and the ramp resets 5 s after its last hit on a champion. Its shots remove a fixed share of a minion's maximum HP (three shots for a melee minion, two for a caster). Outer towers have five plates that pay gold.
 
 The fixed shares are what make last-hitting under a tower a learnable skill with exact rules, so V2 keeps them exactly.
+
+As built at S2 (D-69), a tower keeps its target until that minion dies or leaves its range, and a tower's range is measured from its centre to the minion's edge (assumed). The shares are 45%, 70% and 14% of maximum HP, the only figures found, in a 2016 patch line of the wiki. Minions deal 60% of their attack damage after the tower's armor to it, and siege minions 84%. The tower's windup of 0.167 s is assumed. Plates, the growth of tower damage, and the switch to champions are not built yet.
 
 V2 excludes three tower systems of the current season as simplifications: Bulwark, Crystalline Overgrowth and the backdoor reduction (decision D-14).
 

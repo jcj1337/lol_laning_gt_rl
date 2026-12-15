@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The S1 checks that need Linux: a build with GCC (a third native compiler for the digests),
+# The checks that need Linux: a build with GCC (a third native compiler for the digests),
 # ThreadSanitizer (it does not exist on Windows), and the Python module under
 # AddressSanitizer. Run it in a container from Git Bash, with Docker Desktop started:
 #
@@ -8,7 +8,7 @@
 #     -v "$(cd v2 && pwd -W):/src:ro" -v "$LANESIM_BUILD_ROOT/cross-build:/cross" \
 #     gcc:15 bash /src/tools/linux_checks.sh
 #
-# /cross holds the replays that v2/tools/accept_s1.sh recorded on Windows. This script
+# /cross holds the replays that v2/tools/accept_s2.sh recorded on Windows. This script
 # verifies them with the GCC build and adds one recorded on Linux.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive

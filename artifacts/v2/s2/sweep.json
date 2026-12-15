@@ -1,0 +1,1125 @@
+{
+ "variants": {
+  "base": "the base ruleset",
+  "retarget 0.5 s": "minion.retarget_interval_ms 3000 -> 500",
+  "retarget 1 s": "-> 1000",
+  "retarget 6 s": "-> 6000",
+  "retarget never": "-> one hour",
+  "separation slow": "minion.separation_speed 350 -> 100",
+  "separation fast": "-> 1000",
+  "collide on gameplay radius": "collision radii 36/36/56 -> 48/48/65 (O-27)",
+  "collide small": "collision radii -> 20/20/30",
+  "caster acquisition 500": "caster.acquisition_range 700 -> 500 (the wiki's value)",
+  "acquisition 700 all": "melee and siege acquisition 500 -> 700",
+  "range centre to edge": "attack ranges shortened by the attacker's radius",
+  "windups -30%": "minion windups 393/470/300 -> 275/329/210",
+  "windups +30%": "-> 511/611/390",
+  "caster missile 450": "caster.missile_speed 650 -> 450",
+  "caster missile 850": "-> 850",
+  "tower windup 0": "tower.attack_windup_ms 167 -> 0",
+  "tower windup 400": "-> 400",
+  "grace at 35%": "minion.grace_hp_share 0.35% -> 35%",
+  "grace off": "-> 0",
+  "lookahead 300": "minion.march_lookahead 600 -> 300",
+  "lookahead 1200": "-> 1200",
+  "lane half-width 400": "lane.half_width 600 -> 400",
+  "tower on the path": "tower y offsets 321/348 -> 0",
+  "first upgrade at 2:00": "minion.upgrade_first_ms 30000 -> 120000, so wave 1 has base stats",
+  "tower shots 40/60/12%": "tower shot shares 45/70/14% -> 40/60/12%"
+ },
+ "table": {
+  "base": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 210 s",
+    "text": "team 1 first at 162 s, the other at 239 s, towers 7589/8287"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 270 s",
+    "text": "team 0 first at 137 s, the other at 285 s, towers 8613/8066"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 210 s, towers 8763/7538"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 164 s, towers 8154/8359"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 95 s, towers 8636/8791"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 105 s, towers 8307/8534"
+   }
+  },
+  "retarget 0.5 s": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 149 s, the other at 249 s, towers 8624/7754"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 249 s, towers 8502/8737"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 194 s, towers 8181/7786"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 66 s, the other at 171 s, towers 8637/8535"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 82 s, towers 8557/8763"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 106 s, towers 8756/8253"
+   }
+  },
+  "retarget 1 s": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 120 s, return 180 s",
+    "text": "team 1 first at 136 s, the other at 196 s, towers 8607/8371"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 136 s, the other at 198 s, towers 8822/8416"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 222 s, towers 8366/7469"
+   },
+   "hold-0": {
+    "class": "team 0 first 30 s, return 180 s",
+    "text": "team 0 first at 53 s, the other at 194 s, towers 8624/8531"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 105 s, towers 8449/8400"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 80 s, towers 8173/8602"
+   }
+  },
+  "retarget 6 s": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 270 s",
+    "text": "team 1 first at 168 s, the other at 279 s, towers 8036/8034"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 255 s, towers 8316/7845"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 210 s, towers 8260/7600"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 163 s, towers 8167/8245"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 82 s, towers 8212/8842"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 107 s, towers 8221/7929"
+   }
+  },
+  "retarget never": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 168 s, the other at 258 s, towers 7743/7464"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 255 s, towers 8363/8120"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 180 s",
+    "text": "team 0 first at 119 s, the other at 194 s, towers 8581/7278"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 120 s",
+    "text": "team 0 first at 73 s, the other at 137 s, towers 7935/8114"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 82 s, towers 7156/8536"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 80 s, towers 8059/8433"
+   }
+  },
+  "separation slow": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 270 s",
+    "text": "team 1 first at 167 s, the other at 287 s, towers 8352/8637"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 138 s, the other at 253 s, towers 8363/7806"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8749"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 197 s, towers 8703/7565"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 162 s, towers 8236/8423"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 120 s",
+    "text": "team 1 first at 11 s, the other at 126 s, towers 8694/8086"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 9 s, the other at 81 s, towers 8279/8604"
+   }
+  },
+  "separation fast": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 162 s, the other at 249 s, towers 8052/8063"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 330 s",
+    "text": "team 0 first at 137 s, the other at 346 s, towers 8350/8306"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 210 s, towers 8656/7116"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 164 s, towers 8054/8319"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 95 s, towers 8587/8920"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 80 s, towers 8145/8640"
+   }
+  },
+  "collide on gameplay radius": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 49 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 760 HP at 29 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 150 s, the other at 252 s, towers 8150/8564"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 270 s",
+    "text": "team 0 first at 136 s, the other at 283 s, towers 8596/8047"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 194 s, towers 8112/7212"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 165 s, towers 8388/8179"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 11 s, the other at 107 s, towers 8674/8435"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 9 s, the other at 82 s, towers 8490/8794"
+   }
+  },
+  "collide small": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 758 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 210 s",
+    "text": "team 1 first at 160 s, the other at 239 s, towers 8162/8126"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 148 s, the other at 254 s, towers 8306/7587"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8749"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 180 s",
+    "text": "team 0 first at 119 s, the other at 197 s, towers 8470/6724"
+   },
+   "hold-0": {
+    "class": "team 0 first 30 s, return 180 s",
+    "text": "team 0 first at 53 s, the other at 197 s, towers 8541/8592"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 82 s, towers 8552/8712"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 82 s, towers 7577/8842"
+   }
+  },
+  "caster acquisition 500": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 790 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 12"
+   },
+   "nudge": {
+    "class": "team 1 first 120 s, return 180 s",
+    "text": "team 1 first at 133 s, the other at 197 s, towers 7658/8260"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 138 s, the other at 249 s, towers 8647/8521"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 222 s, towers 7929/7373"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 120 s",
+    "text": "team 0 first at 74 s, the other at 142 s, towers 8866/8506"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 11 s, the other at 111 s, towers 8515/8933"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 79 s, towers 8017/8829"
+   }
+  },
+  "acquisition 700 all": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 48 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 762 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 270 s",
+    "text": "team 1 first at 167 s, the other at 282 s, towers 8341/8788"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 270 s",
+    "text": "team 0 first at 137 s, the other at 284 s, towers 8356/8081"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 196 s, towers 8251/7238"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 71 s, the other at 162 s, towers 8245/8335"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 105 s, towers 8823/8101"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 107 s, towers 8469/8567"
+   }
+  },
+  "range centre to edge": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 734 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 210 s",
+    "text": "team 1 first at 159 s, the other at 225 s, towers 8381/8375"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 150 s, return 240 s",
+    "text": "team 0 first at 150 s, the other at 252 s, towers 8458/7957"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8761"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 183 s, towers 8081/7478"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 120 s",
+    "text": "team 0 first at 72 s, the other at 143 s, towers 8331/8301"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 82 s, towers 8493/8544"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 9 s, the other at 80 s, towers 8159/8583"
+   }
+  },
+  "windups -30%": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 734 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 120 s, return 270 s",
+    "text": "team 1 first at 137 s, the other at 284 s, towers 8256/8363"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 256 s, towers 8459/8714"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8745"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 195 s, towers 7759/7603"
+   },
+   "hold-0": {
+    "class": "team 0 first 30 s, return 180 s",
+    "text": "team 0 first at 53 s, the other at 199 s, towers 8587/8669"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 110 s, towers 8757/8359"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 106 s, towers 8383/8311"
+   }
+  },
+  "windups +30%": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 48 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 703 HP at 30 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 120 s, return 240 s",
+    "text": "team 1 first at 137 s, the other at 247 s, towers 7854/8036"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 150 s, return 240 s",
+    "text": "team 0 first at 150 s, the other at 269 s, towers 8153/8173"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 195 s, towers 7899/7452"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 120 s",
+    "text": "team 0 first at 74 s, the other at 141 s, towers 8560/8277"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 120 s",
+    "text": "team 1 first at 11 s, the other at 133 s, towers 8532/8198"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 82 s, towers 8251/8818"
+   }
+  },
+  "caster missile 450": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 49 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 701 HP at 31 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 162 s, the other at 250 s, towers 7957/8473"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 150 s, return 240 s",
+    "text": "team 0 first at 150 s, the other at 250 s, towers 7932/8481"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 198 s, towers 8445/7373"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 79 s, the other at 156 s, towers 8298/8572"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 150 s",
+    "text": "team 1 first at 11 s, the other at 155 s, towers 8336/8735"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 9 s, the other at 83 s, towers 8282/8115"
+   }
+  },
+  "caster missile 850": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 734 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 12"
+   },
+   "nudge": {
+    "class": "team 1 first 120 s, return 210 s",
+    "text": "team 1 first at 138 s, the other at 239 s, towers 8357/7963"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 254 s, towers 8393/8148"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 194 s, towers 8488/7596"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 66 s, the other at 169 s, towers 8473/8508"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 100 s, towers 8409/8160"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 106 s, towers 8385/8163"
+   }
+  },
+  "tower windup 0": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 162 s, the other at 248 s, towers 7948/8084"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 246 s, towers 7919/7774"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 180 s",
+    "text": "team 0 first at 119 s, the other at 195 s, towers 8273/7561"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 164 s, towers 8128/8328"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 82 s, towers 8814/8897"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 102 s, towers 8632/8232"
+   }
+  },
+  "tower windup 400": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 162 s, the other at 249 s, towers 7910/8097"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 247 s, towers 7986/7821"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8753"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 180 s",
+    "text": "team 0 first at 119 s, the other at 197 s, towers 8698/7073"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 164 s, towers 8180/8505"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 83 s, towers 8535/8247"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 112 s, towers 8716/8466"
+   }
+  },
+  "grace at 35%": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 734 HP at 29 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 160 s, the other at 240 s, towers 8019/8213"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 150 s, return 240 s",
+    "text": "team 0 first at 154 s, the other at 249 s, towers 8407/8154"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 223 s, towers 8634/7868"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 168 s, towers 8408/8366"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 109 s, towers 8664/8230"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 83 s, towers 8244/8693"
+   }
+  },
+  "grace off": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 210 s",
+    "text": "team 1 first at 162 s, the other at 239 s, towers 8014/8152"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 134 s, the other at 196 s, towers 8482/7862"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 210 s, towers 8829/7819"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 164 s, towers 8126/8539"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 82 s, towers 8374/8316"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 105 s, towers 8428/8058"
+   }
+  },
+  "lookahead 300": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 40 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 770 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 180 s, return 270 s",
+    "text": "team 1 first at 193 s, the other at 277 s, towers 7821/7996"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 148 s, the other at 253 s, towers 8412/7800"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 195 s, towers 8088/7641"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 83 s, the other at 171 s, towers 8834/8291"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 109 s, towers 8796/8166"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 80 s, towers 7982/8700"
+   }
+  },
+  "lookahead 1200": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 49 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 3 left",
+    "text": "team 0, 3 left with 790 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 120 s, return 240 s",
+    "text": "team 1 first at 149 s, the other at 253 s, towers 7988/8229"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 420 s",
+    "text": "team 0 first at 136 s, the other at 426 s, towers 8296/8217"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 180 s",
+    "text": "team 0 first at 119 s, the other at 196 s, towers 8139/7508"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 72 s, the other at 166 s, towers 8292/8327"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 120 s",
+    "text": "team 1 first at 10 s, the other at 122 s, towers 8307/8028"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 83 s, towers 8398/8612"
+   }
+  },
+  "lane half-width 400": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 210 s",
+    "text": "team 1 first at 162 s, the other at 239 s, towers 7589/8287"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 270 s",
+    "text": "team 0 first at 137 s, the other at 285 s, towers 8613/8066"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 210 s",
+    "text": "team 0 first at 119 s, the other at 210 s, towers 8763/7538"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 164 s, towers 8154/8359"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 95 s, towers 8636/8791"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 105 s, towers 8307/8534"
+   }
+  },
+  "tower on the path": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 162 s, the other at 248 s, towers 8246/8237"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 240 s, towers 8162/8094"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8753"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 180 s",
+    "text": "team 0 first at 119 s, the other at 194 s, towers 8321/7441"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 120 s",
+    "text": "team 0 first at 66 s, the other at 139 s, towers 8503/8376"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 10 s, the other at 109 s, towers 8929/8521"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 8 s, the other at 80 s, towers 8058/8528"
+   }
+  },
+  "first upgrade at 2:00": {
+   "fight-6v6": {
+    "class": "n/a",
+    "text": "the scenario sets this value itself"
+   },
+   "fight-7v6": {
+    "class": "n/a",
+    "text": "the scenario sets this value itself"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 150 s, the other at 249 s, towers 7700/8229"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 240 s",
+    "text": "team 0 first at 137 s, the other at 248 s, towers 8203/7879"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8770"
+   },
+   "siege-crash": {
+    "class": "team 0 first 120 s, return 180 s",
+    "text": "team 0 first at 120 s, the other at 195 s, towers 8026/7821"
+   },
+   "hold-0": {
+    "class": "n/a",
+    "text": "the scenario sets this value itself"
+   },
+   "hold-3": {
+    "class": "n/a",
+    "text": "the scenario sets this value itself"
+   },
+   "hold-6": {
+    "class": "n/a",
+    "text": "the scenario sets this value itself"
+   }
+  },
+  "tower shots 40/60/12%": {
+   "fight-6v6": {
+    "class": "draw, 0 left",
+    "text": "draw, 0 left with 0 HP at 47 s"
+   },
+   "fight-7v6": {
+    "class": "team 0, 4 left",
+    "text": "team 0, 4 left with 750 HP at 28 s"
+   },
+   "neutral": {
+    "class": "no tower reached",
+    "text": "no tower reached, x 0..0, peak 13"
+   },
+   "nudge": {
+    "class": "team 1 first 150 s, return 240 s",
+    "text": "team 1 first at 162 s, the other at 244 s, towers 7858/7828"
+   },
+   "plus-1-caster": {
+    "class": "team 0 first 120 s, return 270 s",
+    "text": "team 0 first at 137 s, the other at 285 s, towers 8602/8303"
+   },
+   "crash-1-wave": {
+    "class": "team 0 first 30 s, no return",
+    "text": "team 0 first at 56 s, the other at None s, towers 9000/8757"
+   },
+   "siege-crash": {
+    "class": "team 0 first 90 s, return 180 s",
+    "text": "team 0 first at 119 s, the other at 197 s, towers 8280/6922"
+   },
+   "hold-0": {
+    "class": "team 0 first 60 s, return 150 s",
+    "text": "team 0 first at 73 s, the other at 166 s, towers 8730/7961"
+   },
+   "hold-3": {
+    "class": "team 1 first 0 s, return 60 s",
+    "text": "team 1 first at 10 s, the other at 81 s, towers 8363/8672"
+   },
+   "hold-6": {
+    "class": "team 1 first 0 s, return 90 s",
+    "text": "team 1 first at 8 s, the other at 106 s, towers 8508/8206"
+   }
+  }
+ },
+ "failures": []
+}

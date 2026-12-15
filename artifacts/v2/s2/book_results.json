@@ -1,0 +1,8646 @@
+{
+ "neutral": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 121,
+     "front1": -121
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 112,
+     "front1": -112
+    },
+    {
+     "t": 150,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 117,
+     "front1": -117
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 99,
+     "front1": -99
+    },
+    {
+     "t": 210,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": 112,
+     "front1": -112
+    },
+    {
+     "t": 240,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 364,
+     "front1": -364
+    },
+    {
+     "t": 270,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 118,
+     "front1": -118
+    },
+    {
+     "t": 300,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": 114,
+     "front1": -114
+    },
+    {
+     "t": 330,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 325,
+     "front1": -325
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -69,
+     "front1": 69
+    },
+    {
+     "t": 390,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": 115,
+     "front1": -115
+    },
+    {
+     "t": 420,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 115,
+     "front1": -115
+    },
+    {
+     "t": 450,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 130,
+     "front1": -130
+    },
+    {
+     "t": 480,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -78,
+     "front1": 78
+    },
+    {
+     "t": 510,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -96,
+     "front1": 96
+    },
+    {
+     "t": 540,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -82,
+     "front1": 82
+    },
+    {
+     "t": 570,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 150,
+     "front1": -150
+    },
+    {
+     "t": 600,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -96,
+     "front1": 96
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 310,
+     "front1": -310
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -57,
+     "front1": 57
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 319,
+     "front1": -319
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 313,
+     "front1": -313
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 87,
+     "front1": -87
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 303,
+     "front1": -303
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 310,
+     "front1": -310
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 125,
+     "front1": -125
+    },
+    {
+     "t": 870,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -47,
+     "front1": 47
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -210,
+     "front1": 210
+    },
+    {
+     "t": 930,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -318,
+     "front1": 318
+    },
+    {
+     "t": 960,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -67,
+     "front1": 67
+    },
+    {
+     "t": 990,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 55,
+     "front1": -55
+    },
+    {
+     "t": 1020,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": 60,
+     "front1": -60
+    },
+    {
+     "t": 1050,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -278,
+     "front1": 278
+    },
+    {
+     "t": 1080,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -317,
+     "front1": 317
+    },
+    {
+     "t": 1110,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -67,
+     "front1": 67
+    },
+    {
+     "t": 1140,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -85,
+     "front1": 85
+    },
+    {
+     "t": 1170,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -99,
+     "front1": 99
+    },
+    {
+     "t": 1200,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -316,
+     "front1": 316
+    },
+    {
+     "t": 1230,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -320,
+     "front1": 320
+    }
+   ],
+   "team0_reaches_tower_s": 1131,
+   "team1_reaches_tower_s": 1131,
+   "fight_x_min": 0,
+   "fight_x_max": 0,
+   "max_count0": 13,
+   "max_count1": 13,
+   "final_count0": 10,
+   "final_count1": 10,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 5860,
+   "end_hp1": 5860,
+   "last_death_s": 1240.6
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 180,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 210,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 240,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 270,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 300,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 330,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 390,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 420,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 450,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 480,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 510,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 570,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 600,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 870,
+     "count0": 11,
+     "count1": 11,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 900,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -320,
+     "front1": 320
+    },
+    {
+     "t": 930,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 960,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -99,
+     "front1": 99
+    },
+    {
+     "t": 990,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -205,
+     "front1": 205
+    },
+    {
+     "t": 1020,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1050,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1080,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1110,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -99,
+     "front1": 99
+    },
+    {
+     "t": 1140,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -205,
+     "front1": 205
+    },
+    {
+     "t": 1170,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1200,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1230,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 0,
+   "max_count0": 12,
+   "max_count1": 12,
+   "final_count0": 10,
+   "final_count1": 10,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 4994,
+   "end_hp1": 4994,
+   "last_death_s": 1243.3
+  },
+  "digest": "a04122301d977c6b65b1d545432c4041105be5dba54ca095fe93c989d887abbf"
+ },
+ "nudge": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -8,
+     "front0": -96,
+     "front1": 80
+    },
+    {
+     "t": 90,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -35,
+     "front0": -135,
+     "front1": 64
+    },
+    {
+     "t": 120,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": 1,
+     "front0": -84,
+     "front1": 85
+    },
+    {
+     "t": 150,
+     "count0": 4,
+     "count1": 9,
+     "fight_x": -375,
+     "front0": -462,
+     "front1": -288
+    },
+    {
+     "t": 180,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -1226,
+     "front0": -1302,
+     "front1": -1150
+    },
+    {
+     "t": 210,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -234,
+     "front0": -324,
+     "front1": -145
+    },
+    {
+     "t": 240,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 1357,
+     "front0": 1268,
+     "front1": 1445
+    },
+    {
+     "t": 270,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 818,
+     "front0": 719,
+     "front1": 918
+    },
+    {
+     "t": 300,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": 727,
+     "front0": 629,
+     "front1": 826
+    },
+    {
+     "t": 330,
+     "count0": 3,
+     "count1": 11,
+     "fight_x": -761,
+     "front0": -942,
+     "front1": -580
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -1300,
+     "front0": -1383,
+     "front1": -1216
+    },
+    {
+     "t": 390,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -60,
+     "front0": -152,
+     "front1": 32
+    },
+    {
+     "t": 420,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 1421,
+     "front0": 1332,
+     "front1": 1510
+    },
+    {
+     "t": 450,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 691,
+     "front0": 622,
+     "front1": 760
+    },
+    {
+     "t": 480,
+     "count0": 5,
+     "count1": 9,
+     "fight_x": 202,
+     "front0": 106,
+     "front1": 298
+    },
+    {
+     "t": 510,
+     "count0": 3,
+     "count1": 11,
+     "fight_x": -1186,
+     "front0": -1269,
+     "front1": -1103
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -1255,
+     "front0": -1355,
+     "front1": -1155
+    },
+    {
+     "t": 570,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": -248,
+     "front0": -346,
+     "front1": -149
+    },
+    {
+     "t": 600,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1397,
+     "front0": 1302,
+     "front1": 1492
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 641,
+     "front0": 548,
+     "front1": 734
+    },
+    {
+     "t": 660,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": 265,
+     "front0": 174,
+     "front1": 356
+    },
+    {
+     "t": 690,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": -459,
+     "front0": -547,
+     "front1": -371
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -763,
+     "front0": -860,
+     "front1": -666
+    },
+    {
+     "t": 750,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -246,
+     "front0": -346,
+     "front1": -146
+    },
+    {
+     "t": 780,
+     "count0": 8,
+     "count1": 3,
+     "fight_x": 1126,
+     "front0": 1030,
+     "front1": 1222
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 858,
+     "front0": 771,
+     "front1": 946
+    },
+    {
+     "t": 840,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": 7,
+     "front0": -144,
+     "front1": 157
+    },
+    {
+     "t": 870,
+     "count0": 9,
+     "count1": 14,
+     "fight_x": -1494,
+     "front0": -1576,
+     "front1": -1412
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": -481,
+     "front0": -696,
+     "front1": -266
+    },
+    {
+     "t": 930,
+     "count0": 9,
+     "count1": 8,
+     "fight_x": -407,
+     "front0": -725,
+     "front1": -89
+    }
+   ],
+   "team0_reaches_tower_s": 239,
+   "team1_reaches_tower_s": 162,
+   "fight_x_min": -2036,
+   "fight_x_max": 1689,
+   "max_count0": 15,
+   "max_count1": 17,
+   "final_count0": 13,
+   "final_count1": 10,
+   "tower_hp0": 6889,
+   "tower_hp1": 7127,
+   "end_hp0": 6407,
+   "end_hp1": 4937,
+   "last_death_s": 942.8
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -6,
+     "front0": -107,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -6,
+     "front0": -107,
+     "front1": 95
+    },
+    {
+     "t": 120,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": -6,
+     "front0": -107,
+     "front1": 95
+    },
+    {
+     "t": 150,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 180,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 210,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": -857,
+     "front0": -959,
+     "front1": -756
+    },
+    {
+     "t": 240,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 904,
+     "front0": 803,
+     "front1": 1005
+    },
+    {
+     "t": 270,
+     "count0": 10,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 300,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 1447,
+     "front0": 1316,
+     "front1": 1577
+    },
+    {
+     "t": 330,
+     "count0": 11,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 360,
+     "count0": 12,
+     "count1": 1,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 390,
+     "count0": 13,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 420,
+     "count0": 13,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 450,
+     "count0": 14,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 480,
+     "count0": 16,
+     "count1": 1,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 510,
+     "count0": 19,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 540,
+     "count0": 21,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 570,
+     "count0": 24,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 600,
+     "count0": 25,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 630,
+     "count0": 28,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 660,
+     "count0": 30,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 690,
+     "count0": 32,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 720,
+     "count0": 34,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 750,
+     "count0": 36,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 780,
+     "count0": 37,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 810,
+     "count0": 39,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 840,
+     "count0": 42,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 870,
+     "count0": 49,
+     "count1": 6,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 5757
+    },
+    {
+     "t": 900,
+     "count0": 50,
+     "count1": 6,
+     "fight_x": 3519,
+     "front0": 3156,
+     "front1": 3882
+    },
+    {
+     "t": 930,
+     "count0": 50,
+     "count1": 3,
+     "fight_x": 3045,
+     "front0": 2725,
+     "front1": 3365
+    }
+   ],
+   "team0_reaches_tower_s": 247,
+   "team1_reaches_tower_s": 137,
+   "fight_x_min": -1476,
+   "fight_x_max": 3595,
+   "max_count0": 53,
+   "max_count1": 12,
+   "final_count0": 53,
+   "final_count1": 6,
+   "tower_hp0": 8881,
+   "tower_hp1": -9,
+   "end_hp0": 21014,
+   "end_hp1": 3567,
+   "last_death_s": 943.9
+  },
+  "digest": "5222cf809f1131c253ad290e93acc410e9d5275d144303762b155863dbb11a2b"
+ },
+ "fight-6v6": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 2,
+     "count1": 2,
+     "fight_x": 0,
+     "front0": -317,
+     "front1": 317
+    },
+    {
+     "t": 60,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 0,
+   "max_count0": 6,
+   "max_count1": 6,
+   "final_count0": 0,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 0,
+   "end_hp1": 0,
+   "last_death_s": 46.9
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": null,
+     "front0": -500,
+     "front1": 500
+    },
+    {
+     "t": 30,
+     "count0": 2,
+     "count1": 2,
+     "fight_x": 0,
+     "front0": -313,
+     "front1": 313
+    },
+    {
+     "t": 60,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 0,
+   "max_count0": 6,
+   "max_count1": 6,
+   "final_count0": 0,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 0,
+   "end_hp1": 0,
+   "last_death_s": 46.6
+  },
+  "digest": "76320ac6192fb29ad7598d71c8f7ea06dd4c0318f8cf8c7cc30ca0c11218d031"
+ },
+ "fight-7v6": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 3,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 690,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": 32,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 423,
+   "max_count0": 7,
+   "max_count1": 6,
+   "final_count0": 0,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 8944,
+   "end_hp0": 0,
+   "end_hp1": 0,
+   "last_death_s": 36.9
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": null,
+     "front0": -500,
+     "front1": 500
+    },
+    {
+     "t": 30,
+     "count0": 4,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 935,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 4,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 935,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 4,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 935,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 422,
+   "max_count0": 7,
+   "max_count1": 6,
+   "final_count0": 4,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 7677,
+   "end_hp0": 939,
+   "end_hp1": 0,
+   "last_death_s": 25.2
+  },
+  "digest": "3a89c79c2980c748091d80da0ffd2bfd525fcd02311cca0626e211eb1c40bfbb"
+ },
+ "fight-9v6": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 3,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1294,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": 22,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 437,
+   "max_count0": 9,
+   "max_count1": 6,
+   "final_count0": 0,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 8763,
+   "end_hp0": 0,
+   "end_hp1": 0,
+   "last_death_s": 36.7
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": null,
+     "front0": -500,
+     "front1": 500
+    },
+    {
+     "t": 30,
+     "count0": 6,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 935,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 6,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 935,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 6,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 935,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": 19,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 426,
+   "max_count0": 9,
+   "max_count1": 6,
+   "final_count0": 6,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 6728,
+   "end_hp0": 1704,
+   "end_hp1": 0,
+   "last_death_s": 19.7
+  },
+  "digest": "95773be5343adbc1264201717395d26d6356657e8fcdca423d7d58dd5457416a"
+ },
+ "plus-1-caster": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 121,
+     "front1": -121
+    },
+    {
+     "t": 120,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 28,
+     "front0": -42,
+     "front1": 98
+    },
+    {
+     "t": 150,
+     "count0": 10,
+     "count1": 3,
+     "fight_x": 1545,
+     "front0": 1445,
+     "front1": 1646
+    },
+    {
+     "t": 180,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 170,
+     "front0": 82,
+     "front1": 259
+    },
+    {
+     "t": 210,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 100,
+     "front0": 6,
+     "front1": 195
+    },
+    {
+     "t": 240,
+     "count0": 7,
+     "count1": 8,
+     "fight_x": -78,
+     "front0": -114,
+     "front1": -41
+    },
+    {
+     "t": 270,
+     "count0": 4,
+     "count1": 8,
+     "fight_x": -40,
+     "front0": -101,
+     "front1": 21
+    },
+    {
+     "t": 300,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -1151,
+     "front0": -1246,
+     "front1": -1056
+    },
+    {
+     "t": 330,
+     "count0": 8,
+     "count1": 5,
+     "fight_x": -689,
+     "front0": -774,
+     "front1": -605
+    },
+    {
+     "t": 360,
+     "count0": 10,
+     "count1": 4,
+     "fight_x": -40,
+     "front0": -123,
+     "front1": 42
+    },
+    {
+     "t": 390,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 1260,
+     "front0": 1168,
+     "front1": 1351
+    },
+    {
+     "t": 420,
+     "count0": 4,
+     "count1": 9,
+     "fight_x": 100,
+     "front0": 1,
+     "front1": 199
+    },
+    {
+     "t": 450,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -1264,
+     "front0": -1363,
+     "front1": -1166
+    },
+    {
+     "t": 480,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -718,
+     "front0": -795,
+     "front1": -642
+    },
+    {
+     "t": 510,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 662,
+     "front0": 439,
+     "front1": 886
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1285,
+     "front0": 1186,
+     "front1": 1383
+    },
+    {
+     "t": 570,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": 155,
+     "front0": 71,
+     "front1": 239
+    },
+    {
+     "t": 600,
+     "count0": 3,
+     "count1": 9,
+     "fight_x": -948,
+     "front0": -1048,
+     "front1": -849
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": -1200,
+     "front0": -1285,
+     "front1": -1115
+    },
+    {
+     "t": 660,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 251,
+     "front0": 142,
+     "front1": 360
+    },
+    {
+     "t": 690,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": 1364,
+     "front0": 1277,
+     "front1": 1450
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -763,
+     "front0": -859,
+     "front1": -667
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -748,
+     "front0": -846,
+     "front1": -649
+    },
+    {
+     "t": 780,
+     "count0": 3,
+     "count1": 7,
+     "fight_x": -1155,
+     "front0": -1315,
+     "front1": -994
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": -175,
+     "front0": -264,
+     "front1": -85
+    },
+    {
+     "t": 840,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": 23,
+     "front0": -75,
+     "front1": 120
+    },
+    {
+     "t": 870,
+     "count0": 12,
+     "count1": 9,
+     "fight_x": 1234,
+     "front0": 1034,
+     "front1": 1435
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 9,
+     "fight_x": 1270,
+     "front0": 1064,
+     "front1": 1476
+    },
+    {
+     "t": 930,
+     "count0": 9,
+     "count1": 8,
+     "fight_x": 1131,
+     "front0": 812,
+     "front1": 1451
+    },
+    {
+     "t": 960,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -615,
+     "front0": -721,
+     "front1": -509
+    }
+   ],
+   "team0_reaches_tower_s": 137,
+   "team1_reaches_tower_s": 285,
+   "fight_x_min": -2021,
+   "fight_x_max": 1934,
+   "max_count0": 17,
+   "max_count1": 17,
+   "final_count0": 6,
+   "final_count1": 15,
+   "tower_hp0": 7219,
+   "tower_hp1": 7831,
+   "end_hp0": 4437,
+   "end_hp1": 7335,
+   "last_death_s": 973.9
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": 6,
+     "front0": -95,
+     "front1": 107
+    },
+    {
+     "t": 120,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 607,
+     "front0": 500,
+     "front1": 714
+    },
+    {
+     "t": 150,
+     "count0": 8,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 180,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 210,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1219,
+     "front0": 1095,
+     "front1": 1344
+    },
+    {
+     "t": 240,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 270,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 986,
+     "front0": 885,
+     "front1": 1087
+    },
+    {
+     "t": 300,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": 403,
+     "front0": 301,
+     "front1": 504
+    },
+    {
+     "t": 330,
+     "count0": 3,
+     "count1": 8,
+     "fight_x": -1348,
+     "front0": -1577,
+     "front1": -1118
+    },
+    {
+     "t": 360,
+     "count0": 4,
+     "count1": 8,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 390,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 420,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 450,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -986,
+     "front0": -1087,
+     "front1": -885
+    },
+    {
+     "t": 480,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 105,
+     "front0": -2,
+     "front1": 212
+    },
+    {
+     "t": 510,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 540,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 570,
+     "count0": 10,
+     "count1": 4,
+     "fight_x": 1237,
+     "front0": 1130,
+     "front1": 1344
+    },
+    {
+     "t": 600,
+     "count0": 8,
+     "count1": 3,
+     "fight_x": 1377,
+     "front0": 1176,
+     "front1": 1577
+    },
+    {
+     "t": 630,
+     "count0": 6,
+     "count1": 3,
+     "fight_x": 1469,
+     "front0": 1368,
+     "front1": 1570
+    },
+    {
+     "t": 660,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": 1181,
+     "front0": 1030,
+     "front1": 1332
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": 1031,
+     "front0": 930,
+     "front1": 1132
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": 906,
+     "front0": 806,
+     "front1": 1007
+    },
+    {
+     "t": 750,
+     "count0": 4,
+     "count1": 6,
+     "fight_x": 262,
+     "front0": 156,
+     "front1": 370
+    },
+    {
+     "t": 780,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 810,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": -944,
+     "front0": -1044,
+     "front1": -843
+    },
+    {
+     "t": 840,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": -188,
+     "front0": -294,
+     "front1": -80
+    },
+    {
+     "t": 870,
+     "count0": 11,
+     "count1": 10,
+     "fight_x": 1031,
+     "front0": 930,
+     "front1": 1132
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 9,
+     "fight_x": 1119,
+     "front0": 918,
+     "front1": 1320
+    },
+    {
+     "t": 930,
+     "count0": 6,
+     "count1": 11,
+     "fight_x": -1285,
+     "front0": -1632,
+     "front1": -938
+    },
+    {
+     "t": 960,
+     "count0": 5,
+     "count1": 10,
+     "fight_x": -1040,
+     "front0": -1139,
+     "front1": -941
+    }
+   ],
+   "team0_reaches_tower_s": 130,
+   "team1_reaches_tower_s": 316,
+   "fight_x_min": -1598,
+   "fight_x_max": 1703,
+   "max_count0": 14,
+   "max_count1": 14,
+   "final_count0": 6,
+   "final_count1": 11,
+   "tower_hp0": 7073,
+   "tower_hp1": 4669,
+   "end_hp0": 4437,
+   "end_hp1": 5937,
+   "last_death_s": 973.4
+  },
+  "digest": "bcde92c28173e7b8eef0a02188819c7a1cc22fda864f4a5384a8c19bf2c607df"
+ },
+ "plus-3-casters": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 10,
+     "count1": 7,
+     "fight_x": -105,
+     "front0": -83,
+     "front1": -127
+    },
+    {
+     "t": 120,
+     "count0": 11,
+     "count1": 4,
+     "fight_x": 931,
+     "front0": 824,
+     "front1": 1037
+    },
+    {
+     "t": 150,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1382,
+     "front0": 1289,
+     "front1": 1475
+    },
+    {
+     "t": 180,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": -315,
+     "front0": -392,
+     "front1": -238
+    },
+    {
+     "t": 210,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": -1252,
+     "front0": -1342,
+     "front1": -1162
+    },
+    {
+     "t": 240,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 232,
+     "front0": 143,
+     "front1": 320
+    },
+    {
+     "t": 270,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 1265,
+     "front0": 1172,
+     "front1": 1358
+    },
+    {
+     "t": 300,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": 735,
+     "front0": 637,
+     "front1": 833
+    },
+    {
+     "t": 330,
+     "count0": 3,
+     "count1": 11,
+     "fight_x": -588,
+     "front0": -840,
+     "front1": -336
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -1252,
+     "front0": -1343,
+     "front1": -1161
+    },
+    {
+     "t": 390,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": -663,
+     "front0": -741,
+     "front1": -585
+    },
+    {
+     "t": 420,
+     "count0": 10,
+     "count1": 4,
+     "fight_x": -66,
+     "front0": -155,
+     "front1": 24
+    },
+    {
+     "t": 450,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 1320,
+     "front0": 1224,
+     "front1": 1416
+    },
+    {
+     "t": 480,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": 649,
+     "front0": 565,
+     "front1": 733
+    },
+    {
+     "t": 510,
+     "count0": 3,
+     "count1": 11,
+     "fight_x": -521,
+     "front0": -694,
+     "front1": -347
+    },
+    {
+     "t": 540,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -1269,
+     "front0": -1364,
+     "front1": -1174
+    },
+    {
+     "t": 570,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -35,
+     "front0": -122,
+     "front1": 52
+    },
+    {
+     "t": 600,
+     "count0": 10,
+     "count1": 3,
+     "fight_x": 1410,
+     "front0": 1312,
+     "front1": 1508
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 600,
+     "front0": 502,
+     "front1": 697
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": 169,
+     "front0": 69,
+     "front1": 268
+    },
+    {
+     "t": 690,
+     "count0": 2,
+     "count1": 8,
+     "fight_x": -1501,
+     "front0": -1602,
+     "front1": -1400
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1,
+     "front0": -73,
+     "front1": 74
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1,
+     "front0": -100,
+     "front1": 101
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": -126,
+     "front0": -137,
+     "front1": -116
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 234,
+     "front0": 136,
+     "front1": 332
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 173,
+     "front0": 78,
+     "front1": 268
+    },
+    {
+     "t": 870,
+     "count0": 10,
+     "count1": 14,
+     "fight_x": -84,
+     "front0": -178,
+     "front1": 10
+    },
+    {
+     "t": 900,
+     "count0": 7,
+     "count1": 12,
+     "fight_x": -1396,
+     "front0": -1599,
+     "front1": -1194
+    },
+    {
+     "t": 930,
+     "count0": 9,
+     "count1": 8,
+     "fight_x": -667,
+     "front0": -988,
+     "front1": -346
+    },
+    {
+     "t": 960,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": 596,
+     "front0": 523,
+     "front1": 669
+    }
+   ],
+   "team0_reaches_tower_s": 131,
+   "team1_reaches_tower_s": 195,
+   "fight_x_min": -1794,
+   "fight_x_max": 2036,
+   "max_count0": 16,
+   "max_count1": 16,
+   "final_count0": 13,
+   "final_count1": 6,
+   "tower_hp0": 7371,
+   "tower_hp1": 7566,
+   "end_hp0": 6720,
+   "end_hp1": 4437,
+   "last_death_s": 973.8
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 6,
+     "front0": -95,
+     "front1": 107
+    },
+    {
+     "t": 120,
+     "count0": 11,
+     "count1": 4,
+     "fight_x": 1237,
+     "front0": 1130,
+     "front1": 1344
+    },
+    {
+     "t": 150,
+     "count0": 10,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 180,
+     "count0": 10,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 210,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 1371,
+     "front0": 1165,
+     "front1": 1577
+    },
+    {
+     "t": 240,
+     "count0": 11,
+     "count1": 1,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 270,
+     "count0": 11,
+     "count1": 1,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 300,
+     "count0": 14,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 330,
+     "count0": 14,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 360,
+     "count0": 15,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 390,
+     "count0": 19,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2168,
+     "front1": 7632
+    },
+    {
+     "t": 420,
+     "count0": 20,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 450,
+     "count0": 22,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 480,
+     "count0": 25,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 510,
+     "count0": 26,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 540,
+     "count0": 29,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 570,
+     "count0": 31,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 600,
+     "count0": 33,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 630,
+     "count0": 36,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 660,
+     "count0": 38,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 690,
+     "count0": 40,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 720,
+     "count0": 42,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 750,
+     "count0": 44,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 780,
+     "count0": 45,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 810,
+     "count0": 47,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 840,
+     "count0": 50,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 870,
+     "count0": 57,
+     "count1": 6,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 5757
+    },
+    {
+     "t": 900,
+     "count0": 58,
+     "count1": 6,
+     "fight_x": 3519,
+     "front0": 3156,
+     "front1": 3882
+    },
+    {
+     "t": 930,
+     "count0": 58,
+     "count1": 3,
+     "fight_x": 3045,
+     "front0": 2725,
+     "front1": 3365
+    },
+    {
+     "t": 960,
+     "count0": 58,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2718,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": 121,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 3595,
+   "max_count0": 63,
+   "max_count1": 10,
+   "final_count0": 62,
+   "final_count1": 6,
+   "tower_hp0": 9000,
+   "tower_hp1": -2,
+   "end_hp0": 22731,
+   "end_hp1": 4437,
+   "last_death_s": 972.6
+  },
+  "digest": "bd6a9ea3a917da5374b1f80f336510973307ace8f84fe97ef8ee0a071d1e0da9"
+ },
+ "plus-wave": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 13,
+     "count1": 7,
+     "fight_x": -75,
+     "front0": -67,
+     "front1": -84
+    },
+    {
+     "t": 120,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 1562,
+     "front0": 1420,
+     "front1": 1703
+    },
+    {
+     "t": 150,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 613,
+     "front0": 519,
+     "front1": 707
+    },
+    {
+     "t": 180,
+     "count0": 4,
+     "count1": 9,
+     "fight_x": 93,
+     "front0": -2,
+     "front1": 187
+    },
+    {
+     "t": 210,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -1235,
+     "front0": -1333,
+     "front1": -1138
+    },
+    {
+     "t": 240,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 144,
+     "front0": 72,
+     "front1": 217
+    },
+    {
+     "t": 270,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1310,
+     "front0": 1217,
+     "front1": 1403
+    },
+    {
+     "t": 300,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": 316,
+     "front0": 242,
+     "front1": 391
+    },
+    {
+     "t": 330,
+     "count0": 3,
+     "count1": 11,
+     "fight_x": -1149,
+     "front0": -1248,
+     "front1": -1050
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -1304,
+     "front0": -1383,
+     "front1": -1226
+    },
+    {
+     "t": 390,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -69,
+     "front0": -164,
+     "front1": 25
+    },
+    {
+     "t": 420,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 1321,
+     "front0": 1231,
+     "front1": 1411
+    },
+    {
+     "t": 450,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 942,
+     "front0": 873,
+     "front1": 1010
+    },
+    {
+     "t": 480,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": 515,
+     "front0": 424,
+     "front1": 606
+    },
+    {
+     "t": 510,
+     "count0": 4,
+     "count1": 10,
+     "fight_x": -17,
+     "front0": -112,
+     "front1": 78
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1355,
+     "front0": -1447,
+     "front1": -1263
+    },
+    {
+     "t": 570,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -58,
+     "front0": -143,
+     "front1": 26
+    },
+    {
+     "t": 600,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1533,
+     "front0": 1439,
+     "front1": 1628
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 464,
+     "front0": 396,
+     "front1": 532
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": 26,
+     "front0": -76,
+     "front1": 128
+    },
+    {
+     "t": 690,
+     "count0": 3,
+     "count1": 9,
+     "fight_x": -1173,
+     "front0": -1268,
+     "front1": -1078
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -412,
+     "front0": -510,
+     "front1": -314
+    },
+    {
+     "t": 750,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -182,
+     "front0": -190,
+     "front1": -173
+    },
+    {
+     "t": 780,
+     "count0": 7,
+     "count1": 3,
+     "fight_x": 834,
+     "front0": 614,
+     "front1": 1055
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 557,
+     "front0": 457,
+     "front1": 657
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 132,
+     "front0": 29,
+     "front1": 235
+    },
+    {
+     "t": 870,
+     "count0": 9,
+     "count1": 14,
+     "fight_x": -892,
+     "front0": -986,
+     "front1": -797
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": -840,
+     "front0": -1050,
+     "front1": -629
+    },
+    {
+     "t": 930,
+     "count0": 10,
+     "count1": 8,
+     "fight_x": -408,
+     "front0": -728,
+     "front1": -87
+    },
+    {
+     "t": 960,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": 1366,
+     "front0": 1282,
+     "front1": 1450
+    }
+   ],
+   "team0_reaches_tower_s": 105,
+   "team1_reaches_tower_s": 195,
+   "fight_x_min": -2041,
+   "fight_x_max": 2011,
+   "max_count0": 17,
+   "max_count1": 17,
+   "final_count0": 9,
+   "final_count1": 9,
+   "tower_hp0": 7021,
+   "tower_hp1": 6780,
+   "end_hp0": 5204,
+   "end_hp1": 5309,
+   "last_death_s": 971.7
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 12,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 120,
+     "count0": 11,
+     "count1": 4,
+     "fight_x": 1237,
+     "front0": 1130,
+     "front1": 1344
+    },
+    {
+     "t": 150,
+     "count0": 10,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 180,
+     "count0": 10,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 210,
+     "count0": 12,
+     "count1": 4,
+     "fight_x": 1237,
+     "front0": 1130,
+     "front1": 1344
+    },
+    {
+     "t": 240,
+     "count0": 11,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 270,
+     "count0": 12,
+     "count1": 1,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 300,
+     "count0": 14,
+     "count1": 2,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 330,
+     "count0": 13,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 360,
+     "count0": 15,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 390,
+     "count0": 19,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 420,
+     "count0": 20,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 450,
+     "count0": 22,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 480,
+     "count0": 25,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 510,
+     "count0": 26,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 540,
+     "count0": 29,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 570,
+     "count0": 31,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 600,
+     "count0": 33,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 630,
+     "count0": 36,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 660,
+     "count0": 38,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 690,
+     "count0": 40,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 720,
+     "count0": 42,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 750,
+     "count0": 44,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 780,
+     "count0": 45,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 810,
+     "count0": 47,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 840,
+     "count0": 50,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 870,
+     "count0": 57,
+     "count1": 6,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 5757
+    },
+    {
+     "t": 900,
+     "count0": 58,
+     "count1": 6,
+     "fight_x": 3519,
+     "front0": 3156,
+     "front1": 3882
+    },
+    {
+     "t": 930,
+     "count0": 58,
+     "count1": 3,
+     "fight_x": 3045,
+     "front0": 2725,
+     "front1": 3365
+    },
+    {
+     "t": 960,
+     "count0": 58,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2718,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": 100,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 3595,
+   "max_count0": 63,
+   "max_count1": 10,
+   "final_count0": 62,
+   "final_count1": 6,
+   "tower_hp0": 9000,
+   "tower_hp1": -14,
+   "end_hp0": 22731,
+   "end_hp1": 4437,
+   "last_death_s": 972.6
+  },
+  "digest": "5184e7abc3abd011d0b9f1b2129b40296778e66e09d84f6b325f358e874168c2"
+ },
+ "thin-casters": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 44,
+     "front0": -14,
+     "front1": 101
+    },
+    {
+     "t": 120,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 702,
+     "front0": 611,
+     "front1": 792
+    },
+    {
+     "t": 150,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": 212,
+     "front0": 127,
+     "front1": 297
+    },
+    {
+     "t": 180,
+     "count0": 3,
+     "count1": 10,
+     "fight_x": -1193,
+     "front0": -1401,
+     "front1": -985
+    },
+    {
+     "t": 210,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -462,
+     "front0": -553,
+     "front1": -372
+    },
+    {
+     "t": 240,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -214,
+     "front0": -288,
+     "front1": -141
+    },
+    {
+     "t": 270,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": -82,
+     "front0": -178,
+     "front1": 15
+    },
+    {
+     "t": 300,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -26,
+     "front0": -112,
+     "front1": 59
+    },
+    {
+     "t": 330,
+     "count0": 10,
+     "count1": 3,
+     "fight_x": 1503,
+     "front0": 1408,
+     "front1": 1598
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 772,
+     "front0": 678,
+     "front1": 866
+    },
+    {
+     "t": 390,
+     "count0": 5,
+     "count1": 9,
+     "fight_x": 311,
+     "front0": 224,
+     "front1": 397
+    },
+    {
+     "t": 420,
+     "count0": 3,
+     "count1": 11,
+     "fight_x": -1225,
+     "front0": -1318,
+     "front1": -1133
+    },
+    {
+     "t": 450,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -1181,
+     "front0": -1254,
+     "front1": -1108
+    },
+    {
+     "t": 480,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": -788,
+     "front0": -883,
+     "front1": -694
+    },
+    {
+     "t": 510,
+     "count0": 11,
+     "count1": 4,
+     "fight_x": 307,
+     "front0": 224,
+     "front1": 390
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1273,
+     "front0": 1179,
+     "front1": 1367
+    },
+    {
+     "t": 570,
+     "count0": 5,
+     "count1": 9,
+     "fight_x": 98,
+     "front0": -1,
+     "front1": 198
+    },
+    {
+     "t": 600,
+     "count0": 3,
+     "count1": 10,
+     "fight_x": -1481,
+     "front0": -1580,
+     "front1": -1381
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -405,
+     "front0": -501,
+     "front1": -310
+    },
+    {
+     "t": 660,
+     "count0": 8,
+     "count1": 5,
+     "fight_x": -4,
+     "front0": -99,
+     "front1": 92
+    },
+    {
+     "t": 690,
+     "count0": 8,
+     "count1": 3,
+     "fight_x": 1469,
+     "front0": 1374,
+     "front1": 1564
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 26,
+     "front0": -47,
+     "front1": 99
+    },
+    {
+     "t": 750,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 38,
+     "front0": -54,
+     "front1": 129
+    },
+    {
+     "t": 780,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": -54,
+     "front0": -154,
+     "front1": 47
+    },
+    {
+     "t": 810,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": 839,
+     "front0": 760,
+     "front1": 918
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 233,
+     "front0": 133,
+     "front1": 333
+    },
+    {
+     "t": 870,
+     "count0": 12,
+     "count1": 11,
+     "fight_x": -62,
+     "front0": -162,
+     "front1": 38
+    },
+    {
+     "t": 900,
+     "count0": 9,
+     "count1": 11,
+     "fight_x": -244,
+     "front0": -451,
+     "front1": -38
+    },
+    {
+     "t": 930,
+     "count0": 6,
+     "count1": 12,
+     "fight_x": -1732,
+     "front0": -1826,
+     "front1": -1638
+    },
+    {
+     "t": 960,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": -566,
+     "front0": -764,
+     "front1": -368
+    }
+   ],
+   "team0_reaches_tower_s": 102,
+   "team1_reaches_tower_s": 168,
+   "fight_x_min": -2045,
+   "fight_x_max": 2024,
+   "max_count0": 17,
+   "max_count1": 16,
+   "final_count0": 12,
+   "final_count1": 8,
+   "tower_hp0": 7090,
+   "tower_hp1": 7652,
+   "end_hp0": 6291,
+   "end_hp1": 4987,
+   "last_death_s": 973.0
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 6,
+     "count1": 2,
+     "fight_x": 6,
+     "front0": -95,
+     "front1": 107
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 180,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 986,
+     "front0": 885,
+     "front1": 1087
+    },
+    {
+     "t": 210,
+     "count0": 4,
+     "count1": 8,
+     "fight_x": -58,
+     "front0": -165,
+     "front1": 49
+    },
+    {
+     "t": 240,
+     "count0": 3,
+     "count1": 10,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 270,
+     "count0": 3,
+     "count1": 10,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 300,
+     "count0": 4,
+     "count1": 11,
+     "fight_x": -1237,
+     "front0": -1344,
+     "front1": -1130
+    },
+    {
+     "t": 330,
+     "count0": 3,
+     "count1": 9,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 360,
+     "count0": 3,
+     "count1": 10,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 390,
+     "count0": 4,
+     "count1": 11,
+     "fight_x": -1237,
+     "front0": -1344,
+     "front1": -1130
+    },
+    {
+     "t": 420,
+     "count0": 2,
+     "count1": 10,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 450,
+     "count0": 1,
+     "count1": 11,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 480,
+     "count0": 3,
+     "count1": 12,
+     "fight_x": -1453,
+     "front0": -1577,
+     "front1": -1328
+    },
+    {
+     "t": 510,
+     "count0": 1,
+     "count1": 12,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 540,
+     "count0": 0,
+     "count1": 12,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -1375
+    },
+    {
+     "t": 570,
+     "count0": 2,
+     "count1": 14,
+     "fight_x": -2666,
+     "front0": -2767,
+     "front1": -2565
+    },
+    {
+     "t": 600,
+     "count0": 0,
+     "count1": 15,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2868
+    },
+    {
+     "t": 630,
+     "count0": 0,
+     "count1": 16,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 660,
+     "count0": 0,
+     "count1": 19,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 690,
+     "count0": 0,
+     "count1": 20,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 720,
+     "count0": 0,
+     "count1": 22,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 750,
+     "count0": 0,
+     "count1": 25,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 780,
+     "count0": 0,
+     "count1": 26,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 810,
+     "count0": 0,
+     "count1": 28,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 840,
+     "count0": 0,
+     "count1": 31,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -3156
+    },
+    {
+     "t": 870,
+     "count0": 6,
+     "count1": 38,
+     "fight_x": null,
+     "front0": -5757,
+     "front1": -3156
+    },
+    {
+     "t": 900,
+     "count0": 6,
+     "count1": 39,
+     "fight_x": -3519,
+     "front0": -3882,
+     "front1": -3156
+    },
+    {
+     "t": 930,
+     "count0": 3,
+     "count1": 39,
+     "fight_x": -3045,
+     "front0": -3365,
+     "front1": -2725
+    },
+    {
+     "t": 960,
+     "count0": 0,
+     "count1": 39,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2718
+    }
+   ],
+   "team0_reaches_tower_s": 100,
+   "team1_reaches_tower_s": 222,
+   "fight_x_min": -3595,
+   "fight_x_max": 1476,
+   "max_count0": 13,
+   "max_count1": 44,
+   "final_count0": 6,
+   "final_count1": 43,
+   "tower_hp0": 0,
+   "tower_hp1": 8759,
+   "end_hp0": 4437,
+   "end_hp1": 16702,
+   "last_death_s": 972.6
+  },
+  "digest": "9ed80791bc4610a05fa310a8117b32a8bc19dec5f430f4d1d1c4db519e891aef"
+ },
+ "crash-1-wave": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1672,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 137,
+     "front1": -137
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -17,
+     "front1": 17
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 116,
+     "front1": -116
+    },
+    {
+     "t": 210,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -80,
+     "front1": 80
+    },
+    {
+     "t": 240,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -66,
+     "front1": 66
+    },
+    {
+     "t": 270,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -97,
+     "front1": 97
+    },
+    {
+     "t": 300,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 330,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -81,
+     "front1": 81
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -89,
+     "front1": 89
+    },
+    {
+     "t": 390,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -81,
+     "front1": 81
+    },
+    {
+     "t": 420,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -77,
+     "front1": 77
+    },
+    {
+     "t": 450,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -83,
+     "front1": 83
+    },
+    {
+     "t": 480,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": 117,
+     "front1": -117
+    },
+    {
+     "t": 510,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 117,
+     "front1": -117
+    },
+    {
+     "t": 540,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 570,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 131,
+     "front1": -131
+    },
+    {
+     "t": 600,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 243,
+     "front1": -243
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 309,
+     "front1": -309
+    },
+    {
+     "t": 660,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 131,
+     "front1": -131
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 310,
+     "front1": -310
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 321,
+     "front1": -321
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 131,
+     "front1": -131
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 303,
+     "front1": -303
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 312,
+     "front1": -312
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 124,
+     "front1": -124
+    },
+    {
+     "t": 870,
+     "count0": 11,
+     "count1": 11,
+     "fight_x": 0,
+     "front0": -86,
+     "front1": 86
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -209,
+     "front1": 209
+    },
+    {
+     "t": 930,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -318,
+     "front1": 318
+    }
+   ],
+   "team0_reaches_tower_s": 56,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 0,
+   "max_count0": 12,
+   "max_count1": 12,
+   "final_count0": 11,
+   "final_count1": 11,
+   "tower_hp0": 9000,
+   "tower_hp1": 8757,
+   "end_hp0": 5514,
+   "end_hp1": 5514,
+   "last_death_s": 940.9
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 90,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 120,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 869,
+     "front0": 768,
+     "front1": 970
+    },
+    {
+     "t": 150,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": -169,
+     "front0": -270,
+     "front1": -68
+    },
+    {
+     "t": 180,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 210,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 240,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 270,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": -461,
+     "front0": -562,
+     "front1": -360
+    },
+    {
+     "t": 300,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1237,
+     "front0": 1130,
+     "front1": 1344
+    },
+    {
+     "t": 330,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 390,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": 706,
+     "front0": 605,
+     "front1": 807
+    },
+    {
+     "t": 420,
+     "count0": 3,
+     "count1": 9,
+     "fight_x": -1038,
+     "front0": -1180,
+     "front1": -896
+    },
+    {
+     "t": 450,
+     "count0": 3,
+     "count1": 9,
+     "fight_x": -1476,
+     "front0": -1577,
+     "front1": -1375
+    },
+    {
+     "t": 480,
+     "count0": 4,
+     "count1": 9,
+     "fight_x": -1237,
+     "front0": -1344,
+     "front1": -1130
+    },
+    {
+     "t": 510,
+     "count0": 4,
+     "count1": 8,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 540,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 570,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 600,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -1009,
+     "front0": -1110,
+     "front1": -908
+    },
+    {
+     "t": 630,
+     "count0": 7,
+     "count1": 3,
+     "fight_x": -94,
+     "front0": -270,
+     "front1": 82
+    },
+    {
+     "t": 660,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1225,
+     "front0": 1118,
+     "front1": 1332
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": 1031,
+     "front0": 930,
+     "front1": 1132
+    },
+    {
+     "t": 720,
+     "count0": 4,
+     "count1": 4,
+     "fight_x": 756,
+     "front0": 656,
+     "front1": 857
+    },
+    {
+     "t": 750,
+     "count0": 4,
+     "count1": 6,
+     "fight_x": 350,
+     "front0": 243,
+     "front1": 457
+    },
+    {
+     "t": 780,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 810,
+     "count0": 4,
+     "count1": 4,
+     "fight_x": -819,
+     "front0": -920,
+     "front1": -718
+    },
+    {
+     "t": 840,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": -188,
+     "front0": -294,
+     "front1": -80
+    },
+    {
+     "t": 870,
+     "count0": 11,
+     "count1": 10,
+     "fight_x": 1031,
+     "front0": 930,
+     "front1": 1132
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 9,
+     "fight_x": 1119,
+     "front0": 918,
+     "front1": 1320
+    },
+    {
+     "t": 930,
+     "count0": 9,
+     "count1": 7,
+     "fight_x": 1137,
+     "front0": 818,
+     "front1": 1455
+    }
+   ],
+   "team0_reaches_tower_s": 56,
+   "team1_reaches_tower_s": 161,
+   "fight_x_min": -1703,
+   "fight_x_max": 1703,
+   "max_count0": 13,
+   "max_count1": 15,
+   "final_count0": 10,
+   "final_count1": 10,
+   "tower_hp0": 6440,
+   "tower_hp1": 7285,
+   "end_hp0": 5218,
+   "end_hp1": 5109,
+   "last_death_s": 941.9
+  },
+  "digest": "52ed422b4c8b900560f071c9462fc63350235010c346ab0c3200db4a41bca04f"
+ },
+ "crash-3-waves": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 17,
+     "count1": 5,
+     "fight_x": 32,
+     "front0": -13,
+     "front1": 78
+    },
+    {
+     "t": 90,
+     "count0": 15,
+     "count1": 3,
+     "fight_x": 2042,
+     "front0": 1752,
+     "front1": 2332
+    },
+    {
+     "t": 120,
+     "count0": 6,
+     "count1": 10,
+     "fight_x": 1202,
+     "front0": 1109,
+     "front1": 1294
+    },
+    {
+     "t": 150,
+     "count0": 3,
+     "count1": 12,
+     "fight_x": -603,
+     "front0": -702,
+     "front1": -504
+    },
+    {
+     "t": 180,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -1294,
+     "front0": -1379,
+     "front1": -1210
+    },
+    {
+     "t": 210,
+     "count0": 8,
+     "count1": 5,
+     "fight_x": -265,
+     "front0": -364,
+     "front1": -166
+    },
+    {
+     "t": 240,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 1130,
+     "front0": 997,
+     "front1": 1262
+    },
+    {
+     "t": 270,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1335,
+     "front0": 1239,
+     "front1": 1431
+    },
+    {
+     "t": 300,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": -154,
+     "front0": -249,
+     "front1": -60
+    },
+    {
+     "t": 330,
+     "count0": 3,
+     "count1": 9,
+     "fight_x": -1433,
+     "front0": -1679,
+     "front1": -1186
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -380,
+     "front0": -475,
+     "front1": -286
+    },
+    {
+     "t": 390,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": -4,
+     "front0": -82,
+     "front1": 75
+    },
+    {
+     "t": 420,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": -53,
+     "front0": -153,
+     "front1": 47
+    },
+    {
+     "t": 450,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 268,
+     "front0": 203,
+     "front1": 333
+    },
+    {
+     "t": 480,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 1288,
+     "front0": 1197,
+     "front1": 1380
+    },
+    {
+     "t": 510,
+     "count0": 4,
+     "count1": 9,
+     "fight_x": 48,
+     "front0": -45,
+     "front1": 142
+    },
+    {
+     "t": 540,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -1285,
+     "front0": -1356,
+     "front1": -1214
+    },
+    {
+     "t": 570,
+     "count0": 8,
+     "count1": 5,
+     "fight_x": 643,
+     "front0": 574,
+     "front1": 711
+    },
+    {
+     "t": 600,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1358,
+     "front0": 1262,
+     "front1": 1454
+    },
+    {
+     "t": 630,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": 96,
+     "front0": 7,
+     "front1": 186
+    },
+    {
+     "t": 660,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -782,
+     "front0": -879,
+     "front1": -685
+    },
+    {
+     "t": 690,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": -316,
+     "front0": -398,
+     "front1": -235
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 1219,
+     "front0": 1127,
+     "front1": 1312
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": 395,
+     "front0": 301,
+     "front1": 490
+    },
+    {
+     "t": 780,
+     "count0": 3,
+     "count1": 9,
+     "fight_x": -1061,
+     "front0": -1145,
+     "front1": -976
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -813,
+     "front0": -890,
+     "front1": -736
+    },
+    {
+     "t": 840,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -226,
+     "front0": -328,
+     "front1": -125
+    },
+    {
+     "t": 870,
+     "count0": 14,
+     "count1": 9,
+     "fight_x": 1132,
+     "front0": 1047,
+     "front1": 1218
+    },
+    {
+     "t": 900,
+     "count0": 9,
+     "count1": 10,
+     "fight_x": 981,
+     "front0": 775,
+     "front1": 1187
+    },
+    {
+     "t": 930,
+     "count0": 6,
+     "count1": 13,
+     "fight_x": -1493,
+     "front0": -1632,
+     "front1": -1355
+    }
+   ],
+   "team0_reaches_tower_s": 73,
+   "team1_reaches_tower_s": 159,
+   "fight_x_min": -1985,
+   "fight_x_max": 2074,
+   "max_count0": 22,
+   "max_count1": 17,
+   "final_count0": 8,
+   "final_count1": 12,
+   "tower_hp0": 7070,
+   "tower_hp1": 5775,
+   "end_hp0": 4297,
+   "end_hp1": 6477,
+   "last_death_s": 944.9
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 17,
+     "count1": 4,
+     "fight_x": 6,
+     "front0": -95,
+     "front1": 107
+    },
+    {
+     "t": 90,
+     "count0": 14,
+     "count1": 3,
+     "fight_x": 1698,
+     "front0": 1375,
+     "front1": 2020
+    },
+    {
+     "t": 120,
+     "count0": 15,
+     "count1": 1,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 150,
+     "count0": 16,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 180,
+     "count0": 18,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 210,
+     "count0": 20,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 240,
+     "count0": 23,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2425,
+     "front1": 7632
+    },
+    {
+     "t": 270,
+     "count0": 25,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 300,
+     "count0": 28,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 330,
+     "count0": 29,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 360,
+     "count0": 32,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 390,
+     "count0": 34,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 420,
+     "count0": 36,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 450,
+     "count0": 38,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 480,
+     "count0": 41,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 510,
+     "count0": 42,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 540,
+     "count0": 44,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 570,
+     "count0": 47,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 600,
+     "count0": 48,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 2868,
+     "front1": 7632
+    },
+    {
+     "t": 630,
+     "count0": 51,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 660,
+     "count0": 53,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 690,
+     "count0": 55,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 720,
+     "count0": 57,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 750,
+     "count0": 59,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 780,
+     "count0": 60,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 810,
+     "count0": 62,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 840,
+     "count0": 65,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 7632
+    },
+    {
+     "t": 870,
+     "count0": 72,
+     "count1": 6,
+     "fight_x": null,
+     "front0": 3156,
+     "front1": 5757
+    },
+    {
+     "t": 900,
+     "count0": 73,
+     "count1": 6,
+     "fight_x": 3519,
+     "front0": 3156,
+     "front1": 3882
+    },
+    {
+     "t": 930,
+     "count0": 73,
+     "count1": 3,
+     "fight_x": 3045,
+     "front0": 2725,
+     "front1": 3365
+    }
+   ],
+   "team0_reaches_tower_s": 68,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 3595,
+   "max_count0": 76,
+   "max_count1": 10,
+   "final_count0": 76,
+   "final_count1": 6,
+   "tower_hp0": 9000,
+   "tower_hp1": -6,
+   "end_hp0": 27980,
+   "end_hp1": 3567,
+   "last_death_s": 943.9
+  },
+  "digest": "46e03381110830e7aea3b4957cd623b5cc96a8df8a75c42eed818e077c353094"
+ },
+ "siege-surplus": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 121,
+     "front1": -121
+    },
+    {
+     "t": 120,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 3,
+     "front0": -69,
+     "front1": 76
+    },
+    {
+     "t": 150,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1110,
+     "front0": 1057,
+     "front1": 1162
+    },
+    {
+     "t": 180,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 661,
+     "front0": 573,
+     "front1": 750
+    },
+    {
+     "t": 210,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": 242,
+     "front0": 143,
+     "front1": 341
+    },
+    {
+     "t": 240,
+     "count0": 3,
+     "count1": 11,
+     "fight_x": -594,
+     "front0": -762,
+     "front1": -425
+    },
+    {
+     "t": 270,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -1214,
+     "front0": -1308,
+     "front1": -1120
+    },
+    {
+     "t": 300,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": -285,
+     "front0": -301,
+     "front1": -269
+    },
+    {
+     "t": 330,
+     "count0": 12,
+     "count1": 3,
+     "fight_x": 1264,
+     "front0": 1168,
+     "front1": 1361
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 878,
+     "front0": 794,
+     "front1": 961
+    },
+    {
+     "t": 390,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": 521,
+     "front0": 422,
+     "front1": 620
+    },
+    {
+     "t": 420,
+     "count0": 4,
+     "count1": 10,
+     "fight_x": -244,
+     "front0": -314,
+     "front1": -175
+    },
+    {
+     "t": 450,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1315,
+     "front0": -1400,
+     "front1": -1231
+    },
+    {
+     "t": 480,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": -330,
+     "front0": -428,
+     "front1": -231
+    },
+    {
+     "t": 510,
+     "count0": 11,
+     "count1": 3,
+     "fight_x": 976,
+     "front0": 792,
+     "front1": 1160
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1283,
+     "front0": 1180,
+     "front1": 1386
+    },
+    {
+     "t": 570,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": -62,
+     "front0": -138,
+     "front1": 14
+    },
+    {
+     "t": 600,
+     "count0": 4,
+     "count1": 6,
+     "fight_x": -1383,
+     "front0": -1476,
+     "front1": -1291
+    },
+    {
+     "t": 630,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": 694,
+     "front0": 611,
+     "front1": 776
+    },
+    {
+     "t": 660,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 1181,
+     "front0": 1086,
+     "front1": 1276
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": 938,
+     "front0": 851,
+     "front1": 1025
+    },
+    {
+     "t": 720,
+     "count0": 3,
+     "count1": 8,
+     "fight_x": -1329,
+     "front0": -1430,
+     "front1": -1228
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -397,
+     "front0": -500,
+     "front1": -294
+    },
+    {
+     "t": 780,
+     "count0": 8,
+     "count1": 3,
+     "fight_x": 284,
+     "front0": 55,
+     "front1": 513
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 846,
+     "front0": 771,
+     "front1": 920
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": 376,
+     "front0": 278,
+     "front1": 475
+    },
+    {
+     "t": 870,
+     "count0": 9,
+     "count1": 14,
+     "fight_x": -1401,
+     "front0": -1500,
+     "front1": -1301
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": -464,
+     "front0": -678,
+     "front1": -250
+    },
+    {
+     "t": 930,
+     "count0": 13,
+     "count1": 6,
+     "fight_x": 1439,
+     "front0": 1245,
+     "front1": 1632
+    },
+    {
+     "t": 960,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": 1303,
+     "front0": 1237,
+     "front1": 1370
+    },
+    {
+     "t": 990,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": 711,
+     "front0": 617,
+     "front1": 805
+    }
+   ],
+   "team0_reaches_tower_s": 137,
+   "team1_reaches_tower_s": 249,
+   "fight_x_min": -1783,
+   "fight_x_max": 2040,
+   "max_count0": 16,
+   "max_count1": 16,
+   "final_count0": 6,
+   "final_count1": 12,
+   "tower_hp0": 6890,
+   "tower_hp1": 6807,
+   "end_hp0": 3567,
+   "end_hp1": 5342,
+   "last_death_s": 1002.7
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": 6,
+     "front0": -95,
+     "front1": 107
+    },
+    {
+     "t": 150,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 210,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 1021,
+     "front0": 920,
+     "front1": 1122
+    },
+    {
+     "t": 240,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": 869,
+     "front0": 768,
+     "front1": 970
+    },
+    {
+     "t": 270,
+     "count0": 3,
+     "count1": 8,
+     "fight_x": -916,
+     "front0": -1227,
+     "front1": -605
+    },
+    {
+     "t": 300,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 330,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -986,
+     "front0": -1087,
+     "front1": -885
+    },
+    {
+     "t": 390,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 58,
+     "front0": -49,
+     "front1": 165
+    },
+    {
+     "t": 420,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 450,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 480,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 1237,
+     "front0": 1130,
+     "front1": 1344
+    },
+    {
+     "t": 510,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 540,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 570,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 600,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 630,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": 606,
+     "front0": 506,
+     "front1": 707
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 690,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 720,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": -906,
+     "front0": -1007,
+     "front1": -806
+    },
+    {
+     "t": 750,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": -262,
+     "front0": -370,
+     "front1": -156
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": 1031,
+     "front0": 930,
+     "front1": 1132
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": 944,
+     "front0": 843,
+     "front1": 1044
+    },
+    {
+     "t": 840,
+     "count0": 4,
+     "count1": 6,
+     "fight_x": 188,
+     "front0": 80,
+     "front1": 294
+    },
+    {
+     "t": 870,
+     "count0": 10,
+     "count1": 11,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 900,
+     "count0": 9,
+     "count1": 10,
+     "fight_x": -1119,
+     "front0": -1320,
+     "front1": -918
+    },
+    {
+     "t": 930,
+     "count0": 11,
+     "count1": 6,
+     "fight_x": 1285,
+     "front0": 938,
+     "front1": 1632
+    },
+    {
+     "t": 960,
+     "count0": 10,
+     "count1": 5,
+     "fight_x": 1040,
+     "front0": 941,
+     "front1": 1139
+    },
+    {
+     "t": 990,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1233,
+     "front0": 1128,
+     "front1": 1339
+    }
+   ],
+   "team0_reaches_tower_s": 133,
+   "team1_reaches_tower_s": 278,
+   "fight_x_min": -1703,
+   "fight_x_max": 1703,
+   "max_count0": 14,
+   "max_count1": 15,
+   "final_count0": 11,
+   "final_count1": 6,
+   "tower_hp0": 7986,
+   "tower_hp1": 4285,
+   "end_hp0": 5138,
+   "end_hp1": 3567,
+   "last_death_s": 998.6
+  },
+  "digest": "cef298a221846193be34662427943b9afeb6b4cbddc4359aac409c4772c0076b"
+ },
+ "siege-crash": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 121,
+     "front1": -121
+    },
+    {
+     "t": 120,
+     "count0": 9,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1543,
+     "front1": 7632
+    },
+    {
+     "t": 150,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1330,
+     "front0": 1232,
+     "front1": 1428
+    },
+    {
+     "t": 180,
+     "count0": 4,
+     "count1": 8,
+     "fight_x": 260,
+     "front0": 164,
+     "front1": 355
+    },
+    {
+     "t": 210,
+     "count0": 4,
+     "count1": 10,
+     "fight_x": -1340,
+     "front0": -1447,
+     "front1": -1232
+    },
+    {
+     "t": 240,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": -806,
+     "front0": -891,
+     "front1": -721
+    },
+    {
+     "t": 270,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": -631,
+     "front0": -731,
+     "front1": -532
+    },
+    {
+     "t": 300,
+     "count0": 11,
+     "count1": 5,
+     "fight_x": -74,
+     "front0": -174,
+     "front1": 26
+    },
+    {
+     "t": 330,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1350,
+     "front0": 1262,
+     "front1": 1438
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -184,
+     "front0": -246,
+     "front1": -123
+    },
+    {
+     "t": 390,
+     "count0": 5,
+     "count1": 9,
+     "fight_x": -588,
+     "front0": -668,
+     "front1": -508
+    },
+    {
+     "t": 420,
+     "count0": 4,
+     "count1": 7,
+     "fight_x": -1344,
+     "front0": -1411,
+     "front1": -1277
+    },
+    {
+     "t": 450,
+     "count0": 7,
+     "count1": 5,
+     "fight_x": -4,
+     "front0": -105,
+     "front1": 96
+    },
+    {
+     "t": 480,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 744,
+     "front0": 674,
+     "front1": 814
+    },
+    {
+     "t": 510,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1420,
+     "front0": 1368,
+     "front1": 1472
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": -92,
+     "front0": -182,
+     "front1": -1
+    },
+    {
+     "t": 570,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": -1123,
+     "front0": -1216,
+     "front1": -1029
+    },
+    {
+     "t": 600,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1083,
+     "front0": -1148,
+     "front1": -1017
+    },
+    {
+     "t": 630,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": -797,
+     "front0": -889,
+     "front1": -706
+    },
+    {
+     "t": 660,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1157,
+     "front0": 1049,
+     "front1": 1265
+    },
+    {
+     "t": 690,
+     "count0": 4,
+     "count1": 4,
+     "fight_x": 1252,
+     "front0": 1168,
+     "front1": 1336
+    },
+    {
+     "t": 720,
+     "count0": 4,
+     "count1": 6,
+     "fight_x": -22,
+     "front0": -119,
+     "front1": 75
+    },
+    {
+     "t": 750,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -1162,
+     "front0": -1261,
+     "front1": -1062
+    },
+    {
+     "t": 780,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": -711,
+     "front0": -788,
+     "front1": -633
+    },
+    {
+     "t": 810,
+     "count0": 6,
+     "count1": 3,
+     "fight_x": 1546,
+     "front0": 1447,
+     "front1": 1646
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 135,
+     "front0": 98,
+     "front1": 172
+    },
+    {
+     "t": 870,
+     "count0": 10,
+     "count1": 12,
+     "fight_x": 10,
+     "front0": -80,
+     "front1": 101
+    },
+    {
+     "t": 900,
+     "count0": 7,
+     "count1": 12,
+     "fight_x": -807,
+     "front0": -906,
+     "front1": -708
+    },
+    {
+     "t": 930,
+     "count0": 9,
+     "count1": 8,
+     "fight_x": -1243,
+     "front0": -1562,
+     "front1": -923
+    },
+    {
+     "t": 960,
+     "count0": 10,
+     "count1": 6,
+     "fight_x": 345,
+     "front0": 284,
+     "front1": 407
+    },
+    {
+     "t": 990,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1254,
+     "front0": 1165,
+     "front1": 1342
+    }
+   ],
+   "team0_reaches_tower_s": 119,
+   "team1_reaches_tower_s": 210,
+   "fight_x_min": -1693,
+   "fight_x_max": 2057,
+   "max_count0": 16,
+   "max_count1": 15,
+   "final_count0": 8,
+   "final_count1": 9,
+   "tower_hp0": 8377,
+   "tower_hp1": 6609,
+   "end_hp0": 3941,
+   "end_hp1": 4260,
+   "last_death_s": 1001.0
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 120,
+     "count0": 8,
+     "count1": 0,
+     "fight_x": null,
+     "front0": 1375,
+     "front1": 7632
+    },
+    {
+     "t": 150,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 210,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 240,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": 881,
+     "front0": 780,
+     "front1": 982
+    },
+    {
+     "t": 270,
+     "count0": 4,
+     "count1": 8,
+     "fight_x": -741,
+     "front0": -842,
+     "front1": -640
+    },
+    {
+     "t": 300,
+     "count0": 5,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 330,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": -986,
+     "front0": -1087,
+     "front1": -885
+    },
+    {
+     "t": 390,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 58,
+     "front0": -49,
+     "front1": 165
+    },
+    {
+     "t": 420,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 450,
+     "count0": 9,
+     "count1": 3,
+     "fight_x": 1476,
+     "front0": 1375,
+     "front1": 1577
+    },
+    {
+     "t": 480,
+     "count0": 9,
+     "count1": 4,
+     "fight_x": 1237,
+     "front0": 1130,
+     "front1": 1344
+    },
+    {
+     "t": 510,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 540,
+     "count0": 7,
+     "count1": 4,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 570,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 600,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 630,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": 606,
+     "front0": 506,
+     "front1": 707
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 6,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 690,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 720,
+     "count0": 4,
+     "count1": 5,
+     "fight_x": -906,
+     "front0": -1007,
+     "front1": -806
+    },
+    {
+     "t": 750,
+     "count0": 6,
+     "count1": 4,
+     "fight_x": -262,
+     "front0": -370,
+     "front1": -156
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": 1031,
+     "front0": 930,
+     "front1": 1132
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 4,
+     "fight_x": 944,
+     "front0": 843,
+     "front1": 1044
+    },
+    {
+     "t": 840,
+     "count0": 4,
+     "count1": 6,
+     "fight_x": 188,
+     "front0": 80,
+     "front1": 294
+    },
+    {
+     "t": 870,
+     "count0": 10,
+     "count1": 11,
+     "fight_x": -1031,
+     "front0": -1132,
+     "front1": -930
+    },
+    {
+     "t": 900,
+     "count0": 9,
+     "count1": 10,
+     "fight_x": -1119,
+     "front0": -1320,
+     "front1": -918
+    },
+    {
+     "t": 930,
+     "count0": 11,
+     "count1": 6,
+     "fight_x": 1285,
+     "front0": 938,
+     "front1": 1632
+    },
+    {
+     "t": 960,
+     "count0": 10,
+     "count1": 5,
+     "fight_x": 1040,
+     "front0": 941,
+     "front1": 1139
+    },
+    {
+     "t": 990,
+     "count0": 8,
+     "count1": 4,
+     "fight_x": 1233,
+     "front0": 1128,
+     "front1": 1339
+    }
+   ],
+   "team0_reaches_tower_s": 118,
+   "team1_reaches_tower_s": 278,
+   "fight_x_min": -1703,
+   "fight_x_max": 1703,
+   "max_count0": 14,
+   "max_count1": 15,
+   "final_count0": 11,
+   "final_count1": 6,
+   "tower_hp0": 7986,
+   "tower_hp1": 3636,
+   "end_hp0": 5138,
+   "end_hp1": 3567,
+   "last_death_s": 998.6
+  },
+  "digest": "3a2f418972f8aa7d68cda2424a4d6178af7533bca5985ed59cac4369218e0329"
+ },
+ "hold-0": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": -719,
+     "front0": -780,
+     "front1": -659
+    },
+    {
+     "t": 60,
+     "count0": 11,
+     "count1": 5,
+     "fight_x": 776,
+     "front0": 698,
+     "front1": 854
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 1078,
+     "front0": 980,
+     "front1": 1175
+    },
+    {
+     "t": 120,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": 999,
+     "front0": 909,
+     "front1": 1089
+    },
+    {
+     "t": 150,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -286,
+     "front0": -334,
+     "front1": -239
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 8,
+     "fight_x": -1282,
+     "front0": -1351,
+     "front1": -1213
+    },
+    {
+     "t": 210,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": -588,
+     "front0": -664,
+     "front1": -513
+    },
+    {
+     "t": 240,
+     "count0": 11,
+     "count1": 5,
+     "fight_x": 842,
+     "front0": 762,
+     "front1": 922
+    },
+    {
+     "t": 270,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 758,
+     "front0": 688,
+     "front1": 829
+    },
+    {
+     "t": 300,
+     "count0": 7,
+     "count1": 9,
+     "fight_x": 308,
+     "front0": 260,
+     "front1": 355
+    },
+    {
+     "t": 330,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -381,
+     "front0": -440,
+     "front1": -323
+    },
+    {
+     "t": 360,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": -1111,
+     "front0": -1211,
+     "front1": -1011
+    }
+   ],
+   "team0_reaches_tower_s": 73,
+   "team1_reaches_tower_s": 164,
+   "fight_x_min": -2013,
+   "fight_x_max": 1674,
+   "max_count0": 17,
+   "max_count1": 18,
+   "final_count0": 7,
+   "final_count1": 7,
+   "tower_hp0": 8154,
+   "tower_hp1": 8359,
+   "end_hp0": 3412,
+   "end_hp1": 3733,
+   "last_death_s": 359.3
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -1077,
+     "front0": -1180,
+     "front1": -974
+    },
+    {
+     "t": 30,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": -712,
+     "front0": -807,
+     "front1": -616
+    },
+    {
+     "t": 60,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 90,
+     "count0": 10,
+     "count1": 6,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 120,
+     "count0": 8,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 150,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 180,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": 601,
+     "front0": 500,
+     "front1": 702
+    },
+    {
+     "t": 210,
+     "count0": 5,
+     "count1": 9,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 240,
+     "count0": 5,
+     "count1": 9,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 270,
+     "count0": 6,
+     "count1": 10,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 300,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 330,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": -992,
+     "front0": -1087,
+     "front1": -896
+    },
+    {
+     "t": 360,
+     "count0": 10,
+     "count1": 6,
+     "fight_x": -146,
+     "front0": -247,
+     "front1": -45
+    }
+   ],
+   "team0_reaches_tower_s": 66,
+   "team1_reaches_tower_s": 201,
+   "fight_x_min": -1703,
+   "fight_x_max": 1703,
+   "max_count0": 13,
+   "max_count1": 13,
+   "final_count0": 10,
+   "final_count1": 6,
+   "tower_hp0": 8242,
+   "tower_hp1": 8491,
+   "end_hp0": 4003,
+   "end_hp1": 2890,
+   "last_death_s": 359.5
+  },
+  "digest": "aec834837441fe056046deb1536f21d12a3f2bcf9ae16e3be97b6a492a4e2c26"
+ },
+ "hold-2": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": -1034,
+     "front0": -1081,
+     "front1": -988
+    },
+    {
+     "t": 60,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -678,
+     "front0": -731,
+     "front1": -625
+    },
+    {
+     "t": 90,
+     "count0": 9,
+     "count1": 7,
+     "fight_x": -229,
+     "front0": -292,
+     "front1": -166
+    },
+    {
+     "t": 120,
+     "count0": 11,
+     "count1": 5,
+     "fight_x": -16,
+     "front0": -78,
+     "front1": 46
+    },
+    {
+     "t": 150,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": 1294,
+     "front0": 1224,
+     "front1": 1365
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 10,
+     "fight_x": 111,
+     "front0": 47,
+     "front1": 176
+    },
+    {
+     "t": 210,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -879,
+     "front0": -944,
+     "front1": -814
+    },
+    {
+     "t": 240,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": -799,
+     "front0": -871,
+     "front1": -728
+    },
+    {
+     "t": 270,
+     "count0": 9,
+     "count1": 7,
+     "fight_x": -517,
+     "front0": -584,
+     "front1": -451
+    },
+    {
+     "t": 300,
+     "count0": 11,
+     "count1": 5,
+     "fight_x": 179,
+     "front0": 98,
+     "front1": 260
+    },
+    {
+     "t": 330,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": 1311,
+     "front0": 1234,
+     "front1": 1388
+    },
+    {
+     "t": 360,
+     "count0": 7,
+     "count1": 10,
+     "fight_x": 294,
+     "front0": 229,
+     "front1": 360
+    }
+   ],
+   "team0_reaches_tower_s": 137,
+   "team1_reaches_tower_s": 11,
+   "fight_x_min": -1676,
+   "fight_x_max": 2018,
+   "max_count0": 16,
+   "max_count1": 15,
+   "final_count0": 7,
+   "final_count1": 10,
+   "tower_hp0": 8614,
+   "tower_hp1": 8312,
+   "end_hp0": 3312,
+   "end_hp1": 3987,
+   "last_death_s": 355.6
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": -1077,
+     "front0": -1180,
+     "front1": -974
+    },
+    {
+     "t": 30,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": -1036,
+     "front0": -1134,
+     "front1": -939
+    },
+    {
+     "t": 60,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": -607,
+     "front0": -702,
+     "front1": -511
+    },
+    {
+     "t": 90,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": 992,
+     "front0": 896,
+     "front1": 1087
+    },
+    {
+     "t": 180,
+     "count0": 6,
+     "count1": 10,
+     "fight_x": 146,
+     "front0": 45,
+     "front1": 247
+    },
+    {
+     "t": 210,
+     "count0": 5,
+     "count1": 11,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 240,
+     "count0": 5,
+     "count1": 11,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 270,
+     "count0": 6,
+     "count1": 12,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 300,
+     "count0": 5,
+     "count1": 11,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 330,
+     "count0": 5,
+     "count1": 11,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 360,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    }
+   ],
+   "team0_reaches_tower_s": 100,
+   "team1_reaches_tower_s": 11,
+   "fight_x_min": -1598,
+   "fight_x_max": 1703,
+   "max_count0": 13,
+   "max_count1": 16,
+   "final_count0": 5,
+   "final_count1": 12,
+   "tower_hp0": 5663,
+   "tower_hp1": 8830,
+   "end_hp0": 2502,
+   "end_hp1": 5252,
+   "last_death_s": 359.7
+  },
+  "digest": "ce5a36d5dc8863d6dcf12ad7104c6b4c3fea5686cba10e87bfc3059c5dd93624"
+ },
+ "hold-3": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": -1235,
+     "front0": -1293,
+     "front1": -1178
+    },
+    {
+     "t": 60,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": -329,
+     "front0": -396,
+     "front1": -261
+    },
+    {
+     "t": 90,
+     "count0": 12,
+     "count1": 6,
+     "fight_x": 1170,
+     "front0": 1074,
+     "front1": 1267
+    },
+    {
+     "t": 120,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 869,
+     "front0": 792,
+     "front1": 946
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": 765,
+     "front0": 698,
+     "front1": 831
+    },
+    {
+     "t": 180,
+     "count0": 6,
+     "count1": 11,
+     "fight_x": 42,
+     "front0": -26,
+     "front1": 109
+    },
+    {
+     "t": 210,
+     "count0": 5,
+     "count1": 11,
+     "fight_x": -1403,
+     "front0": -1492,
+     "front1": -1314
+    },
+    {
+     "t": 240,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": 53,
+     "front0": -5,
+     "front1": 112
+    },
+    {
+     "t": 270,
+     "count0": 11,
+     "count1": 6,
+     "fight_x": 830,
+     "front0": 753,
+     "front1": 906
+    },
+    {
+     "t": 300,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 1367,
+     "front0": 1269,
+     "front1": 1464
+    },
+    {
+     "t": 330,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": -321,
+     "front0": -385,
+     "front1": -256
+    },
+    {
+     "t": 360,
+     "count0": 7,
+     "count1": 10,
+     "fight_x": -690,
+     "front0": -754,
+     "front1": -626
+    }
+   ],
+   "team0_reaches_tower_s": 95,
+   "team1_reaches_tower_s": 10,
+   "fight_x_min": -1800,
+   "fight_x_max": 1746,
+   "max_count0": 15,
+   "max_count1": 15,
+   "final_count0": 7,
+   "final_count1": 10,
+   "tower_hp0": 8636,
+   "tower_hp1": 8791,
+   "end_hp0": 3285,
+   "end_hp1": 4533,
+   "last_death_s": 358.7
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": -1077,
+     "front0": -1180,
+     "front1": -974
+    },
+    {
+     "t": 30,
+     "count0": 5,
+     "count1": 10,
+     "fight_x": -1036,
+     "front0": -1134,
+     "front1": -939
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 10,
+     "fight_x": -1034,
+     "front0": -1134,
+     "front1": -934
+    },
+    {
+     "t": 90,
+     "count0": 6,
+     "count1": 10,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 120,
+     "count0": 5,
+     "count1": 8,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 180,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": -601,
+     "front0": -702,
+     "front1": -500
+    },
+    {
+     "t": 210,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 240,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 270,
+     "count0": 10,
+     "count1": 6,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 300,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": 1032,
+     "front0": 931,
+     "front1": 1134
+    },
+    {
+     "t": 330,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": 992,
+     "front0": 896,
+     "front1": 1087
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 10,
+     "fight_x": 146,
+     "front0": 45,
+     "front1": 247
+    }
+   ],
+   "team0_reaches_tower_s": 201,
+   "team1_reaches_tower_s": 9,
+   "fight_x_min": -1703,
+   "fight_x_max": 1703,
+   "max_count0": 13,
+   "max_count1": 13,
+   "final_count0": 6,
+   "final_count1": 10,
+   "tower_hp0": 8139,
+   "tower_hp1": 8242,
+   "end_hp0": 2890,
+   "end_hp1": 4003,
+   "last_death_s": 359.5
+  },
+  "digest": "c335c6b9a50bae61509a85c6bd58b2686dfb02c38d74b298ca60e65ac38b3c1a"
+ },
+ "hold-4": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": -1302,
+     "front0": -1366,
+     "front1": -1238
+    },
+    {
+     "t": 60,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": 446,
+     "front0": 414,
+     "front1": 479
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 1145,
+     "front0": 1054,
+     "front1": 1236
+    },
+    {
+     "t": 120,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": 886,
+     "front0": 806,
+     "front1": 966
+    },
+    {
+     "t": 150,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -777,
+     "front0": -831,
+     "front1": -723
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": -886,
+     "front0": -961,
+     "front1": -810
+    },
+    {
+     "t": 210,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": -438,
+     "front0": -506,
+     "front1": -369
+    },
+    {
+     "t": 240,
+     "count0": 12,
+     "count1": 5,
+     "fight_x": 393,
+     "front0": 329,
+     "front1": 457
+    },
+    {
+     "t": 270,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 1268,
+     "front0": 1203,
+     "front1": 1334
+    },
+    {
+     "t": 300,
+     "count0": 6,
+     "count1": 9,
+     "fight_x": 106,
+     "front0": 59,
+     "front1": 153
+    },
+    {
+     "t": 330,
+     "count0": 5,
+     "count1": 10,
+     "fight_x": -1198,
+     "front0": -1279,
+     "front1": -1118
+    },
+    {
+     "t": 360,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": -142,
+     "front0": -192,
+     "front1": -92
+    }
+   ],
+   "team0_reaches_tower_s": 77,
+   "team1_reaches_tower_s": 10,
+   "fight_x_min": -1683,
+   "fight_x_max": 2015,
+   "max_count0": 17,
+   "max_count1": 17,
+   "final_count0": 7,
+   "final_count1": 7,
+   "tower_hp0": 8349,
+   "tower_hp1": 8419,
+   "end_hp0": 3504,
+   "end_hp1": 3393,
+   "last_death_s": 353.7
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 6,
+     "count1": 10,
+     "fight_x": -1077,
+     "front0": -1180,
+     "front1": -974
+    },
+    {
+     "t": 30,
+     "count0": 5,
+     "count1": 11,
+     "fight_x": -1036,
+     "front0": -1134,
+     "front1": -939
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 11,
+     "fight_x": -1034,
+     "front0": -1134,
+     "front1": -934
+    },
+    {
+     "t": 90,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 120,
+     "count0": 5,
+     "count1": 12,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 150,
+     "count0": 4,
+     "count1": 12,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 180,
+     "count0": 5,
+     "count1": 13,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 210,
+     "count0": 4,
+     "count1": 13,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 240,
+     "count0": 4,
+     "count1": 14,
+     "fight_x": -1032,
+     "front0": -1134,
+     "front1": -931
+    },
+    {
+     "t": 270,
+     "count0": 4,
+     "count1": 16,
+     "fight_x": -1190,
+     "front0": -1344,
+     "front1": -1036
+    },
+    {
+     "t": 300,
+     "count0": 3,
+     "count1": 17,
+     "fight_x": -1348,
+     "front0": -1577,
+     "front1": -1118
+    },
+    {
+     "t": 330,
+     "count0": 0,
+     "count1": 19,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2460
+    },
+    {
+     "t": 360,
+     "count0": 0,
+     "count1": 21,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2716
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": 9,
+   "fight_x_min": -3074,
+   "fight_x_max": -1032,
+   "max_count0": 9,
+   "max_count1": 25,
+   "final_count0": 0,
+   "final_count1": 21,
+   "tower_hp0": -3,
+   "tower_hp1": 9000,
+   "end_hp0": 0,
+   "end_hp1": 7911,
+   "last_death_s": 357.7
+  },
+  "digest": "f6e7ce88011538368a66f656e595bf0b501d8a0afbe0db5a9f383d00106e298d"
+ },
+ "hold-6": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 6,
+     "count1": 7,
+     "fight_x": -1318,
+     "front0": -1394,
+     "front1": -1242
+    },
+    {
+     "t": 60,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": -680,
+     "front0": -759,
+     "front1": -602
+    },
+    {
+     "t": 90,
+     "count0": 12,
+     "count1": 6,
+     "fight_x": 730,
+     "front0": 654,
+     "front1": 805
+    },
+    {
+     "t": 120,
+     "count0": 9,
+     "count1": 5,
+     "fight_x": 1382,
+     "front0": 1287,
+     "front1": 1476
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 8,
+     "fight_x": -426,
+     "front0": -470,
+     "front1": -381
+    },
+    {
+     "t": 180,
+     "count0": 6,
+     "count1": 10,
+     "fight_x": -643,
+     "front0": -727,
+     "front1": -558
+    },
+    {
+     "t": 210,
+     "count0": 5,
+     "count1": 10,
+     "fight_x": -1393,
+     "front0": -1487,
+     "front1": -1299
+    },
+    {
+     "t": 240,
+     "count0": 8,
+     "count1": 6,
+     "fight_x": 427,
+     "front0": 377,
+     "front1": 477
+    },
+    {
+     "t": 270,
+     "count0": 9,
+     "count1": 6,
+     "fight_x": 1184,
+     "front0": 1095,
+     "front1": 1273
+    },
+    {
+     "t": 300,
+     "count0": 7,
+     "count1": 8,
+     "fight_x": 978,
+     "front0": 929,
+     "front1": 1026
+    },
+    {
+     "t": 330,
+     "count0": 6,
+     "count1": 11,
+     "fight_x": 38,
+     "front0": 3,
+     "front1": 73
+    },
+    {
+     "t": 360,
+     "count0": 7,
+     "count1": 9,
+     "fight_x": -1335,
+     "front0": -1404,
+     "front1": -1266
+    }
+   ],
+   "team0_reaches_tower_s": 105,
+   "team1_reaches_tower_s": 8,
+   "fight_x_min": -1756,
+   "fight_x_max": 2036,
+   "max_count0": 15,
+   "max_count1": 17,
+   "final_count0": 7,
+   "final_count1": 9,
+   "tower_hp0": 8307,
+   "tower_hp1": 8534,
+   "end_hp0": 3197,
+   "end_hp1": 3973,
+   "last_death_s": 359.5
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 6,
+     "count1": 12,
+     "fight_x": -1077,
+     "front0": -1180,
+     "front1": -974
+    },
+    {
+     "t": 30,
+     "count0": 4,
+     "count1": 13,
+     "fight_x": -1036,
+     "front0": -1134,
+     "front1": -939
+    },
+    {
+     "t": 60,
+     "count0": 4,
+     "count1": 14,
+     "fight_x": -1034,
+     "front0": -1134,
+     "front1": -934
+    },
+    {
+     "t": 90,
+     "count0": 4,
+     "count1": 16,
+     "fight_x": -1190,
+     "front0": -1344,
+     "front1": -1036
+    },
+    {
+     "t": 120,
+     "count0": 3,
+     "count1": 17,
+     "fight_x": -1348,
+     "front0": -1577,
+     "front1": -1118
+    },
+    {
+     "t": 150,
+     "count0": 3,
+     "count1": 18,
+     "fight_x": -1348,
+     "front0": -1577,
+     "front1": -1118
+    },
+    {
+     "t": 180,
+     "count0": 4,
+     "count1": 20,
+     "fight_x": -1231,
+     "front0": -1344,
+     "front1": -1118
+    },
+    {
+     "t": 210,
+     "count0": 2,
+     "count1": 21,
+     "fight_x": -1348,
+     "front0": -1577,
+     "front1": -1118
+    },
+    {
+     "t": 240,
+     "count0": 0,
+     "count1": 23,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2716
+    },
+    {
+     "t": 270,
+     "count0": 0,
+     "count1": 26,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2716
+    },
+    {
+     "t": 300,
+     "count0": 0,
+     "count1": 27,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2716
+    },
+    {
+     "t": 330,
+     "count0": 0,
+     "count1": 30,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2716
+    },
+    {
+     "t": 360,
+     "count0": 0,
+     "count1": 32,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": -2716
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": 7,
+   "fight_x_min": -3482,
+   "fight_x_max": -1032,
+   "max_count0": 9,
+   "max_count1": 36,
+   "final_count0": 0,
+   "final_count1": 32,
+   "tower_hp0": -4,
+   "tower_hp1": 9000,
+   "end_hp0": 0,
+   "end_hp1": 11238,
+   "last_death_s": 356.2
+  },
+  "digest": "356120bf603bd9307121b5ed8f4e449a0609acdcd819bdc9ca4ffddf0a0cfd8f"
+ },
+ "late-waves": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 700,
+     "front0": 625,
+     "front1": 775
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 721,
+     "front1": 679
+    },
+    {
+     "t": 120,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 700,
+     "front0": 814,
+     "front1": 586
+    },
+    {
+     "t": 150,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 712,
+     "front1": 688
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 697,
+     "front1": 703
+    },
+    {
+     "t": 210,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 700,
+     "front0": 812,
+     "front1": 588
+    },
+    {
+     "t": 240,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 743,
+     "front1": 657
+    },
+    {
+     "t": 270,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 734,
+     "front1": 666
+    },
+    {
+     "t": 300,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 700,
+     "front0": 814,
+     "front1": 586
+    },
+    {
+     "t": 330,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 631,
+     "front1": 769
+    },
+    {
+     "t": 360,
+     "count0": 1,
+     "count1": 1,
+     "fight_x": 700,
+     "front0": 388,
+     "front1": 1013
+    },
+    {
+     "t": 390,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 420,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 450,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 700,
+   "fight_x_max": 700,
+   "max_count0": 13,
+   "max_count1": 12,
+   "final_count0": 0,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 0,
+   "end_hp1": 0,
+   "last_death_s": 373.3
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 1,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 6,
+     "count1": 5,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 6,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 120,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 150,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 180,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 210,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 240,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 270,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 300,
+     "count0": 8,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 330,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 700,
+     "front0": 605,
+     "front1": 795
+    },
+    {
+     "t": 360,
+     "count0": 1,
+     "count1": 1,
+     "fight_x": 700,
+     "front0": 383,
+     "front1": 1017
+    },
+    {
+     "t": 390,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 420,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 450,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 700,
+   "fight_x_max": 700,
+   "max_count0": 13,
+   "max_count1": 11,
+   "final_count0": 0,
+   "final_count1": 0,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 0,
+   "end_hp1": 0,
+   "last_death_s": 366.8
+  },
+  "digest": "33d78098f5d96069f67215792f7a55463e618b411a8a5054707fa8ca4d19604a"
+ },
+ "after-14": {
+  "engine": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -75,
+     "front1": 75
+    },
+    {
+     "t": 90,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 121,
+     "front1": -121
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 112,
+     "front1": -112
+    },
+    {
+     "t": 150,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 117,
+     "front1": -117
+    },
+    {
+     "t": 180,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 99,
+     "front1": -99
+    },
+    {
+     "t": 210,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": 112,
+     "front1": -112
+    },
+    {
+     "t": 240,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 364,
+     "front1": -364
+    },
+    {
+     "t": 270,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 118,
+     "front1": -118
+    },
+    {
+     "t": 300,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": 114,
+     "front1": -114
+    },
+    {
+     "t": 330,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 325,
+     "front1": -325
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -69,
+     "front1": 69
+    },
+    {
+     "t": 390,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": 115,
+     "front1": -115
+    },
+    {
+     "t": 420,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 115,
+     "front1": -115
+    },
+    {
+     "t": 450,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": 130,
+     "front1": -130
+    },
+    {
+     "t": 480,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -78,
+     "front1": 78
+    },
+    {
+     "t": 510,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -96,
+     "front1": 96
+    },
+    {
+     "t": 540,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -82,
+     "front1": 82
+    },
+    {
+     "t": 570,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": 150,
+     "front1": -150
+    },
+    {
+     "t": 600,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -96,
+     "front1": 96
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 310,
+     "front1": -310
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -57,
+     "front1": 57
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 319,
+     "front1": -319
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 313,
+     "front1": -313
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 87,
+     "front1": -87
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 303,
+     "front1": -303
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 310,
+     "front1": -310
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 125,
+     "front1": -125
+    },
+    {
+     "t": 870,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -47,
+     "front1": 47
+    },
+    {
+     "t": 900,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -210,
+     "front1": 210
+    },
+    {
+     "t": 930,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -318,
+     "front1": 318
+    },
+    {
+     "t": 960,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -67,
+     "front1": 67
+    },
+    {
+     "t": 990,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": 55,
+     "front1": -55
+    },
+    {
+     "t": 1020,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": 60,
+     "front1": -60
+    },
+    {
+     "t": 1050,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -278,
+     "front1": 278
+    },
+    {
+     "t": 1080,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -317,
+     "front1": 317
+    },
+    {
+     "t": 1110,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -67,
+     "front1": 67
+    },
+    {
+     "t": 1140,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -85,
+     "front1": 85
+    },
+    {
+     "t": 1170,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -99,
+     "front1": 99
+    },
+    {
+     "t": 1200,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -316,
+     "front1": 316
+    },
+    {
+     "t": 1230,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -320,
+     "front1": 320
+    },
+    {
+     "t": 1260,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -34,
+     "front1": 34
+    },
+    {
+     "t": 1290,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -96,
+     "front1": 96
+    },
+    {
+     "t": 1320,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -100,
+     "front1": 100
+    },
+    {
+     "t": 1350,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -314,
+     "front1": 314
+    },
+    {
+     "t": 1380,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -318,
+     "front1": 318
+    },
+    {
+     "t": 1410,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -34,
+     "front1": 34
+    },
+    {
+     "t": 1440,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -96,
+     "front1": 96
+    },
+    {
+     "t": 1470,
+     "count0": 10,
+     "count1": 10,
+     "fight_x": 0,
+     "front0": -100,
+     "front1": 100
+    },
+    {
+     "t": 1500,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -315,
+     "front1": 315
+    },
+    {
+     "t": 1530,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -318,
+     "front1": 318
+    },
+    {
+     "t": 1560,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -34,
+     "front1": 34
+    },
+    {
+     "t": 1590,
+     "count0": 4,
+     "count1": 4,
+     "fight_x": 0,
+     "front0": -214,
+     "front1": 214
+    },
+    {
+     "t": 1620,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -350,
+     "front1": 350
+    },
+    {
+     "t": 1650,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -319,
+     "front1": 319
+    },
+    {
+     "t": 1680,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -318,
+     "front1": 318
+    },
+    {
+     "t": 1710,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -39,
+     "front1": 39
+    },
+    {
+     "t": 1740,
+     "count0": 4,
+     "count1": 4,
+     "fight_x": 0,
+     "front0": -214,
+     "front1": 214
+    },
+    {
+     "t": 1770,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -367,
+     "front1": 367
+    },
+    {
+     "t": 1800,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -314,
+     "front1": 314
+    },
+    {
+     "t": 1830,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -317,
+     "front1": 317
+    },
+    {
+     "t": 1860,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -39,
+     "front1": 39
+    }
+   ],
+   "team0_reaches_tower_s": 1131,
+   "team1_reaches_tower_s": 1131,
+   "fight_x_min": 0,
+   "fight_x_max": 0,
+   "max_count0": 13,
+   "max_count1": 13,
+   "final_count0": 6,
+   "final_count1": 6,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 4144,
+   "end_hp1": 4144,
+   "last_death_s": 1856.3
+  },
+  "coarse": {
+   "every_30s": [
+    {
+     "t": 0,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 30,
+     "count0": 0,
+     "count1": 0,
+     "fight_x": null,
+     "front0": -7632,
+     "front1": 7632
+    },
+    {
+     "t": 60,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 90,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 120,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 150,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 180,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 210,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 240,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 270,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 300,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 330,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 360,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 390,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 420,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 450,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 480,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 510,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 540,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 570,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 600,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 630,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 660,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 690,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 720,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 750,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 780,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 810,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 840,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 870,
+     "count0": 11,
+     "count1": 11,
+     "fight_x": 0,
+     "front0": -94,
+     "front1": 94
+    },
+    {
+     "t": 900,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -320,
+     "front1": 320
+    },
+    {
+     "t": 930,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 960,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -99,
+     "front1": 99
+    },
+    {
+     "t": 990,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -205,
+     "front1": 205
+    },
+    {
+     "t": 1020,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1050,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1080,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1110,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -99,
+     "front1": 99
+    },
+    {
+     "t": 1140,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -205,
+     "front1": 205
+    },
+    {
+     "t": 1170,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1200,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1230,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 1260,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 1290,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -209,
+     "front1": 209
+    },
+    {
+     "t": 1320,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 1350,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 1380,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 1410,
+     "count0": 7,
+     "count1": 7,
+     "fight_x": 0,
+     "front0": -95,
+     "front1": 95
+    },
+    {
+     "t": 1440,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -209,
+     "front1": 209
+    },
+    {
+     "t": 1470,
+     "count0": 9,
+     "count1": 9,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 1500,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -322,
+     "front1": 322
+    },
+    {
+     "t": 1530,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": null,
+     "front0": -882,
+     "front1": 882
+    },
+    {
+     "t": 1560,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -102,
+     "front1": 102
+    },
+    {
+     "t": 1590,
+     "count0": 5,
+     "count1": 5,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 1620,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1650,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1680,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": null,
+     "front0": -882,
+     "front1": 882
+    },
+    {
+     "t": 1710,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -102,
+     "front1": 102
+    },
+    {
+     "t": 1740,
+     "count0": 4,
+     "count1": 4,
+     "fight_x": 0,
+     "front0": -207,
+     "front1": 207
+    },
+    {
+     "t": 1770,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1800,
+     "count0": 8,
+     "count1": 8,
+     "fight_x": 0,
+     "front0": -312,
+     "front1": 312
+    },
+    {
+     "t": 1830,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": null,
+     "front0": -882,
+     "front1": 882
+    },
+    {
+     "t": 1860,
+     "count0": 6,
+     "count1": 6,
+     "fight_x": 0,
+     "front0": -102,
+     "front1": 102
+    }
+   ],
+   "team0_reaches_tower_s": null,
+   "team1_reaches_tower_s": null,
+   "fight_x_min": 0,
+   "fight_x_max": 0,
+   "max_count0": 12,
+   "max_count1": 12,
+   "final_count0": 6,
+   "final_count1": 6,
+   "tower_hp0": 9000,
+   "tower_hp1": 9000,
+   "end_hp0": 3495,
+   "end_hp1": 3495,
+   "last_death_s": 1859.7
+  },
+  "digest": "52975df1fbca8109e2f5d9303bb9300ff247df9ca43739351b34f2c7cbb5902c"
+ }
+}

@@ -31,6 +31,8 @@ std::optional<Recorder> g_recorder;
 std::optional<Player> g_player;
 std::vector<Command> g_pending;  // placed since the last step, applied by the next one
 MinionViews g_minions{};
+TowerViews g_towers{};
+ProjectileViews g_projectiles{};
 Digest g_digest{};
 
 const Game* current_game() {
@@ -47,6 +49,17 @@ int fail(std::string_view message) {
     const std::span<const std::byte> bytes = std::as_bytes(std::span(message));
     g_output.assign(bytes.begin(), bytes.end());
     return 0;
+}
+
+// Queues a command for the next step of the live game, after the engine's own check.
+int queue(const Command& command) {
+    const Game& game = g_recorder->game();
+    const std::string_view error = command_error(command, game.rules(), game.state());
+    if (!error.empty()) {
+        return fail(error);
+    }
+    g_pending.push_back(command);
+    return 1;
 }
 
 std::string_view input_text() { return {reinterpret_cast<const char*>(g_input.data()), g_input.size()}; }
@@ -108,17 +121,29 @@ EMSCRIPTEN_KEEPALIVE int ls_place_minion(std::uint32_t team, std::uint32_t kind,
     if (team >= TEAMS || kind >= MINION_KINDS) {
         return fail("no such team or minion kind");
     }
-    const Command command{.tag = CommandTag::PlaceMinion,
-                          .team = static_cast<Team>(team),
-                          .kind = static_cast<MinionKind>(kind),
-                          .reserved = 0,
-                          .pos = {x, y}};
-    const std::string_view error = command_error(command, g_recorder->game().rules());
-    if (!error.empty()) {
-        return fail(error);
+    return queue({.tag = CommandTag::PlaceMinion,
+                  .team = static_cast<Team>(team),
+                  .kind = static_cast<MinionKind>(kind),
+                  .reserved = 0,
+                  .pos = {x, y},
+                  .serial = 0,
+                  .amount = 0});
+}
+
+// The hand tools. Each queues a command for the next step of a live game and refuses a
+// minion that is not alive now. `amount` is in hundredths of a hit point.
+EMSCRIPTEN_KEEPALIVE int ls_remove_minion(std::uint32_t team, std::uint32_t serial) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("minions can be removed in a live game only, from a team that exists");
     }
-    g_pending.push_back(command);
-    return 1;
+    return queue({.tag = CommandTag::RemoveMinion, .team = static_cast<Team>(team), .kind = MinionKind::Melee, .reserved = 0, .pos = {}, .serial = serial, .amount = 0});
+}
+
+EMSCRIPTEN_KEEPALIVE int ls_damage_minion(std::uint32_t team, std::uint32_t serial, std::int32_t amount) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("minions can be damaged in a live game only, on a team that exists");
+    }
+    return queue({.tag = CommandTag::DamageMinion, .team = static_cast<Team>(team), .kind = MinionKind::Melee, .reserved = 0, .pos = {}, .serial = serial, .amount = amount});
 }
 
 // Advances up to `ticks` ticks and returns how many were completed. It stops early when a
@@ -167,6 +192,14 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t ls_waves_started() {
     return game != nullptr ? game->state().spawner.waves_started : 0;
 }
 
+// When the next wave starts to spawn, in sub-ticks (ls_subticks_per_tick of them per tick).
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_next_wave_due() {
+    const Game* game = current_game();
+    return game != nullptr ? game->state().spawner.next_wave_due : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_subticks_per_tick() { return SUBTICKS_PER_TICK; }
+
 // 32 bytes: the digest of the current state.
 EMSCRIPTEN_KEEPALIVE const std::uint8_t* ls_digest() {
     const Game* game = current_game();
@@ -201,14 +234,29 @@ EMSCRIPTEN_KEEPALIVE std::int32_t ls_rule_value(std::uint32_t index) {
     return game->rules().values().*RULESET_FIELDS[index].member;
 }
 
-// Fills the minion buffer with one 16-byte record per living minion and returns how many:
-// float x, float y, uint32 serial, uint8 team, uint8 kind, two unused bytes.
+// Each collect function fills its buffer with one record per unit and returns how many.
+// The record layouts are MinionView, TowerView and ProjectileView in engine/core/view.hpp,
+// and the size functions let the page check that it reads the layout this module wrote.
 EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_minions() {
     const Game* game = current_game();
-    return game != nullptr ? static_cast<std::uint32_t>(collect_minions(game->state(), g_minions)) : 0;
+    return game != nullptr ? static_cast<std::uint32_t>(collect_minions(game->state(), game->rules().values(), g_minions)) : 0;
 }
-
 EMSCRIPTEN_KEEPALIVE const MinionView* ls_minion_buffer() { return g_minions.data(); }
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_minion_view_size() { return sizeof(MinionView); }
+
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_towers() {
+    const Game* game = current_game();
+    return game != nullptr ? static_cast<std::uint32_t>(collect_towers(game->state(), game->rules().values(), g_towers)) : 0;
+}
+EMSCRIPTEN_KEEPALIVE const TowerView* ls_tower_buffer() { return g_towers.data(); }
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_tower_view_size() { return sizeof(TowerView); }
+
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_projectiles() {
+    const Game* game = current_game();
+    return game != nullptr ? static_cast<std::uint32_t>(collect_projectiles(game->state(), g_projectiles)) : 0;
+}
+EMSCRIPTEN_KEEPALIVE const ProjectileView* ls_projectile_buffer() { return g_projectiles.data(); }
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_projectile_view_size() { return sizeof(ProjectileView); }
 
 // Leaves the replay of the live game so far in the output buffer.
 EMSCRIPTEN_KEEPALIVE int ls_save_replay() {

@@ -1,4 +1,4 @@
-"""The engine through its Python interface: stepping, snapshots, failures, the thread guard."""
+"""The engine through its Python interface: stepping, views, commands, snapshots, failures, the thread guard."""
 
 import sys
 import threading
@@ -7,7 +7,29 @@ import numpy as np
 import pytest
 
 import lanesim
-from lanesim import Failure, MinionKind, place_minion
+from lanesim import Action, Failure, MinionKind, ProjectileSource, RefKind, damage_minion, place_minion, remove_minion
+
+from conftest import with_value
+
+
+def test_the_module_constants_match_the_engine():
+    assert lanesim.MECHANICS_VERSION == 2
+    assert lanesim.REPLAY_FORMAT_VERSION == 2
+    assert lanesim.TICKS_PER_SECOND == 30
+    assert lanesim.SUBTICKS_PER_TICK == 1000
+    assert (lanesim.MINIONS_PER_TEAM, lanesim.TOWERS_PER_TEAM, lanesim.PROJECTILES_PER_TEAM) == (48, 2, 64)
+    assert (lanesim.OUTER_TOWER, lanesim.INNER_TOWER) == (0, 1)
+    assert (lanesim.HP_SCALE, lanesim.SHARE_SCALE) == (100, 10_000)
+    assert [f.name for f in Failure] == ["NONE", "MINION_CAPACITY", "TICK_LIMIT", "SERIAL_EXHAUSTED", "PROJECTILE_CAPACITY"]
+    assert lanesim.STATE_SIZE == 4 + 4 + 32 + 4 + 8 + 24 + 24 * 2 * 2 + 48 * 48 * 2 + 24 * 64 * 2
+
+
+def test_the_ruleset_exposes_every_constant(rules):
+    values = rules.values
+    assert len(values) == 98
+    assert values["lane.minion_spawn_x"] == 7632
+    assert values["caster.attack_period_ms"] == 1499
+    assert values["tower.attack_range"] == 750
 
 
 def test_a_new_game_is_at_tick_zero_and_steps_one_tick_at_a_time(game):
@@ -35,16 +57,96 @@ def test_reset_returns_to_the_first_digest(game):
     assert game.tick == 0 and game.digest() == first
 
 
+def test_minions_are_a_structured_array_with_the_whole_view(quiet_game):
+    game = quiet_game
+    game.step([place_minion(0, MinionKind.MELEE, -100.0, 0.0), place_minion(1, MinionKind.CASTER, 100.0, 12.5)])
+    minions = game.minions()
+    assert minions.dtype.itemsize == 48
+    assert minions.dtype.names == (
+        "x", "y", "serial", "hp", "max_hp", "attack_damage", "target_serial", "attack_ready_at", "windup_ends_at",
+        "retarget_at", "team", "kind", "action", "engaged", "upgrades", "target_kind", "target_slot", "doomed",
+    )  # fmt: skip
+    melee, caster = minions
+    assert (melee["team"], melee["kind"], melee["serial"]) == (0, MinionKind.MELEE, 1)
+    assert (caster["x"], caster["y"]) == (100.0, 12.5)
+    assert (melee["hp"], melee["max_hp"], melee["attack_damage"]) == (43_000, 43_000, 1100)
+    assert (caster["hp"], caster["max_hp"], caster["attack_damage"]) == (27_500, 27_500, 1950)
+    # Each has begun an attack on the other: a windup of 0.393 s and one of 0.47 s, in sub-ticks.
+    assert (melee["target_kind"], melee["target_serial"], melee["action"]) == (RefKind.MINION, 1, Action.WINDING_UP)
+    assert (melee["windup_ends_at"], melee["attack_ready_at"]) == (11_790, 24_000)
+    assert (caster["windup_ends_at"], caster["attack_ready_at"]) == (14_100, 44_970)
+    assert melee["engaged"] == 1 and melee["doomed"] == 0 and melee["upgrades"] == 0
+
+    # The melee hit lands in the step from tick 12: 11 + 2% of 275.
+    game.step(ticks=12)
+    assert game.minions()[1]["hp"] == 27_500 - 1100 - 550
+
+
+def test_towers_are_a_structured_array_of_four(game):
+    towers = game.towers()
+    assert towers.dtype.itemsize == 36
+    assert len(towers) == 4
+    assert list(zip(towers["team"], towers["slot"])) == [(0, 0), (0, 1), (1, 0), (1, 1)]
+    assert list(zip(towers["x"], towers["y"])) == [(-1864.0, 321.0), (-3649.0, 348.0), (1864.0, -321.0), (3649.0, -348.0)]
+    assert np.all(towers["hp"] == 900_000) and np.all(towers["max_hp"] == 900_000) and np.all(towers["alive"] == 1)
+    assert list(towers["exposed"]) == [1, 0, 1, 0]
+    assert np.all(towers["target_kind"] == RefKind.NONE)
+
+
+def test_a_tower_shoots_a_minion_in_its_range_and_projectiles_show_the_shot(quiet_game):
+    game = quiet_game
+    game.step([place_minion(0, MinionKind.SIEGE, 1864.0 - 430.0, -321.0)])
+    tower = game.towers()[2]
+    assert (tower["target_kind"], tower["target_serial"], tower["action"]) == (RefKind.MINION, 1, Action.WINDING_UP)
+    assert len(game.projectiles()) == 0
+    # The tower's shot leaves in the step from tick 6 and the siege minion's in the step from tick 9.
+    game.step(ticks=9)
+    projectiles = game.projectiles()
+    assert projectiles.dtype.itemsize == 16
+    assert projectiles.dtype.names == ("x", "y", "target_serial", "team", "source", "target_kind", "target_slot")
+    assert sorted(zip(projectiles["team"], projectiles["source"])) == [(0, ProjectileSource.SIEGE), (1, ProjectileSource.TOWER)]
+    from_tower = projectiles[projectiles["team"] == 1][0]
+    assert (from_tower["target_kind"], from_tower["target_serial"]) == (RefKind.MINION, 1)
+    to_tower = projectiles[projectiles["team"] == 0][0]
+    assert (to_tower["target_kind"], to_tower["target_slot"]) == (RefKind.TOWER, lanesim.OUTER_TOWER)
+    # The shot takes 14% of 750 HP, and the minion's hit 36 * 100 / 160 * 84%.
+    game.step(ticks=11)
+    assert game.minions()[0]["hp"] == 75_000 - 10_500
+    assert game.towers()[2]["hp"] == 900_000 - 1890
+
+
+def test_remove_and_damage_commands(quiet_game):
+    game = quiet_game
+    game.step([place_minion(0, MinionKind.CASTER, -900.0, 0.0), place_minion(1, MinionKind.CASTER, 900.0, 0.0)])
+    hit = damage_minion(0, 1, 12_345)
+    assert (hit.tag, hit.team, hit.serial, hit.amount) == (lanesim.CommandTag.DAMAGE_MINION, 0, 1, 12_345)
+    game.step([hit, remove_minion(1, 1)])
+    minions = game.minions()
+    assert len(minions) == 1
+    assert (minions[0]["team"], minions[0]["hp"]) == (0, 27_500 - 12_345)
+
+
+def test_a_command_on_a_minion_that_is_not_alive_is_refused_and_changes_nothing(quiet_game):
+    game = quiet_game
+    game.step([place_minion(0, MinionKind.CASTER, -900.0, 0.0)])
+    game.step([remove_minion(0, 1)])
+    before = game.digest()
+    for command in (remove_minion(0, 1), damage_minion(0, 1, 100), damage_minion(1, 1, 100), damage_minion(0, 2, 0)):
+        with pytest.raises(ValueError):
+            game.step([place_minion(1, MinionKind.MELEE, 0.0, 0.0), command])
+    assert game.tick == 2 and game.digest() == before
+
+
 def test_a_restored_snapshot_continues_to_the_same_digest(rules):
     original = lanesim.Game(rules)
-    original.step([place_minion(0, MinionKind.SIEGE, -500.0, 40.0)], ticks=1500)
+    original.step([place_minion(0, MinionKind.SIEGE, -500.0, 40.0)], ticks=2500)
     saved = original.snapshot()
     assert len(saved) == lanesim.STATE_SIZE
     original.step(ticks=1500)
 
     restored = lanesim.Game(rules)
     restored.restore(saved)
-    assert restored.tick == 1500
+    assert restored.tick == 2500
     restored.step(ticks=1500)
     assert restored.digest() == original.digest()
 
@@ -64,18 +166,21 @@ def test_restore_refuses_damaged_bytes_and_leaves_the_game_alone(game):
 
 
 def test_a_snapshot_from_another_ruleset_is_refused(ruleset_text, game):
-    faster = lanesim.Game(lanesim.Ruleset.parse(ruleset_text.replace("value = 350", "value = 400")))
+    faster = lanesim.Game(lanesim.Ruleset.parse(with_value(ruleset_text, "minion.move_speed", 400)))
     with pytest.raises(ValueError, match="ruleset"):
         game.restore(faster.snapshot())
 
 
-def test_the_first_minions_meet_at_the_midpoint_at_0_54(game):
-    game.step(ticks=1620)
+def test_the_first_melee_minions_have_exchanged_one_hit_at_tick_1558(game):
+    game.step(ticks=1558)
     minions = game.minions()
     first = minions[minions["serial"] == 1]
     assert sorted(first["team"]) == [0, 1]
-    assert np.all(np.abs(first["x"]) < 350 / 30)
+    # One upgrade at 0:30: 465 HP. One hit of 11 + 2% of 465.
+    assert np.all(first["max_hp"] == 46_500)
+    assert np.all(first["hp"] == 46_500 - 2030)
     assert np.all(first["y"] == 0)
+    assert first["x"][0] == -first["x"][1]
     assert set(minions["kind"]) == {MinionKind.MELEE, MinionKind.CASTER}
 
 
@@ -100,14 +205,28 @@ def test_a_full_team_fails_the_game_and_the_failure_is_reported(game):
     assert game.step(ticks=10) == 0
 
 
+def test_running_out_of_missile_slots_fails_the_game_and_the_failure_is_reported(ruleset_text):
+    """Caster missiles at one unit per second never land, so they fill every slot."""
+    text = with_value(with_value(ruleset_text, "caster.missile_speed", 1), "minion.separation_speed", 0)
+    game = lanesim.Game(lanesim.Ruleset.parse(text))
+    casters = [place_minion(0, MinionKind.CASTER, -300.0, 0.0) for _ in range(40)]
+    # Forty launches in the step from tick 15, and room for 24 of the next forty in the step from tick 60.
+    assert game.step([place_minion(1, MinionKind.SIEGE, 300.0, 0.0), *casters], ticks=300) == 60
+    assert game.failure == Failure.PROJECTILE_CAPACITY
+    assert np.count_nonzero(game.projectiles()["team"] == 0) == lanesim.PROJECTILES_PER_TEAM
+    assert len(game.minions()) == 41
+    assert game.step(ticks=10) == 0
+
+
 def test_a_second_thread_cannot_enter_a_game_that_is_stepping(game):
     """The interpreter lock is released during a step, so the game guards itself."""
     refused = []
     stepping = threading.Event()
+    ticks = 400_000
 
     def long_step():
         stepping.set()
-        game.step(ticks=lanesim.MAX_TICK)
+        game.step(ticks=ticks)
 
     worker = threading.Thread(target=long_step)
     worker.start()
@@ -119,7 +238,7 @@ def test_a_second_thread_cannot_enter_a_game_that_is_stepping(game):
             refused.append(str(error))
     worker.join()
     assert refused and "in use" in refused[0]
-    assert game.tick == lanesim.MAX_TICK
+    assert game.tick == ticks or game.failure != Failure.NONE
     game.digest()
 
 

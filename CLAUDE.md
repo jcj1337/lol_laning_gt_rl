@@ -10,9 +10,9 @@ through self-play on an economic objective. It has two generations.
 - **V1** (research complete): a turn-based abstract lane game. The `lanegame` library, the `experiments` studies, the
   web demo in `web/`. Results are in `docs/findings.md`. The owner still has a few open V1 items, listed in
   `docs/agent_guide_v1.md`.
-- **V2** (stage S1 built, awaiting the owner's review): a real-time 2D simulator with individually simulated minions
+- **V2** (stage S2 built, awaiting the owner's review H2): a real-time 2D simulator with individually simulated minions
   and champions. Its engine is C++20 in `v2/engine/`, with Python bindings, a WebAssembly build and a viewer. So far
-  minion waves spawn and walk. `v2/spikes/` holds the throwaway S0 feasibility code. The plan is in `docs/v2/`.
+  minion waves fight each other and the towers. There are no champions yet. `v2/spikes/` holds the throwaway S0 feasibility code. The plan is in `docs/v2/`.
 
 "V2" always means the second-generation simulator. `GameConfig.v2()` is an unrelated V1 preset.
 
@@ -23,7 +23,8 @@ through self-play on an economic objective. It has two generations.
 | Any V2 work | `docs/v2/handoff.md`, then the current stage in `docs/v2/roadmap.md` |
 | A V2 game rule or constant | `docs/v2/design.md` §3 and §15.4, `docs/v2/reference_mechanics.md`, `docs/v2/decisions.md` |
 | How V2's parts fit together | `docs/v2/architecture.md` |
-| How the engine, its state and its tick work | `docs/v2/walkthroughs/s1.md` |
+| How the engine, its state and its tick work | `docs/v2/walkthroughs/s1.md`, then `docs/v2/walkthroughs/s2.md` for combat |
+| What the waves do without champions, and what was predicted | `docs/v2/wave_model.md`, `docs/v2/wave_results.md` |
 | How a C++ build, bindings and sanitizers work in general | `docs/v2/walkthroughs/s0_cpp.md` |
 | Why a V2 decision was made | `docs/v2/decisions.md` |
 | How the owner and agents work together, walkthroughs, audits | `docs/v2/workflow.md` |
@@ -68,7 +69,7 @@ in `docs/v2/decisions.md` as you make them.
   `lanegame` or `experiments`. Do not install V2's packages into V1's `.venv`.
 - The engine is C++20, built with CMake (decision D-40). `v2/spikes/` is throwaway feasibility code. Production code
   never includes, links or imports anything from it. Do not grow a spike into the engine.
-- A stage's acceptance script is what a reviewer reruns. For S1 it is `v2/tools/accept_s1.sh`. Run it before saying
+- A stage's acceptance script is what a reviewer reruns. For S2 it is `v2/tools/accept_s2.sh`. Run it before saying
   that a change to the engine works.
 - The engine fails a game explicitly (`Failure` in `v2/engine/core/types.hpp`) when a rule cannot be carried out. It
   never drops an entity or a command silently.
@@ -110,13 +111,14 @@ Visual Studio build tools (Microsoft compiler, CMake, Ninja), Clang and the Emsc
 
 ```bash
 source v2/env.sh                      # once per shell, from the repository root
-bash v2/tools/accept_s1.sh            # every S1 check on Windows: builds, tests, lint, Python, replays, viewer
+bash v2/tools/accept_s2.sh            # every S2 check on Windows: builds, tests, lint, Python, replays, viewer
 cd v2
 cmake --preset clang-release && cmake --build --preset clang-release && ctest --preset clang-release
 # other presets: msvc-release, clang-sanitize, wasm-release, wasm-sanitize (and gcc-release, gcc-sanitize, gcc-tsan on Linux)
 "$LANESIM_BUILD_ROOT/clang-release/engine/tests/lanesim_tests.exe" --test-case="*midpoint*"   # one C++ test
 "$LANESIM_BUILD_ROOT/clang-release/lanesim_bench.exe" data/ruleset.toml                       # the speed baseline
 "$LANESIM_PY" -m pip install ./ && "$LANESIM_PY" -m pytest      # the lanesim package and its tests, from v2/
+"$LANESIM_PY" studies/s2_waves/run_book.py                     # the wave scenarios: results and the viewer's library
 cd viewer && npm install && npm run sync && npm run dev          # the viewer; sync copies the module built by wasm-release
 ```
 

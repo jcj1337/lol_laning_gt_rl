@@ -7,6 +7,11 @@ import pytest
 from lanegame.engine.config import B_HOLD, B_RECALL, B_SAFE, B_TRADE, GameConfig, champ_behavior
 from lanegame.engine.positional import WARD
 
+# The M4.5c ext networks (runs/checkpoints/m45c/ext/s<seed>/final.pt) are git-ignored and are not among the 7 shipped
+# in artifacts/checkpoints/, so the tests that load one run only on the reference machine. There they must find the
+# file: a missing checkpoint is an error, not a skip.
+needs_m45c_ext = pytest.mark.reference_machine
+
 
 def test_lane_only_positions_and_ward_share():
     from experiments.m44.metrics import lane_mean, ward_share
@@ -45,6 +50,7 @@ def test_ledger_channels_are_an_accounting_identity():
     assert g["away_A"] + g["away_B"] > 0 and g["unc_away_A"] + g["unc_away_B"] > 0
 
 
+@needs_m45c_ext
 def test_behaviour_only_battery_candidates_force_only_the_behaviour():
     from experiments.m45c import horizon as HZ
     from experiments.m46a.common import net_of, setup_worker, spec
@@ -87,6 +93,7 @@ def test_arms_are_opt_in_validated_and_strength_matched():
                                                                           rel=1e-6)
 
 
+@needs_m45c_ext
 def test_reset_plan_recalls_once_and_resets_between_rollouts():
     from experiments.m45c import horizon as HZ
     from experiments.m46a.common import net_of, setup_worker, spec

@@ -8,7 +8,7 @@
 //   "LSRP"  format version  mechanics version  tick count  outcome  digest interval
 //   ruleset length  command count  digest count                    (the name, then 8 fields of 4 bytes)
 //   the ruleset text
-//   the commands, 16 bytes each: tick, tag, team, kind, 0, x, y
+//   the commands, 24 bytes each: tick, tag, team, kind, 0, x, y, serial, amount
 //   the digests, 32 bytes each: the state after every `digest interval` ticks
 //   the digest of the final state
 #pragma once
@@ -27,7 +27,7 @@
 
 namespace lanesim {
 
-inline constexpr std::uint32_t REPLAY_FORMAT_VERSION = 1;
+inline constexpr std::uint32_t REPLAY_FORMAT_VERSION = 2;  // 2: commands grew to 24 bytes at stage S2
 
 struct Replay {
     std::string ruleset_text;

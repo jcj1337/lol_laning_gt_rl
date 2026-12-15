@@ -31,15 +31,23 @@ cd web && npm install && npm run build && npm test     # the frontend (Node 22.1
 ```
 
 There is no linter or formatter configured. Tests needing torch, pettingzoo or fastapi skip themselves when those
-packages are missing. Tests that need git-ignored checkpoints (`runs/checkpoints/`) skip when the files are absent;
-the 7 demo networks are tracked in `artifacts/checkpoints/` and always available.
+packages are missing. Most tests that need git-ignored checkpoints (`runs/checkpoints/`) skip when the files are
+absent, and seven carry the `reference_machine` marker instead (below). The 7 demo networks are tracked in
+`artifacts/checkpoints/` and always available.
+
+`.gitattributes` fixes the line endings of the V1 records whose SHA-256 is pinned, so their hashes hold on every
+checkout. A new record that pins the hash of a text file needs a line there.
 
 ### Tests that need the reference machine
 
-The marker `reference_machine` is on the tests whose expected value needs PyTorch to give bit-identical floating
-point. Such a value reproduces only on the reference machine: the Windows PC with V1's `.venv` and its CPU build of
-PyTorch. Another machine, operating system or PyTorch build may differ in the last bit of a result, and these tests
-then fail without anything being wrong.
+The marker `reference_machine` is on two kinds of test. Both run only on the reference machine: the Windows PC with
+V1's `.venv`, its CPU build of PyTorch and the git-ignored `runs/` directory.
+
+- Tests whose expected value needs PyTorch to give bit-identical floating point. Another machine, operating system
+  or PyTorch build may differ in the last bit of a result, and these tests then fail without anything being wrong.
+- Tests that load a git-ignored file under `runs/` that has no shipped copy and raise an error without it. Seven
+  tests in `tests/test_m46a.py` and `tests/test_m46b.py` load the M4.5c ext networks this way. On the reference
+  machine a missing file is a failure, not a skip.
 
 ```bash
 python -m pytest                              # everything, on the reference machine
@@ -55,6 +63,8 @@ How we choose it for a new test:
 - Leave it unmarked when the stored value comes from the engine, the exact solver, integer or pure Python logic, or
   the SHA-256 of a file in the repository.
 - Leave it unmarked when it compares two results computed in the same run, such as two training runs with one seed.
+- Mark the test when it needs a file under `runs/` that a fresh clone cannot have, and say which file in a comment.
+  Do not add a skip for a missing file.
 - Leave it unmarked when a network only chooses the actions and the test checks the game that follows, such as a
   research recording that must replay. A last-bit difference changes a sampled action only when a draw falls exactly
   on a boundary. If such a test fails on another machine, mark it then and say why in the same change.

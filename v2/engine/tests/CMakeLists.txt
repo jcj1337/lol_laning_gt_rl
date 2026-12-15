@@ -8,14 +8,19 @@ FetchContent_MakeAvailable(doctest)
 
 add_executable(lanesim_tests
   main.cpp
+  test_combat.cpp
+  test_commands.cpp
   test_determinism.cpp
   test_float_env.cpp
   test_golden.cpp
+  test_movement.cpp
   test_properties.cpp
   test_replay.cpp
   test_ruleset.cpp
   test_snapshot.cpp
   test_symmetry.cpp
+  test_targeting.cpp
+  test_towers.cpp
   test_waves.cpp)
 target_include_directories(lanesim_tests SYSTEM PRIVATE ${doctest_SOURCE_DIR})
 target_compile_definitions(lanesim_tests PRIVATE LANESIM_RULESET_PATH="${PROJECT_SOURCE_DIR}/data/ruleset.toml")

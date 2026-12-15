@@ -74,13 +74,16 @@ target_compile_definitions(blake3 PRIVATE BLAKE3_NO_SSE2 BLAKE3_NO_SSE41 BLAKE3_
 set_target_properties(blake3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(lanesim_core STATIC
+  engine/core/combat.cpp
   engine/core/digest.cpp
   engine/core/float_env.cpp
   engine/core/game.cpp
+  engine/core/movement.cpp
   engine/core/replay.cpp
   engine/core/ruleset.cpp
   engine/core/ruleset_toml.cpp
   engine/core/state.cpp
+  engine/core/targeting.cpp
   engine/core/tick.cpp
   engine/core/view.cpp)
 target_include_directories(lanesim_core PUBLIC engine/core)

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The acceptance script of stage S1 (docs/v2/roadmap.md). Run it from Git Bash:
+# The acceptance script of stage S1 (docs/v2/roadmap.md), kept as history: it no longer
+# passes, because stage S2 changed the mechanics. Use accept_s2.sh. It was run from Git Bash:
 #
 #   source v2/env.sh && bash v2/tools/accept_s1.sh
 #

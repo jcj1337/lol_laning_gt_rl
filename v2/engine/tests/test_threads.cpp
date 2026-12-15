@@ -16,7 +16,7 @@ TEST_CASE("games stepped on separate threads match the same games stepped in tur
     const auto play = [](Game& game, std::size_t index) {
         support::Rng rng(100 + index);
         for (int t = 0; t < TICKS; ++t) {
-            game.step(support::scene_commands(rng));
+            game.step(support::scene_commands(rng, game.state()));
         }
     };
 

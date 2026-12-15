@@ -36,7 +36,7 @@ int record(const char* ruleset_path, const char* out_path, int ticks) {
     }
     support::Rng rng(20261214);
     for (int t = 0; t < ticks; ++t) {
-        recorder->step(support::scene_commands(rng));
+        recorder->step(support::scene_commands(rng, recorder->game().state()));
     }
     const lanesim::Replay replay = recorder->replay();
     const std::vector<std::byte> bytes = lanesim::encode_replay(replay);

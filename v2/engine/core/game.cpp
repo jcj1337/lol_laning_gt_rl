@@ -23,9 +23,18 @@ StepResult Game::step(std::span<const Command> commands) {
     if (state_.failure != Failure::None) {
         return StepResult::Failed;
     }
-    for (const Command& command : commands) {
-        if (!command_error(command, rules_).empty()) {
+    for (std::size_t i = 0; i < commands.size(); ++i) {
+        const Command& command = commands[i];
+        if (!command_error(command, rules_, state_).empty()) {
             return StepResult::InvalidCommand;
+        }
+        // One command per minion per step. A second one could find its minion already
+        // removed by the first, and it would then be dropped without a word.
+        for (std::size_t j = 0; j < i && command.tag != CommandTag::PlaceMinion; ++j) {
+            const Command& earlier = commands[j];
+            if (earlier.tag != CommandTag::PlaceMinion && earlier.team == command.team && earlier.serial == command.serial) {
+                return StepResult::InvalidCommand;
+            }
         }
     }
     const FloatEnvGuard float_env;

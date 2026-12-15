@@ -1,4 +1,4 @@
-# Static checks for the V2 engine. v2/tools/accept_s1.sh runs them.
+# Static checks for the V2 engine. v2/tools/accept_s2.sh runs them.
 # engine/tests/lint_probe.cpp calls six banned functions and sqrt, and the script requires
 # exactly six reports from it: a lint that reports nothing must be shown able to report.
 Checks: >

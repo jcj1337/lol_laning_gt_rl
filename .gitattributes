@@ -2,3 +2,20 @@
 v2/** text=auto eol=lf
 artifacts/v2/** text=auto eol=lf
 *.wasm binary
+
+# V1 records and documents whose SHA-256 is pinned in a committed record. A hash is of the bytes on disk, so each
+# file is checked out with the line endings it had when its hash was taken, on every platform. The committed bytes
+# and the recorded hashes are unchanged.
+#
+# Hashed with CRLF by artifacts/evidence/figures.json (tests/test_evidence.py):
+artifacts/reference/examples.json text eol=crlf
+artifacts/reference/selfplay.json text eol=crlf
+artifacts/m5/strategic_main.json text eol=crlf
+artifacts/m5/analysis_main.json text eol=crlf
+artifacts/m5/monitoring_main.json text eol=crlf
+# Hashed with LF by the same manifest:
+artifacts/audit_2026-12-10/t4b_summary.json text eol=lf
+# Hashed with LF by the M5 pre-registration chain, artifacts/m5/preregistration.json (tests/test_m5_corrections.py):
+docs/archive/m5/m5_preregistration.md text eol=lf
+docs/archive/m5/m5_amendment_1.md text eol=lf
+artifacts/m5/prereg_versions/*.md text eol=lf

@@ -12,7 +12,7 @@ namespace {
 
 constexpr std::array<char, 4> MAGIC{'L', 'S', 'R', 'P'};
 constexpr std::size_t HEADER_SIZE = 36;
-constexpr std::size_t COMMAND_SIZE = 16;
+constexpr std::size_t COMMAND_SIZE = 24;
 constexpr std::size_t DIGEST_SIZE = 32;
 
 void put_u8(std::vector<std::byte>& out, std::uint8_t value) { out.push_back(static_cast<std::byte>(value)); }
@@ -94,6 +94,8 @@ std::vector<std::byte> encode_replay(const Replay& replay) {
         put_u8(out, command.reserved);
         put_u32(out, std::bit_cast<std::uint32_t>(command.pos.x));
         put_u32(out, std::bit_cast<std::uint32_t>(command.pos.y));
+        put_u32(out, command.serial);
+        put_u32(out, static_cast<std::uint32_t>(command.amount));
     }
     for (const Digest& digest : replay.digests) {
         put_digest(out, digest);
@@ -133,8 +135,8 @@ std::optional<Replay> decode_replay(std::span<const std::byte> bytes, std::strin
         error = "the replay is truncated or has trailing bytes";
         return std::nullopt;
     }
-    if (replay.tick_count > MAX_TICK || outcome > static_cast<std::uint32_t>(Failure::SerialExhausted) ||
-        replay.digest_interval == 0 || digest_count != replay.tick_count / replay.digest_interval) {
+    if (replay.tick_count > MAX_TICK || outcome >= FAILURE_COUNT || replay.digest_interval == 0 ||
+        digest_count != replay.tick_count / replay.digest_interval) {
         error = "the replay header is inconsistent";
         return std::nullopt;
     }
@@ -154,7 +156,9 @@ std::optional<Replay> decode_replay(std::span<const std::byte> bytes, std::strin
         const std::uint8_t reserved = in.u8();
         const float x = std::bit_cast<float>(in.u32());
         const float y = std::bit_cast<float>(in.u32());
-        const Command command{.tag = tag, .team = team, .kind = kind, .reserved = reserved, .pos = {x, y}};
+        const std::uint32_t serial = in.u32();
+        const auto amount = static_cast<std::int32_t>(in.u32());
+        const Command command{.tag = tag, .team = team, .kind = kind, .reserved = reserved, .pos = {x, y}, .serial = serial, .amount = amount};
         if (tick < previous_tick || tick >= command_tick_end) {
             error = "the replay's commands are out of order or beyond its end";
             return std::nullopt;

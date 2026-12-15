@@ -1,0 +1,2515 @@
+{
+ "format": 1,
+ "scenarios": [
+  {
+   "id": "neutral",
+   "group": "Baseline",
+   "title": "Standard game, equal waves",
+   "setup": "The standard game from 0:00. Both teams spawn the same waves at the same times.",
+   "watch": "The game is an exact mirror, so the fight cannot leave the lane's midpoint. Watch how long each fight lasts, how many minions are left when the next wave arrives, and how the siege waves change that.",
+   "ruleset": {},
+   "start_s": 45,
+   "duration_s": 1200,
+   "commands": [],
+   "prediction": "P-1, P-2. The fight's midpoint is x = 0 at every tick for 20 minutes. Fights outlast the wave interval, so a few minions carry over. The peak is 10 to 16 living minions per team."
+  },
+  {
+   "id": "nudge",
+   "group": "Baseline",
+   "title": "One melee minion starts 100 HP down",
+   "setup": "The standard game. At 0:52, as the first waves meet, team 0's first melee minion loses 100 HP.",
+   "watch": "Whether this small disadvantage dies out or grows from wave to wave.",
+   "ruleset": {},
+   "start_s": 45,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 1560,
+     "op": "damage",
+     "team": 0,
+     "serial": 1,
+     "amount": 10000
+    }
+   ],
+   "compare_with": "neutral",
+   "prediction": "P-5. The 100 HP deficit grows. Team 1 reaches team 0's tower before 4:00 (coarse model 2:17)."
+  },
+  {
+   "id": "fight-6v6",
+   "group": "One fight",
+   "title": "One wave against one wave, no reinforcements",
+   "setup": "No wave spawning. Three melee and three casters a side, 1,000 units apart.",
+   "watch": "How long an even fight takes. It ends with both sides dead on the same tick.",
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 90,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -500,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -520,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -500,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 500,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 520,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 500,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": 55.0
+    }
+   ],
+   "prediction": "P-3. Both sides die on the same tick, 42 to 62 s after the start."
+  },
+  {
+   "id": "fight-7v6",
+   "group": "One fight",
+   "title": "One extra caster, no reinforcements",
+   "setup": "No wave spawning. Team 0 has three melee and four casters against three melee and three casters.",
+   "watch": "How many of team 0 survive, and with how much HP. This is the size of the advantage one caster gives.",
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 90,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -500,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -520,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -500,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 500,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 520,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 500,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": 55.0
+    }
+   ],
+   "compare_with": "fight-6v6",
+   "prediction": "P-4. Team 0 wins with 3 to 5 survivors holding 700 to 1,300 HP, in 22 to 35 s."
+  },
+  {
+   "id": "fight-9v6",
+   "group": "One fight",
+   "title": "Three extra casters, no reinforcements",
+   "setup": "No wave spawning. Team 0 has three melee and six casters against three melee and three casters.",
+   "watch": "How many of team 0 survive.",
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 90,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -500,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -520,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -500,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -920,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1030,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1030,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 500,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 520,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 500,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 920,
+     "y": 55.0
+    }
+   ],
+   "compare_with": "fight-6v6",
+   "prediction": "P-4. Team 0 wins with 5 to 7 survivors holding 1,400 to 2,100 HP, sooner than with one extra caster."
+  },
+  {
+   "id": "plus-1-caster",
+   "group": "Surplus",
+   "title": "Team 0 gets one extra caster with wave 2",
+   "setup": "The standard game. One extra caster walks out of team 0's spawn behind its second wave, at 1:04.8.",
+   "watch": "Whether the one-minion advantage grows, where the fight goes, and when it first reaches a tower.",
+   "ruleset": {},
+   "start_s": 75,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 1944,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    }
+   ],
+   "compare_with": "neutral",
+   "prediction": "P-6, P-8. The advantage grows every wave and never turns back. Team 0 reaches the tower between 1:50 and 3:10 (coarse model 2:10)."
+  },
+  {
+   "id": "plus-3-casters",
+   "group": "Surplus",
+   "title": "Team 0 gets three extra casters with wave 2",
+   "setup": "The standard game. Three extra casters follow team 0's second wave.",
+   "watch": "How much faster this pushes than one extra caster.",
+   "ruleset": {},
+   "start_s": 75,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 1944,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1968,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1992,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    }
+   ],
+   "compare_with": "plus-1-caster",
+   "prediction": "P-7. Reaches the tower sooner than one extra caster (coarse model 2:01)."
+  },
+  {
+   "id": "plus-wave",
+   "group": "Surplus",
+   "title": "Team 0 gets a whole extra wave with wave 2",
+   "setup": "The standard game. A second full wave follows team 0's second wave out of its spawn.",
+   "watch": "A large advantage: how fast it reaches team 1's tower and what is left when it gets there.",
+   "ruleset": {},
+   "start_s": 75,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 1944,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1968,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1992,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2016,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2040,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2064,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    }
+   ],
+   "compare_with": "plus-1-caster",
+   "prediction": "P-7. Reaches the tower soonest of the three (coarse model 1:40)."
+  },
+  {
+   "id": "thin-casters",
+   "group": "Surplus",
+   "title": "Team 1's three casters of wave 2 are removed in the fight",
+   "setup": "The standard game. At 1:22, just after the second waves meet, team 1's three casters of that wave are removed, as if a champion had killed them.",
+   "watch": "The same size of advantage as three extra casters, made by removing instead of adding.",
+   "ruleset": {},
+   "start_s": 75,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 2460,
+     "op": "remove",
+     "team": 1,
+     "serial": 10
+    },
+    {
+     "tick": 2460,
+     "op": "remove",
+     "team": 1,
+     "serial": 11
+    },
+    {
+     "tick": 2460,
+     "op": "remove",
+     "team": 1,
+     "serial": 12
+    }
+   ],
+   "compare_with": "plus-3-casters",
+   "prediction": "P-7. Within 30 s of the three-extra-casters scenario."
+  },
+  {
+   "id": "crash-1-wave",
+   "group": "Crash and bounce",
+   "title": "One wave walks into the tower",
+   "setup": "The standard game. At 0:52 team 1's whole first wave is removed, so team 0's first wave walks on alone to team 1's outer tower.",
+   "watch": "How long the tower takes to kill the wave, where the next fight forms, and which way the lane moves afterwards.",
+   "ruleset": {},
+   "start_s": 45,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 1560,
+     "op": "remove",
+     "team": 1,
+     "serial": 1
+    },
+    {
+     "tick": 1560,
+     "op": "remove",
+     "team": 1,
+     "serial": 2
+    },
+    {
+     "tick": 1560,
+     "op": "remove",
+     "team": 1,
+     "serial": 3
+    },
+    {
+     "tick": 1560,
+     "op": "remove",
+     "team": 1,
+     "serial": 4
+    },
+    {
+     "tick": 1560,
+     "op": "remove",
+     "team": 1,
+     "serial": 5
+    },
+    {
+     "tick": 1560,
+     "op": "remove",
+     "team": 1,
+     "serial": 6
+    }
+   ],
+   "compare_with": "neutral",
+   "prediction": "P-9 to P-11. The wave enters the tower's reach near 0:56 and is dead by 1:12 to 1:30. The next fights stand just outside team 1's tower, then the lane bounces: team 1 reaches team 0's tower between 2:10 and 3:40. It keeps going from tower to tower."
+  },
+  {
+   "id": "crash-3-waves",
+   "group": "Crash and bounce",
+   "title": "A stack of three waves walks into the tower",
+   "setup": "The standard game, but team 0's first wave is three waves strong: 9 melee and 9 casters against 3 and 3.",
+   "watch": "The stack against the tower and team 1's following waves, the damage to the tower, and what the lane does after the stack dies.",
+   "ruleset": {},
+   "start_s": 45,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 1044,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1068,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1092,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1116,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1140,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1164,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1188,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1212,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1236,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1260,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1284,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1308,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    }
+   ],
+   "compare_with": "crash-1-wave",
+   "prediction": "P-12. The stack reaches the tower near 1:08 and takes at least 30% of its HP. The coarse model has the tower fall (low confidence)."
+  },
+  {
+   "id": "siege-surplus",
+   "group": "Siege waves",
+   "title": "Team 1's first siege minion is removed as it spawns",
+   "setup": "The standard game. Team 1's siege minion of wave 3 is removed when it spawns at 1:32.4, so team 0's third wave has a siege minion and team 1's has none.",
+   "watch": "What one siege minion is worth compared with one caster.",
+   "ruleset": {},
+   "start_s": 105,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 2773,
+     "op": "remove",
+     "team": 1,
+     "serial": 16
+    }
+   ],
+   "compare_with": "plus-1-caster",
+   "prediction": "P-13. Worth more than one caster: team 0 reaches the tower sooner after contact than in the one-extra-caster scenario (coarse model 21 s against 48 s)."
+  },
+  {
+   "id": "siege-crash",
+   "group": "Siege waves",
+   "title": "A siege wave walks into the tower",
+   "setup": "The standard game. At 1:52 team 1's whole third wave is removed, so team 0's siege wave walks on to the tower. The tower shoots the siege minion first and needs 8 shots for it.",
+   "watch": "How much longer a siege wave lasts under the tower than a plain wave, and the tower's HP afterwards.",
+   "ruleset": {},
+   "start_s": 105,
+   "duration_s": 900,
+   "commands": [
+    {
+     "tick": 3360,
+     "op": "remove",
+     "team": 1,
+     "serial": 13
+    },
+    {
+     "tick": 3360,
+     "op": "remove",
+     "team": 1,
+     "serial": 14
+    },
+    {
+     "tick": 3360,
+     "op": "remove",
+     "team": 1,
+     "serial": 15
+    },
+    {
+     "tick": 3360,
+     "op": "remove",
+     "team": 1,
+     "serial": 16
+    },
+    {
+     "tick": 3360,
+     "op": "remove",
+     "team": 1,
+     "serial": 17
+    },
+    {
+     "tick": 3360,
+     "op": "remove",
+     "team": 1,
+     "serial": 18
+    },
+    {
+     "tick": 3360,
+     "op": "remove",
+     "team": 1,
+     "serial": 19
+    }
+   ],
+   "compare_with": "crash-1-wave",
+   "prediction": "P-14. The siege wave lasts 8 to 12 s longer under the tower than a plain wave."
+  },
+  {
+   "id": "hold-0",
+   "group": "Near a tower",
+   "title": "Fight outside team 0's tower, team 1 has 0 extra casters",
+   "setup": "At 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower. Team 1 has 0 extra caster minions. Waves spawn every 30 s from 0:05, so team 0's next wave arrives about 6 s before team 1's.",
+   "watch": "Whether the fight stays where it is, moves into the tower, or moves back toward the lane, and how fast.",
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 360,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 55.0
+    }
+   ],
+   "prediction": "P-15. Nothing holds here. Team 0, reinforced first, pushes out and reaches team 1's tower (coarse model 1:06)."
+  },
+  {
+   "id": "hold-2",
+   "group": "Near a tower",
+   "title": "Fight outside team 0's tower, team 1 has 2 extra casters",
+   "setup": "At 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower. Team 1 has 2 extra caster minions. Waves spawn every 30 s from 0:05, so team 0's next wave arrives about 6 s before team 1's.",
+   "watch": "Whether the fight stays where it is, moves into the tower, or moves back toward the lane, and how fast.",
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 360,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": -165.0
+    }
+   ],
+   "prediction": "P-15. Team 1 enters the tower's reach within 15 s, loses the wave there, and the lane bounces."
+  },
+  {
+   "id": "hold-3",
+   "group": "Near a tower",
+   "title": "Fight outside team 0's tower, team 1 has 3 extra casters",
+   "setup": "At 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower. Team 1 has 3 extra caster minions. Waves spawn every 30 s from 0:05, so team 0's next wave arrives about 6 s before team 1's.",
+   "watch": "Whether the fight stays where it is, moves into the tower, or moves back toward the lane, and how fast.",
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 360,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": -55.0
+    }
+   ],
+   "prediction": "P-15. As with two extra casters: into the tower within 15 s, then a bounce."
+  },
+  {
+   "id": "hold-4",
+   "group": "Near a tower",
+   "title": "Fight outside team 0's tower, team 1 has 4 extra casters",
+   "setup": "At 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower. Team 1 has 4 extra caster minions. Waves spawn every 30 s from 0:05, so team 0's next wave arrives about 6 s before team 1's.",
+   "watch": "Whether the fight stays where it is, moves into the tower, or moves back toward the lane, and how fast.",
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 360,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": 55.0
+    }
+   ],
+   "prediction": "P-15. The stack grows faster than the tower kills it. The coarse model has team 0's tower fall (low confidence)."
+  },
+  {
+   "id": "hold-6",
+   "group": "Near a tower",
+   "title": "Fight outside team 0's tower, team 1 has 6 extra casters",
+   "setup": "At 0:00 a team 0 wave stands at x = -1180 and a team 1 wave at x = -974, just outside the reach of team 0's outer tower. Team 1 has 6 extra caster minions. Waves spawn every 30 s from 0:05, so team 0's next wave arrives about 6 s before team 1's.",
+   "watch": "Whether the fight stays where it is, moves into the tower, or moves back toward the lane, and how fast.",
+   "ruleset": {
+    "waves.first_spawn_ms": 5000,
+    "minion.upgrade_first_ms": 0
+   },
+   "start_s": 0,
+   "duration_s": 360,
+   "commands": [
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1200,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -1180,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -1600,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": -110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -954,
+     "y": 0.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": -974,
+     "y": 110.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -554,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": -165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": -55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": 55.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -444,
+     "y": 165.0
+    },
+    {
+     "tick": 0,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": -334,
+     "y": -165.0
+    }
+   ],
+   "prediction": "P-15. As with four, sooner."
+  },
+  {
+   "id": "late-waves",
+   "group": "Timing",
+   "title": "Team 1's waves start 4 s late",
+   "setup": "The spawner is off and both teams' first ten waves are scripted. Team 0's start at 0:30 and team 1's at 0:34, so equal waves meet about 700 units on team 1's side, and both reach that point at the same moment.",
+   "watch": "Whether an even fight stays where the timing puts it.",
+   "ruleset": {
+    "waves.first_spawn_ms": 3600000
+   },
+   "start_s": 45,
+   "duration_s": 420,
+   "commands": [
+    {
+     "tick": 900,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 924,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 948,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 972,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 996,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1020,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1020,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1044,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1068,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1092,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1116,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1140,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1800,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1824,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1848,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1872,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1896,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1920,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1920,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1944,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1968,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 1992,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2016,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2040,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2700,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2724,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2748,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2772,
+     "op": "place",
+     "team": 0,
+     "kind": "siege",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2796,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2820,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2820,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2844,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2844,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2868,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2892,
+     "op": "place",
+     "team": 1,
+     "kind": "siege",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2916,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2940,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 2964,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3600,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3624,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3648,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3672,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3696,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3720,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3720,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3744,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3768,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3792,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3816,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 3840,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4500,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4524,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4548,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4572,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4596,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4620,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4620,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4644,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4668,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4692,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4716,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 4740,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5400,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5424,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5448,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5472,
+     "op": "place",
+     "team": 0,
+     "kind": "siege",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5496,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5520,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5520,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5544,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5544,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5568,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5592,
+     "op": "place",
+     "team": 1,
+     "kind": "siege",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5616,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5640,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 5664,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6300,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6324,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6348,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6372,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6396,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6420,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6420,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6444,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6468,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6492,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6516,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 6540,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7200,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7224,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7248,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7272,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7296,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7320,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7320,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7344,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7368,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7392,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7416,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 7440,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8100,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8124,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8148,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8172,
+     "op": "place",
+     "team": 0,
+     "kind": "siege",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8196,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8220,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8220,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8244,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8244,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8268,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8292,
+     "op": "place",
+     "team": 1,
+     "kind": "siege",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8316,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8340,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 8364,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9000,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9024,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9048,
+     "op": "place",
+     "team": 0,
+     "kind": "melee",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9072,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9096,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9120,
+     "op": "place",
+     "team": 0,
+     "kind": "caster",
+     "x": -7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9120,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9144,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9168,
+     "op": "place",
+     "team": 1,
+     "kind": "melee",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9192,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9216,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    },
+    {
+     "tick": 9240,
+     "op": "place",
+     "team": 1,
+     "kind": "caster",
+     "x": 7632,
+     "y": 0.0
+    }
+   ],
+   "compare_with": "neutral",
+   "prediction": "P-16. Even fights form at x = 700 and stay within 100 units of it for all ten waves."
+  },
+  {
+   "id": "after-14",
+   "group": "Timing",
+   "title": "Equal waves from 13:00 to 18:00",
+   "setup": "The standard game, shown from 13:00. At 14:00 waves start to come every 25 s, a siege minion comes with every second wave, and those waves have two melee minions. Minions walk faster from 10:00 and again from 15:00.",
+   "watch": "How the later schedule changes the size of the fights at the midpoint.",
+   "ruleset": {},
+   "start_s": 780,
+   "duration_s": 1080,
+   "commands": [],
+   "compare_with": "neutral",
+   "prediction": "P-17. The lane stays at x = 0. The peak number of living minions is higher after 14:00 than before."
+  }
+ ]
+}

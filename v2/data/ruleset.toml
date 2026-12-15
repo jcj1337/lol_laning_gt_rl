@@ -2,133 +2,726 @@
 #
 # Each value is a table with four keys:
 #   value       an integer in the stated unit
-#   unit        "units" (world distance), "ms", "units_per_s", or "count"
+#   unit        "units" (world distance), "ms", "units_per_s", "count", "hundredths" (of a hit
+#               point), "thousandths" (of a point of armor), "ten_thousandths" (a share: 10000 is 100%)
 #   provenance  reference | measured | assumed | simplification   (docs/v2/design.md section 3)
 #   source      where the value comes from, or why it was chosen
 #
 # All values are integers, so no decimal number has to be parsed the same way on every
 # platform. Durations are in milliseconds: one millisecond is exactly 30 sub-ticks.
 #
-# The "reference" values below were read from the League of Legends Wiki (patch 26.23)
-# through a summarizing tool on 2026-12-12. Nobody has checked them by eye yet
-# (docs/v2/reference_mechanics.md). The owner's dossier review (H0) is still open.
+# Most "reference" values were read by script from the game's own data files for patch
+# 26.24, as published by Community Dragon, on 2026-12-14. The record is
+# artifacts/v2/s2/reference_research_2026-12-14.md. Values marked "Wiki" or "Patch 26.1
+# notes" came through a summarizing tool and nobody has checked them by eye. The owner's
+# dossier review (H0) is still open.
 
-# ---------------------------------------------------------------- lane geometry
+# ---------------------------------------------------------------- lane
 
 [lane.half_width]
 value = 600
 unit = "units"
 provenance = "assumed"
-source = "P-05. The wiki gives a lane width of about 1000 on a page flagged outdated. To be measured."
+source = "P-05. The wiki gives a lane width of about 1000 on a page flagged outdated. The towers stand about 320 from the minion path, which bounds it from below. To be measured."
 
 [lane.outer_tower_x]
-value = 1880
+value = 1864
 unit = "units"
-provenance = "assumed"
-source = "P-05. From a recollection of map coordinates (outer to outer about 3760). To be measured."
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): the mid outer towers projected on MinionPath_Mid are 3727 apart. The straight distance is 3760."
+
+[lane.outer_tower_y]
+value = 321
+unit = "units"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): the mid outer towers stand 318 and 324 from the minion path. Team 0's towers are at positive y."
 
 [lane.inner_tower_x]
-value = 3650
+value = 3649
 unit = "units"
-provenance = "assumed"
-source = "P-05. From a recollection of map coordinates (outer to inner about 1770). To be measured."
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): outer to inner tower is 1774 and 1797 on the two sides. We use 1785 beyond the outer tower."
+
+[lane.inner_tower_y]
+value = 348
+unit = "units"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): the mid inner towers stand 358 and 338 from the minion path."
 
 [lane.minion_spawn_x]
-value = 8400
+value = 7632
 unit = "units"
-provenance = "assumed"
-source = "P-05. Chosen so that the first waves meet 24 s after they spawn at speed 350. To be measured."
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): barracks to barracks along MinionPath_Mid is 15263. The lane here is straight, so half of that."
 
 [lane.fountain_x]
 value = 9800
 unit = "units"
 provenance = "assumed"
-source = "P-05. A guess. To be measured."
+source = "P-05. A guess. No rule reads it before stage S3."
 
-# ---------------------------------------------------------------- wave schedule
+# ---------------------------------------------------------------- waves
 
 [waves.first_spawn_ms]
 value = 30000
 unit = "ms"
 provenance = "reference"
-source = "Wiki, Minion, and the patch 26.1 notes: first wave at 0:30. Unchecked by eye."
+source = "Game data 26.24 (Community Dragon): InitialSpawnTimeSecs 30. Patch 26.1 notes: first wave at 0:30."
 
 [waves.interval_ms]
 value = 30000
 unit = "ms"
 provenance = "reference"
-source = "Wiki, Minion: a wave every 30 s. Unchecked by eye."
+source = "Game data 26.24 (Community Dragon): WaveSpawnIntervalSecs 30."
 
 [waves.late_interval_ms]
 value = 25000
 unit = "ms"
 provenance = "reference"
-source = "Wiki, Minion: a wave every 25 s from 14:00. Unchecked by eye."
+source = "Patch 26.1 notes: at 14 minutes, waves spawn every 25 seconds. The 20 s interval from 30:00 is not modelled (O-24)."
 
 [waves.late_interval_from_ms]
 value = 840000
 unit = "ms"
 provenance = "reference"
-source = "Wiki, Minion: the interval changes at 14:00. Unchecked by eye."
+source = "Patch 26.1 notes: the interval changes at 14:00."
 
 [waves.spacing_ms]
-value = 792
+value = 800
 unit = "ms"
 provenance = "reference"
-source = "Wiki, Minion: 0.792 s between the minions of one wave. Unchecked by eye."
+source = "Game data 26.24 (Community Dragon): MinionSpawnIntervalSecs 0.8. The wiki's 0.792 was the S1 value."
 
 [waves.melee_count]
 value = 3
 unit = "count"
 provenance = "reference"
-source = "Wiki, Minion: three melee minions lead each wave. Unchecked by eye."
+source = "Game data 26.24 (Community Dragon): three melee minions lead each wave."
 
 [waves.caster_count]
 value = 3
 unit = "count"
 provenance = "reference"
-source = "Wiki, Minion: three caster minions end each wave. Unchecked by eye."
+source = "Game data 26.24 (Community Dragon): three caster minions end each wave. Two from 30:00 is not modelled (O-24)."
 
 [waves.siege_every]
 value = 3
 unit = "count"
 provenance = "reference"
-source = "Wiki, Siege minion: first on wave 3, then every third wave until 14:00. Unchecked by eye."
+source = "Game data 26.24 (Community Dragon): siege rotation [0, 0, 1]. Patch 26.1 notes: the first cannon wave is wave 3."
 
 [waves.late_siege_every]
 value = 2
 unit = "count"
-provenance = "assumed"
-source = "Wiki, Siege minion: every second wave after 14:00. Which wave starts the new count is not documented. We count from the last siege wave. Needs the owner's check."
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): siege rotation [1, 0] from 840 s. Counted from the last siege wave, which gives 13:30, 14:25, 15:15 as the wiki lists (O-23). Every wave from 25:00 is not modelled (O-24)."
 
 [waves.late_siege_from_ms]
 value = 840000
 unit = "ms"
 provenance = "reference"
-source = "Wiki, Siege minion: the cadence changes at 14:00. Unchecked by eye."
+source = "Game data 26.24 (Community Dragon): the siege rotation changes at 840 s."
 
-# ---------------------------------------------------------------- minions
+[waves.late_siege_melee_count]
+value = 2
+unit = "count"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): melee rotation [2, 3] from 840 s. Patch 26.1 notes: when a cannon minion spawns on these waves, one fewer melee minion spawns."
+
+# ---------------------------------------------------------------- minion
 
 [minion.move_speed]
 value = 350
 unit = "units_per_s"
-provenance = "simplification"
-source = "Wiki, Minion: 350 early, rising in steps to 450. The breakpoints are unknown, so stage S1 keeps 350 for the whole game."
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseMoveSpeedModifiable 350."
 
-[minion.melee_radius]
+[minion.move_speed_step]
+value = 25
+unit = "units_per_s"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): MoveSpeedIncreaseIncrement 25."
+
+[minion.move_speed_first_step_ms]
+value = 600000
+unit = "ms"
+provenance = "assumed"
+source = "Game data 26.24 (Community Dragon): MoveSpeedIncreaseInitialDelaySecs 600, read as the first step at 10:00. The wiki says 11:00 (O-25)."
+
+[minion.move_speed_step_interval_ms]
+value = 300000
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): MoveSpeedIncreaseIntervalSecs 300."
+
+[minion.move_speed_max_steps]
+value = 4
+unit = "count"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): MoveSpeedIncreaseMaxTimes 4."
+
+[minion.upgrade_first_ms]
+value = 30000
+unit = "ms"
+provenance = "assumed"
+source = "Wiki, Minion: upgrades start at 0:30, so the first wave has one. Read through a summarizing tool. To be checked on the first melee minion in the game (465 or 430 HP)."
+
+[minion.upgrade_interval_ms]
+value = 90000
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): UpgradeIntervalSecs 90."
+
+[minion.early_upgrades]
+value = 5
+unit = "count"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): UpgradesBeforeLateGameScaling 5."
+
+[minion.retarget_interval_ms]
+value = 3000
+unit = "ms"
+provenance = "assumed"
+source = "Wiki, Minion: minions reevaluate their target every few seconds. No number is documented. Swept at S2."
+
+[minion.separation_speed]
+value = 350
+unit = "units_per_s"
+provenance = "assumed"
+source = "O-4. The fastest that overlapping minions push apart. No reference value. Swept at S2."
+
+[minion.march_lookahead]
+value = 600
+unit = "units"
+provenance = "assumed"
+source = "A marching minion heads for the lane's centre line this far ahead. It stands in for the waypoints of the reference minion path. The distance is a free number in a rule of our own, so it is assumed. Swept at S2."
+
+[minion.grace_hp_share]
+value = 35
+unit = "ten_thousandths"
+provenance = "assumed"
+source = "Wiki, Minion: a minion below 0.35% of its maximum health that receives lethal minion damage is set to 1 health. The figure came through a summarizing tool and may be 35%. Swept at S2."
+
+[minion.grace_ms]
+value = 35
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): mMinionDeathDelay 0.035."
+
+[minion.grace_max_damage]
+value = 19000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): mMinionAAHelperLimit 190."
+
+# ---------------------------------------------------------------- melee
+
+[melee.radius]
 value = 48
 unit = "units"
 provenance = "reference"
-source = "Wiki, Melee minion: gameplay radius 48. Unchecked by eye. Drawn by the viewer, not yet used by a rule."
+source = "Game data 26.24 (Community Dragon): overrideGameplayCollisionRadius. Attack ranges are measured to it."
 
-[minion.caster_radius]
+# ---------------------------------------------------------------- caster
+
+[caster.radius]
 value = 48
 unit = "units"
 provenance = "reference"
-source = "Wiki, Caster minion: gameplay radius 48. Unchecked by eye. Drawn by the viewer, not yet used by a rule."
+source = "Game data 26.24 (Community Dragon): overrideGameplayCollisionRadius. Attack ranges are measured to it."
 
-[minion.siege_radius]
+# ---------------------------------------------------------------- siege
+
+[siege.radius]
 value = 65
 unit = "units"
 provenance = "reference"
-source = "Wiki, Siege minion: gameplay radius 65. Unchecked by eye. Drawn by the viewer, not yet used by a rule."
+source = "Game data 26.24 (Community Dragon): overrideGameplayCollisionRadius. Attack ranges are measured to it."
+
+# ---------------------------------------------------------------- melee
+
+[melee.collision_radius]
+value = 36
+unit = "units"
+provenance = "assumed"
+source = "Game data 26.24 (Community Dragon): pathfindingCollisionRadius 35.74 (55.74 for siege), rounded. That minions push apart on this radius and not on the gameplay radius is assumed (O-27)."
+
+# ---------------------------------------------------------------- caster
+
+[caster.collision_radius]
+value = 36
+unit = "units"
+provenance = "assumed"
+source = "Game data 26.24 (Community Dragon): pathfindingCollisionRadius 35.74 (55.74 for siege), rounded. That minions push apart on this radius and not on the gameplay radius is assumed (O-27)."
+
+# ---------------------------------------------------------------- siege
+
+[siege.collision_radius]
+value = 56
+unit = "units"
+provenance = "assumed"
+source = "Game data 26.24 (Community Dragon): pathfindingCollisionRadius 35.74 (55.74 for siege), rounded. That minions push apart on this radius and not on the gameplay radius is assumed (O-27)."
+
+# ---------------------------------------------------------------- melee
+
+[melee.hp]
+value = 43000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseHPModifiable."
+
+# ---------------------------------------------------------------- caster
+
+[caster.hp]
+value = 27500
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseHPModifiable."
+
+# ---------------------------------------------------------------- siege
+
+[siege.hp]
+value = 75000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseHPModifiable."
+
+# ---------------------------------------------------------------- melee
+
+[melee.hp_per_upgrade]
+value = 3500
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): HPUpgrade."
+
+# ---------------------------------------------------------------- caster
+
+[caster.hp_per_upgrade]
+value = 900
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): HPUpgrade."
+
+# ---------------------------------------------------------------- siege
+
+[siege.hp_per_upgrade]
+value = 8500
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): HPUpgrade."
+
+# ---------------------------------------------------------------- melee
+
+[melee.hp_max]
+value = 155000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseHPModifiable plus HpMaxBonus."
+
+# ---------------------------------------------------------------- caster
+
+[caster.hp_max]
+value = 60000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseHPModifiable plus HpMaxBonus."
+
+# ---------------------------------------------------------------- siege
+
+[siege.hp_max]
+value = 585000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseHPModifiable plus HpMaxBonus."
+
+# ---------------------------------------------------------------- melee
+
+[melee.ad]
+value = 1100
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseDamageModifiable. The patch 26.1 notes give 39 for siege, unexplained."
+
+# ---------------------------------------------------------------- caster
+
+[caster.ad]
+value = 1950
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseDamageModifiable. The patch 26.1 notes give 39 for siege, unexplained."
+
+# ---------------------------------------------------------------- siege
+
+[siege.ad]
+value = 3600
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseDamageModifiable. The patch 26.1 notes give 39 for siege, unexplained."
+
+# ---------------------------------------------------------------- melee
+
+[melee.ad_per_upgrade]
+value = 0
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): DamageUpgrade, for the first minion.early_upgrades upgrades."
+
+# ---------------------------------------------------------------- caster
+
+[caster.ad_per_upgrade]
+value = 150
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): DamageUpgrade, for the first minion.early_upgrades upgrades."
+
+# ---------------------------------------------------------------- siege
+
+[siege.ad_per_upgrade]
+value = 150
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): DamageUpgrade, for the first minion.early_upgrades upgrades."
+
+# ---------------------------------------------------------------- melee
+
+[melee.ad_per_late_upgrade]
+value = 300
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): DamageUpgrade plus DamageUpgradeLate, for each later upgrade. The wiki gives the same sums."
+
+# ---------------------------------------------------------------- caster
+
+[caster.ad_per_late_upgrade]
+value = 400
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): DamageUpgrade plus DamageUpgradeLate, for each later upgrade. The wiki gives the same sums."
+
+# ---------------------------------------------------------------- siege
+
+[siege.ad_per_late_upgrade]
+value = 400
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): DamageUpgrade plus DamageUpgradeLate, for each later upgrade. The wiki gives the same sums."
+
+# ---------------------------------------------------------------- melee
+
+[melee.ad_max]
+value = 8000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseDamageModifiable plus DamageMax."
+
+# ---------------------------------------------------------------- caster
+
+[caster.ad_max]
+value = 12500
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseDamageModifiable plus DamageMax."
+
+# ---------------------------------------------------------------- siege
+
+[siege.ad_max]
+value = 12600
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): baseDamageModifiable plus DamageMax."
+
+# ---------------------------------------------------------------- melee
+
+[melee.armor_growth]
+value = 85
+unit = "thousandths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): ArmorUpgradeGrowth 0.085. Wiki, Melee minion: armor is this times (n-5)(n-6)/2 at upgrade n above 5."
+
+# ---------------------------------------------------------------- caster
+
+[caster.armor_growth]
+value = 0
+unit = "thousandths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): no armor."
+
+# ---------------------------------------------------------------- siege
+
+[siege.armor_growth]
+value = 0
+unit = "thousandths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): no armor."
+
+# ---------------------------------------------------------------- melee
+
+[melee.armor_max]
+value = 20000
+unit = "thousandths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): ArmorMax 20."
+
+# ---------------------------------------------------------------- caster
+
+[caster.armor_max]
+value = 0
+unit = "thousandths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): no armor."
+
+# ---------------------------------------------------------------- siege
+
+[siege.armor_max]
+value = 0
+unit = "thousandths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): no armor."
+
+# ---------------------------------------------------------------- melee
+
+[melee.attack_period_ms]
+value = 800
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): 1 / attackSpeedModifiable (1.25, 0.667, 1.0)."
+
+# ---------------------------------------------------------------- caster
+
+[caster.attack_period_ms]
+value = 1499
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): 1 / attackSpeedModifiable (1.25, 0.667, 1.0)."
+
+# ---------------------------------------------------------------- siege
+
+[siege.attack_period_ms]
+value = 1000
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): 1 / attackSpeedModifiable (1.25, 0.667, 1.0)."
+
+# ---------------------------------------------------------------- melee
+
+[melee.attack_windup_ms]
+value = 393
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): mAttackCastTime."
+
+# ---------------------------------------------------------------- caster
+
+[caster.attack_windup_ms]
+value = 470
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): mAttackCastTime."
+
+# ---------------------------------------------------------------- siege
+
+[siege.attack_windup_ms]
+value = 300
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): mAttackCastTime."
+
+# ---------------------------------------------------------------- melee
+
+[melee.attack_range]
+value = 110
+unit = "units"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): attackRangeModifiable. Measured from edge to edge, which is assumed."
+
+# ---------------------------------------------------------------- caster
+
+[caster.attack_range]
+value = 550
+unit = "units"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): attackRangeModifiable. Measured from edge to edge, which is assumed."
+
+# ---------------------------------------------------------------- siege
+
+[siege.attack_range]
+value = 300
+unit = "units"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): attackRangeModifiable. Measured from edge to edge, which is assumed."
+
+# ---------------------------------------------------------------- melee
+
+[melee.acquisition_range]
+value = 500
+unit = "units"
+provenance = "assumed"
+source = "Wiki, Minion: valid targets must be within 500 units. The game's files give no value for this kind, and the wiki sentence is general, so this is assumed."
+
+# ---------------------------------------------------------------- caster
+
+[caster.acquisition_range]
+value = 700
+unit = "units"
+provenance = "assumed"
+source = "Game data 26.24 (Community Dragon): acquisitionRange 700 on the caster record. The wiki says 500 in general. Swept at S2."
+
+# ---------------------------------------------------------------- siege
+
+[siege.acquisition_range]
+value = 500
+unit = "units"
+provenance = "assumed"
+source = "Wiki, Minion: valid targets must be within 500 units. The game's files give no value for this kind, and the wiki sentence is general, so this is assumed."
+
+# ---------------------------------------------------------------- melee
+
+[melee.missile_speed]
+value = 0
+unit = "units_per_s"
+provenance = "reference"
+source = "A melee attack has no missile."
+
+# ---------------------------------------------------------------- caster
+
+[caster.missile_speed]
+value = 650
+unit = "units_per_s"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): missile mSpeed 650."
+
+# ---------------------------------------------------------------- siege
+
+[siege.missile_speed]
+value = 1200
+unit = "units_per_s"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): missile mSpeed 1200."
+
+# ---------------------------------------------------------------- melee
+
+[melee.minion_bonus_share]
+value = 200
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, patch histories: a minion's hit on a lane minion adds this share of the target's current health (2%, 3.5%, 5%)."
+
+# ---------------------------------------------------------------- caster
+
+[caster.minion_bonus_share]
+value = 350
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, patch histories: a minion's hit on a lane minion adds this share of the target's current health (2%, 3.5%, 5%)."
+
+# ---------------------------------------------------------------- siege
+
+[siege.minion_bonus_share]
+value = 500
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, patch histories: a minion's hit on a lane minion adds this share of the target's current health (2%, 3.5%, 5%)."
+
+# ---------------------------------------------------------------- melee
+
+[melee.tower_shot_share]
+value = 4500
+unit = "ten_thousandths"
+provenance = "assumed"
+source = "Wiki, Turret, patch history V6.22: a tower shot removes this share of the minion's maximum health. The current page gives no figure, and its last-hitting advice fits these. Not confirmed for the current patch, so this is assumed (O-33)."
+
+# ---------------------------------------------------------------- caster
+
+[caster.tower_shot_share]
+value = 7000
+unit = "ten_thousandths"
+provenance = "assumed"
+source = "Wiki, Turret, patch history V6.22: a tower shot removes this share of the minion's maximum health. The current page gives no figure, and its last-hitting advice fits these. Not confirmed for the current patch, so this is assumed (O-33)."
+
+# ---------------------------------------------------------------- siege
+
+[siege.tower_shot_share]
+value = 1400
+unit = "ten_thousandths"
+provenance = "assumed"
+source = "Wiki, Turret, patch history V6.22: a tower shot removes this share of the minion's maximum health. The current page gives no figure, and its last-hitting advice fits these. Not confirmed for the current patch, so this is assumed (O-33)."
+
+# ---------------------------------------------------------------- melee
+
+[melee.tower_damage_share]
+value = 6000
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Patch 26.1 notes: minion to turret damage 60%."
+
+# ---------------------------------------------------------------- caster
+
+[caster.tower_damage_share]
+value = 6000
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Patch 26.1 notes: minion to turret damage 60%."
+
+# ---------------------------------------------------------------- siege
+
+[siege.tower_damage_share]
+value = 8400
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Patch 26.1 notes: cannon minion damage to turrets 84%."
+
+# ---------------------------------------------------------------- tower
+
+[tower.radius]
+value = 88
+unit = "units"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): overrideGameplayCollisionRadius 88.4, rounded."
+
+[tower.outer_hp]
+value = 900000
+unit = "hundredths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): SR_Outer baseHPModifiable 9000."
+
+[tower.armor]
+value = 60000
+unit = "thousandths"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): SR_Outer baseArmorModifiable 60."
+
+[tower.armor_decay_from_ms]
+value = 660000
+unit = "ms"
+provenance = "reference"
+source = "Patch 26.1 notes: turrets lose 15 armor per minute starting at minute 11."
+
+[tower.armor_decay_per_minute]
+value = 15000
+unit = "thousandths"
+provenance = "reference"
+source = "Patch 26.1 notes: 15 per minute, capped at 60 lost. That the first loss is at 11:00 and not 12:00 is assumed."
+
+[tower.attack_period_ms]
+value = 1200
+unit = "ms"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): attackSpeedModifiable 0.833."
+
+[tower.attack_windup_ms]
+value = 167
+unit = "ms"
+provenance = "assumed"
+source = "Game data 26.24 (Community Dragon): mAttackDelayCastOffsetPercent -0.161, through the wiki's older windup formula (0.3 + offset). Swept at S2."
+
+[tower.attack_range]
+value = 750
+unit = "units"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): attackRangeModifiable 750. Measured to the target's edge, which is assumed."
+
+[tower.missile_speed]
+value = 1200
+unit = "units_per_s"
+provenance = "reference"
+source = "Game data 26.24 (Community Dragon): TurretBasicAttack missile mSpeed 1200."

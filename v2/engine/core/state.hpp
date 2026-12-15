@@ -25,8 +25,47 @@ struct Minion {
     // in one game, so (slot, serial) names one minion for good: after the minion dies and
     // the slot is reused, an old reference no longer matches. Mirrored minions share a serial.
     std::uint32_t serial;
+    std::int32_t hp;  // hundredths, from 1 to the maximum for its kind and upgrades
+    EntityRef target;
+    // The attack timer is separate from what the minion is doing: the next attack may begin
+    // at this time whatever happened in between (docs/v2/design.md section 7.1).
+    std::uint32_t attack_ready_at;  // sub-ticks
+    std::uint32_t windup_ends_at;   // sub-ticks, 0 unless action is WindingUp
+    std::uint32_t retarget_at;      // sub-ticks: the next time it may switch to a better target
+    // Sub-ticks, 0 for most minions. Set when the last-hit grace left the minion with one hundredth of a hit point:
+    // it dies at this time unless something kills it first.
+    std::uint32_t dies_at;
     std::uint8_t alive;  // 1 or 0. An empty slot is all zero bytes.
     MinionKind kind;
+    Action action;
+    std::uint8_t engaged;   // 1 once it has begun an attack on its current target
+    std::uint8_t upgrades;  // stat steps that had passed when it spawned
+    std::array<std::uint8_t, 3> reserved;  // always 0
+};
+
+// A tower's position is in the ruleset. The inner tower cannot be damaged (decision D-13),
+// so its hp never changes.
+struct Tower {
+    std::int32_t hp;  // hundredths
+    EntityRef target;
+    std::uint32_t attack_ready_at;  // sub-ticks
+    std::uint32_t windup_ends_at;   // sub-ticks, 0 unless action is WindingUp
+    std::uint8_t alive;  // 1 or 0. A fallen tower is all zero bytes.
+    Action action;
+    std::uint8_t engaged;  // 1 once it has begun an attack on its current target
+    std::uint8_t reserved;  // always 0
+};
+
+// None is what an empty slot holds. A projectile in flight always has one of the other three.
+enum class ProjectileSource : std::uint8_t { None = 0, Caster = 1, Siege = 2, Tower = 3 };
+
+// A shot in flight. It follows its target and lands unless the target dies first.
+struct Projectile {
+    Vec2 pos;
+    EntityRef target;
+    std::int32_t attack_damage;  // hundredths, the attacker's value when it fired. 0 for a tower.
+    std::uint8_t alive;  // 1 or 0. An empty slot is all zero bytes.
+    ProjectileSource source;
     std::uint16_t reserved;  // always 0
 };
 
@@ -39,7 +78,9 @@ struct WaveSpawner {
     std::uint8_t wave_size;           // minions in the wave now spawning, 0 when none is
     std::uint8_t wave_spawned;        // how many of them exist already
     std::uint8_t wave_has_siege;      // 1 or 0
-    std::uint8_t reserved;            // always 0
+    std::uint8_t wave_melee;          // melee minions in the wave now spawning
+    std::uint8_t wave_upgrades;       // stat steps of the wave now spawning
+    std::array<std::uint8_t, 3> reserved;  // always 0
 };
 
 struct State {
@@ -50,13 +91,19 @@ struct State {
     std::array<std::uint8_t, 3> reserved;  // always 0
     std::array<std::uint32_t, TEAMS> next_serial;
     WaveSpawner spawner;
-    std::array<std::array<Minion, MINIONS_PER_TEAM>, TEAMS> minions;  // minions[team][slot]
+    std::array<std::array<Tower, TOWERS_PER_TEAM>, TEAMS> towers;              // towers[team][OUTER_TOWER or INNER_TOWER]
+    std::array<std::array<Minion, MINIONS_PER_TEAM>, TEAMS> minions;           // minions[team][slot]
+    std::array<std::array<Projectile, PROJECTILES_PER_TEAM>, TEAMS> projectiles;  // projectiles[team that fired][slot]
 };
 
 static_assert(sizeof(Vec2) == 8 && alignof(Vec2) == 4);
-static_assert(sizeof(Minion) == 16 && alignof(Minion) == 4);
-static_assert(sizeof(WaveSpawner) == 20 && alignof(WaveSpawner) == 4);
-static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 20 + 16 * MINIONS_PER_TEAM * TEAMS);
+static_assert(sizeof(EntityRef) == 8 && alignof(EntityRef) == 4);
+static_assert(sizeof(Minion) == 48 && alignof(Minion) == 4);
+static_assert(sizeof(Tower) == 24 && alignof(Tower) == 4);
+static_assert(sizeof(Projectile) == 24 && alignof(Projectile) == 4);
+static_assert(sizeof(WaveSpawner) == 24 && alignof(WaveSpawner) == 4);
+static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 24 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
+                                   24 * PROJECTILES_PER_TEAM * TEAMS);
 static_assert(alignof(State) == 4);
 static_assert(std::is_trivially_copyable_v<State> && std::is_standard_layout_v<State>);
 
@@ -65,8 +112,8 @@ State initial_state(const Ruleset& rules);
 
 // The first thing wrong with a state under these rules, or an empty text. A restore runs
 // this before it accepts a snapshot, and the tests run it after every tick as the list of
-// invariants: positions are finite and inside the lane, flags are 0 or 1, empty slots are
-// zero, serials are unique.
+// invariants: positions are finite and inside the lane, HP is within bounds, flags and
+// kinds are valid, empty slots are zero, serials are unique, timers are within range.
 //
 // It checks what the tick needs to run safely. It does not check that the state can be
 // reached by play: a snapshot edited by hand may hold wave timers that no game would have.
@@ -74,5 +121,9 @@ std::string_view state_error(const State& state, const Ruleset& rules);
 
 // The same game seen from the other side: teams swapped, every position negated.
 State mirrored(const State& state);
+
+// The living minion a reference names among `team`'s minions, or nullptr when the
+// reference is not to a minion, or that minion has died.
+const Minion* find_minion(const State& state, Team team, EntityRef ref);
 
 }  // namespace lanesim

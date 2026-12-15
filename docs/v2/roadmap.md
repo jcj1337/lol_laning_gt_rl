@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: in progress, 2026-12-14. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). The S0 feasibility gates passed. Stage S1 is built and has passed its acceptance checks on the reference machine. It waits for the owner's review H1 and for the first run of continuous integration.
+Status: in progress, 2026-12-14. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). The S0 feasibility gates passed. Stage S1 is committed, and the owner accepted its review H1 for progression. Stage S2 is built and has passed its acceptance checks on the reference machine. It waits for the owner's review H2.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today.
 
@@ -11,8 +11,8 @@ Stages named S build the simulator. Stages named R are reinforcement learning. S
 | Stage | Name | Status |
 |---|---|---|
 | S0 | Foundations and feasibility gates | Engineering done. All three gates passed on 2026-12-12. On 2026-12-14 the owner agreed D-35 and D-41 to D-46 and answered O-20 and O-21, the continuous integration workflows were written, and S1 delivered the `lanesim` package and the viewer app. Left, all with the owner: the dossier review H0 (D-14 is kept provisionally, unverified), the first push that runs continuous integration, and the `v1-final` tag. |
-| S1 | Walking skeleton | Built 2026-12-14. Every acceptance check that can run on the reference machine passes (`v2/tools/accept_s1.sh`, `v2/tools/linux_checks.sh`). Not yet done: the owner's review H1, the first continuous integration run, the merge and the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
-| S2 | Waves and towers | not started |
+| S1 | Walking skeleton | Built 2026-12-14 and committed to `main`. The owner accepted review H1 for progression. The first continuous integration run failed on the Windows Clang step and on V1 tests, and the fixes are written and not yet run. Not yet done: the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
+| S2 | Waves and towers | Built 2026-12-14 on the branch `v2/s2`, uncommitted. `v2/tools/accept_s2.sh` passes on Windows. Not yet done: the owner's review H2 and validation targets, the Linux checks, a continuous integration run, the three open findings of audit A1, the merge and the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
 | S3 | Champion basics and farming | not started |
 | S4 | Abilities | not started |
 | S5 | Economy, full lane, and what the game rewards | not started |
@@ -223,6 +223,18 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 **Audit A1.** An independent agent checks the wave mechanics against the dossier and looks for values tuned toward outcomes.
 
 **Risks.** The reference does not document the re-evaluation interval or spreading. If the validation targets cannot be met by any value in the plausible range, that is a finding to record, and possibly a missing mechanic to look for in the reference. It is not a reason to add a rule.
+
+**Result (2026-12-14).** Built as specified, with these differences, each recorded in decisions.md (D-59 to D-72).
+
+- The reference values came mostly from the game's own data files, which the roadmap did not foresee. Several dossier values were wrong.
+- The model note is [wave_model.md](wave_model.md), with the calibration and validation lists in its §4 and §5. Its predictions were written before the engine ran a scenario. The book, the results and the sweep are in [wave_results.md](wave_results.md).
+- "Every calibration target is met" holds in this sense: each has a test that computes the expected number from the ruleset. No target has been measured in the reference game yet. That is for the owner in practice mode.
+- "Every validation target has a recorded result" is not met. The owner has not yet supplied the validation targets. The page lists the questions and what the engine does.
+- No value was set from a wave outcome, which the audit confirmed. Five of seventeen predictions were missed and stand as missed.
+- Viewer v1 has everything the scope lists, and a scenario library on top, which the owner asked for.
+- The benchmark scene has 43 minions and 15 projectiles and steps at about 177,000 ticks per second on one core, measured on a machine in use.
+- The audit A1 ran. Its report is `artifacts/v2/s2/audit_a1_2026-12-14.md`. It found no critical defect and no tuned value, and it corrected how the wave study was reported. The walkthrough lists each finding with its answer. Three are open.
+- The Linux checks and continuous integration did not run on S2.
 
 ## S3: champion basics and farming
 

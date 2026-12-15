@@ -80,8 +80,20 @@ std::span<const std::byte> as_span(const std::string& bytes) { return std::as_by
 
 py::array_t<MinionView> minions_of(const Game& game) {
     MinionViews views{};
-    const std::size_t count = collect_minions(game.state(), views);
+    const std::size_t count = collect_minions(game.state(), game.rules().values(), views);
     return py::array_t<MinionView>(static_cast<py::ssize_t>(count), views.data());
+}
+
+py::array_t<TowerView> towers_of(const Game& game) {
+    TowerViews views{};
+    const std::size_t count = collect_towers(game.state(), game.rules().values(), views);
+    return py::array_t<TowerView>(static_cast<py::ssize_t>(count), views.data());
+}
+
+py::array_t<ProjectileView> projectiles_of(const Game& game) {
+    ProjectileViews views{};
+    const std::size_t count = collect_projectiles(game.state(), views);
+    return py::array_t<ProjectileView>(static_cast<py::ssize_t>(count), views.data());
 }
 
 py::dict values_of(const Ruleset& rules) {
@@ -183,7 +195,16 @@ void add_game_properties(py::class_<Guarded<T>>& cls) {
         .def("minions", [](Guarded<T>& self) {
             const InUse in_use(self.in_use);
             return minions_of(game_of(self));
-        }, "A structured array with one record per living minion: x, y, serial, team, kind.");
+        }, "A structured array with one record per living minion, team 0 first: position, serial, HP, "
+           "stats, target, attack timers in sub-ticks, team, kind, action. HP and damage are in hundredths.")
+        .def("towers", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return towers_of(game_of(self));
+        }, "A structured array with the four towers: team 0's outer and inner, then team 1's. A fallen tower has alive 0.")
+        .def("projectiles", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return projectiles_of(game_of(self));
+        }, "A structured array with one record per missile in flight, by the team that fired it.");
 }
 
 }  // namespace
@@ -193,7 +214,15 @@ PYBIND11_MODULE(_core, m) {
     m.doc() = "The lanesim engine (V2), compiled from v2/engine/core.";
     m.attr("MECHANICS_VERSION") = MECHANICS_VERSION;
     m.attr("TICKS_PER_SECOND") = TICKS_PER_SECOND;
+    m.attr("SUBTICKS_PER_TICK") = SUBTICKS_PER_TICK;
     m.attr("MINIONS_PER_TEAM") = MINIONS_PER_TEAM;
+    m.attr("TOWERS_PER_TEAM") = TOWERS_PER_TEAM;
+    m.attr("PROJECTILES_PER_TEAM") = PROJECTILES_PER_TEAM;
+    m.attr("OUTER_TOWER") = OUTER_TOWER;
+    m.attr("INNER_TOWER") = INNER_TOWER;
+    m.attr("HP_SCALE") = HP_SCALE;
+    m.attr("SHARE_SCALE") = SHARE_SCALE;
+    m.attr("REPLAY_FORMAT_VERSION") = REPLAY_FORMAT_VERSION;
     m.attr("MAX_TICK") = MAX_TICK;
     m.attr("STATE_SIZE") = sizeof(State);
 
@@ -207,9 +236,33 @@ PYBIND11_MODULE(_core, m) {
         .value("MINION_CAPACITY", Failure::MinionCapacity)
         .value("TICK_LIMIT", Failure::TickLimit)
         .value("SERIAL_EXHAUSTED", Failure::SerialExhausted)
+        .value("PROJECTILE_CAPACITY", Failure::ProjectileCapacity)
+        .finalize();
+    py::native_enum<RefKind>(m, "RefKind", "enum.IntEnum")
+        .value("NONE", RefKind::None)
+        .value("MINION", RefKind::Minion)
+        .value("TOWER", RefKind::Tower)
+        .finalize();
+    py::native_enum<Action>(m, "Action", "enum.IntEnum")
+        .value("FREE", Action::Free)
+        .value("WINDING_UP", Action::WindingUp)
+        .finalize();
+    py::native_enum<ProjectileSource>(m, "ProjectileSource", "enum.IntEnum")
+        .value("CASTER", ProjectileSource::Caster)
+        .value("SIEGE", ProjectileSource::Siege)
+        .value("TOWER", ProjectileSource::Tower)
+        .finalize();
+    py::native_enum<CommandTag>(m, "CommandTag", "enum.IntEnum")
+        .value("PLACE_MINION", CommandTag::PlaceMinion)
+        .value("REMOVE_MINION", CommandTag::RemoveMinion)
+        .value("DAMAGE_MINION", CommandTag::DamageMinion)
         .finalize();
 
-    PYBIND11_NUMPY_DTYPE(MinionView, x, y, serial, team, kind, reserved);
+    PYBIND11_NUMPY_DTYPE(MinionView, x, y, serial, hp, max_hp, attack_damage, target_serial, attack_ready_at, windup_ends_at, retarget_at, team,
+                         kind, action, engaged, upgrades, target_kind, target_slot, doomed);
+    PYBIND11_NUMPY_DTYPE(TowerView, x, y, hp, max_hp, target_serial, attack_ready_at, windup_ends_at, team, slot, alive, action, target_kind,
+                         exposed, reserved);
+    PYBIND11_NUMPY_DTYPE(ProjectileView, x, y, target_serial, team, source, target_kind, target_slot);
 
     py::class_<Ruleset>(m, "Ruleset", "A validated set of game constants.")
         .def_static("parse", &ruleset_from_text, "toml_text"_a, "Reads a ruleset from TOML text. Raises ValueError.")
@@ -217,15 +270,25 @@ PYBIND11_MODULE(_core, m) {
         .def_property_readonly("values", &values_of, "The constants as a dict keyed by their TOML path.")
         .def("canonical_text", &Ruleset::canonical_text, "The text the hash is computed over.");
 
-    py::class_<Command>(m, "Command", "One command for one tick. Build it with place_minion.")
+    py::class_<Command>(m, "Command", "One command for one tick. Build it with place_minion, remove_minion or damage_minion.")
+        .def_property_readonly("tag", [](const Command& self) { return self.tag; })
         .def_property_readonly("team", [](const Command& self) { return self.team; })
         .def_property_readonly("kind", [](const Command& self) { return self.kind; })
         .def_property_readonly("x", [](const Command& self) { return self.pos.x; })
-        .def_property_readonly("y", [](const Command& self) { return self.pos.y; });
+        .def_property_readonly("y", [](const Command& self) { return self.pos.y; })
+        .def_property_readonly("serial", [](const Command& self) { return self.serial; })
+        .def_property_readonly("amount", [](const Command& self) { return self.amount; });
 
     m.def("place_minion", [](std::uint8_t team, MinionKind kind, float x, float y) {
-        return Command{.tag = CommandTag::PlaceMinion, .team = team, .kind = kind, .reserved = 0, .pos = {x, y}};
+        return Command{.tag = CommandTag::PlaceMinion, .team = team, .kind = kind, .reserved = 0, .pos = {x, y}, .serial = 0, .amount = 0};
     }, "team"_a, "kind"_a, "x"_a, "y"_a, "The sandbox command that puts a new minion on the lane.");
+    m.def("remove_minion", [](std::uint8_t team, std::uint32_t serial) {
+        return Command{.tag = CommandTag::RemoveMinion, .team = team, .kind = MinionKind::Melee, .reserved = 0, .pos = {0.0f, 0.0f}, .serial = serial, .amount = 0};
+    }, "team"_a, "serial"_a, "The sandbox command that takes a team's minion off the lane. The minion must be alive.");
+    m.def("damage_minion", [](std::uint8_t team, std::uint32_t serial, std::int32_t amount) {
+        return Command{.tag = CommandTag::DamageMinion, .team = team, .kind = MinionKind::Melee, .reserved = 0, .pos = {0.0f, 0.0f}, .serial = serial, .amount = amount};
+    }, "team"_a, "serial"_a, "amount"_a,
+          "The sandbox command that takes `amount` hundredths of a hit point from a team's minion. The minion must be alive.");
 
     py::class_<Guarded<Game>> game(m, "Game", "One game. Not recorded: use Recorder to make a replay.");
     game.def(py::init([](const Ruleset& rules) { return std::make_unique<Guarded<Game>>(Game(rules)); }), "ruleset"_a)

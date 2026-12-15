@@ -1,3 +1,7 @@
+#include <array>
+#include <bit>
+#include <stdexcept>
+
 #include <doctest/doctest.h>
 
 #include "replay.hpp"
@@ -13,7 +17,7 @@ Recorder recorded_scene(int ticks, std::uint64_t seed) {
     REQUIRE_MESSAGE(recorder.has_value(), error);
     support::Rng rng(seed);
     for (int t = 0; t < ticks; ++t) {
-        REQUIRE(recorder->step(support::scene_commands(rng)) == StepResult::Advanced);
+        REQUIRE(recorder->step(support::scene_commands(rng, recorder->game().state())) == StepResult::Advanced);
     }
     return *recorder;
 }
@@ -33,6 +37,23 @@ void set_u32(std::vector<std::byte>& bytes, std::size_t offset, std::uint32_t va
     }
 }
 
+Command& first_command(Replay& replay, CommandTag tag) {
+    for (Command& c : replay.commands) {
+        if (c.tag == tag) {
+            return c;
+        }
+    }
+    throw std::runtime_error("the replay has no such command");
+}
+
+std::size_t count_commands(const Replay& replay, CommandTag tag) {
+    std::size_t count = 0;
+    for (const Command& c : replay.commands) {
+        count += c.tag == tag ? 1 : 0;
+    }
+    return count;
+}
+
 }  // namespace
 
 TEST_CASE("a recorded game plays back to the same digests") {
@@ -40,7 +61,9 @@ TEST_CASE("a recorded game plays back to the same digests") {
     const Replay replay = recorder.replay();
     CHECK(replay.tick_count == 4000);
     CHECK(replay.digests.size() == 4000 / 30);
-    CHECK(replay.commands.size() > 20);
+    CHECK(count_commands(replay, CommandTag::PlaceMinion) > 20);
+    CHECK(count_commands(replay, CommandTag::RemoveMinion) > 3);
+    CHECK(count_commands(replay, CommandTag::DamageMinion) > 3);
 
     const std::vector<std::byte> bytes = encode_replay(replay);
     std::string error;
@@ -68,9 +91,13 @@ TEST_CASE("a playback that does not reproduce the recording is reported as diver
     const Replay replay = recorded_scene(3000, 34).replay();
 
     Replay moved_command = replay;
-    moved_command.commands[0].pos.y += 1.0f;
+    first_command(moved_command, CommandTag::PlaceMinion).pos.y += 1.0f;
     std::string error;
     CHECK(Player::open(moved_command, error)->run_to_end() == PlaybackStatus::Diverged);
+
+    Replay other_amount = replay;
+    first_command(other_amount, CommandTag::DamageMinion).amount += 1;
+    CHECK(Player::open(other_amount, error)->run_to_end() == PlaybackStatus::Diverged);
 
     Replay wrong_final = replay;
     wrong_final.final_digest[5] ^= 0x10;
@@ -121,6 +148,57 @@ TEST_CASE("a game that failed is recorded with its failing step and plays back t
     CHECK(play(encode_replay(replay)) == PlaybackStatus::Finished);
 }
 
+TEST_CASE("a game that ran out of missile slots is recorded and plays back to the same failure") {
+    std::string text = support::standard_ruleset_text();
+    const std::string original = "[caster.missile_speed]\nvalue = 650";
+    const std::size_t at = text.find(original);
+    REQUIRE(at != std::string::npos);
+    text.replace(at, original.size(), "[caster.missile_speed]\nvalue = 1");
+
+    std::string error;
+    std::optional<Recorder> recorder = Recorder::start(text, 30, error);
+    REQUIRE_MESSAGE(recorder.has_value(), error);
+    std::vector<Command> commands{support::place(1, MinionKind::Siege, 300.0f, 0.0f)};
+    for (int i = 0; i < 40; ++i) {
+        commands.push_back(support::place(0, MinionKind::Caster, -300.0f, 20.0f * static_cast<float>(i) - 400.0f));
+    }
+    StepResult result = recorder->step(commands);
+    while (result == StepResult::Advanced && recorder->game().state().tick < 600) {
+        result = recorder->step();
+    }
+    REQUIRE(result == StepResult::Failed);
+    const Replay replay = recorder->replay();
+    CHECK(replay.outcome == Failure::ProjectileCapacity);
+    const std::vector<std::byte> bytes = encode_replay(replay);
+    std::optional<Replay> decoded = decode_replay(bytes, error);
+    REQUIRE_MESSAGE(decoded.has_value(), error);
+    CHECK(decoded->outcome == Failure::ProjectileCapacity);
+    CHECK(play(bytes) == PlaybackStatus::Finished);
+}
+
+TEST_CASE("a replay keeps every field of every kind of command") {
+    std::string error;
+    std::optional<Recorder> recorder = Recorder::start(support::standard_ruleset_text(), 30, error);
+    REQUIRE(recorder.has_value());
+    const std::vector<Command> first{support::place(0, MinionKind::Siege, -50.25f, 5.5f), support::place(1, MinionKind::Caster, 900.0f, -0.0f)};
+    const std::vector<Command> second{support::damage(0, 1, 123'456), support::remove(1, 1)};
+    REQUIRE(recorder->step(first) == StepResult::Advanced);
+    REQUIRE(recorder->step(second) == StepResult::Advanced);
+    const std::vector<std::byte> bytes = encode_replay(recorder->replay());
+    const std::optional<Replay> decoded = decode_replay(bytes, error);
+    REQUIRE(decoded.has_value());
+    REQUIRE(decoded->commands.size() == 4);
+    CHECK(decoded->command_ticks == std::vector<std::uint32_t>{0, 0, 1, 1});
+    for (std::size_t i = 0; i < 4; ++i) {
+        const Command& expected = i < 2 ? first[i] : second[i - 2];
+        using Bytes = std::array<std::uint8_t, sizeof(Command)>;
+        CHECK(std::bit_cast<Bytes>(decoded->commands[i]) == std::bit_cast<Bytes>(expected));
+    }
+    // 36 bytes of header, the ruleset, four commands of 24 bytes, and the final digest.
+    CHECK(bytes.size() == 36 + support::standard_ruleset_text().size() + std::size_t{4} * 24 + 32);
+    CHECK(play(bytes) == PlaybackStatus::Finished);
+}
+
 TEST_CASE("decode refuses bytes that are not a replay this engine can play") {
     const std::vector<std::byte> good = encode_replay(recorded_scene(600, 35).replay());
     std::string error;
@@ -153,14 +231,27 @@ TEST_CASE("decode refuses bytes that are not a replay this engine can play") {
     set_u32(zero_interval, 20, 0);
     CHECK_FALSE(decode_replay(zero_interval, error).has_value());
 
+    std::vector<std::byte> unknown_outcome = good;
+    set_u32(unknown_outcome, 16, FAILURE_COUNT);
+    CHECK_FALSE(decode_replay(unknown_outcome, error).has_value());
+
+    std::vector<std::byte> older_format = good;
+    set_u32(older_format, 4, 1);
+    CHECK_FALSE(decode_replay(older_format, error).has_value());
+
     CHECK(decode_replay(good, error).has_value());
 }
 
 TEST_CASE("a replay whose commands the engine refuses is reported as diverged") {
-    Replay replay = recorded_scene(600, 36).replay();
-    replay.commands[0].pos.y = 9999.0f;
+    Replay replay = recorded_scene(3000, 36).replay();
     std::string error;
-    CHECK(Player::open(replay, error)->run_to_end() == PlaybackStatus::Diverged);
+    Replay outside_the_lane = replay;
+    first_command(outside_the_lane, CommandTag::PlaceMinion).pos.y = 9999.0f;
+    CHECK(Player::open(outside_the_lane, error)->run_to_end() == PlaybackStatus::Diverged);
+
+    Replay nobody_there = replay;
+    first_command(nobody_there, CommandTag::RemoveMinion).serial = 4'000'000;
+    CHECK(Player::open(nobody_there, error)->run_to_end() == PlaybackStatus::Diverged);
 }
 
 TEST_CASE("a recorder refuses an invalid ruleset and an invalid command") {

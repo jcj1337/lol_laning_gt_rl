@@ -1,6 +1,6 @@
 # V2 architecture in diagrams
 
-Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
+Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Stage S2 (2026-12-14) implemented phases 3 to 8 of the tick for minions and towers (2.1), towers, projectiles and the minion fields for fighting (2.2), the minion state machine (2.3), and lane positions from the game's map data (2.7). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
 
 This page is the visual companion to [design.md](design.md). Each diagram names the design section that explains it. The diagrams here cover the system, the simulation and the learning loop at a high level. Detailed diagrams for a module are added in the stage that builds it.
 
@@ -8,7 +8,7 @@ This page is the visual companion to [design.md](design.md). Each diagram names 
 
 ### 1.1 The whole project
 
-Status: partly implemented at stage S1. The ruleset, the core engine (waves that spawn and walk), both bindings for one game, the viewer and replays exist. The observation module, the scripted controllers, batched stepping, the trainer and the evaluation are proposed. Explained in design.md §5.1 and, for the implemented part, in [walkthroughs/s1.md](walkthroughs/s1.md).
+Status: partly implemented at stages S1 and S2. The ruleset, the core engine (minion waves that spawn, walk, fight and die, and towers that shoot them), both bindings for one game, the viewer and replays exist. The observation module, the scripted controllers, batched stepping, the trainer and the evaluation are proposed. Explained in design.md §5.1 and, for the implemented part, in [walkthroughs/s1.md](walkthroughs/s1.md) and [walkthroughs/s2.md](walkthroughs/s2.md).
 
 ```mermaid
 flowchart TD
@@ -94,7 +94,7 @@ Every build compiles the same files with the same floating-point settings. The d
 
 ### 1.4 Three views of one game
 
-Status: proposed. Explained in design.md §5.3 and §12.2.
+Status: proposed, except a first form of the render view. At stages S1 and S2 the render view is the fixed records of `v2/engine/core/view.hpp` (minions, towers, projectiles), which the viewer and Python read. Explained in design.md §5.3 and §12.2.
 
 ```mermaid
 flowchart LR
@@ -111,36 +111,39 @@ Only the authoritative state is ever advanced. The other three are read-only pro
 
 ### 2.1 One tick
 
-Status: steps 1, 2, 4 and 8 are implemented at stage S1 in `advance` in `v2/engine/core/tick.cpp`, in their S1 form: the only command places a minion, moving is marching along the lane with no separation, and the only "death" is removal at the far end of the lane. The other steps are proposed. Explained in design.md §5.4.
+Status: steps 1 to 8 are implemented at stage S2 for minions and towers. `advance` in `v2/engine/core/tick.cpp` runs them. Steps 1 and 2 are in `tick.cpp`, step 3 in `targeting.cpp`, step 4 in `movement.cpp`, steps 5 to 8 in `combat.cpp`, and `phases.hpp` declares them. The parts that need champions (casts and channels in step 5, gold, experience and respawn timers in step 8) and steps 9 and 10 are proposed, drawn dashed. Explained in design.md §5.4 and [walkthroughs/s2.md](walkthroughs/s2.md) §1.2.
 
 ```mermaid
 flowchart TD
-    T0["1. Apply commands issued for this tick"]
-    T1["2. Spawn minions due this tick"]
-    T2["3. Select targets<br/>minions and towers"]
-    T3["4. Move<br/>then separate overlapping minions"]
-    T4["5. Advance windups, casts and channels<br/>launch attacks and spells that complete"]
-    T5["6. Move projectiles, test hits by sweep"]
-    T6["7. Apply all damage of this tick together"]
-    T7["8. Resolve deaths<br/>gold, experience, respawn timers"]
+    T0["1. Apply commands issued for this tick<br/>S2: place, remove or damage a minion. tick.cpp"]
+    T1["2. Spawn minions due this tick<br/>tick.cpp"]
+    T2["3. Select targets, minions and towers<br/>targeting.cpp"]
+    T3["4. Move, then separate overlapping minions<br/>movement.cpp"]
+    T4["5. Advance windups, launch attacks that complete<br/>combat.cpp. Casts and channels: S4"]
+    T5["6. Move projectiles, collect hits<br/>combat.cpp"]
+    T6["7. Apply all damage of this tick together<br/>combat.cpp, with the last-hit grace"]
+    T7["8. Resolve deaths of minions and the outer tower<br/>combat.cpp. Gold, experience, respawn timers: S3 to S5"]
     T8["9. Advance cooldowns, regeneration, passive gold<br/>level-ups, purchases at the fountain"]
     T9["10. Emit the tick's reward and events"]
     T0 --> T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7 --> T8 --> T9
+    classDef todo stroke-dasharray: 5 5
+    class T8,T9 todo
 ```
 
-The order is fixed and is part of the mechanics version. Each step reads the state as it was when the step began and writes a new one, so no entity sees another's update from the same step. Damage is collected in steps 4 to 6 and applied in step 7. Credit for a kill goes by the order in which the attacks began (design.md §5.4).
+The order is fixed and is part of the mechanics version. Each step reads the state as it was when the step began, so no entity sees another's update from the same step. As built, steps 3 and 4 copy the state they read before they write, and steps 5 and 6 read only fields that no code in those steps writes. Damage is collected in steps 5 and 6 into an accumulator that is not part of the state, and applied in step 7. A projectile follows its target and lands when it is within one step of the target's centre, so S2 needs no swept hit test. Credit for a kill by the order in which the attacks began (design.md §5.4) is proposed for S3, when a champion can make a kill.
 
 ### 2.2 What the state contains
 
-Status: `GameState`, `WaveSpawner` and the listed fields of `Minion` up to `kind` are implemented at stage S1 in `v2/engine/core/state.hpp`, where the struct is named `State`. The other classes and fields are proposed. Explained in design.md §5.3 and [walkthroughs/s1.md](walkthroughs/s1.md) §2.
+Status: `State`, `WaveSpawner`, `Minion`, `Tower`, `Projectile` and `EntityRef` are implemented at stage S2 in `v2/engine/core/state.hpp` and `types.hpp`, with the field names shown. `Champion`, `SpellEntity` and the fields marked proposed are proposed. Explained in design.md §5.3, [walkthroughs/s1.md](walkthroughs/s1.md) §2 and [walkthroughs/s2.md](walkthroughs/s2.md) §1.10.
 
 ```mermaid
 classDiagram
-    class GameState {
+    class State {
         mechanics_version
         tick
         ruleset_hash
         failure
+        reserved
         next_serial per team
         rng_counter (proposed)
     }
@@ -149,9 +152,47 @@ classDiagram
         next_minion_due
         waves_started
         waves_since_siege
-        wave in progress
+        wave_size, wave_spawned
+        wave_has_siege, wave_melee, wave_upgrades
+        reserved
+    }
+    class Minion {
+        pos
+        serial
+        hp
+        target
+        attack_ready_at
+        windup_ends_at
+        retarget_at
+        dies_at
+        alive, kind, action, engaged, upgrades
+        reserved
+    }
+    class Tower {
+        hp
+        target
+        attack_ready_at
+        windup_ends_at
+        alive, action, engaged
+        reserved
+        plates_left (proposed)
+        ramp_stacks (proposed)
+    }
+    class Projectile {
+        pos
+        target
+        attack_damage
+        alive, source
+        reserved
+    }
+    class EntityRef {
+        serial
+        kind
+        slot
+        reserved
     }
     class Champion {
+        <<proposed>>
         position
         hp, mana
         level, xp, gold
@@ -161,73 +202,68 @@ classDiagram
         buffered_command
         action_state
     }
-    class Minion {
-        position
-        serial
-        alive
-        kind
-        hp (proposed)
-        target (proposed)
-        attack_timer (proposed)
-        retarget_timer (proposed)
-    }
-    class Tower {
-        hp
-        plates_left
-        target
-        ramp_stacks
-    }
-    class Projectile {
-        source
-        target_or_direction
-        position
-        damage
-    }
     class SpellEntity {
+        <<proposed>>
         owner
         position
         expires_at
         held
     }
-    GameState "1" *-- "1" WaveSpawner
-    GameState "1" *-- "2" Champion
-    GameState "1" *-- "4" Tower
-    GameState "1" *-- "0..96, 48 per team" Minion
-    GameState "1" *-- "0..128" Projectile
-    GameState "1" *-- "0..16" SpellEntity
-    Minion --> Minion : targets
-    Minion --> Champion : targets
-    Tower --> Minion : targets
-    Tower --> Champion : targets
-    Projectile --> Minion : homes on
-    Projectile --> Champion : homes on
+    State "1" *-- "1" WaveSpawner
+    State "1" *-- "4, outer and inner per team" Tower
+    State "1" *-- "0..96, 48 per team" Minion
+    State "1" *-- "0..128, 64 per team" Projectile
+    State "1" *-- "2" Champion
+    State "1" *-- "0..16" SpellEntity
+    Minion *-- EntityRef : target
+    Tower *-- EntityRef : target
+    Projectile *-- EntityRef : target
+    EntityRef ..> Minion : names by slot and serial
+    EntityRef ..> Tower : names by slot
 ```
 
-Every collection has a fixed capacity. A reference to another entity is a slot index with the entity's serial, a number that is never reused within a game, so a reference to a dead entity whose slot was reused is detectable (decision D-47). The state holds no pointers, so copying its bytes makes a complete snapshot. A game that would exceed a capacity is marked failed in `failure` and stops (decision D-51).
+Every collection has a fixed capacity. A reference to another unit is an `EntityRef`, which holds a slot and the unit's serial. A serial is never reused within a game, so a reference to a dead minion whose slot was reused is detectable (decision D-47). A reference always names a unit of the other team, so it holds no team. Towers have no serial, and a tower reference names its slot. Tower positions are in the ruleset, not in the state. The state holds no pointers, so copying its bytes makes a complete snapshot. A game that would exceed a capacity is marked failed in `failure` and stops (decision D-51). References to a champion, from minions, towers and projectiles, are proposed with the `Champion` class.
 
 ### 2.3 A minion's behaviour
 
-Status: proposed. The transition conditions marked "assumed" in reference_mechanics.md are placeholders. Explained in design.md §8.1.
+Status: implemented at stage S2, in `targeting.cpp` (phase 3), `movement.cpp` (phase 4) and `combat.cpp` (phases 5 to 8). The call for help, which needs champions, is proposed for S3. Several values the transitions use are assumed in `v2/data/ruleset.toml` (decisions D-65, D-66, D-68). Explained in design.md §8.1 and [walkthroughs/s2.md](walkthroughs/s2.md) §1.3 to §1.5.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Marching : spawn
-    Marching --> Approaching : enemy within acquisition range 500
-    Approaching --> WindingUp : target within attack range
-    WindingUp --> Recovering : windup ends, attack lands or launches
-    Recovering --> WindingUp : attack timer ready, target still valid
-    Recovering --> Approaching : target moved out of range
-    Approaching --> Marching : no valid target
-    Recovering --> Marching : no valid target
-    WindingUp --> Approaching : re-evaluation finds a higher priority
-    Recovering --> Approaching : call for help from an allied champion
-    Marching --> [*] : death
-    Approaching --> [*] : death
-    WindingUp --> [*] : death
-    Recovering --> [*] : death
+    state "Free, no target" as Marching
+    state "Free, with a target" as Engaged
+    state "WindingUp, with a target" as WindingUp
+
+    [*] --> Marching : spawned in phase 2, or placed by a command in phase 1
+    Marching --> Engaged : phase 3, an enemy is inside the acquisition range
+    Engaged --> WindingUp : phase 5, target inside reach and attack timer ready
+    WindingUp --> Engaged : phase 5, windup ends, the hit is collected or the missile leaves
+    WindingUp --> Engaged : phase 3, target gone, windup cancelled, a new target found
+    WindingUp --> Marching : phase 3, target gone, windup cancelled, nothing in range
+    Engaged --> Engaged : phase 3, retarget time while free, a higher rank found
+    Engaged --> Marching : phase 3, target gone, nothing in range
+    Marching --> [*] : phase 8 at 0 HP, or a command in phase 1
+    Engaged --> [*] : phase 8, or a command in phase 1
+    WindingUp --> [*] : phase 8, or a command in phase 1
 ```
 
-Target priority, highest first (reference fact): an enemy champion attacking an allied champion, an enemy minion attacking an allied champion, an enemy minion attacking an allied minion, an enemy tower attacking an allied minion, the closest enemy minion, the closest enemy champion.
+The state is two fields of `Minion`, `action` (`Free` or `WindingUp`) and `target`. Whether a free minion with a target walks or stands is decided each tick from the distance. The attack timer `attack_ready_at` is a separate field, so a minion is free as soon as its windup ends. The proposal of 2026-12-12 had a Recovering state after each attack, let a re-evaluation interrupt a windup, and had a transition for a call for help from an allied champion. As built there is no Recovering state, a minion re-evaluates only while it is free, and the call for help waits for champions.
+
+Phase 3 chooses a minion's target as follows (`select_for_minion`).
+
+```mermaid
+flowchart TD
+    START["Phase 3, each living minion,<br/>reading the copy taken when the phase began"] --> VALID{"Is the current target a living minion,<br/>or a tower that can be attacked?"}
+    VALID -->|"yes"| DUE{"Free, and retarget_at reached?"}
+    DUE -->|"no"| KEEP["Keep the target"]
+    DUE -->|"yes"| LOOK["Look for the best candidate in acquisition range.<br/>Switch only if its rank is higher.<br/>Set retarget_at to now plus the interval."]
+    VALID -->|"no"| CANCEL["Cancel a windup in progress<br/>and give its attack timer back"]
+    CANCEL --> PICK["Take the best candidate in acquisition range,<br/>or none"]
+```
+
+Ranks as built, highest first: an enemy minion attacking an allied minion, an enemy tower attacking an allied minion, any other enemy minion, an enemy tower that can be attacked. Within a rank the closest wins, then the lower serial. "Attacking" means having begun a windup on the current target (the `engaged` flag). A tower keeps its target until that minion dies or leaves its range, then takes the minion in range that ranks first: siege, melee, caster, then the closest, then the lower serial.
+
+Target priority of the reference game, highest first (reference fact): an enemy champion attacking an allied champion, an enemy minion attacking an allied champion, an enemy minion attacking an allied minion, an enemy tower attacking an allied minion, the closest enemy minion, the closest enemy champion. The items that involve champions are proposed for S3.
 
 ### 2.4 A champion's command execution
 
@@ -329,7 +365,7 @@ The reward counts only earned gold: killing hits on minions, killing hits on the
 
 ### 2.7 Lane geometry and the aiming grid
 
-Status: the lane geometry is implemented at stage S1 as ruleset values (`v2/data/ruleset.toml`, group `lane`), and the viewer draws it from them. The positions are still assumed values that nobody has measured. The aiming grid is proposed. Explained in design.md §6.1 and §12.3.
+Status: the lane geometry is implemented as ruleset values (`v2/data/ruleset.toml`, group `lane`), and the viewer draws it from them. At stage S2 the tower and spawn positions came from the game's map data, with each tower 321 (outer) or 348 (inner) units to the side of the minions' path (decision D-61). The half-width of 600 and the fountain position are still assumed. The lane figure below still shows the S1 positions (towers at ±1,880 and ±3,650 on the centre line, spawns at ±8,400), because `make_figures.py` keeps its own copy of them, so it needs updating. The aiming grid is proposed. Explained in design.md §6.1 and §12.3.
 
 ![Lane geometry](figures/lane_geometry.svg)
 

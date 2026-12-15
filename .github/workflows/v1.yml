@@ -1,14 +1,13 @@
 # Continuous integration for V1 (docs/v2/decisions.md, D-58).
 #
-# Status: written at V2 stage S1 and not yet run. The first run is expected to fail on a
-# few tests for reasons the marker does not cover: two tests that hash files whose line
-# endings differ between checkouts, and seven that need git-ignored checkpoints. They are
-# listed in docs/v2/decisions.md under the S1 measurements and wait for the owner.
-#
 # V1 pins trained network weights bit for bit, and those pins hold only on the reference
-# machine with its CPU build of PyTorch. Tests that depend on them carry the pytest marker
-# `reference_machine` and are left out here. A plain `python -m pytest` on the reference
-# machine still runs everything, and that run stays V1's reproducibility check.
+# machine with its CPU build of PyTorch. Tests that depend on them, and tests that load
+# git-ignored files under runs/, carry the pytest marker `reference_machine` and are left
+# out here. A plain `python -m pytest` on the reference machine still runs everything, and
+# that run stays V1's reproducibility check.
+#
+# Some V1 records pin the SHA-256 of text files. .gitattributes fixes the line endings of
+# those files, so the hashes hold on both runners.
 name: v1
 
 on:

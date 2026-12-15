@@ -24,5 +24,5 @@ namespaces = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-    "reference_machine: the expected value needs bit-identical PyTorch floating point, so it reproduces only on the reference machine",
+    "reference_machine: runs only on the reference machine, because the expected value needs bit-identical PyTorch floating point or the test loads a git-ignored file under runs/ with no shipped copy",
 ]
