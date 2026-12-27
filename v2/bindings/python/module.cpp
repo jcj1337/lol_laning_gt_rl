@@ -29,6 +29,7 @@
 #include "bots.hpp"
 #include "replay.hpp"
 #include "ruleset_toml.hpp"
+#include "vec_env.hpp"
 #include "view.hpp"
 
 namespace py = pybind11;
@@ -243,6 +244,29 @@ void add_game_properties(py::class_<Guarded<T>>& cls) {
         }, "A structured array with one record per missile in flight, by the team that fired it.");
 }
 
+// A batch of games with its "in use" flag. A VecEnv owns threads and cannot be moved, so
+// it is built in place.
+struct Batch {
+    Batch(const Ruleset& rules, std::size_t games, const env::EnvConfig& config, std::size_t threads) : value(rules, games, config, threads) {}
+    env::VecEnv value;
+    std::atomic_flag in_use;
+};
+
+// A read-only NumPy array over memory the batch owns. It copies nothing, so it shows the
+// latest step, and it keeps the batch alive.
+template <typename T>
+py::array_t<T> view_of(std::span<const T> values, std::vector<py::ssize_t> shape, py::handle owner) {
+    py::array_t<T> array(std::move(shape), values.data(), owner);
+    array.attr("setflags")(false);
+    return array;
+}
+
+py::array_t<std::uint8_t> ended_of(const env::VecEnv& batch, py::handle owner) {
+    static_assert(sizeof(env::EpisodeEnd) == 1);
+    const std::span<const env::EpisodeEnd> ended = batch.ended();
+    return view_of(std::span(reinterpret_cast<const std::uint8_t*>(ended.data()), ended.size()), {static_cast<py::ssize_t>(ended.size())}, owner);
+}
+
 }  // namespace
 
 PYBIND11_MODULE(_core, m) {
@@ -454,4 +478,117 @@ PYBIND11_MODULE(_core, m) {
             return self.value.replay().commands.size();
         });
     add_game_properties(player);
+
+    m.attr("OBS_SIZE") = env::OBS_SIZE;
+    m.attr("MASK_SIZE") = env::MASK_SIZE;
+    m.attr("INFO_SIZE") = env::INFO_SIZE;
+    m.attr("ACTION_HEADS") = env::ACTION_HEADS;
+    m.attr("HEAD_SIZES") = py::make_tuple(env::VERBS, env::DIRECTIONS, env::DISTANCES, env::UNIT_CHOICES);
+    m.attr("SEATS") = env::SEATS;
+    m.attr("REWARD_GOLD_SCALE") = env::REWARD_GOLD_SCALE;
+    py::native_enum<env::Verb>(m, "Verb", "enum.IntEnum")
+        .value("CONTINUE", env::Verb::Continue)
+        .value("STOP", env::Verb::Stop)
+        .value("MOVE", env::Verb::Move)
+        .value("ATTACK", env::Verb::Attack)
+        .value("RECALL", env::Verb::Recall)
+        .finalize();
+    py::native_enum<env::EpisodeEnd>(m, "EpisodeEnd", "enum.IntEnum")
+        .value("NONE", env::EpisodeEnd::None)
+        .value("TRUNCATED", env::EpisodeEnd::Truncated)
+        .value("FAILED", env::EpisodeEnd::Failed)
+        .value("REFUSED", env::EpisodeEnd::Refused)
+        .finalize();
+    m.def("obs_sections", [] {
+        py::list out;
+        for (const env::ObsSection& section : env::OBS_SECTIONS) {
+            out.append(py::make_tuple(std::string(section.name), section.offset, section.rows, section.width, section.delayed));
+        }
+        return out;
+    }, "The observation's sections as (name, offset, rows, width, delayed).");
+
+    py::class_<Batch>(m, "VecEnv",
+                      "Many games stepped together for a learning agent. `obs`, `mask`, `reward`, `info` and `ended` are "
+                      "read-only views of the batch's own arrays: they change at every step, so copy what must be kept.")
+        .def(py::init([](const Ruleset& rules, std::size_t games, std::uint32_t decision_interval, std::uint32_t observation_delay,
+                         std::uint32_t episode_ticks, std::uint64_t seed, bool random_phases, bool stagger_first_episode,
+                         std::size_t threads) {
+            const env::EnvConfig config{.decision_interval = decision_interval, .observation_delay = observation_delay,
+                                        .episode_ticks = episode_ticks, .seed = seed, .random_phases = random_phases,
+                                        .stagger_first_episode = stagger_first_episode};
+            if (const std::string_view error = env::config_error(config); !error.empty()) {
+                throw py::value_error(std::string(error));
+            }
+            if (games < 1 || games > env::MAX_GAMES || threads < 1 || threads > env::MAX_THREADS) {
+                throw py::value_error("a batch holds from 1 to 65536 games and runs on 1 to 64 threads");
+            }
+            return std::make_unique<Batch>(rules, games, config, threads);
+        }), "rules"_a, "games"_a, py::kw_only(), "decision_interval"_a = 4, "observation_delay"_a = 5, "episode_ticks"_a = 18000, "seed"_a = 0,
+             "random_phases"_a = true, "stagger_first_episode"_a = false, "threads"_a = 1)
+        .def("reset", [](Batch& self) {
+            const InUse in_use(self.in_use);
+            const py::gil_scoped_release release;
+            self.value.reset();
+        }, "Starts every game again from its first episode.")
+        .def("step", [](Batch& self, const py::array_t<std::int32_t, py::array::c_style>& actions) {
+            const InUse in_use(self.in_use);
+            if (actions.ndim() != 3 || static_cast<std::size_t>(actions.shape(0)) != self.value.games() ||
+                actions.shape(1) != static_cast<py::ssize_t>(env::SEATS) || actions.shape(2) != static_cast<py::ssize_t>(env::ACTION_HEADS)) {
+                throw py::value_error("the action array must have the shape (games, 2, 4)");
+            }
+            const std::span<const std::int32_t> flat(actions.data(), static_cast<std::size_t>(actions.size()));
+            if (const std::string_view error = self.value.action_error(flat); !error.empty()) {
+                throw py::value_error(std::string(error));
+            }
+            const py::gil_scoped_release release;
+            self.value.step(flat);
+        }, "actions"_a, "One environment step of every game. `actions` is an int32 array of shape (games, 2, 4): verb, direction, distance, unit.")
+        .def("set_opponent", [](Batch& self, std::size_t game, std::optional<bots::BotKind> kind) {
+            const InUse in_use(self.in_use);
+            if (game >= self.value.games()) {
+                throw py::index_error("no such game");
+            }
+            self.value.set_opponent(game, kind);
+        }, "game"_a, "kind"_a, "Seat 1 of a game is played by a scripted controller, or by an agent again when `kind` is None.")
+        .def("digest", [](Batch& self, std::size_t game) {
+            const InUse in_use(self.in_use);
+            if (game >= self.value.games()) {
+                throw py::index_error("no such game");
+            }
+            return to_bytes(self.value.game(game).game().digest());
+        }, "game"_a)
+        .def("tick", [](Batch& self, std::size_t game) {
+            const InUse in_use(self.in_use);
+            if (game >= self.value.games()) {
+                throw py::index_error("no such game");
+            }
+            return self.value.game(game).game().state().tick;
+        }, "game"_a)
+        .def_property_readonly("games", [](const Batch& self) { return self.value.games(); })
+        .def_property_readonly("decision_interval", [](const Batch& self) { return self.value.config().decision_interval; })
+        .def_property_readonly("obs", [](const py::object& self) {
+            const env::VecEnv& b = self.cast<Batch&>().value;
+            return view_of(b.obs(), {static_cast<py::ssize_t>(b.games()), env::SEATS, env::OBS_SIZE}, self);
+        })
+        .def_property_readonly("final_obs", [](const py::object& self) {
+            const env::VecEnv& b = self.cast<Batch&>().value;
+            return view_of(b.final_obs(), {static_cast<py::ssize_t>(b.games()), env::SEATS, env::OBS_SIZE}, self);
+        })
+        .def_property_readonly("mask", [](const py::object& self) {
+            const env::VecEnv& b = self.cast<Batch&>().value;
+            return view_of(b.mask(), {static_cast<py::ssize_t>(b.games()), env::SEATS, env::MASK_SIZE}, self);
+        })
+        .def_property_readonly("reward", [](const py::object& self) {
+            const env::VecEnv& b = self.cast<Batch&>().value;
+            return view_of(b.reward(), {static_cast<py::ssize_t>(b.games()), env::SEATS}, self);
+        })
+        .def_property_readonly("info", [](const py::object& self) {
+            const env::VecEnv& b = self.cast<Batch&>().value;
+            return view_of(b.info(), {static_cast<py::ssize_t>(b.games()), env::SEATS, env::INFO_SIZE}, self);
+        })
+        .def_property_readonly("final_info", [](const py::object& self) {
+            const env::VecEnv& b = self.cast<Batch&>().value;
+            return view_of(b.final_info(), {static_cast<py::ssize_t>(b.games()), env::SEATS, env::INFO_SIZE}, self);
+        })
+        .def_property_readonly("ended", [](const py::object& self) { return ended_of(self.cast<Batch&>().value, self); });
 }

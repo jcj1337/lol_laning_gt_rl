@@ -1,6 +1,6 @@
 # V2 architecture in diagrams
 
-Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Stage S2 (2026-12-14) implemented phases 3 to 8 of the tick for minions and towers (2.1), towers, projectiles and the minion fields for fighting (2.2), the minion state machine (2.3), and lane positions from the game's map data (2.7). Stage S3 (2026-12-15, decisions D-75 to D-88, and D-89 for the answers to its audit) implemented two champions with basic attacks. It added the scripted controllers (1.1), champion records in the render view (1.4), steps 1 to 9 of the tick with kill credit (2.1), the champion and the new tower and projectile fields of the state (2.2), champions in a minion's choice of target and the call for help (2.3), the champion's orders (2.4), and the gold and experience a champion earns from minions, with levels, death, recall and the fountain (2.6). S3 moved the observation module, the single command buffer, homeguard and the search-based last-hit oracle to later stages (D-87). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
+Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Stage S2 (2026-12-14) implemented phases 3 to 8 of the tick for minions and towers (2.1), towers, projectiles and the minion fields for fighting (2.2), the minion state machine (2.3), and lane positions from the game's map data (2.7). Stage S3 (2026-12-15, decisions D-75 to D-88, and D-89 for the answers to its audit) implemented two champions with basic attacks. It added the scripted controllers (1.1), champion records in the render view (1.4), steps 1 to 9 of the tick with kill credit (2.1), the champion and the new tower and projectile fields of the state (2.2), champions in a minion's choice of target and the call for help (2.3), the champion's orders (2.4), and the gold and experience a champion earns from minions, with levels, death, recall and the fountain (2.6). S3 moved the observation module, the single command buffer, homeguard and the search-based last-hit oracle to later stages (D-87). F0 Checkpoint A (2026-12-27, decisions D-90 to D-100) implemented the learning interface in `v2/engine/env`, batched stepping, a first trainer and the benchmark program: the whole project (1.1), the simulator's layers after the change of direction (1.5), the two observations (1.4), the interaction loop (3.1), the path from state to action (3.2) and the first form of the training pipeline (3.3). It also added the research progression (4.2). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
 
 This page is the visual companion to [design.md](design.md). Each diagram names the design section that explains it. The diagrams here cover the system, the simulation and the learning loop at a high level. Detailed diagrams for a module are added in the stage that builds it.
 
@@ -8,18 +8,18 @@ This page is the visual companion to [design.md](design.md). Each diagram names 
 
 ### 1.1 The whole project
 
-Status: partly implemented at stages S1 to S3. The ruleset, the core engine (minion waves that spawn, walk, fight and die, towers that shoot them, and from S3 two champions that move, attack, earn gold and experience, die and recall), the scripted controllers in `v2/engine/bots` (S3, D-86), both bindings for one game, the viewer and replays exist. The observation module is not built, and `v2/engine/obs` does not exist. S3 moved it to stage R0 (D-87). Batched stepping, the trainer and the evaluation are proposed. Dashed boxes are not built. Explained in design.md §5.1 and, for the implemented part, in [walkthroughs/s1.md](walkthroughs/s1.md), [walkthroughs/s2.md](walkthroughs/s2.md) and [walkthroughs/s3.md](walkthroughs/s3.md).
+Status: partly implemented at stages S1 to S3. The ruleset, the core engine (minion waves that spawn, walk, fight and die, towers that shoot them, and from S3 two champions that move, attack, earn gold and experience, die and recall), the scripted controllers in `v2/engine/bots` (S3, D-86), both bindings for one game, the viewer and replays exist. The learning interface, which holds the observation module, is the library `lanesim_env` in `v2/engine/env`, built at F0 Checkpoint A (D-94) with batched stepping. A first trainer and a first evaluation against the scripted controllers exist in `lanesim.rl`. Detectors, counterfactuals and attackers are proposed, and the browser build does not use the observation code yet. Dashed boxes are not built. Explained in design.md §5.1 and, for the implemented part, in [walkthroughs/s1.md](walkthroughs/s1.md), [walkthroughs/s2.md](walkthroughs/s2.md) and [walkthroughs/s3.md](walkthroughs/s3.md).
 
 ```mermaid
 flowchart TD
     RS["Ruleset data<br/>TOML, every constant with provenance"]
     CORE["Core engine, C++20<br/>state, tick function, snapshot"]
-    OBS["Observation module, C++<br/>visibility, delay, encoding<br/>not built, moved to R0"]
+    OBS["Learning interface, C++<br/>engine/env: observation, delay,<br/>actions, episodes, batches of games"]
     BOTS["Scripted controllers, C++<br/>engine/bots, issue commands like any player"]
-    PY["Python bindings, pybind11<br/>one game, batched stepping later"]
+    PY["Python bindings, pybind11<br/>one game, and VecEnv for batches"]
     WASM["WebAssembly bindings, Emscripten<br/>one game"]
-    TRAIN["Trainer<br/>PPO self-play, PyTorch on the GPU"]
-    EVAL["Evaluation<br/>detectors, counterfactuals, attackers"]
+    TRAIN["Trainer, lanesim.rl<br/>PPO self-play, PyTorch on the GPU"]
+    EVAL["Evaluation<br/>built: against scripted controllers<br/>proposed: detectors, counterfactuals, attackers"]
     VIEW["Viewer and sandbox<br/>TypeScript, canvas"]
     REC["Replays, snapshots, checkpoints<br/>runs/v2 and artifacts/v2"]
 
@@ -28,7 +28,7 @@ flowchart TD
     CORE --> BOTS
     OBS --> PY
     BOTS --> PY
-    OBS --> WASM
+    OBS -.-> WASM
     BOTS --> WASM
     PY --> TRAIN
     PY --> EVAL
@@ -38,10 +38,9 @@ flowchart TD
     REC --> VIEW
     REC --> EVAL
     classDef todo stroke-dasharray: 5 5
-    class OBS,TRAIN,EVAL todo
 ```
 
-The arrows show dependencies. An arrow that touches a dashed box is proposed too. The core depends on nothing but the ruleset. The observation module and the scripted controllers sit outside the core and reach both the Python and the browser builds. The trainer and the viewer never touch each other. They meet only through replays and checkpoints on disk.
+The arrows show dependencies. A dotted arrow is proposed: the browser module does not link the learning interface yet. The core depends on nothing but the ruleset. The observation module and the scripted controllers sit outside the core and reach both the Python and the browser builds. The trainer and the viewer never touch each other. They meet only through replays and checkpoints on disk.
 
 As built at S3 (D-86), the scripted controllers are the library `lanesim_bots` beside `lanesim_core` in `v2/CMakeLists.txt`, and both bindings link it. A controller is a function of the state that returns a command or nothing. Python's `step` takes a controller for each champion, and the browser module's `ls_set_bot` sets one. Either way the controller's command is added before every tick, unless that champion already has an order or a placement for the tick, because a step may not hold both (D-89). The replay records it like any other command.
 
@@ -98,20 +97,60 @@ Every build compiles the same files with the same floating-point settings. The d
 
 ### 1.4 Three views of one game
 
-Status: proposed, except a first form of the render view. At stages S1 to S3 the render view is the fixed records of `v2/engine/core/view.hpp`, which the viewer and Python read. S2 had records for minions, towers and projectiles. S3 added `ChampionView`, one record per champion with dead ones included. It holds the position and Move destination, HP and maximum HP, attack damage, armor, gold, experience and the experience for the next level, creep score, level, order, action, target, the attack timers and period, and the respawn, recall and call-for-help times. S3 also added the ramp count to `TowerView`. The two observations and the privileged view are drawn dashed. The observation module that would build them moved to stage R0 (D-87). Explained in design.md §5.3 and §12.2.
+Status: the two observations are built at F0 Checkpoint A, without a visibility filter, because the isolated lane hides nothing by sight until F5 (D-95, D-96). The privileged view for a critic is proposed. At stages S1 to S3 the render view is the fixed records of `v2/engine/core/view.hpp`, which the viewer and Python read. S2 had records for minions, towers and projectiles. S3 added `ChampionView`, one record per champion with dead ones included. It holds the position and Move destination, HP and maximum HP, attack damage, armor, gold, experience and the experience for the next level, creep score, level, order, action, target, the attack timers and period, and the respawn, recall and call-for-help times. S3 also added the ramp count to `TowerView`. The privileged view is drawn dashed. Explained in design.md §5.3 and §12.2.
 
 ```mermaid
 flowchart LR
     S["Authoritative state<br/>all entities, exact, current tick"]
-    S -->|"visibility filter, delay of d ticks"| OA["Observation, player A"]
-    S -->|"visibility filter, delay of d ticks, mirrored"| OB["Observation, player B"]
+    S -->|"delay of d ticks"| OA["Observation, player A"]
+    S -->|"delay of d ticks, mirrored"| OB["Observation, player B"]
     S -->|"full, undelayed"| PRIV["Privileged view<br/>critic in training, evaluation tools"]
     S -->|"full, current"| R["Render view<br/>viewer, with overlays"]
     classDef todo stroke-dasharray: 5 5
-    class OA,OB,PRIV todo
+    class PRIV todo
 ```
 
 Only the authoritative state is ever advanced. The other three are read-only projections of it. A policy receives an observation and nothing else.
+
+### 1.5 The simulator after the change of direction
+
+Status: the left half is built. The parts marked F1 to F5 are proposed (D-91 to D-93). Explained in [roadmap.md](roadmap.md), "The revised sequence".
+
+```mermaid
+flowchart TD
+    subgraph Data["Data: what a game is made of"]
+        RS["Stage ruleset, TOML<br/>one file and hash per stage<br/>comparison variants beside it"]
+        KITS["Champion kits, from F1<br/>base statistics and a list of abilities"]
+        ABIL["Abilities, from F1<br/>cast, delivery, shape, effects"]
+    end
+    subgraph Core["Core engine, C++20: physical rules only"]
+        TICK["The tick<br/>movement, targeting, attacks,<br/>projectiles, damage, deaths, upkeep"]
+        PARTS["Ability parts, from F1<br/>delayed area, line projectile, cone,<br/>stun, slow, knockback, dash"]
+        ECON["Economy<br/>built: minion gold, experience, levels<br/>F1: kill gold. F3: items, plates"]
+        SIGHT["Sight and the jungle, F5"]
+        STATE["State: one fixed-size value<br/>snapshot, digest, replay"]
+    end
+    subgraph Outside["Beside the core"]
+        ENV["Learning interface, engine/env<br/>observation, delay, actions,<br/>episodes, batches"]
+        BOTS["Scripted controllers, engine/bots"]
+    end
+    RS --> TICK
+    KITS --> PARTS
+    ABIL --> PARTS
+    TICK --> STATE
+    PARTS --> STATE
+    ECON --> STATE
+    SIGHT --> STATE
+    STATE --> ENV
+    STATE --> BOTS
+    BOTS --> ENV
+    ENV --> PYB["Python: VecEnv, trainer, benchmarks, studies"]
+    STATE --> WEB["Browser: viewer and sandbox"]
+    classDef todo stroke-dasharray: 5 5
+    class KITS,ABIL,PARTS,SIGHT todo
+```
+
+A mechanic is switched by what the data holds, never by a flag in the tick (D-92): a champion whose kit lacks an ability cannot cast it, and a cost of zero makes a resource inert. That is what lets one stage's game be compared with the same game minus one mechanic. The parts are physical. None of them names a tactic.
 
 ## 2. The simulation
 
@@ -458,7 +497,7 @@ Status: the lane geometry is implemented as ruleset values (`v2/data/ruleset.tom
 
 ### 3.1 The interaction loop
 
-Status: proposed. Explained in design.md §12.1 and §14.2.
+Status: implemented at F0 Checkpoint A (`lanesim.VecEnv`, `lanesim.rl`). Explained in [learning_interface.md](learning_interface.md) §1, §3.3 and §7.
 
 ```mermaid
 sequenceDiagram
@@ -466,65 +505,59 @@ sequenceDiagram
     participant N as Policy and value networks, GPU
     participant B as Batched engine, C++ threads
 
-    loop every decision, all N games at once
+    loop every environment step, all N games at once
         B->>T: observations for 2N players, rewards, masks
         T->>N: one forward pass, with recurrent state
         N->>T: action heads, values
         T->>B: 2N commands
-        Note over B: every game advances k ticks
+        Note over B: every game advances k ticks.<br/>Seat i's order takes effect at tick T + phase i.<br/>Its next view is of tick T + k + phase i - d.
     end
-    Note over T: after a fixed number of decisions
+    Note over T: after a fixed number of environment steps
     T->>T: compute advantages, bootstrap at cuts
     T->>N: PPO update on sequences
 ```
 
 ### 3.2 From state to action
 
-Status: proposed. The network is the first baseline, not a commitment. Explained in design.md §12.2, §12.3 and §14.1.
+Status: implemented at F0 Checkpoint A for the basic-attack lane (D-95, D-97). The dotted parts are options to be tested. The network is the first baseline, not a commitment. Explained in [learning_interface.md](learning_interface.md) §3, §4 and §6.
 
 ```mermaid
 flowchart LR
-    subgraph Canonical["Canonical observation, from the engine"]
-        ENT["Entity table<br/>one row per visible unit"]
-        SELF["Own private state<br/>cooldowns, gold, commands"]
-        EVT["Visible events<br/>since the last decision"]
+    subgraph Obs["Observation, 485 values, built in C++"]
+        NOW["As of now<br/>clock, own order and timers,<br/>own gold and experience"]
+        OLD["As of d ticks ago<br/>own champion, enemy champion,<br/>4 towers, 16 + 16 minions,<br/>12 projectiles"]
     end
-    subgraph Adapters["Adapters, one per architecture"]
-        FLAT["Flatten<br/>nearest N per type"]
-        SET["Entity set<br/>for attention, later"]
-        IMG["Egocentric image<br/>for a CNN, later"]
-    end
-    ENT --> FLAT
-    SELF --> FLAT
-    EVT --> FLAT
-    ENT -.-> SET
-    ENT -.-> IMG
-    FLAT --> GRU["Recurrent core, GRU"]
-    GRU --> VERB["Verb head<br/>10 choices, masked"]
-    VERB --> DIR["Direction head, 32"]
-    VERB --> DIST["Distance head, 8"]
-    VERB --> UNIT["Unit head<br/>visible enemy units"]
-    PRIVS["Privileged state"] -.-> CRIT["Value network"]
-    FLAT --> CRIT
+    NOW --> ENC["Encoder"]
+    OLD --> ENC
+    OLD -.-> SET["Entity attention<br/>over the same rows, later"]
+    ENC --> GRU["Recurrent core, GRU"]
+    GRU --> VERB["Verb head, masked<br/>Continue, Stop, Move, Attack, Recall<br/>abilities join from F1"]
+    VERB --> DIR["Direction head, 16"]
+    VERB --> DIST["Distance head, 4"]
+    VERB --> UNIT["Unit head, masked<br/>16 enemy minions, champion, tower"]
+    NOW --> CENC["Critic's own encoder and GRU<br/>no layer shared with the policy"]
+    OLD --> CENC
+    CENC --> VAL["Value"]
+    PRIVS["Privileged state"] -.-> CENC
 ```
 
 The probability of an action is the product over the heads its verb uses. With verb v, direction θ, distance ρ and unit u:
 
     π(a | o) = π(v | o) · π(θ | o, v)^[v uses θ] · π(ρ | o, v)^[v uses ρ] · π(u | o, v)^[v uses u]
 
-Dotted arrows are options to be tested, not part of the first baseline.
+Dotted arrows are options to be tested, not part of the first baseline. The heads were 10 verbs, 32 directions and 8 distances in the proposal of 2026-12-12. The built heads cover the four orders S3 has, and the grid is provisional (P-10).
 
 ### 3.3 The training pipeline
 
-Status: proposed. Explained in design.md §13 and §14.
+Status: a first form is implemented at F0 Checkpoint A: the current policy against itself, a share of games against scripted controllers, GAE with a bootstrap at each cut, the PPO update, checkpoints. The opponent pool of past snapshots and the health monitor's thresholds are proposed. Explained in design.md §13 and §14 and in [learning_interface.md](learning_interface.md) §5 and §6.
 
 ```mermaid
 flowchart TD
     POOL["Opponent pool<br/>past snapshots"]
     CUR["Current policy"]
-    MATCH["Matchmaking<br/>current against current or past<br/>the mix is an open question"]
-    ROLL["Rollout<br/>N games, fixed number of decisions"]
-    REW["Reward per decision<br/>change in earned-gold difference"]
+    MATCH["Matchmaking<br/>built: current against current, or a scripted controller<br/>proposed: past snapshots"]
+    ROLL["Rollout<br/>N games, a fixed number of environment steps"]
+    REW["Reward per environment step<br/>change in earned-gold difference"]
     BOOT["Value at the end of the segment<br/>and at each truncation"]
     GAE["Advantages by GAE"]
     PPO["PPO update<br/>clipped policy loss, value loss, entropy"]
@@ -596,6 +629,27 @@ flowchart TD
 
 The dotted arrows are the paths V1 took too freely. Before the freeze, only reference evidence may change the ruleset. After it, a change is a named variant, and results on a variant answer a different question.
 
-### 4.2 Roadmap
+### 4.2 Research progression
 
-The stage dependency graph is in [roadmap.md](roadmap.md).
+Status: F0 Checkpoint A is reached. Everything after it is proposed (D-90, D-91). The stage list and each stage's scope are in [roadmap.md](roadmap.md).
+
+```mermaid
+flowchart LR
+    F0["F0<br/>basic attacks,<br/>farming, spacing"] --> F1["F1<br/>mana, cooldowns,<br/>area ability"] --> F2["F2<br/>skillshots,<br/>dodging"] --> F3["F3<br/>full kit,<br/>economy"] --> F4["F4<br/>archetypes,<br/>matchups"] --> F5["F5<br/>jungle, vision,<br/>macro"]
+    subgraph Loop["At every stage"]
+        direction TB
+        Q1["Cost: ticks, steps and<br/>transitions per second"]
+        Q2["Feasibility: nights to learn<br/>the stage's tasks"]
+        Q3["Emergence: behaviours<br/>the reward does not name"]
+        Q4["Fidelity: does the new mechanic<br/>change earlier behaviour?"]
+        Q5["Transfer: does the previous<br/>policy help?"]
+        Q6["Abstraction: is a cheaper<br/>mechanic needed, and what is lost?"]
+    end
+    F0 -.-> Loop
+    F3 --> CAMP["Pre-registered campaign<br/>on a frozen game: findings"]
+    F5 --> CAMP
+    F3 --> ADV["Counterfactual evaluation<br/>of decisions, toward a<br/>post-game advisor"]
+    F5 --> ADV
+```
+
+Results inside the loop are exploratory: they are about the simulator and the method. A finding about laning comes only from a campaign, by the method of §4.1.

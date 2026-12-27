@@ -99,6 +99,19 @@ target_include_directories(lanesim_bots PUBLIC engine/bots)
 target_link_libraries(lanesim_bots PUBLIC lanesim_core PRIVATE lanesim_flags)
 set_target_properties(lanesim_bots PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# The learning interface, outside the core: observations, actions, episodes, and many
+# games stepped together (docs/v2/learning_interface.md). The browser build has no threads,
+# so it leaves the batch out.
+add_library(lanesim_env STATIC engine/env/observation.cpp engine/env/lane_env.cpp)
+if(NOT EMSCRIPTEN)
+  find_package(Threads REQUIRED)
+  target_sources(lanesim_env PRIVATE engine/env/vec_env.cpp)
+  target_link_libraries(lanesim_env PUBLIC Threads::Threads)
+endif()
+target_include_directories(lanesim_env PUBLIC engine/env)
+target_link_libraries(lanesim_env PUBLIC lanesim_core lanesim_bots PRIVATE lanesim_flags)
+set_target_properties(lanesim_env PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 if(LANESIM_BUILD_TESTS)
   enable_testing()
   add_subdirectory(engine/tests)

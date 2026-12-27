@@ -157,6 +157,8 @@ V1 ended with 159 config fields and 17 presets, and 53% of engine lines never ra
 
 ### 4.10 Learning waits for the frozen simulator, with one exception
 
+**Changed on 2026-12-27 (D-90).** The owner moved learning forward: self-play now runs at every fidelity stage, on that stage's frozen ruleset, and its results are exploratory. A finding still needs a campaign on a game the owner has declared frozen. The paragraph below is the reasoning of 2026-12-12, kept for the record. [roadmap.md](roadmap.md) holds the new sequence.
+
 The proposal says not to rush into learning, and design rule 6 needs a frozen ruleset before self-play. The trainer itself is a large risk, though, and learning late that it cannot work would be costly. We recommend one exception: once the basic-attack lane exists, the trainer is built and tested on single-agent tasks with computable optima. No self-play on the lane runs, and the owner sees no learned lane play, until the full ruleset is frozen. The owner decides whether to accept this exception (D-35).
 
 ## 5. Architecture
@@ -679,7 +681,7 @@ Every game starts at 0:00 in the standard position, except for a labelled share 
 
 ## 14. Learning approach
 
-Everything here is provisional. It is a starting point for stage R1, written so that the simulator's interfaces can be designed now.
+Everything here is provisional. It is a starting point for stage R1, written so that the simulator's interfaces can be designed now. The interface and a first trainer were built at F0 Checkpoint A on 2026-12-27. [learning_interface.md](learning_interface.md) says what was built and where it departs from §12 to §14.
 
 ### 14.1 Algorithm
 

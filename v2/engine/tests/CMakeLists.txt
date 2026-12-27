@@ -13,6 +13,7 @@ add_executable(lanesim_tests
   test_combat.cpp
   test_commands.cpp
   test_determinism.cpp
+  test_env.cpp
   test_float_env.cpp
   test_golden.cpp
   test_movement.cpp
@@ -26,14 +27,14 @@ add_executable(lanesim_tests
   test_waves.cpp)
 target_include_directories(lanesim_tests SYSTEM PRIVATE ${doctest_SOURCE_DIR})
 target_compile_definitions(lanesim_tests PRIVATE LANESIM_RULESET_PATH="${PROJECT_SOURCE_DIR}/data/ruleset.toml")
-target_link_libraries(lanesim_tests PRIVATE lanesim_core lanesim_bots lanesim_flags)
+target_link_libraries(lanesim_tests PRIVATE lanesim_core lanesim_bots lanesim_env lanesim_flags)
 if(EMSCRIPTEN)
   # Node runs the test program, so it may read the ruleset file from disk.
   # Memory may grow: the sanitizer build keeps freed memory aside and needs more than the fixed default.
   target_link_options(lanesim_tests PRIVATE -sNODERAWFS=1 -sSTACK_SIZE=1MB -sALLOW_MEMORY_GROWTH=1)
 else()
   find_package(Threads REQUIRED)
-  target_sources(lanesim_tests PRIVATE test_threads.cpp)
+  target_sources(lanesim_tests PRIVATE test_threads.cpp test_vec_env.cpp)
   target_link_libraries(lanesim_tests PRIVATE Threads::Threads)
 endif()
 add_test(NAME lanesim_tests COMMAND lanesim_tests)

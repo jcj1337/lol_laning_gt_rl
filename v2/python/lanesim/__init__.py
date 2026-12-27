@@ -6,9 +6,23 @@ stepped, snapshotted and restored, a recorder that saves replays, and a player t
 A game is read through four NumPy structured arrays: `champions()`, `minions()`,
 `towers()` and `projectiles()`. HP and damage are whole hundredths of a point (`HP_SCALE`), and timers are
 sub-ticks (`SUBTICKS_PER_TICK` to a tick).
+
+`VecEnv` is the learning interface: many games stepped together, read as flat observation
+arrays (docs/v2/learning_interface.md). `lanesim.rl` holds the trainer, which needs PyTorch.
 """
 
 from lanesim._core import (
+    ACTION_HEADS,
+    HEAD_SIZES,
+    INFO_SIZE,
+    MASK_SIZE,
+    OBS_SIZE,
+    REWARD_GOLD_SCALE,
+    SEATS,
+    EpisodeEnd,
+    VecEnv,
+    Verb,
+    obs_sections,
     HP_SCALE,
     INNER_TOWER,
     MAX_TICK,
@@ -50,6 +64,17 @@ from lanesim._core import (
 from lanesim.files import load_ruleset, read_replay, read_ruleset_text, verify_replay, write_replay
 
 __all__ = [
+    "ACTION_HEADS",
+    "HEAD_SIZES",
+    "INFO_SIZE",
+    "MASK_SIZE",
+    "OBS_SIZE",
+    "REWARD_GOLD_SCALE",
+    "SEATS",
+    "EpisodeEnd",
+    "VecEnv",
+    "Verb",
+    "obs_sections",
     "HP_SCALE",
     "INNER_TOWER",
     "MAX_TICK",

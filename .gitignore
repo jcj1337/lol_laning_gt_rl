@@ -26,3 +26,5 @@ v2/**/dist/
 v2/spikes/web/*.wasm
 v2/viewer/public/lanesim.wasm
 v2/viewer/public/ruleset.toml
+# V2 benchmark results are machine-local
+v2/bench/out/
