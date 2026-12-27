@@ -12,6 +12,7 @@ Last updated: 2026-12-27, at F0 Checkpoint A.
 - **F0 is at Checkpoint A, on the branch `v2/f0-checkpoint-a`. Stop here until the owner has reviewed it. Do not run a full benchmark or any training.**
 - Built at Checkpoint A: the learning interface `v2/engine/env` (485-value observation with a 5-tick delay, four discrete action heads, zero-sum gold reward, episodes, a threaded batch), `lanesim.VecEnv`, the PPO trainer `lanesim.rl`, the benchmark program `v2/bench`, and `v2/tools/accept_f0.sh`. [learning_interface.md](learning_interface.md) holds the design, the F0 success criteria, the benchmark protocol and the cost estimates.
 - The core engine is unchanged: mechanics version 3, 169 ruleset values, the same golden digests.
+- Continuous integration is green on the branch, for the first time in V2, Windows included. `accept_f0.sh` passes on Windows. The Linux container was not run locally, because Docker was not started.
 
 ## What V2 is, in four sentences
 

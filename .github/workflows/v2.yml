@@ -1,6 +1,6 @@
 # Continuous integration for V2 (docs/v2/decisions.md, D-58).
 #
-# Status: three runs so far, none green. On 2026-12-14 the Linux job passed and the Windows
+# Status: green for the first time on 2026-12-27, on the branch v2/f0-checkpoint-a. Its history: On 2026-12-14 the Linux job passed and the Windows
 # job failed in its Clang step: the runner image's own Clang was 20.1.8, and the Microsoft
 # standard library on the same image refuses any Clang older than 22. The job now downloads
 # the Clang release that the reference machine uses. On 2026-12-15 the Linux job failed in
@@ -8,7 +8,8 @@
 # commit that holds stage S3, passed on Linux and passed the Microsoft compiler on Windows,
 # then failed while unpacking the downloaded Clang: RUNNER_TEMP is a Windows path, and GNU
 # tar reads the "D:" in it as the name of a remote host. The step now converts the path
-# first. This file does not run the viewer's headless page check
+# first. The fourth run failed on Linux in the Python module: GCC's -Wshadow rejects a lambda
+# parameter with the name of an outer local. The fifth passed both jobs. This file does not run the viewer's headless page check
 # (v2/viewer/scripts/check-page.mjs), which the acceptance script runs on Windows.
 #
 # The Linux job is the complete one: three GCC presets (optimized, AddressSanitizer with
