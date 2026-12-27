@@ -587,7 +587,7 @@ The S2 figures were 399,000 and 177,000 on a busier machine, so the two sets do 
 - The C++ suite, 171 test cases, of which 17 are new for the learning interface, passes in five presets on Windows: Clang and the Microsoft compiler optimized, Clang under AddressSanitizer and UndefinedBehaviorSanitizer, WebAssembly optimized and under the sanitizers. The batch's thread tests run in the three native presets.
 - **The Linux container did not run, because Docker was not started.** GCC, ThreadSanitizer on the batch's thread pool, and the Python module under AddressSanitizer are therefore unchecked on this machine for this stage. Continuous integration runs them on the first push of the branch.
 - The float lint is clean over the core, the controllers, the learning interface, the bindings, the apps and the tests.
-- The Python package installs, and its 56 tests pass, with 2 skipped as before. 25 are new: 11 for `VecEnv` and 14 for the trainer.
+- The Python package installs, and its 58 tests pass. 26 are new: 11 for `VecEnv` and 15 for the trainer.
 - Replays are byte-identical from Clang and the Microsoft compiler and verify in every build. The S2 wave book and the S3 lane book measure what is on record, so the core is unchanged.
 - The trainer runs two tiny iterations, resumes to four and evaluates. It refuses a run above 200,000 agent transitions without the owner's flag. The benchmark program runs at smoke size.
 

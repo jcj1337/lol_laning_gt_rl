@@ -543,26 +543,26 @@ PYBIND11_MODULE(_core, m) {
             const py::gil_scoped_release release;
             self.value.step(flat);
         }, "actions"_a, "One environment step of every game. `actions` is an int32 array of shape (games, 2, 4): verb, direction, distance, unit.")
-        .def("set_opponent", [](Batch& self, std::size_t game, std::optional<bots::BotKind> kind) {
+        .def("set_opponent", [](Batch& self, std::size_t index, std::optional<bots::BotKind> kind) {
             const InUse in_use(self.in_use);
-            if (game >= self.value.games()) {
+            if (index >= self.value.games()) {
                 throw py::index_error("no such game");
             }
-            self.value.set_opponent(game, kind);
+            self.value.set_opponent(index, kind);
         }, "game"_a, "kind"_a, "Seat 1 of a game is played by a scripted controller, or by an agent again when `kind` is None.")
-        .def("digest", [](Batch& self, std::size_t game) {
+        .def("digest", [](Batch& self, std::size_t index) {
             const InUse in_use(self.in_use);
-            if (game >= self.value.games()) {
+            if (index >= self.value.games()) {
                 throw py::index_error("no such game");
             }
-            return to_bytes(self.value.game(game).game().digest());
+            return to_bytes(self.value.game(index).game().digest());
         }, "game"_a)
-        .def("tick", [](Batch& self, std::size_t game) {
+        .def("tick", [](Batch& self, std::size_t index) {
             const InUse in_use(self.in_use);
-            if (game >= self.value.games()) {
+            if (index >= self.value.games()) {
                 throw py::index_error("no such game");
             }
-            return self.value.game(game).game().state().tick;
+            return self.value.game(index).game().state().tick;
         }, "game"_a)
         .def_property_readonly("games", [](const Batch& self) { return self.value.games(); })
         .def_property_readonly("decision_interval", [](const Batch& self) { return self.value.config().decision_interval; })

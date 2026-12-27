@@ -50,7 +50,7 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 - V2 code must not import `lanegame` or `experiments`. Production code never includes `v2/spikes/`.
 - The owner is learning C++. Write plain code, and explain new language features in each walkthrough.
 - Never enable `-ffast-math` or `/fp:fast`, and never drop `-ffp-contract=off`. Simulation code, the learning interface included, uses `+ - * /` and `sqrt` only.
-- GCC rejects `unsigned += condition ? 1 : 0`, which Clang and the Microsoft compiler accept. Write an `if`.
+- GCC rejects `unsigned += condition ? 1 : 0`, which Clang and the Microsoft compiler accept. Write an `if`. GCC also rejects a lambda parameter that has the name of a local outside the lambda (`-Wshadow`), which failed the first F0 run in continuous integration. Run the Linux container before a push: start Docker Desktop first.
 - Speed and data are stated in simulation ticks, environment steps, agent transitions or game time. One environment step is 4 ticks and gives 2 agent transitions in self-play.
 - The learning interface adds no order that executes a tactic, and the observation holds no derived tactical feature. Words such as last hit and trade stay in `v2/engine/bots`, the studies and the documents.
 - An unrepresentative speed is easy to produce: the first minute of a game has an empty lane and steps three times faster than a fight.
