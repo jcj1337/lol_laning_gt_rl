@@ -10,13 +10,15 @@ through self-play on an economic objective. It has two generations.
 - **V1** (research complete): a turn-based abstract lane game. The `lanegame` library, the `experiments` studies, the
   web demo in `web/`. Results are in `docs/findings.md`. The owner still has a few open V1 items, listed in
   `docs/agent_guide_v1.md`.
-- **V2** (stages S0 to S3 committed, stage F0 at its Checkpoint A, awaiting the owner's review): a real-time 2D
+- **V2** (stages S0 to S3 committed, stage F0 at Checkpoint A.1, built 2026-12-28, awaiting the owner's approval of
+  the benchmark window): a real-time 2D
   simulator with individually simulated minions and champions. Its engine is C++20 in `v2/engine/`, with Python
   bindings, a WebAssembly build and a viewer. Minion waves fight each other and the towers, and two champions move,
   attack, farm, die and recall under human, scripted or learned control. `v2/engine/env` is the learning interface,
   `lanesim.rl` a first PPO trainer, and `v2/bench` the benchmark program. There are no abilities or items yet, no
-  training beyond smoke tests has run, and nothing has been compared with real play. On 2026-12-27 the owner changed
-  the plan to progressive fidelity: stages F0 to F5 each add mechanics and then learn on them (decision D-90).
+  training or benchmark beyond smoke size has run, and nothing has been compared with real play. The plan is
+  progressive fidelity: stages F0 to F5 each add mechanics and then learn on them (decision D-90). The primary
+  objective is macro decision evaluation, and micro is kept only while its cost is proportionate (D-102).
   `v2/spikes/` holds the throwaway S0 feasibility code. The plan is in `docs/v2/`.
 
 "V2" always means the second-generation simulator. `GameConfig.v2()` is an unrelated V1 preset.
@@ -32,8 +34,11 @@ through self-play on an economic objective. It has two generations.
 | What the waves do without champions, and what was predicted | `docs/v2/wave_model.md`, `docs/v2/wave_results.md` |
 | What the lane does with champions, and what was predicted | `docs/v2/lane_results.md` |
 | What an agent sees and does, the F0 criteria, the benchmark protocol | `docs/v2/learning_interface.md` |
+| The questions every stage answers, comparisons, when to continue, simplify or abandon a stage | `docs/v2/research_framework.md` |
+| The F0 learning pilots, behaviour metrics and diagnostics | `docs/v2/f0_pilots.md` |
 | Rules of the S3 engine that a learning agent could exploit, and open owner decisions | `docs/v2/s3_closeout.md` |
 | What is uncertain about minion targeting | `docs/v2/targeting_review.md` |
+| How the learning interface, the trainer and the mathematics behind it work | `docs/v2/walkthroughs/f0.md` |
 | How a C++ build, bindings and sanitizers work in general | `docs/v2/walkthroughs/s0_cpp.md` |
 | Why a V2 decision was made | `docs/v2/decisions.md` |
 | How the owner and agents work together, walkthroughs, audits | `docs/v2/workflow.md` |
@@ -127,7 +132,7 @@ Visual Studio build tools (Microsoft compiler, CMake, Ninja), Clang and the Emsc
 
 ```bash
 source v2/env.sh                      # once per shell, from the repository root
-bash v2/tools/accept_f0.sh            # every check on Windows: accept_s3.sh, then the learning interface, trainer and benchmark smoke run
+bash v2/tools/accept_f0.sh            # every check on Windows: accept_s3.sh, then the learning interface, start books, trainer and benchmark smoke run
 cd v2
 cmake --preset clang-release && cmake --build --preset clang-release && ctest --preset clang-release
 # other presets: msvc-release, clang-sanitize, wasm-release, wasm-sanitize (and gcc-release, gcc-sanitize, gcc-tsan on Linux)
@@ -136,7 +141,9 @@ cmake --preset clang-release && cmake --build --preset clang-release && ctest --
 "$LANESIM_PY" -m pip install ./ && "$LANESIM_PY" -m pytest      # the lanesim package and its tests, from v2/
 "$LANESIM_PY" studies/s2_waves/run_book.py --check             # the wave scenarios still measure what is on record
 "$LANESIM_PY" studies/s3_lane/run_lane_book.py                 # the scenarios with champions: results and the viewer's library
-"$LANESIM_PY" bench/f0_bench.py all --smoke                    # the benchmark program at smoke size. A full run needs the owner's approval.
+"$LANESIM_PY" studies/f0_pilots/build_books.py                 # the start books of the pilots, into runs/v2/f0_pilots/books
+"$LANESIM_PY" bench/f0_bench.py plan                           # what a full benchmark run would do and take. Runs nothing.
+"$LANESIM_PY" bench/f0_bench.py all --smoke                    # smoke size, needs lanesim_env_bench from clang-release. A full run needs the owner's approval.
 "$LANESIM_PY" -m lanesim.rl.train --help                       # the PPO trainer. Runs above 200,000 agent transitions need --confirm-long-run.
 cd viewer && npm install && npm run sync && npm run dev          # the viewer; sync copies the module built by wasm-release
 ```

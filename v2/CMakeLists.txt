@@ -124,6 +124,9 @@ if(LANESIM_BUILD_TESTS)
   else()
     add_executable(lanesim_bench apps/bench.cpp)
     target_link_libraries(lanesim_bench PRIVATE lanesim_core lanesim_bots lanesim_flags)
+    # What the learning interface costs beside the tick (criterion B2 of learning_interface.md).
+    add_executable(lanesim_env_bench apps/env_bench.cpp)
+    target_link_libraries(lanesim_env_bench PRIVATE lanesim_env lanesim_flags)
   endif()
 endif()
 

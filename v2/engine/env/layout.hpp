@@ -99,18 +99,64 @@ inline constexpr std::array<float, DISTANCES> MOVE_DISTANCES{50.0f, 150.0f, 400.
 // The mask is one byte per verb and then one per unit choice: 1 when the choice can be taken.
 inline constexpr std::size_t MASK_SIZE = VERBS + UNIT_CHOICES;
 
-// What the environment reports about each seat beside its observation, for evaluation.
-// None of it is shown to a policy.
-inline constexpr std::size_t INFO_GOLD = 0;           // gold earned this episode
-inline constexpr std::size_t INFO_CREEP_SCORE = 1;
-inline constexpr std::size_t INFO_XP = 2;
-inline constexpr std::size_t INFO_LEVEL = 3;
-inline constexpr std::size_t INFO_HP_SHARE = 4;       // from 0 to 1
-inline constexpr std::size_t INFO_DEATHS = 5;         // this episode
-inline constexpr std::size_t INFO_MASKED_ORDERS = 6;  // actions the mask did not allow, taken as Continue
-// Orders the engine refused when they were due, such as an attack on a minion that had died.
-inline constexpr std::size_t INFO_STALE_ORDERS = 7;
-inline constexpr std::size_t INFO_TICKS = 8;          // simulation ticks this episode has run
-inline constexpr std::size_t INFO_SIZE = 9;
+// What the environment reports about each seat beside its observation, for evaluation and
+// diagnosis. None of it is shown to a policy and none of it is rewarded. The names are in
+// the order of the values. Every index below is looked up in this one table, and Python
+// reads the same table.
+inline constexpr std::array<std::string_view, 15> INFO_FIELDS{
+    "gold",           // earned this episode
+    "creep_score",    // minions it was credited with this episode
+    "xp",             // all the champion has ever gained
+    "level",
+    "hp_share",       // from 0 to 1
+    "deaths",         // this episode
+    "masked_orders",  // actions the mask did not allow, taken as Continue
+    "stale_orders",   // orders the engine refused when they were due, such as an attack on a minion that had died
+    "ticks",          // simulation ticks this episode has run
+    "orders_accepted",      // orders the engine took, this episode
+    "enemy_minion_deaths",  // enemy minions that died this episode, whoever killed them
+    // Of those, the ones that stood inside the reach of this seat's living champion's
+    // attack in the state before the tick they died in.
+    "enemy_minion_deaths_in_range",
+    // Observations of this episode in which a living unit had no row: more than
+    // MINION_ROWS minions of one team, or more than PROJECTILE_ROWS shots in flight.
+    // The view at the cut is counted in the episode it ends.
+    "views_with_dropped_minions",
+    "views_with_dropped_projectiles",
+    "start_index",  // which entry of the start book this episode began from, 0 without a book
+};
+inline constexpr std::size_t INFO_SIZE = INFO_FIELDS.size();
+
+// The place of a field in the report, or INFO_SIZE when no field has that name.
+constexpr std::size_t info_index(std::string_view name) {
+    for (std::size_t field = 0; field < INFO_SIZE; ++field) {
+        if (INFO_FIELDS[field] == name) {
+            return field;
+        }
+    }
+    return INFO_SIZE;
+}
+
+inline constexpr std::size_t INFO_GOLD = info_index("gold");
+inline constexpr std::size_t INFO_CREEP_SCORE = info_index("creep_score");
+inline constexpr std::size_t INFO_XP = info_index("xp");
+inline constexpr std::size_t INFO_LEVEL = info_index("level");
+inline constexpr std::size_t INFO_HP_SHARE = info_index("hp_share");
+inline constexpr std::size_t INFO_DEATHS = info_index("deaths");
+inline constexpr std::size_t INFO_MASKED_ORDERS = info_index("masked_orders");
+inline constexpr std::size_t INFO_STALE_ORDERS = info_index("stale_orders");
+inline constexpr std::size_t INFO_TICKS = info_index("ticks");
+inline constexpr std::size_t INFO_ORDERS_ACCEPTED = info_index("orders_accepted");
+inline constexpr std::size_t INFO_ENEMY_MINION_DEATHS = info_index("enemy_minion_deaths");
+inline constexpr std::size_t INFO_ENEMY_MINION_DEATHS_IN_RANGE = info_index("enemy_minion_deaths_in_range");
+inline constexpr std::size_t INFO_VIEWS_WITH_DROPPED_MINIONS = info_index("views_with_dropped_minions");
+inline constexpr std::size_t INFO_VIEWS_WITH_DROPPED_PROJECTILES = info_index("views_with_dropped_projectiles");
+inline constexpr std::size_t INFO_START_INDEX = info_index("start_index");
+
+// A misspelled name above gives INFO_SIZE, which no field has.
+static_assert(INFO_GOLD < INFO_SIZE && INFO_CREEP_SCORE < INFO_SIZE && INFO_XP < INFO_SIZE && INFO_LEVEL < INFO_SIZE && INFO_HP_SHARE < INFO_SIZE &&
+              INFO_DEATHS < INFO_SIZE && INFO_MASKED_ORDERS < INFO_SIZE && INFO_STALE_ORDERS < INFO_SIZE && INFO_TICKS < INFO_SIZE &&
+              INFO_ORDERS_ACCEPTED < INFO_SIZE && INFO_ENEMY_MINION_DEATHS < INFO_SIZE && INFO_ENEMY_MINION_DEATHS_IN_RANGE < INFO_SIZE &&
+              INFO_VIEWS_WITH_DROPPED_MINIONS < INFO_SIZE && INFO_VIEWS_WITH_DROPPED_PROJECTILES < INFO_SIZE && INFO_START_INDEX < INFO_SIZE);
 
 }  // namespace lanesim::env

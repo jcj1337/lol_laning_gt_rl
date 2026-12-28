@@ -3,10 +3,15 @@
 A checkpoint carries what it was trained under: the ruleset hash, the mechanics version
 and the layout of observations and actions. Loading it under anything else is refused,
 because the networks would read the wrong numbers without any error.
+
+It also carries the running games. The file holds tensors, numbers, texts, lists and
+dicts only, so `torch.load(weights_only=True)` reads it. The games are bytes, which that
+mode does not take, so they are stored as a tensor of bytes.
 """
 
 import os
 import subprocess
+import zlib
 from pathlib import Path
 
 import torch
@@ -14,7 +19,9 @@ import torch
 import lanesim
 from lanesim.rl.ppo import Config
 
-FORMAT = 1
+# Format 2 added the running games and the collector's hidden states (O-63). Format 3 added
+# the digests of the run's training book and stopping book.
+FORMAT = 3
 
 
 class CheckpointMismatch(ValueError):
@@ -50,17 +57,34 @@ def save(path: str | Path, state: dict, rules: lanesim.Ruleset) -> None:
     os.replace(partial, path)
 
 
+def pack_games(snapshot: bytes) -> torch.Tensor:
+    """`VecEnv.snapshot()` as a tensor of bytes. A snapshot is mostly zeros, so it is compressed."""
+    return torch.frombuffer(bytearray(zlib.compress(snapshot, 1)), dtype=torch.uint8)
+
+
+def unpack_games(packed: torch.Tensor) -> bytes:
+    return zlib.decompress(packed.cpu().numpy().tobytes())
+
+
+def read(path: str | Path, device: str | torch.device) -> dict:
+    record = torch.load(Path(path), map_location=device, weights_only=True)
+    if record.get("format") != FORMAT:
+        raise CheckpointMismatch(
+            f"{path} is a checkpoint of format {record.get('format')}, and this trainer reads format {FORMAT}. "
+            "Format 1 did not save the running games, and format 2 did not record the run's start books. Start the run again."
+        )
+    return record
+
+
 def saved_config(path: str | Path) -> Config:
     """The configuration of the run a checkpoint was saved from."""
-    saved = torch.load(Path(path), map_location="cpu", weights_only=True)["config"]
+    saved = read(path, "cpu")["config"]
     return Config(**{**saved, "controllers": tuple(saved["controllers"])})
 
 
 def load(path: str | Path, rules: lanesim.Ruleset, device: str | torch.device = "cpu") -> dict:
     """Reads a checkpoint. Raises CheckpointMismatch when it does not belong to this ruleset, engine or layout."""
-    record = torch.load(Path(path), map_location=device, weights_only=True)
-    if record.get("format") != FORMAT:
-        raise CheckpointMismatch(f"checkpoint format {record.get('format')} is not format {FORMAT}")
+    record = read(path, device)
     saved, now = record["trained_under"], trained_under(rules)
     for key, what in (("ruleset_hash", "ruleset hash"), ("mechanics_version", "mechanics version"),
                       ("obs_sections", "observation layout"), ("head_sizes", "action heads"), ("mask_size", "mask size")):

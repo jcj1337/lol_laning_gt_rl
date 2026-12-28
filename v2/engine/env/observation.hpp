@@ -20,10 +20,18 @@ namespace lanesim::env {
 // reference (kind None) marks a choice with no unit behind it.
 using UnitRefs = std::array<EntityRef, UNIT_CHOICES>;
 
+// The living units of `seen` that an observation has no row for: minions of either team
+// beyond the nearest MINION_ROWS of that team, and shots beyond the nearest PROJECTILE_ROWS.
+struct Dropped {
+    std::uint32_t minions = 0;
+    std::uint32_t projectiles = 0;
+};
+
 // Writes `seat`'s observation. `seen` is the game as the seat sees it, which is some ticks
 // old. `now` is the present game, read only for what the seat knows at once: the clock and
 // its own champion's order, timers, gold and experience. Nothing else of `now` reaches `out`.
-void observe(const State& seen, const State& now, const Tuning& tuning, Team seat, std::span<float, OBS_SIZE> out, UnitRefs& units);
+// Returns what did not fit, so the caller can count it.
+Dropped observe(const State& seen, const State& now, const Tuning& tuning, Team seat, std::span<float, OBS_SIZE> out, UnitRefs& units);
 
 // Writes which verbs and which unit choices `seat` can take. A dead champion can only Continue.
 void action_mask(const State& now, const UnitRefs& units, Team seat, std::span<std::uint8_t, MASK_SIZE> out);

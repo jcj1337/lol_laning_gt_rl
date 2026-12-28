@@ -2,17 +2,23 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-27, at F0 Checkpoint A.
+Last updated: 2026-12-28, at F0 Checkpoint A.1.
 
 ## Where we are
 
-- **The plan changed on 2026-12-27 (D-90).** The owner moved learning forward. V2 now advances through fidelity stages F0 to F5, and each stage builds mechanics, benchmarks them and trains on them. [roadmap.md](roadmap.md) has the sequence and how the first plan's stages map onto it.
-- **S0 to S3 are committed on `main`.** S3 was committed on 2026-12-15 in the two commits named "s2 closeout". Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
-- **S3 is closed out.** [s3_closeout.md](s3_closeout.md) reports the Windows fix for continuous integration, the O-53 investigation with three candidate rules, the cause of H-2's failure (the scripted controller and the scenario, not the mechanics), and ten rules a learning agent could exploit. No rule and no value changed.
-- **F0 is at Checkpoint A, on the branch `v2/f0-checkpoint-a`. Stop here until the owner has reviewed it. Do not run a full benchmark or any training.**
-- Built at Checkpoint A: the learning interface `v2/engine/env` (485-value observation with a 5-tick delay, four discrete action heads, zero-sum gold reward, episodes, a threaded batch), `lanesim.VecEnv`, the PPO trainer `lanesim.rl`, the benchmark program `v2/bench`, and `v2/tools/accept_f0.sh`. [learning_interface.md](learning_interface.md) holds the design, the F0 success criteria, the benchmark protocol and the cost estimates.
-- The core engine is unchanged: mechanics version 3, 169 ruleset values, the same golden digests.
-- Continuous integration is green on the branch, for the first time in V2, Windows included. `accept_f0.sh` passes on Windows. The Linux container was not run locally, because Docker was not started.
+- **The research priority was set on 2026-12-28 (D-102).** Macro decision evaluation and counterfactual post-game analysis come first. Mechanical fidelity is kept only while its cost is proportionate, and scripted execution, hierarchical policies and abstractions stay open. [research_framework.md](research_framework.md) holds the persistent questions PQ-1 to PQ-7, the longitudinal matrix and the criteria to continue, simplify or abandon a fidelity level.
+- **S0 to S3 are committed on `main`.** Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
+- **F0 is at Checkpoint A.1, on the branch `v2/f0-checkpoint-a`. Stop here until the owner approves a benchmark window. Do not run the full benchmark or any training above smoke size.**
+- Built at A.1, with the core engine unchanged (mechanics version 3, the same golden digests):
+  - the environment starts episodes from a **start book** of saved states, and a whole batch can be **snapshotted and restored**;
+  - a **checkpoint keeps the games** and the hidden states, so saving no longer restarts anything (O-63 answered by D-115);
+  - 15 named per-episode counters, a scripted opponent under the agent's timing, a trace decay defined in game time;
+  - evaluation on held-out books with baselines, and the P1a and P1b start books in `v2/studies/f0_pilots`;
+  - the benchmark suite P0 with a `plan` command, the measurement of criterion B2, and batches up to 1,024 games behind the owner's flag.
+- [f0_pilots.md](f0_pilots.md) holds the pilot ladder P1a to P2, the diagnostics, and the review of H-8 to H-10. H-8 is withdrawn, and H-11 to H-14 replace the three, subject to the owner (O-71).
+- [walkthroughs/f0.md](walkthroughs/f0.md) is the walkthrough of the learning interface, the C++ decisions and the RL mathematics.
+- The only learning evidence is a smoke run of P1a on one seed: the one-minion task was learned in under ten seconds. Nothing is known about the lane. A random policy from 0:00 earns a reward on 8 of 216,000 agent transitions, so P1b is probably needed before P1c.
+- An independent review found no critical defect and seven major findings, all fixed with tests. `accept_f0.sh` passes on Windows. The Linux container was not run locally, because Docker was not started.
 
 ## What V2 is, in four sentences
 
@@ -30,19 +36,19 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The owner's review of Checkpoint A.** Read learning_interface.md §3 to §5 (what an agent sees, does and is paid), §8 (the criteria) and §9 (the benchmarks), and the decisions flagged below.
-2. **Before any long run, two pieces of work** (learning_interface.md, "Known limits"): save the batch of games with a checkpoint (O-63), because today every checkpoint restarts the games at 0:00, and give the training benchmark a sweep over 256 to 1,024 games behind the owner's flag, because at its 128 games it cannot test criterion B1.
-3. **With the owner's approval, benchmark P0**: `"$LANESIM_PY" v2/bench/f0_bench.py all` in the `everyday` profile, and once in a dedicated window with `--profile overnight`. One to two hours of machine time. Record the results in decisions.md under "Measurements".
-4. **Then pilot P1**, farming alone, 3 seeds, up to one night each. It needs `--confirm-long-run`, which only the owner approves.
+1. **The owner's approval of a benchmark window.** `"$LANESIM_PY" v2/bench/f0_bench.py plan --profile everyday` prints what a full run does: about 42 minutes, at most 53, on 4 cores with about 1.7 GB of host memory and 2.6 GB of GPU memory. The overnight profile takes about 44 minutes, at most 55, on 6 cores. The training sweep and the soak need `--confirm-long-run`, which only the owner approves.
+2. **Then benchmark P0** in both profiles, each on two occasions, and record the results in decisions.md under "Measurements" and in the matrix of research_framework.md §6.
+3. **Then the pilot ladder** of f0_pilots.md §10: P1a as a trainer check, P1b, then P1c (criterion B3) and P1d. Every run above 200,000 agent transitions needs the owner's flag.
+4. Before Checkpoint C: a recorder of the true state per tick for evaluation games, which the behaviour statistics H-11 to H-14 need. It is not built.
 5. The owner's review H3 in the viewer and the decisions of s3_closeout.md §6 can proceed in parallel. O-53 and the tower rule (O-56) should be settled before any self-play result is read.
-6. A walkthrough of the learning interface for the owner (`walkthroughs/f0.md`) is not written yet. Write it before Checkpoint B closes.
 
 ## Waiting on the owner
 
-- **Checkpoint A.** D-91 to D-101, P-10 to P-13, and these in particular: mechanics switched by data (D-92), the delay rule's two departures from the design (D-96), no derived features in the observation (D-95), no claim about fights at F0 (D-98).
-- **New open questions O-56 to O-63**: the tower's switch rule, two positions that cost nothing, kill gold at F1, where the economy sits, the drafting project, restating H-2, orders on units that died during the delay, saving the games with a checkpoint.
-- **Review H3**, decisions D-73 to D-89, and open questions O-35 to O-55. O-53 has three candidate rules in s3_closeout.md §3 and none is applied.
-- **Review H2's comparison with real play**, the validation targets of wave_model.md §5. **Review H0.**
+- **The benchmark window**, and the review of Checkpoints A and A.1: D-91 to D-119.
+- **The research framework**: the thresholds for continue, simplify and abandon (O-64), the decision set of Checkpoint D (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
+- **The pilots**: which scripted last-hitter is the pass line of B3 (O-70, we recommend the timed one), the replacement hypotheses (O-71), the `assumed` thresholds (O-72), the pass line of P1b (O-73: the timed last-hitter and the timed pusher separate clearly only on the final book).
+- **Kill gold and kill experience** at the boundary to F1 (O-58), as the first controlled comparison.
+- **Open questions O-56 to O-62**, review H3, decisions D-73 to D-89, open questions O-35 to O-55, review H2's comparison with real play, review H0.
 - The tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
 ## Things a new session should know
@@ -56,8 +62,11 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 - The learning interface adds no order that executes a tactic, and the observation holds no derived tactical feature. Words such as last hit and trade stay in `v2/engine/bots`, the studies and the documents.
 - An unrepresentative speed is easy to produce: the first minute of a game has an empty lane and steps three times faster than a fight.
 - A scripted controller inside `VecEnv` can sit only at seat 1.
-- Every checkpoint restarts the games at 0:00, in an unbroken run too (O-63). The trainer has never run more than four iterations, so nothing is known about whether it learns.
-- Greedy evaluation against a controller has at most four distinct games. Start variation (O-14) is needed before Checkpoint C.
+- A checkpoint holds the games. A batch snapshot is native bytes for the same build and machine, so a checkpoint does not move between machines or builds.
+- A new run refuses a used `--out` folder, and `--resume` refuses options it does not honour.
+- The Microsoft compiler can fail with an internal error on stale output in the default build folder. `cmake --build --preset msvc-release --target clean` fixes it.
+- Two agents that build at once: 16 GB of memory is tight on this machine. Check free memory before a benchmark.
+- Greedy evaluation from 0:00 against a controller has at most four distinct games. Evaluate on a held-out start book.
 - A step is refused when it holds an order and a placement for one champion. Scripts and tests place first and order on the next tick.
 - Mirror symmetry is exact and fragile: any loop over both teams must add in an order that maps through the mirror. The observation's mirror test will catch a slip.
 - Validation targets never set a value. H-2 stands as failed, with its cause recorded.
@@ -72,3 +81,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-14 | Stages S1 and S2 built. The owner committed both. Continuous integration failed on Windows, then on GCC. |
 | 2026-12-15 | S2 closed out. Stage S3 built, audited and committed to `main`. Continuous integration: Linux passed, Windows failed while unpacking Clang. |
 | 2026-12-27 | The owner changed the direction to progressive fidelity. S3 closed out with three investigations. F0 Checkpoint A built on `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, revised roadmap. No benchmark and no training run. |
+| 2026-12-28 | The owner set the research priority. F0 Checkpoint A.1 built: research framework, pilot design, start books, saved games in checkpoints, diagnostics, benchmark suite P0, the F0 walkthrough. Reviewed independently and fixed. No benchmark and no training beyond smoke size. |

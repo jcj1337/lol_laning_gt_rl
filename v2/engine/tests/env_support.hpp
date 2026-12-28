@@ -3,7 +3,12 @@
 
 #include <array>
 #include <cstdint>
+#include <initializer_list>
+#include <optional>
+#include <stdexcept>
+#include <vector>
 
+#include "bots.hpp"
 #include "lane_env.hpp"
 #include "scene.hpp"
 
@@ -26,6 +31,8 @@ struct Output {
     }
     float seat_obs(std::size_t seat, std::size_t index) const { return obs[seat * OBS_SIZE + index]; }
     float seat_info(std::size_t seat, std::size_t field) const { return info[seat * INFO_SIZE + field]; }
+    float seat_final_info(std::size_t seat, std::size_t field) const { return final_info[seat * INFO_SIZE + field]; }
+    std::uint8_t seat_mask(std::size_t seat, std::size_t choice) const { return mask[seat * MASK_SIZE + choice]; }
 };
 
 using Actions = std::array<std::int32_t, SEATS * ACTION_HEADS>;
@@ -43,6 +50,28 @@ inline std::array<std::int32_t, ACTION_HEADS> random_action(support::Rng& rng) {
         action[head] = rng.between(0, static_cast<std::int32_t>(HEAD_SIZES[head]) - 1);
     }
     return action;
+}
+
+// The states a game between two scripted controllers has reached at these ticks, in order.
+inline std::vector<lanesim::State> states_of_a_bot_game(const lanesim::Ruleset& rules, std::initializer_list<std::uint32_t> ticks) {
+    lanesim::Game game(rules);
+    std::vector<lanesim::State> states;
+    for (const std::uint32_t tick : ticks) {
+        while (game.state().tick < tick) {
+            std::vector<lanesim::Command> commands;
+            const lanesim::bots::BotKind kinds[2] = {lanesim::bots::BotKind::LastHitter, lanesim::bots::BotKind::Pusher};
+            for (lanesim::Team team = 0; team < lanesim::TEAMS; ++team) {
+                if (const std::optional<lanesim::Command> c = lanesim::bots::decide(kinds[team], game.state(), game.rules().values(), team)) {
+                    commands.push_back(*c);
+                }
+            }
+            if (game.step(commands) != lanesim::StepResult::Advanced) {
+                throw std::runtime_error("the game failed while a test was building a start book");
+            }
+        }
+        states.push_back(game.state());
+    }
+    return states;
 }
 
 }  // namespace env_support

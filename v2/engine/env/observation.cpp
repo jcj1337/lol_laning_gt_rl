@@ -119,8 +119,8 @@ void write_towers(Cursor cursor, const State& seen, const Tuning& t, Team seat, 
     }
 }
 
-// The nearest MINION_ROWS living minions of `team`, nearest first. Returns how many.
-std::size_t nearest_minions(const State& seen, Team team, Vec2 origin, std::array<Candidate, MINIONS_PER_TEAM>& found) {
+// The living minions of `team`, nearest first. Returns how many.
+std::size_t sorted_minions(const State& seen, Team team, Vec2 origin, std::array<Candidate, MINIONS_PER_TEAM>& found) {
     std::size_t count = 0;
     for (std::size_t slot = 0; slot < MINIONS_PER_TEAM; ++slot) {
         const Minion& m = seen.minions[team][slot];
@@ -129,12 +129,14 @@ std::size_t nearest_minions(const State& seen, Team team, Vec2 origin, std::arra
         }
     }
     std::sort(found.begin(), found.begin() + static_cast<std::ptrdiff_t>(count), nearer);
-    return std::min(count, MINION_ROWS);
+    return count;
 }
 
-void write_minions(Cursor cursor, const State& seen, const Tuning& t, Team team, const Frame& frame, UnitRefs* units) {
+// Returns how many living minions of `team` got no row.
+std::uint32_t write_minions(Cursor cursor, const State& seen, const Tuning& t, Team team, const Frame& frame, UnitRefs* units) {
     std::array<Candidate, MINIONS_PER_TEAM> found{};
-    const std::size_t rows = nearest_minions(seen, team, frame.origin, found);
+    const std::size_t count = sorted_minions(seen, team, frame.origin, found);
+    const std::size_t rows = std::min(count, MINION_ROWS);
     for (std::size_t row = 0; row < rows; ++row) {
         const Minion& m = seen.minions[team][found[row].slot];
         const std::size_t kind = static_cast<std::size_t>(m.kind);
@@ -152,9 +154,11 @@ void write_minions(Cursor cursor, const State& seen, const Tuning& t, Team team,
             (*units)[row] = {.serial = m.serial, .kind = RefKind::Minion, .slot = found[row].slot, .reserved = 0};
         }
     }
+    return static_cast<std::uint32_t>(count - rows);
 }
 
-void write_projectiles(Cursor cursor, const State& seen, Team seat, const Frame& frame) {
+// Returns how many shots in flight got no row.
+std::uint32_t write_projectiles(Cursor cursor, const State& seen, Team seat, const Frame& frame) {
     std::array<Candidate, TEAMS * PROJECTILES_PER_TEAM> found{};
     std::size_t count = 0;
     for (const Team team : {seat, enemy_of(seat)}) {
@@ -181,6 +185,7 @@ void write_projectiles(Cursor cursor, const State& seen, Team seat, const Frame&
         cursor.put(flag(p.source == ProjectileSource::Champion));
         cursor.put(flag(hostile && p.target.kind == RefKind::Champion));
     }
+    return static_cast<std::uint32_t>(count - rows);
 }
 
 // (cos, sin) of 0, 22.5, 45 and 67.5 degrees. The other twelve directions are these four
@@ -207,7 +212,7 @@ Command order(CommandTag tag, Team seat) {
 
 }  // namespace
 
-void observe(const State& seen, const State& now, const Tuning& tuning, Team seat, std::span<float, OBS_SIZE> out, UnitRefs& units) {
+Dropped observe(const State& seen, const State& now, const Tuning& tuning, Team seat, std::span<float, OBS_SIZE> out, UnitRefs& units) {
     std::fill(out.begin(), out.end(), 0.0f);
     units = {};
     const Team enemy = enemy_of(seat);
@@ -218,9 +223,10 @@ void observe(const State& seen, const State& now, const Tuning& tuning, Team sea
     write_self({out, SELF_AT}, seen, tuning, seat, frame.sign);
     write_enemy_champion({out, ENEMY_AT}, seen, tuning, seat, frame);
     write_towers({out, TOWERS_AT}, seen, tuning, seat, frame);
-    write_minions({out, ALLY_MINIONS_AT}, seen, tuning, seat, frame, nullptr);
-    write_minions({out, ENEMY_MINIONS_AT}, seen, tuning, enemy, frame, &units);
-    write_projectiles({out, PROJECTILES_AT}, seen, seat, frame);
+    Dropped dropped;
+    dropped.minions = write_minions({out, ALLY_MINIONS_AT}, seen, tuning, seat, frame, nullptr);
+    dropped.minions += write_minions({out, ENEMY_MINIONS_AT}, seen, tuning, enemy, frame, &units);
+    dropped.projectiles = write_projectiles({out, PROJECTILES_AT}, seen, seat, frame);
 
     if (seen.champions[enemy].alive == 1) {
         units[UNIT_CHAMPION] = {.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
@@ -230,6 +236,7 @@ void observe(const State& seen, const State& now, const Tuning& tuning, Team sea
             units[UNIT_TOWER] = {.serial = 0, .kind = RefKind::Tower, .slot = static_cast<std::uint8_t>(slot), .reserved = 0};
         }
     }
+    return dropped;
 }
 
 void action_mask(const State& now, const UnitRefs& units, Team seat, std::span<std::uint8_t, MASK_SIZE> out) {

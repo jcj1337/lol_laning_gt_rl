@@ -13,6 +13,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include <optional>
 #include <span>
@@ -247,7 +248,8 @@ void add_game_properties(py::class_<Guarded<T>>& cls) {
 // A batch of games with its "in use" flag. A VecEnv owns threads and cannot be moved, so
 // it is built in place.
 struct Batch {
-    Batch(const Ruleset& rules, std::size_t games, const env::EnvConfig& config, std::size_t threads) : value(rules, games, config, threads) {}
+    Batch(const Ruleset& rules, std::size_t games, const env::EnvConfig& config, std::size_t threads, std::vector<State> starts)
+        : value(rules, games, config, threads, std::move(starts)) {}
     env::VecEnv value;
     std::atomic_flag in_use;
 };
@@ -259,6 +261,25 @@ py::array_t<T> view_of(std::span<const T> values, std::vector<py::ssize_t> shape
     py::array_t<T> array(std::move(shape), values.data(), owner);
     array.attr("setflags")(false);
     return array;
+}
+
+// The start book of a batch from the snapshots Python gave. Raises ValueError for an entry
+// the engine would not restore.
+std::vector<State> starts_from(const std::vector<std::string>& snapshots, const Ruleset& rules) {
+    if (snapshots.size() > env::MAX_STARTS) {
+        throw py::value_error("a start book holds at most 65536 states");
+    }
+    std::vector<State> starts(snapshots.size());
+    for (std::size_t i = 0; i < snapshots.size(); ++i) {
+        if (snapshots[i].size() != sizeof(State)) {
+            throw py::value_error("start " + std::to_string(i) + ": the snapshot has the wrong size");
+        }
+        std::memcpy(&starts[i], snapshots[i].data(), sizeof(State));
+        if (const std::string_view error = env::start_error(starts[i], rules); !error.empty()) {
+            throw py::value_error("start " + std::to_string(i) + ": " + std::string(error));
+        }
+    }
+    return starts;
 }
 
 py::array_t<std::uint8_t> ended_of(const env::VecEnv& batch, py::handle owner) {
@@ -424,6 +445,15 @@ PYBIND11_MODULE(_core, m) {
              "Advances up to `ticks` ticks, applying `commands` on the first. `bots` is a pair of BotKind or None: "
              "the scripted controller of each team's champion, which adds its command before every tick. Returns "
              "the ticks completed, which is fewer when the game fails. Raises ValueError for a refused command.")
+        .def("bot_command", [](Guarded<Game>& self, bots::BotKind kind, std::uint8_t team) {
+            const InUse in_use(self.in_use);
+            if (team >= TEAMS) {
+                throw py::value_error("a team is 0 or 1");
+            }
+            return bots::decide(kind, self.value.state(), self.value.rules().values(), team);
+        }, "kind"_a, "team"_a,
+             "The command a scripted controller gives for a team's champion in this game as it is now, or None. "
+             "Nothing is changed: `step(bots=...)` is what applies a controller's commands.")
         .def("snapshot", [](Guarded<Game>& self) {
             const InUse in_use(self.in_use);
             return to_bytes(self.value.snapshot());
@@ -506,25 +536,37 @@ PYBIND11_MODULE(_core, m) {
         }
         return out;
     }, "The observation's sections as (name, offset, rows, width, delayed).");
+    m.def("info_fields", [] {
+        py::list out;
+        for (const std::string_view name : env::INFO_FIELDS) {
+            out.append(std::string(name));
+        }
+        return py::tuple(out);
+    }, "The names of the values in a row of `info` and `final_info`, in order.");
 
     py::class_<Batch>(m, "VecEnv",
                       "Many games stepped together for a learning agent. `obs`, `mask`, `reward`, `info` and `ended` are "
                       "read-only views of the batch's own arrays: they change at every step, so copy what must be kept.")
         .def(py::init([](const Ruleset& rules, std::size_t games, std::uint32_t decision_interval, std::uint32_t observation_delay,
                          std::uint32_t episode_ticks, std::uint64_t seed, bool random_phases, bool stagger_first_episode,
-                         std::size_t threads) {
+                         std::size_t threads, const std::vector<std::string>& starts, bool starts_in_order) {
             const env::EnvConfig config{.decision_interval = decision_interval, .observation_delay = observation_delay,
                                         .episode_ticks = episode_ticks, .seed = seed, .random_phases = random_phases,
-                                        .stagger_first_episode = stagger_first_episode};
+                                        .stagger_first_episode = stagger_first_episode, .starts_in_order = starts_in_order};
             if (const std::string_view error = env::config_error(config); !error.empty()) {
                 throw py::value_error(std::string(error));
             }
             if (games < 1 || games > env::MAX_GAMES || threads < 1 || threads > env::MAX_THREADS) {
                 throw py::value_error("a batch holds from 1 to 65536 games and runs on 1 to 64 threads");
             }
-            return std::make_unique<Batch>(rules, games, config, threads);
+            return std::make_unique<Batch>(rules, games, config, threads, starts_from(starts, rules));
         }), "rules"_a, "games"_a, py::kw_only(), "decision_interval"_a = 4, "observation_delay"_a = 5, "episode_ticks"_a = 18000, "seed"_a = 0,
-             "random_phases"_a = true, "stagger_first_episode"_a = false, "threads"_a = 1)
+             "random_phases"_a = true, "stagger_first_episode"_a = false, "threads"_a = 1, "starts"_a = std::vector<std::string>{},
+             "starts_in_order"_a = false,
+             "`starts` is a list of Game.snapshot() bytes under the same ruleset. When it is not empty, every episode begins "
+             "from one of them, chosen by a fixed scramble of the seed, the game's index and the episode's number, and is cut "
+             "`episode_ticks` after it began. With `starts_in_order` the entry is (game index + episode number) modulo the "
+             "number of entries. Raises ValueError for a snapshot the engine would not restore.")
         .def("reset", [](Batch& self) {
             const InUse in_use(self.in_use);
             const py::gil_scoped_release release;
@@ -543,13 +585,38 @@ PYBIND11_MODULE(_core, m) {
             const py::gil_scoped_release release;
             self.value.step(flat);
         }, "actions"_a, "One environment step of every game. `actions` is an int32 array of shape (games, 2, 4): verb, direction, distance, unit.")
-        .def("set_opponent", [](Batch& self, std::size_t index, std::optional<bots::BotKind> kind) {
+        .def("set_opponent", [](Batch& self, std::size_t index, std::optional<bots::BotKind> kind, bool timed) {
             const InUse in_use(self.in_use);
             if (index >= self.value.games()) {
                 throw py::index_error("no such game");
             }
-            self.value.set_opponent(index, kind);
-        }, "game"_a, "kind"_a, "Seat 1 of a game is played by a scripted controller, or by an agent again when `kind` is None.")
+            self.value.set_opponent(index, kind, timed);
+        }, "game"_a, "kind"_a, "timed"_a = false,
+             "Seat 1 of a game is played by a scripted controller, or by an agent again when `kind` is None. The controller "
+             "decides on every tick from the present game. With `timed` it decides once per environment step, on the tick of "
+             "seat 1's phase, from the game as it was `observation_delay` ticks before, as an agent at that seat must.")
+        .def("snapshot", [](Batch& self) {
+            const InUse in_use(self.in_use);
+            const std::vector<std::byte> bytes = self.value.snapshot();
+            return to_bytes(bytes);
+        }, "Every game with its episode, opponent and delay history, as bytes for this build on this machine.")
+        .def("restore", [](Batch& self, const std::string& snapshot) {
+            const InUse in_use(self.in_use);
+            const std::string error = self.value.restore(as_span(snapshot));
+            if (!error.empty()) {
+                throw py::value_error(error);
+            }
+        }, "snapshot"_a,
+             "Continues from a snapshot of a batch built with the same ruleset, games, configuration and start book. The steps "
+             "that follow are the steps the saved batch would have taken. Raises ValueError and changes nothing otherwise.")
+        .def("phases", [](Batch& self, std::size_t index) {
+            const InUse in_use(self.in_use);
+            if (index >= self.value.games()) {
+                throw py::index_error("no such game");
+            }
+            const std::array<std::uint32_t, env::SEATS> phases = self.value.game(index).phases();
+            return py::make_tuple(phases[0], phases[1]);
+        }, "game"_a, "The tick of a step at which each seat's order takes effect in the game's running episode.")
         .def("digest", [](Batch& self, std::size_t index) {
             const InUse in_use(self.in_use);
             if (index >= self.value.games()) {

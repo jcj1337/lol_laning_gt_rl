@@ -1,10 +1,18 @@
 # V2 roadmap
 
-Status: revised 2026-12-27. The owner changed the direction of V2 on that date: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, is at its Checkpoint A: the learning interface, a small trainer and the benchmark program are built, and no benchmark or training has run.
+Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28 and waits for the owner's approval of the benchmark window. Neither a benchmark nor training has run beyond smoke size.
 
-This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today. [learning_interface.md](learning_interface.md) holds the F0 design, its success criteria and the benchmark protocol.
+This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today. [learning_interface.md](learning_interface.md) holds the F0 design, its success criteria and the benchmark protocol. [research_framework.md](research_framework.md) holds the questions every stage answers, the rules for comparisons, and the criteria to continue, simplify or abandon a stage. [f0_pilots.md](f0_pilots.md) holds the F0 pilots.
 
 Stages named S built the simulator up to the basic-attack lane. Stages named F are the fidelity stages that follow: each adds mechanics and then learns on them. The stages named R and X of the first plan are kept below for their content and are mapped onto the F stages. (V1 used M1 to M6, so V2 avoids the letter M.)
+
+## The research priority, set on 2026-12-28
+
+This is the owner's direction and is agreed (D-102). **The primary long-term objective is macro decision evaluation and counterfactual post-game analysis.** The progressive-fidelity investigation determines how much micro we can reasonably keep while pursuing it.
+
+Mechanical emergence is independently interesting. We do not become attached to detailed mechanical simulation or mechanical RL if their computational or engineering costs become disproportionate to their strategic contribution. Scripted mechanical execution, hierarchical RL, configurable abstractions and other cheaper alternatives stay open at every stage. Explicit criteria say when to continue, simplify or abandon a fidelity level. They are proposed in [research_framework.md](research_framework.md) §7 and wait for the owner.
+
+The section below records the change of the day before. The priority sharpens it and does not replace it: the fidelity stages stay, and each is now judged first by whether it changes a macro decision.
 
 ## What changed on 2026-12-27, and why
 
@@ -28,14 +36,14 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 | S1 | Walking skeleton | Built 2026-12-14, committed to `main`. The owner accepted review H1 for progression. Not yet done: the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
 | S2 | Waves and towers | Built 2026-12-14, committed to `main`, closed out 2026-12-15. The owner approved review H2 provisionally. Not yet done, all with the owner: the comparison with real play, the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
 | S3 | Champion basics and farming | Built 2026-12-15, committed to `main`. `v2/tools/accept_s3.sh` passes on Windows and in a Linux container. Continuous integration ran on it once: Linux passed, Windows failed while unpacking Clang. That is fixed on the F0 branch, where both jobs pass. The closeout investigation of 2026-12-27 is in [s3_closeout.md](s3_closeout.md). Not yet done, all with the owner: review H3, the decisions of s3_closeout.md §6, the tag. See [walkthroughs/s3.md](walkthroughs/s3.md) and [lane_results.md](lane_results.md). |
-| F0 | Learning on the basic-attack lane | **Checkpoint A reached 2026-12-27** on the branch `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, tests. Waiting for the owner's review before any benchmark or training runs. |
+| F0 | Learning on the basic-attack lane | **Checkpoint A reached 2026-12-27** on the branch `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, tests. **Checkpoint A.1 built on 2026-12-28**: start books, saved games, diagnostics, controllers with an agent's timing, the full benchmark suite, the pilot plan. Benchmarks and training wait for the owner's approval. See [walkthroughs/f0.md](walkthroughs/f0.md). |
 | F1 | Resources and a first area ability | proposed |
 | F2 | Skillshots and dodging | proposed |
 | F3 | The full kit, and the lane's economy | proposed |
 | F4 | Champion archetypes and asymmetric matchups | proposed |
 | F5 | Jungle pressure, vision, roaming and macro decisions | proposed |
 | C | Pre-registered campaigns | proposed. One may follow any F stage whose game the owner declares frozen. |
-| A | Counterfactual evaluation of decisions | proposed, long-run |
+| A | Counterfactual evaluation of decisions | The primary long-term objective. Proposed. Small exploratory experiments begin at F0 Checkpoint D. |
 | X2, X3 | Human vs Agent, Human vs Human | not started |
 
 ## The revised sequence
@@ -57,11 +65,12 @@ flowchart TD
     F0 -. "the trainer, the benchmarks and<br/>the policies carry forward" .-> F1
     F3 --> CAMP
     F5 --> CAMP
+    F0 -. "small tests of the method,<br/>from Checkpoint D" .-> ADV
     F3 --> ADV
     F5 --> ADV
     F3 --> X2
 
-    G{{"After every stage: the owner's review.<br/>Continue, abstract, or stop."}}
+    G{{"After every stage: the owner's review.<br/>Continue, simplify or abandon."}}
     F0 -.- G
     F1 -.- G
     F2 -.- G
@@ -80,40 +89,37 @@ flowchart LR
     Z["3 Freeze the stage's ruleset<br/>by hash"]
     M["4 Benchmarks:<br/>ticks, steps and transitions<br/>per second, memory"]
     T["5 Small tasks with known optima,<br/>then self-play pilots sized<br/>in nights"]
-    Q["6 Answer the six questions"]
+    Q["6 Answer the persistent questions<br/>PQ-1 to PQ-7<br/>and the stage's own questions"]
     D{"7 Checkpoint with the owner"}
 
     B --> R --> Z --> M --> T --> Q --> D
-    D -->|"continue"| NEXT["Next stage"]
-    D -->|"too costly to learn"| ABS["Abstract one mechanic,<br/>as a named variant,<br/>and measure what is lost"]
+    D -->|"continue"| NEXT["Next stage,<br/>at full fidelity"]
+    D -->|"simplify"| ABS["Give the mechanic to a script,<br/>a hierarchy or an abstraction,<br/>as a named variant,<br/>and measure what is lost"]
+    D -->|"abandon"| DROP["Next stage,<br/>without the mechanic"]
     D -->|"an exploit carries the result"| FIX["Owner's decision on the rule,<br/>with reference evidence"]
     ABS --> M
     FIX --> B
 ```
 
-The six questions, answered in writing at every stage:
+**The questions.** Every stage answers the same persistent questions in writing, PQ-1 to PQ-7: decision relevance, cost, learnability, behaviour, transfer, substitutability and evaluation validity. [research_framework.md](research_framework.md) §2 defines them, and its §2.3 maps the six questions that stood here. The answers go into the longitudinal matrix of its §6. Each stage also answers questions of its own, listed under "What becomes testable" in its section below. Behaviours are stated as hypotheses in advance and checked first against the stage's exploit list.
 
-1. **Cost.** How fast does the simulator run with this stage's mechanics, and what limits it? Measured by the protocol of learning_interface.md §9.
-2. **Feasibility.** Do agents learn the stage's small tasks and beat its scripted controllers within the stage's budget of nights? How many agent transitions did that take?
-3. **Emergence.** Which behaviours appear that the reward does not name? Each is measured over physical state, stated as a hypothesis in advance, and checked first against the stage's exploit list.
-4. **Does fidelity matter?** Does adding this stage's mechanics change what agents do in the situations the earlier stage already had? Answered by training with the new mechanic switched off in data, on the same budget.
-5. **Transfer.** Does a policy from the previous stage, extended with the new inputs and outputs, learn faster than one trained from nothing?
-6. **Abstraction.** Is a cheaper version of a mechanic needed to make learning affordable, and if we try one, which behaviours does it remove?
+**The outcome.** The checkpoint ends in continue, simplify or abandon, by the proposed criteria of research_framework.md §7. The owner decides.
 
-Approaches we may try at any stage, none of them a commitment:
+**Approaches we may try at any stage, none of them a commitment.** Scripted mechanical execution, hierarchical policies and configurable abstractions are standing alternatives. The criteria can select them at any checkpoint, and none is a last resort after learning has failed. PQ-6 tests whether they give the same decision values as learned play.
 
 | Approach | The question it answers | When it would be tried |
 |---|---|---|
 | Curriculum: starts beside the wave, a single task before the lane, a weaker opponent first | Is exploration, not capacity, the obstacle? | When a random policy never earns the first reward |
 | Parameter sharing: one network for both seats, and from F4 one network for every champion with the champion as an input | Does shared experience speed learning, and does it blur matchups? | From F0 (seats) and F4 (champions) |
-| Transfer between stages: warm starts with new inputs and outputs initialized to do nothing | Question 5 | At every stage from F1 |
-| Hierarchical policies: a slow policy that picks an intent and a fast one that executes | Does credit over minutes need a slower clock? | When wave-level behaviour pays in scripted studies and does not appear in training |
-| Scripted mechanical controllers under a learned policy, for example a scripted last-hit executor | Can strategy be learned when mechanics are too costly to learn? It removes mechanical discovery, so it answers a different question. | Only as a named variant, if question 2 fails |
+| Transfer between stages: warm starts with new inputs and outputs initialized to do nothing | PQ-5 | At every stage from F1 |
+| Hierarchical policies: a slow policy that picks an intent and a fast one that executes | PQ-6. Does credit over minutes need a slower clock? | A standing alternative: when a checkpoint selects simplify, or when wave-level behaviour pays in scripted studies and does not appear in training |
+| Scripted mechanical execution under a learned policy, for example a scripted last-hit executor | PQ-6. Can macro decisions be learned and evaluated without learned mechanics? It removes mechanical discovery, so it says nothing about PQ-4 for that mechanic. | A standing alternative: when a checkpoint selects simplify, or earlier if the test is cheap. Always a named variant outside the base interface (D-97). |
+| Configurable abstractions: a mechanic replaced by a simpler rule, chosen in data | PQ-6. Which decisions survive the simpler rule? | A standing alternative, on the same terms. An abstraction may remove computation and may not remove a decision (design rule 8). |
 | Opponent sampling from past snapshots, and methods that aim at an equilibrium | Does self-play cycle? | When exploitability is high |
 
 ### Modularity and controlled comparisons
 
-Question 4 needs mechanics that can be switched off without a second code path. Decision D-92 sets the rule:
+PQ-1 needs mechanics that can be switched off without a second code path. Research_framework.md §4 holds the rules for a comparison and the short list we foresee. Decision D-92 sets the rule for the engine:
 
 - A mechanic is switched by data, never by a flag in the tick. An ability that is not in a champion's kit does not exist for that game. A resource with a cost of zero is inert.
 - Each stage has its own ruleset file with its own hash. A stage's comparison variant is a ruleset file too, labelled `intervention` (design rule 3).
@@ -140,23 +146,27 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 
 **Exclusions.** No new mechanic. No claim about trading, diving or kills: a death costs only time at S3 and a tower can be dodged for free ([s3_closeout.md](s3_closeout.md) §5).
 
-**Checkpoints.** The criteria are in learning_interface.md §8.
+**Checkpoints.** The criteria are in learning_interface.md §8. The pilots of B and C are in [f0_pilots.md](f0_pilots.md), and the experiments of D are in research_framework.md §3.
 
 | Checkpoint | Content | State |
 |---|---|---|
 | A | Design, interface, trainer, benchmark program, tests | Reached 2026-12-27 |
-| B | Benchmarks in both profiles. Farming alone against the scripted last-hitter's score. | Needs the owner's approval of the compute |
+| A.1 | Review items that come before any long run: running games saved in checkpoints (O-63), larger benchmark batches, a separate measurement of the interface's overhead, start variation and held-out evaluation scenarios, diagnostics, fair comparisons with the scripted controllers, the F0 walkthrough ([walkthroughs/f0.md](walkthroughs/f0.md)) | Built on 2026-12-28. Waits for the owner's review and approval of the benchmark window. |
+| B | Benchmarks in both profiles. Farming alone against the scripted last-hitter's score. | After A.1. Needs the owner's approval of the compute |
 | C | Self-play pilots: competence against the scripted controllers, exploitability, the artifact check, the cost estimate for F1 | After B |
+| D | Small exploratory counterfactual decision experiments on a handful of saved states. They test the evaluation method (PQ-7) and give the reference values for F1. They make no claim about the game. | After C. Proposed. |
 
 **Owner decisions it depends on.** The ones of s3_closeout.md §6. None blocks Checkpoint B. O-53 and the tower rule should be settled before Checkpoint C is read.
 
 ### F1: resources and a first area ability
 
-**Scope.** Mana and its regeneration, cooldowns, ability ranks on a fixed order, the ability parts for a delayed area (the Orb of design.md §9.3), the one buffered command (D-87), spell entities in the state. Kill gold and kill experience, if the owner agrees (O-58): without them a death is a fast recall.
+**Scope.** Mana and its regeneration, cooldowns, ability ranks on a fixed order, the ability parts for a delayed area (the Orb of design.md §9.3), the one buffered command (D-87), spell entities in the state.
+
+**First step: kill gold and kill experience, before any ability.** The F0 game is trained with both switched on and nothing else changed. This keeps a change of economic incentive apart from a change of mechanical fidelity. Without them a death is a fast recall. The step depends on the owner's answer to O-58. It is a ruleset change, so it is not built at F0.
 
 **What becomes testable.** Spending a resource on the wave or on the enemy, aiming at where a target will be, mana held back for a threat.
 
-**Comparison for question 4.** The F0 game against the F1 game with the ability switched off in data, and against F1 with mana free.
+**Comparisons.** The F0 game with and without kill gold and experience. Then F1 with the ability on and off, which answers PQ-1 for the ability. F1 with mana free runs only if the ability changes a decision. Details and costs are in research_framework.md §4.
 
 **Contains from the first plan.** S4a.
 
@@ -176,7 +186,7 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 
 **What becomes testable.** Ability sequences, punishing a cooldown seen earlier (hypothesis H-7), burst thresholds, recall timing around purchases.
 
-**Contains from the first plan.** S4b to S4d and S5, with S5's studies of which strategies a script can perform and whether they pay (levels L1 and L2 of design.md §15.1). Where the economy sits is an open question (O-59): it could come earlier if F1 or F2 shows that recall timing is distorted without it.
+**Contains from the first plan.** S4b to S4d and S5, with S5's studies of which strategies a script can perform and whether they pay (levels L1 and L2 of design.md §15.1). Where the economy sits is an open question (O-59): it could come earlier if F1 or F2 shows that recall timing is distorted without it. The research priority adds a second reason, because we expect recall decisions to change most when gold buys items (research_framework.md §2.2).
 
 ### F4: champion archetypes and asymmetric matchups
 
@@ -198,7 +208,7 @@ A campaign is how a result becomes a finding. It needs a game the owner has decl
 
 ### A: counterfactual evaluation of decisions
 
-The long-run application. A snapshot of a game is branched, one side follows an alternative plan for a set time, and the paired difference in outcome values the decision (architecture.md §3.4). With trained agents as the players of both branches, this is the core of a post-game advisor: "from this state, recalling was worth this much more than staying". It needs a game faithful enough that the answer means something, which is what the fidelity stages measure. No part of it is scheduled.
+The primary long-term objective. A snapshot of a game is branched, one side follows an alternative plan for a set time, and the paired difference in outcome values the decision (architecture.md §3.4). With trained agents as the players of both branches, this is the core of a post-game advisor: "from this state, recalling was worth this much more than staying". It needs a game faithful enough that the answer means something, which is what the fidelity stages measure. The application is not scheduled. Its method is tested in small from F0 Checkpoint D, and the same decision set is repeated at each later stage (research_framework.md §3).
 
 ## How the first plan maps onto the new one
 
@@ -211,7 +221,7 @@ The long-run application. A snapshot of a game is branched, one side follows an 
 | R1 trainer and feasibility gate | F0, Checkpoints A and B. The gate G1 is criterion B1 to B4 of learning_interface.md. |
 | R2 pilots and pre-registration | The pilots run at every F stage. The pre-registration belongs to a campaign, C. |
 | R3 baseline campaign | C |
-| R4 robustness and architectures | Within each F stage (questions 4 to 6) and within a campaign |
+| R4 robustness and architectures | Within each F stage (PQ-1, PQ-5 and PQ-6) and within a campaign |
 | X1 jungle and vision | F5 |
 | X2, X3 | Unchanged, after F3 |
 

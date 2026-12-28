@@ -12,6 +12,7 @@
 #include <mutex>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <thread>
 #include <vector>
@@ -27,7 +28,9 @@ class VecEnv {
 public:
     // `config` must have passed config_error, `games` is from 1 to MAX_GAMES and `threads`
     // from 1 to MAX_THREADS. The calling thread does one thread's share of the work.
-    VecEnv(const Ruleset& rules, std::size_t games, const EnvConfig& config, std::size_t threads);
+    // `starts` is the start book (lane_env.hpp): at most MAX_STARTS states that have each
+    // passed start_error, or none for games that all begin at tick 0.
+    VecEnv(const Ruleset& rules, std::size_t games, const EnvConfig& config, std::size_t threads, std::vector<State> starts = {});
     ~VecEnv();
     VecEnv(const VecEnv&) = delete;
     VecEnv& operator=(const VecEnv&) = delete;
@@ -37,7 +40,9 @@ public:
     std::size_t games() const { return envs_.size(); }
     const EnvConfig& config() const { return config_; }
 
-    void set_opponent(std::size_t game, std::optional<bots::BotKind> kind) { envs_[game].set_opponent(kind); }
+    std::span<const State> starts() const { return starts_; }
+
+    void set_opponent(std::size_t game, std::optional<bots::BotKind> kind, bool timed = false) { envs_[game].set_opponent(kind, timed); }
 
     // Why an action array cannot be used, or an empty text. It must hold games() * SEATS *
     // ACTION_HEADS numbers, each one of its head's choices.
@@ -47,6 +52,18 @@ public:
     void reset();
     // One environment step of every game. `actions` must have passed action_error.
     void step(std::span<const std::int32_t> actions);
+
+    // Everything the next steps depend on, as bytes: every game with its episode, its
+    // opponent and its delay history. A trainer saves this with a checkpoint, so that a
+    // run that is stopped and resumed plays the games an unbroken run would have played.
+    // The bytes are in this machine's own layout and are meant for the program that wrote them.
+    std::vector<std::byte> snapshot() const;
+    // Continues from a snapshot. The batch must have been built with the arguments of the
+    // batch that made it: ruleset, number of games, configuration and start book. The
+    // number of threads is free. Afterwards obs, mask and info are what they were when the
+    // snapshot was taken, reward is 0 and no episode is marked as ended. Returns an empty
+    // text, or says why the snapshot cannot be used, and then nothing has changed.
+    std::string restore(std::span<const std::byte> bytes);
 
     // The arrays below hold one entry per game, in order, and within a game one per seat.
     std::span<const float> obs() const { return obs_; }              // games * SEATS * OBS_SIZE
@@ -69,6 +86,9 @@ private:
     void work(std::size_t share);
 
     EnvConfig config_;
+    // Never changed after construction: every game reads it from its own thread.
+    std::vector<State> starts_;
+    Digest starts_digest_;
     std::vector<LaneEnv> envs_;
     std::vector<float> obs_;
     std::vector<std::uint8_t> mask_;

@@ -1,6 +1,6 @@
 # V2 architecture in diagrams
 
-Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Stage S2 (2026-12-14) implemented phases 3 to 8 of the tick for minions and towers (2.1), towers, projectiles and the minion fields for fighting (2.2), the minion state machine (2.3), and lane positions from the game's map data (2.7). Stage S3 (2026-12-15, decisions D-75 to D-88, and D-89 for the answers to its audit) implemented two champions with basic attacks. It added the scripted controllers (1.1), champion records in the render view (1.4), steps 1 to 9 of the tick with kill credit (2.1), the champion and the new tower and projectile fields of the state (2.2), champions in a minion's choice of target and the call for help (2.3), the champion's orders (2.4), and the gold and experience a champion earns from minions, with levels, death, recall and the fountain (2.6). S3 moved the observation module, the single command buffer, homeguard and the search-based last-hit oracle to later stages (D-87). F0 Checkpoint A (2026-12-27, decisions D-90 to D-100) implemented the learning interface in `v2/engine/env`, batched stepping, a first trainer and the benchmark program: the whole project (1.1), the simulator's layers after the change of direction (1.5), the two observations (1.4), the interaction loop (3.1), the path from state to action (3.2) and the first form of the training pipeline (3.3). It also added the research progression (4.2). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
+Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Stage S2 (2026-12-14) implemented phases 3 to 8 of the tick for minions and towers (2.1), towers, projectiles and the minion fields for fighting (2.2), the minion state machine (2.3), and lane positions from the game's map data (2.7). Stage S3 (2026-12-15, decisions D-75 to D-88, and D-89 for the answers to its audit) implemented two champions with basic attacks. It added the scripted controllers (1.1), champion records in the render view (1.4), steps 1 to 9 of the tick with kill credit (2.1), the champion and the new tower and projectile fields of the state (2.2), champions in a minion's choice of target and the call for help (2.3), the champion's orders (2.4), and the gold and experience a champion earns from minions, with levels, death, recall and the fountain (2.6). S3 moved the observation module, the single command buffer, homeguard and the search-based last-hit oracle to later stages (D-87). F0 Checkpoint A (2026-12-27, decisions D-90 to D-100) implemented the learning interface in `v2/engine/env`, batched stepping, a first trainer and the benchmark program: the whole project (1.1), the simulator's layers after the change of direction (1.5), the two observations (1.4), the interaction loop (3.1), the path from state to action (3.2) and the first form of the training pipeline (3.3). It also added the research progression (4.2). F0 Checkpoint A.1 (2026-12-28, decisions D-102 to D-107 and D-110 to D-119) added start books, the snapshot of a whole batch, controllers with an agent's timing, the pilot studies and the native interface benchmark (1.1, 1.5, 3.1, 3.3). It also replaced the questions of the research progression (4.2). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
 
 This page is the visual companion to [design.md](design.md). Each diagram names the design section that explains it. The diagrams here cover the system, the simulation and the learning loop at a high level. Detailed diagrams for a module are added in the stage that builds it.
 
@@ -8,33 +8,42 @@ This page is the visual companion to [design.md](design.md). Each diagram names 
 
 ### 1.1 The whole project
 
-Status: partly implemented at stages S1 to S3. The ruleset, the core engine (minion waves that spawn, walk, fight and die, towers that shoot them, and from S3 two champions that move, attack, earn gold and experience, die and recall), the scripted controllers in `v2/engine/bots` (S3, D-86), both bindings for one game, the viewer and replays exist. The learning interface, which holds the observation module, is the library `lanesim_env` in `v2/engine/env`, built at F0 Checkpoint A (D-94) with batched stepping. A first trainer and a first evaluation against the scripted controllers exist in `lanesim.rl`. Detectors, counterfactuals and attackers are proposed, and the browser build does not use the observation code yet. Dashed boxes are not built. Explained in design.md §5.1 and, for the implemented part, in [walkthroughs/s1.md](walkthroughs/s1.md), [walkthroughs/s2.md](walkthroughs/s2.md) and [walkthroughs/s3.md](walkthroughs/s3.md).
+Status: partly implemented at stages S1 to S3. The ruleset, the core engine (minion waves that spawn, walk, fight and die, towers that shoot them, and from S3 two champions that move, attack, earn gold and experience, die and recall), the scripted controllers in `v2/engine/bots` (S3, D-86), both bindings for one game, the viewer and replays exist. The learning interface, which holds the observation module, is the library `lanesim_env` in `v2/engine/env`, built at F0 Checkpoint A (D-94) with batched stepping. A first trainer and a first evaluation against the scripted controllers exist in `lanesim.rl`. Checkpoint A.1 added start books (D-114), the batch's snapshot inside a checkpoint (D-115), the studies that build the books, and the native program `lanesim_env_bench` (D-118). Detectors, counterfactuals and attackers are proposed, and the browser build does not use the observation code yet. Dashed boxes are not built. Explained in design.md §5.1 and, for the implemented part, in [walkthroughs/s1.md](walkthroughs/s1.md), [walkthroughs/s2.md](walkthroughs/s2.md), [walkthroughs/s3.md](walkthroughs/s3.md) and [walkthroughs/f0.md](walkthroughs/f0.md).
 
 ```mermaid
 flowchart TD
     RS["Ruleset data<br/>TOML, every constant with provenance"]
     CORE["Core engine, C++20<br/>state, tick function, snapshot"]
-    OBS["Learning interface, C++<br/>engine/env: observation, delay,<br/>actions, episodes, batches of games"]
+    OBS["Learning interface, C++<br/>engine/env: observation, delay,<br/>actions, episodes, start book,<br/>batches of games and their snapshot"]
     BOTS["Scripted controllers, C++<br/>engine/bots, issue commands like any player"]
+    BENCH["Benchmarks, v2/bench<br/>with the native apps/env_bench.cpp"]
+    STUD["Studies, v2/studies<br/>scenario books, the pilots' start books"]
     PY["Python bindings, pybind11<br/>one game, and VecEnv for batches"]
     WASM["WebAssembly bindings, Emscripten<br/>one game"]
     TRAIN["Trainer, lanesim.rl<br/>PPO self-play, PyTorch on the GPU"]
     EVAL["Evaluation<br/>built: against scripted controllers<br/>proposed: detectors, counterfactuals, attackers"]
     VIEW["Viewer and sandbox<br/>TypeScript, canvas"]
-    REC["Replays, snapshots, checkpoints<br/>runs/v2 and artifacts/v2"]
+    REC["Replays, start books, checkpoints<br/>runs/v2 and artifacts/v2"]
 
     RS --> CORE
     CORE --> OBS
     CORE --> BOTS
     OBS --> PY
     BOTS --> PY
+    BOTS --> OBS
+    OBS --> BENCH
     OBS -.-> WASM
     BOTS --> WASM
     PY --> TRAIN
     PY --> EVAL
+    PY --> STUD
+    PY --> BENCH
+    TRAIN --> BENCH
     WASM --> VIEW
     TRAIN --> REC
     EVAL --> REC
+    STUD --> REC
+    REC --> TRAIN
     REC --> VIEW
     REC --> EVAL
     classDef todo stroke-dasharray: 5 5
@@ -131,7 +140,7 @@ flowchart TD
         STATE["State: one fixed-size value<br/>snapshot, digest, replay"]
     end
     subgraph Outside["Beside the core"]
-        ENV["Learning interface, engine/env<br/>observation, delay, actions,<br/>episodes, batches"]
+        ENV["Learning interface, engine/env<br/>observation, delay, actions, episodes,<br/>start book, batches, snapshots"]
         BOTS["Scripted controllers, engine/bots"]
     end
     RS --> TICK
@@ -419,7 +428,7 @@ As built at S3 (D-78), T is 45,592 sub-ticks at level 1 and the windup 8,548. A 
 
 ### 2.5 Commands, persistence and observation delay
 
-Status: proposed, with the starting values k = 4 ticks and d = 5 ticks. The engine's observation module, with its visibility filter and delay buffer, is not built. Stage S3 moved it to stage R0 (D-87). The viewer has an "agent timing" option of its own that approximates the timing for a human player. With it on, the viewer draws the lane 5 ticks late and sends the human's orders on every fourth tick only, and it says that it is an approximation. It does not use the engine's observation, because there is none yet. In this example the agent's decision phase is 0 and the enemy's is 1, so the agent decides on ticks 100, 104, 108 and the enemy on 101, 105, 109. Explained in design.md §12.1 and §12.2.
+Status: the timing is implemented at F0 Checkpoint A in `v2/engine/env` (D-96), with the starting values k = 4 ticks and d = 5 ticks. The two spells of the example are proposed. As built, an order taken at tick t first shows in the state of tick t + 1. The case of 5 ticks in the formula below therefore becomes 9, and a reaction takes 6 to 9 ticks ([learning_interface.md](learning_interface.md) §3.3). The viewer has an "agent timing" option of its own that approximates the timing for a human player. With it on, the viewer draws the lane 5 ticks late and sends the human's orders on every fourth tick only, and it says that it is an approximation. It does not use the engine's observation. In this example the agent's decision phase is 0 and the enemy's is 1, so the agent decides on ticks 100, 104, 108 and the enemy on 101, 105, 109. Explained in design.md §12.1 and §12.2.
 
 ```mermaid
 sequenceDiagram
@@ -497,7 +506,7 @@ Status: the lane geometry is implemented as ruleset values (`v2/data/ruleset.tom
 
 ### 3.1 The interaction loop
 
-Status: implemented at F0 Checkpoint A (`lanesim.VecEnv`, `lanesim.rl`). Explained in [learning_interface.md](learning_interface.md) §1, §3.3 and §7.
+Status: implemented at F0 Checkpoint A (`lanesim.VecEnv`, `lanesim.rl`). The start book and the batch's snapshot were added at Checkpoint A.1 (D-114, D-115). Explained in [learning_interface.md](learning_interface.md) §1, §3.3 and §7.
 
 ```mermaid
 sequenceDiagram
@@ -505,6 +514,7 @@ sequenceDiagram
     participant N as Policy and value networks, GPU
     participant B as Batched engine, C++ threads
 
+    Note over B: every episode begins at 0:00<br/>or from an entry of the start book
     loop every environment step, all N games at once
         B->>T: observations for 2N players, rewards, masks
         T->>N: one forward pass, with recurrent state
@@ -515,6 +525,9 @@ sequenceDiagram
     Note over T: after a fixed number of environment steps
     T->>T: compute advantages, bootstrap at cuts
     T->>N: PPO update on sequences
+    opt at a checkpoint
+        B->>T: snapshot of every game, saved with the networks and hidden states
+    end
 ```
 
 ### 3.2 From state to action
@@ -549,13 +562,15 @@ Dotted arrows are options to be tested, not part of the first baseline. The head
 
 ### 3.3 The training pipeline
 
-Status: a first form is implemented at F0 Checkpoint A: the current policy against itself, a share of games against scripted controllers, GAE with a bootstrap at each cut, the PPO update, checkpoints. The opponent pool of past snapshots and the health monitor's thresholds are proposed. Explained in design.md §13 and §14 and in [learning_interface.md](learning_interface.md) §5 and §6.
+Status: a first form is implemented at F0 Checkpoint A: the current policy against itself, a share of games against scripted controllers, GAE with a bootstrap at each cut, the PPO update, checkpoints. Checkpoint A.1 added start books, controllers with an agent's timing, saved games in the checkpoint, and evaluation during training with early stopping (D-111 to D-117). The opponent pool of past snapshots and the health monitor's thresholds are proposed. Explained in design.md §13 and §14 and in [learning_interface.md](learning_interface.md) §5 and §6.
 
 ```mermaid
 flowchart TD
     POOL["Opponent pool<br/>past snapshots"]
     CUR["Current policy"]
     MATCH["Matchmaking<br/>built: current against current, or a scripted controller<br/>proposed: past snapshots"]
+    BOOK["Start book<br/>optional: saved states that episodes begin from"]
+    CURVE["Evaluation on a held-out book<br/>learning curve, early stopping"]
     ROLL["Rollout<br/>N games, a fixed number of environment steps"]
     REW["Reward per environment step<br/>change in earned-gold difference"]
     BOOT["Value at the end of the segment<br/>and at each truncation"]
@@ -567,10 +582,12 @@ flowchart TD
     CUR --> MATCH
     POOL --> MATCH
     MATCH --> ROLL
+    BOOK --> ROLL
     ROLL --> REW --> GAE
     ROLL --> BOOT --> GAE
     GAE --> PPO --> CUR
     PPO --> HEALTH
+    CUR --> CURVE
     CUR --> SNAP --> POOL
 ```
 
@@ -580,11 +597,11 @@ The learning signal, with reward r, value estimate V, decision interval kΔ seco
     δ_t = r_t + γ · V(s_{t+1}) − V(s_t)
     Â_t = Σ_{l ≥ 0} (γλ)^l · δ_{t+l}
 
-At a truncation the sum stops, and V(s_{t+1}) is the critic's value of the state where the game was cut. The game is never treated as over.
+At a truncation the sum stops, and V(s_{t+1}) is the critic's value of the state where the game was cut. The game is never treated as over. λ is given for k = 4 and converted to 0.95^(k/4) at the defaults, so that the sum covers the same game time at every k (D-111).
 
 ### 3.4 Evaluation by counterfactual branch
 
-Status: proposed. V1 implements the same design on its own engine. Explained in design.md §15.1.
+Status: proposed. V1 implements the same design on its own engine. Two of its parts exist: the snapshot of a game, and since F0 Checkpoint A.1 the snapshot of a batch with its delay histories (D-115). Nothing branches a game together with an agent's memory yet. The first small use is planned for F0 Checkpoint D (D-106, [research_framework.md](research_framework.md) §3). Explained in design.md §15.1.
 
 ```mermaid
 flowchart LR
@@ -631,24 +648,26 @@ The dotted arrows are the paths V1 took too freely. Before the freeze, only refe
 
 ### 4.2 Research progression
 
-Status: F0 Checkpoint A is reached. Everything after it is proposed (D-90, D-91). The stage list and each stage's scope are in [roadmap.md](roadmap.md).
+Status: F0 Checkpoint A.1 is built. Everything after it is proposed (D-90, D-91). The seven questions are those of [research_framework.md](research_framework.md) §2.1 (D-103). The stage list and each stage's scope are in [roadmap.md](roadmap.md).
 
 ```mermaid
 flowchart LR
     F0["F0<br/>basic attacks,<br/>farming, spacing"] --> F1["F1<br/>mana, cooldowns,<br/>area ability"] --> F2["F2<br/>skillshots,<br/>dodging"] --> F3["F3<br/>full kit,<br/>economy"] --> F4["F4<br/>archetypes,<br/>matchups"] --> F5["F5<br/>jungle, vision,<br/>macro"]
     subgraph Loop["At every stage"]
         direction TB
-        Q1["Cost: ticks, steps and<br/>transitions per second"]
-        Q2["Feasibility: nights to learn<br/>the stage's tasks"]
-        Q3["Emergence: behaviours<br/>the reward does not name"]
-        Q4["Fidelity: does the new mechanic<br/>change earlier behaviour?"]
-        Q5["Transfer: does the previous<br/>policy help?"]
-        Q6["Abstraction: is a cheaper<br/>mechanic needed, and what is lost?"]
+        Q1["PQ-1 Decision relevance: does the<br/>new fidelity change a decision?"]
+        Q2["PQ-2 Cost: ticks, steps, transitions<br/>per second, nights"]
+        Q3["PQ-3 Learnability: training needed to<br/>beat the scripted controllers"]
+        Q4["PQ-4 Behaviour: what appears that<br/>the reward does not name"]
+        Q5["PQ-5 Transfer: does the previous<br/>policy speed learning?"]
+        Q6["PQ-6 Substitutability: does a cheaper<br/>stand-in give the same decision values?"]
+        Q7["PQ-7 Evaluation validity: are decision<br/>values stable across seeds?"]
     end
     F0 -.-> Loop
     F3 --> CAMP["Pre-registered campaign<br/>on a frozen game: findings"]
     F5 --> CAMP
-    F3 --> ADV["Counterfactual evaluation<br/>of decisions, toward a<br/>post-game advisor"]
+    F0 -. "small tests of the method,<br/>from Checkpoint D" .-> ADV
+    F3 --> ADV["Counterfactual evaluation<br/>of decisions, toward a<br/>post-game advisor:<br/>the primary objective"]
     F5 --> ADV
 ```
 

@@ -1,6 +1,8 @@
 // The batched environment: its arrays do not depend on the number of threads, and
 // ThreadSanitizer, which runs this file on Linux, would report shared state between games.
 #include <algorithm>
+#include <cstddef>
+#include <cstring>
 #include <vector>
 
 #include <doctest/doctest.h>
@@ -128,4 +130,214 @@ TEST_CASE("a reset returns a batch to the arrays it started with") {
     CHECK(!same(batch.obs(), first));
     batch.reset();
     CHECK(same(batch.obs(), first));
+}
+
+namespace {
+
+// Everything a batch shows after one step.
+struct Shown {
+    std::vector<float> obs;
+    std::vector<std::uint8_t> mask;
+    std::vector<float> reward;
+    std::vector<float> info;
+    std::vector<EpisodeEnd> ended;
+    // Only the games whose episode the step ended, so that stale rows are not compared.
+    std::vector<float> final_obs;
+    std::vector<float> final_info;
+
+    bool operator==(const Shown&) const = default;
+};
+
+Shown shown_by(const VecEnv& batch) {
+    Shown shown{.obs = {batch.obs().begin(), batch.obs().end()},
+                .mask = {batch.mask().begin(), batch.mask().end()},
+                .reward = {batch.reward().begin(), batch.reward().end()},
+                .info = {batch.info().begin(), batch.info().end()},
+                .ended = {batch.ended().begin(), batch.ended().end()},
+                .final_obs = {},
+                .final_info = {}};
+    for (std::size_t g = 0; g < batch.games(); ++g) {
+        if (batch.ended()[g] != EpisodeEnd::None) {
+            const auto obs = batch.final_obs().subspan(g * SEATS * OBS_SIZE, SEATS * OBS_SIZE);
+            const auto info = batch.final_info().subspan(g * SEATS * INFO_SIZE, SEATS * INFO_SIZE);
+            shown.final_obs.insert(shown.final_obs.end(), obs.begin(), obs.end());
+            shown.final_info.insert(shown.final_info.end(), info.begin(), info.end());
+        }
+    }
+    return shown;
+}
+
+constexpr std::size_t SAVED_GAMES = 6;
+constexpr int SAVED_STEPS = 420;
+constexpr int SAVED_AT = 170;
+const EnvConfig SAVED_CONFIG{.decision_interval = 4, .observation_delay = 5, .episode_ticks = 600, .seed = 12, .random_phases = true, .stagger_first_episode = true};
+
+std::vector<std::vector<std::int32_t>> random_action_stream(std::uint64_t seed) {
+    support::Rng rng(seed);
+    std::vector<std::vector<std::int32_t>> stream(SAVED_STEPS, std::vector<std::int32_t>(SAVED_GAMES * SEATS * ACTION_HEADS));
+    for (std::vector<std::int32_t>& actions : stream) {
+        for (std::size_t at = 0; at < actions.size(); at += ACTION_HEADS) {
+            const auto action = env_support::random_action(rng);
+            std::copy(action.begin(), action.end(), actions.begin() + static_cast<std::ptrdiff_t>(at));
+        }
+    }
+    return stream;
+}
+
+void set_saved_opponents(VecEnv& batch) {
+    batch.set_opponent(1, bots::BotKind::Pusher);
+    batch.set_opponent(4, bots::BotKind::LastHitter, true);
+}
+
+// Steps one batch without a break, and another up to a snapshot that a third, fresh batch
+// then continues from. All three must show the same arrays at every step.
+void check_a_restored_batch_continues_the_run(const std::vector<State>& starts) {
+    const Ruleset rules = support::standard_rules();
+    const std::vector<std::vector<std::int32_t>> stream = random_action_stream(41);
+
+    VecEnv unbroken(rules, SAVED_GAMES, SAVED_CONFIG, 1, starts);
+    set_saved_opponents(unbroken);
+    std::vector<Shown> expected;
+    int cuts_before = 0;
+    int cuts_after = 0;
+    for (int step = 0; step < SAVED_STEPS; ++step) {
+        unbroken.step(stream[static_cast<std::size_t>(step)]);
+        expected.push_back(shown_by(unbroken));
+        for (const EpisodeEnd end : unbroken.ended()) {
+            REQUIRE((end == EpisodeEnd::None || end == EpisodeEnd::Truncated));
+            if (end == EpisodeEnd::Truncated && step < SAVED_AT) {
+                cuts_before += 1;
+            } else if (end == EpisodeEnd::Truncated) {
+                cuts_after += 1;
+            }
+        }
+    }
+    REQUIRE(cuts_before >= static_cast<int>(SAVED_GAMES));
+    REQUIRE(cuts_after >= static_cast<int>(SAVED_GAMES));
+
+    VecEnv saved(rules, SAVED_GAMES, SAVED_CONFIG, 3, starts);
+    set_saved_opponents(saved);
+    for (int step = 0; step < SAVED_AT; ++step) {
+        saved.step(stream[static_cast<std::size_t>(step)]);
+    }
+    const Shown at_save = shown_by(saved);
+    REQUIRE(at_save == expected[SAVED_AT - 1]);
+    const std::vector<std::byte> snapshot = saved.snapshot();
+    CHECK(shown_by(saved) == at_save);
+    CHECK(saved.snapshot() == snapshot);
+
+    // A fresh batch: nobody tells it the opponents, and it runs on another number of threads.
+    VecEnv resumed(rules, SAVED_GAMES, SAVED_CONFIG, 2, starts);
+    REQUIRE(resumed.restore(snapshot).empty());
+    CHECK(same(resumed.obs(), saved.obs()));
+    CHECK(same(resumed.info(), saved.info()));
+    CHECK(std::equal(resumed.mask().begin(), resumed.mask().end(), saved.mask().begin()));
+    for (std::size_t g = 0; g < SAVED_GAMES; ++g) {
+        CHECK(resumed.reward()[g * SEATS] == 0.0f);
+        CHECK(resumed.ended()[g] == EpisodeEnd::None);
+    }
+    CHECK(resumed.snapshot() == snapshot);
+
+    for (int step = SAVED_AT; step < SAVED_STEPS; ++step) {
+        saved.step(stream[static_cast<std::size_t>(step)]);
+        resumed.step(stream[static_cast<std::size_t>(step)]);
+        REQUIRE(shown_by(saved) == expected[static_cast<std::size_t>(step)]);
+        REQUIRE(shown_by(resumed) == expected[static_cast<std::size_t>(step)]);
+    }
+    for (std::size_t g = 0; g < SAVED_GAMES; ++g) {
+        CHECK(resumed.game(g).game().digest() == unbroken.game(g).game().digest());
+    }
+    MESSAGE("a snapshot holds " << (snapshot.size() / SAVED_GAMES) << " bytes for each game at a delay of 5 ticks");
+}
+
+}  // namespace
+
+TEST_CASE("a batch restored from a snapshot continues as the batch that was saved") {
+    check_a_restored_batch_continues_the_run({});
+}
+
+TEST_CASE("a batch with a start book restored from a snapshot continues as the batch that was saved") {
+    check_a_restored_batch_continues_the_run(env_support::states_of_a_bot_game(support::standard_rules(), {600, 1500, 2400, 3300}));
+}
+
+TEST_CASE("a batch with no delay restored from a snapshot continues as the batch that was saved") {
+    const Ruleset rules = support::standard_rules();
+    const EnvConfig config{.decision_interval = 3, .observation_delay = 0, .episode_ticks = 300, .seed = 2, .random_phases = true};
+    VecEnv saved(rules, 2, config, 1);
+    VecEnv resumed(rules, 2, config, 1);
+    support::Rng rng(5);
+    std::vector<std::int32_t> actions(2 * SEATS * ACTION_HEADS);
+    for (int step = 0; step < 260; ++step) {
+        for (std::size_t at = 0; at < actions.size(); at += ACTION_HEADS) {
+            const auto action = env_support::random_action(rng);
+            std::copy(action.begin(), action.end(), actions.begin() + static_cast<std::ptrdiff_t>(at));
+        }
+        if (step == 130) {
+            REQUIRE(resumed.restore(saved.snapshot()).empty());
+        }
+        saved.step(actions);
+        if (step >= 130) {
+            resumed.step(actions);
+            REQUIRE(shown_by(resumed) == shown_by(saved));
+        }
+    }
+}
+
+TEST_CASE("a snapshot that does not fit the batch, or that holds a broken game, is refused and changes nothing") {
+    const Ruleset rules = support::standard_rules();
+    const EnvConfig config{.decision_interval = 4, .observation_delay = 5, .episode_ticks = 600, .seed = 3, .random_phases = true};
+    const std::vector<State> starts = env_support::states_of_a_bot_game(rules, {600, 1500});
+    VecEnv source(rules, 3, config, 1);
+    std::vector<std::int32_t> walk(3 * SEATS * ACTION_HEADS, 0);
+    for (std::size_t at = 0; at < walk.size(); at += ACTION_HEADS) {
+        walk[at] = static_cast<std::int32_t>(Verb::Move);
+    }
+    for (int step = 0; step < 40; ++step) {
+        source.step(walk);
+    }
+    const std::vector<std::byte> good = source.snapshot();
+
+    VecEnv target(rules, 3, config, 2);
+    target.set_opponent(2, bots::BotKind::Pusher);
+    for (int step = 0; step < 7; ++step) {
+        target.step(walk);
+    }
+    const Shown before = shown_by(target);
+    const std::vector<std::byte> own = target.snapshot();
+
+    std::vector<std::vector<std::byte>> bad;
+    bad.push_back({});
+    bad.push_back(std::vector<std::byte>(good.begin(), good.end() - 1));
+    bad.push_back(good);
+    bad.back()[0] = std::byte{'X'};
+    EnvConfig other_seed = config;
+    other_seed.seed = 4;
+    bad.push_back(VecEnv(rules, 3, other_seed, 1).snapshot());
+    EnvConfig other_delay = config;
+    other_delay.observation_delay = 4;
+    bad.push_back(VecEnv(rules, 3, other_delay, 1).snapshot());
+    EnvConfig in_order = config;
+    in_order.starts_in_order = true;
+    bad.push_back(VecEnv(rules, 3, in_order, 1).snapshot());
+    bad.push_back(VecEnv(rules, 2, config, 1).snapshot());
+    bad.push_back(VecEnv(rules, 3, config, 1, starts).snapshot());
+    bad.push_back(VecEnv(support::rules_from(support::no_waves()), 3, config, 1).snapshot());
+    // The last game's last history entry is given a tick beyond the engine's limit. The
+    // games before it are sound, and none of them may be loaded either.
+    bad.push_back(good);
+    const std::size_t last_state = good.size() - sizeof(State);
+    const std::uint32_t late_tick = MAX_TICK + 1;
+    std::memcpy(bad.back().data() + last_state + offsetof(State, tick), &late_tick, sizeof late_tick);
+
+    for (const std::vector<std::byte>& snapshot : bad) {
+        CHECK(!target.restore(snapshot).empty());
+        CHECK(shown_by(target) == before);
+        CHECK(target.snapshot() == own);
+    }
+    // A batch built with a start book refuses a snapshot made without one.
+    VecEnv with_book(rules, 3, config, 1, starts);
+    CHECK(!with_book.restore(good).empty());
+
+    REQUIRE(target.restore(good).empty());
+    CHECK(target.snapshot() == good);
 }

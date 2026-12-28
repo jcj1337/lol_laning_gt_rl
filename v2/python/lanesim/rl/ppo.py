@@ -24,8 +24,7 @@ class Config:
     seed: int = 0
     device: str = "cpu"
     iterations: int = 2
-    # The environment restarts at every checkpoint, because a batch of games cannot be
-    # saved. 0 saves only when the run stops.
+    # A checkpoint every this many iterations. 0 saves only when the run stops.
     checkpoint_every: int = 0
 
     games: int = 64
@@ -35,13 +34,32 @@ class Config:
     observation_delay: int = 5
     episode_ticks: int = 18000
     random_phases: bool = True
+    # A start-book file (lanesim.start_book) that every training episode begins from. Empty
+    # for the standard start at 0:00.
+    start_book: str = ""
 
     # The share of games whose seat 1 is played by a scripted controller, and which ones.
     controller_share: float = 0.25
     controllers: tuple[str, ...] = ("LAST_HITTER", "PUSHER")
+    # True holds those controllers to an agent's decision interval and observation delay.
+    controllers_timed: bool = False
+
+    # The learning curve: every `eval_every` iterations the actor plays whole episodes at
+    # seat 0 against `eval_controller`, from the starts of `eval_book` in order (from 0:00
+    # when that is empty). 0 never evaluates. A book used here must be a held-out one, and
+    # not the one kept for the final reading.
+    eval_every: int = 0
+    eval_book: str = ""
+    eval_controller: str = "STILL"
+    # Early stopping on the greedy score of those evaluations (lanesim.rl.evaluate.SCORES
+    # names the scores). A pass line of 0 never stops a run early.
+    pass_score: str = "gold_share"
+    pass_line: float = 0.0
 
     width: int = 128
     half_life_s: float = 60.0
+    # The trace decay of GAE at a decision interval of 4 ticks. `lambda_for_interval`
+    # converts it to the run's own interval.
     gae_lambda: float = 0.95
     learning_rate: float = 3.0e-4
     epochs: int = 2
@@ -55,6 +73,20 @@ def gamma_from_half_life(decision_interval: int, half_life_s: float) -> float:
     """The discount per environment step under which a reward loses half its weight in
     `half_life_s` seconds of game time."""
     return 2.0 ** (-(decision_interval / TICKS_PER_SECOND) / half_life_s)
+
+
+REFERENCE_DECISION_INTERVAL = 4
+
+
+def lambda_for_interval(decision_interval: int, gae_lambda: float) -> float:
+    """The trace decay per environment step that fades as fast, in seconds of game time, as
+    `gae_lambda` does at the reference interval of 4 ticks.
+
+    With a fixed decay per step, an agent that decides every tick would average its
+    advantages over a quarter of the game time of one that decides every 4 ticks, and a
+    comparison of intervals would also compare two estimators (docs/v2/f0_pilots.md section 8).
+    """
+    return gae_lambda ** (decision_interval / REFERENCE_DECISION_INTERVAL)
 
 
 @dataclass
@@ -157,7 +189,8 @@ def update(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimizer
            rollout: Rollout, cfg: Config, rng: np.random.Generator) -> dict:
     """One PPO update from one rollout. Returns the statistics of the update."""
     gamma = gamma_from_half_life(cfg.decision_interval, cfg.half_life_s)
-    advantage, returns = gae(rollout.reward, rollout.value, rollout.ended, rollout.cut_value, rollout.last_value, gamma, cfg.gae_lambda)
+    lam = lambda_for_interval(cfg.decision_interval, cfg.gae_lambda)
+    advantage, returns = gae(rollout.reward, rollout.value, rollout.ended, rollout.cut_value, rollout.last_value, gamma, lam)
     normalizer.update(returns)
     target = (returns - normalizer.mean) / normalizer.std
     advantage = (advantage - advantage.mean()) / (advantage.std() + 1.0e-8)
@@ -203,4 +236,5 @@ def update(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimizer
     stats["entropy_per_head"] = dict(zip(("verb", "direction", "distance", "unit"), (head_entropy / batches).tolist()))
     stats["explained_variance"] = explained_variance(rollout.value, returns)
     stats["gamma"] = gamma
+    stats["gae_lambda"] = lam
     return stats

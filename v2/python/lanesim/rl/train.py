@@ -7,11 +7,23 @@ One iteration is one rollout and one update. A line of DIR/metrics.jsonl is writ
 iteration, and DIR/checkpoint.pt when the run stops and every `--checkpoint-every`
 iterations.
 
-The batch of games cannot be saved, so every checkpoint also starts the games again. A run
-and its resumed copy are therefore identical when they checkpoint at the same iterations.
+A checkpoint holds the running games and the policy's memory of them beside the networks,
+so saving changes nothing about the run: on the CPU, a run that is stopped and resumed
+gives the parameters of the unbroken run, wherever its checkpoints fall.
+
+With `--eval-every`, a line of DIR/evaluation.jsonl is written every so many iterations:
+whole episodes from a held-out start book, with sampled and with greedy actions. With
+`--pass-line` the run stops early when two evaluations in a row meet the line
+(docs/v2/f0_pilots.md section 10.1).
+
+A new run needs a folder that holds no earlier run. A resumed run first cuts both files
+back to the checkpoint's iteration, so that no iteration is written twice.
+
+`--resume` continues with the saved configuration. Beside `--iterations` it takes only
+`--ruleset`, `--device` and `--start-book`, and any other option is an error.
 
 A run of more than 200,000 agent transitions needs `--confirm-long-run`. That flag means
-the owner approved the compute budget.
+the owner approved the compute budget. The periodic evaluations count toward that size.
 """
 
 import argparse
@@ -25,28 +37,49 @@ import numpy as np
 import torch
 
 import lanesim
-from lanesim.rl import checkpoint, ppo, selfplay
+from lanesim import start_book
+from lanesim.rl import budget, checkpoint, evaluate, ppo, selfplay
 from lanesim.rl.policy import Actor, Critic
 from lanesim.rl.ppo import Config
 
-LONG_RUN_AGENT_TRANSITIONS = 200_000
+RUN_FILES = ("checkpoint.pt", "metrics.jsonl", "evaluation.jsonl")
+# What `--resume` takes beside the saved configuration.
+RESUME_OPTIONS = ("iterations", "ruleset", "device", "start_book")
 
 
-class BudgetNotApproved(RuntimeError):
-    pass
+class RunFolderInUse(ValueError):
+    """A new run was pointed at a folder that holds an earlier run."""
 
 
-def planned_agent_transitions(cfg: Config) -> int:
+def planned_training_transitions(cfg: Config) -> int:
     return cfg.iterations * cfg.rollout * selfplay.agent_rows(cfg)
 
 
+def planned_evaluations(cfg: Config) -> int:
+    """How many times the learning curve is read: every `eval_every` iterations, and at the last one."""
+    if not cfg.eval_every:
+        return 0
+    return cfg.iterations // cfg.eval_every + (1 if cfg.iterations % cfg.eval_every else 0)
+
+
+def planned_evaluation_transitions(cfg: Config) -> int:
+    """The agent transitions of the run's periodic evaluations: each plays every game twice, sampled and greedy."""
+    if not cfg.eval_every:
+        return 0
+    games = len(start_book.header(cfg.eval_book)["starts"]) if cfg.eval_book else evaluate.GAMES_WITHOUT_BOOK
+    return planned_evaluations(cfg) * 2 * evaluate.play_agent_transitions(games, cfg.episode_ticks, cfg.decision_interval)
+
+
+def planned_agent_transitions(cfg: Config) -> int:
+    """Everything the run plays: its training and its periodic evaluations."""
+    return planned_training_transitions(cfg) + planned_evaluation_transitions(cfg)
+
+
 def check_budget(cfg: Config, confirmed: bool) -> None:
-    planned = planned_agent_transitions(cfg)
-    if planned > LONG_RUN_AGENT_TRANSITIONS and not confirmed:
-        raise BudgetNotApproved(
-            f"this run is {planned:,} agent transitions, above {LONG_RUN_AGENT_TRANSITIONS:,}. "
-            "Pass --confirm-long-run only when the owner has approved the compute budget."
-        )
+    training, evaluation = planned_training_transitions(cfg), planned_evaluation_transitions(cfg)
+    budget.check(training + evaluation, confirmed,
+                 f"this run is {training + evaluation:,} agent transitions, {training:,} of training and {evaluation:,} "
+                 f"in its {planned_evaluations(cfg)} evaluation(s)")
 
 
 class Trainer:
@@ -64,18 +97,22 @@ class Trainer:
         self.shuffling = np.random.default_rng(cfg.seed)
         self.iteration = 0
         self.counters = {"environment_steps": 0, "agent_transitions": 0, "simulation_ticks": 0}
-        self.start_games()
-
-    def start_games(self) -> None:
-        """A fresh batch of games and fresh hidden states. Called at the start and after every checkpoint."""
-        cfg = self.cfg
-        # A different seed per restart, so the decision phases are not the same after each one.
+        # Seconds spent in `iterate` over the whole run, across resumes.
+        self.wall_s = 0.0
+        self.book = start_book.read(cfg.start_book, self.rules) if cfg.start_book else None
+        if self.book:
+            start_book.require_split(self.book, "training", "training")
+        # The book of the learning curve. It decides when the run stops, so it is neither the
+        # training book nor the book kept for the final reading.
+        self.eval_book = start_book.read(cfg.eval_book, self.rules) if cfg.eval_every and cfg.eval_book else None
+        if self.eval_book:
+            start_book.require_split(self.eval_book, "held_out_stopping", "the learning curve",
+                                     {"training": self.book.digest() if self.book else ""})
         # The first episodes are staggered: otherwise every game of the batch is at the same
         # game time, and a rollout holds a few seconds of one stretch of the game.
-        seed = cfg.seed * 1_000_003 + self.iteration
         self.env = lanesim.VecEnv(self.rules, cfg.games, decision_interval=cfg.decision_interval, observation_delay=cfg.observation_delay,
-                                  episode_ticks=cfg.episode_ticks, seed=seed, random_phases=cfg.random_phases,
-                                  stagger_first_episode=True, threads=cfg.threads)
+                                  episode_ticks=cfg.episode_ticks, seed=cfg.seed, random_phases=cfg.random_phases,
+                                  stagger_first_episode=True, threads=cfg.threads, starts=self.book.snapshots if self.book else [])
         self.collector = selfplay.Collector(self.env, self.actor, self.critic, cfg, self.device, self.sampling)
 
     def iterate(self) -> dict:
@@ -98,15 +135,19 @@ class Trainer:
         self.counters["agent_transitions"] += transitions
         # A game that the engine failed stops inside its step, so this is an upper bound when `episode_ends` reports FAILED.
         self.counters["simulation_ticks"] += steps * cfg.decision_interval
+        self.wall_s += wall["total"]
         return {
             "iteration": self.iteration,
             **self.counters,
             "game_time_s": self.counters["simulation_ticks"] / lanesim.TICKS_PER_SECOND,
+            "rollout_game_time_s": cfg.rollout * cfg.decision_interval / lanesim.TICKS_PER_SECOND,
             "wall_s": wall,
+            "wall_total_s": self.wall_s,
             "agent_transitions_per_s": transitions / wall["total"],
             "environment_steps_per_s": steps / wall["total"],
             "episode_ends": episodes.ends,
             "episodes": episodes.report(),
+            "reward_sparsity": episodes.reward_sparsity(rollout.reward.cpu().numpy()),
             "explained_variance": stats["explained_variance"],
             "entropy": stats["entropy"],
             "entropy_per_head": stats["entropy_per_head"],
@@ -115,15 +156,11 @@ class Trainer:
             "policy_loss": stats["policy_loss"],
             "value_loss": stats["value_loss"],
             "gamma": stats["gamma"],
+            "gae_lambda": stats["gae_lambda"],
         }
 
     def save(self, path: str | Path) -> None:
-        """Writes the checkpoint and starts the games again, as a run resumed from it would.
-
-        The batch of games cannot be saved yet (docs/v2/decisions.md, O-63), so this is what
-        keeps a resumed run identical to an unbroken one. Its price: games never grow older
-        than the time between two checkpoints.
-        """
+        """Writes everything the next iteration depends on. The run itself is left as it was."""
         checkpoint.save(path, {
             "config": dataclasses.asdict(self.cfg),
             "actor": self.actor.state_dict(),
@@ -132,38 +169,145 @@ class Trainer:
             "normalizer": self.normalizer.state(),
             "iteration": self.iteration,
             "counters": dict(self.counters),
+            "wall_s": self.wall_s,
             "torch_rng": self.sampling.get_state(),
             "numpy_rng": self.shuffling.bit_generator.state,
+            "games": checkpoint.pack_games(self.env.snapshot()),
+            # What a later evaluation must not be read from (lanesim.rl.evaluate).
+            "books": {"training": self.book.digest() if self.book else "", "stopping": self.eval_book.digest() if self.eval_book else ""},
+            "actor_h": self.collector.actor_h,
+            "critic_h": self.collector.critic_h,
         }, self.rules)
-        self.start_games()
+
+    def load(self, record: dict) -> None:
+        """Continues from a checkpoint's record. Raises CheckpointMismatch when its games are not this trainer's games."""
+        collector = self.collector
+        if record["actor_h"].shape != collector.actor_h.shape or record["critic_h"].shape != collector.critic_h.shape:
+            raise checkpoint.CheckpointMismatch("the checkpoint was saved with another number of games, controller share or network width")
+        try:
+            self.env.restore(checkpoint.unpack_games(record["games"]))
+        except ValueError as refusal:
+            raise checkpoint.CheckpointMismatch(f"the checkpoint's saved games do not fit this run: {refusal}") from refusal
+        collector.actor_h = record["actor_h"].to(self.device)
+        collector.critic_h = record["critic_h"].to(self.device)
+        self.actor.load_state_dict(record["actor"])
+        self.critic.load_state_dict(record["critic"])
+        self.optimizer.load_state_dict(record["optimizer"])
+        self.normalizer.load(record["normalizer"])
+        self.iteration = record["iteration"]
+        self.counters = dict(record["counters"])
+        self.wall_s = record["wall_s"]
+        self.sampling.set_state(record["torch_rng"].cpu())
+        self.shuffling.bit_generator.state = record["numpy_rng"]
 
     @staticmethod
-    def resume(path: str | Path, ruleset: str | None = None, device: str | None = None) -> "Trainer":
-        """The trainer a checkpoint was saved from. `ruleset` and `device` replace the saved ones when given."""
+    def resume(path: str | Path, ruleset: str | None = None, device: str | None = None, start_book: str | None = None) -> "Trainer":
+        """The trainer a checkpoint was saved from, with its games where they were.
+
+        `ruleset`, `device` and `start_book` replace the saved ones when given: the first
+        and the last for a file that has moved, not for another one.
+        """
         cfg = checkpoint.saved_config(path)
         if ruleset is not None:
             cfg.ruleset = ruleset
         if device is not None:
             cfg.device = device
+        if start_book is not None:
+            cfg.start_book = start_book
         trainer = Trainer(cfg)
-        record = checkpoint.load(path, trainer.rules, trainer.device)
-        trainer.actor.load_state_dict(record["actor"])
-        trainer.critic.load_state_dict(record["critic"])
-        trainer.optimizer.load_state_dict(record["optimizer"])
-        trainer.normalizer.load(record["normalizer"])
-        trainer.iteration = record["iteration"]
-        trainer.counters = dict(record["counters"])
-        trainer.sampling.set_state(record["torch_rng"].cpu())
-        trainer.shuffling.bit_generator.state = record["numpy_rng"]
-        trainer.start_games()
+        trainer.load(checkpoint.load(path, trainer.rules, trainer.device))
         return trainer
+
+
+class LearningCurve:
+    """The periodic evaluation of a run: whole episodes at seat 0 against one controller,
+    from a held-out book in order, with its own games and its own random stream. Nothing
+    of the training run is read but the actor, and nothing of it is changed."""
+
+    def __init__(self, trainer: Trainer):
+        cfg = trainer.cfg
+        self.trainer, self.cfg = trainer, cfg
+        self.book = trainer.eval_book
+        self.env = evaluate.build_env(trainer.rules, cfg, self.book, None, cfg.seed + 1, cfg.threads)
+
+    def line(self) -> dict:
+        trainer, cfg = self.trainer, self.cfg
+        begun = time.perf_counter()
+        line = {"iteration": trainer.iteration, **trainer.counters, "wall_s": trainer.wall_s,
+                "game_time_s": trainer.counters["simulation_ticks"] / lanesim.TICKS_PER_SECOND,
+                "book": self.book.name if self.book else None, "controller": cfg.eval_controller, "timed": cfg.controllers_timed}
+        for label, greedy in (("sampled", False), ("greedy", True)):
+            player = evaluate.ActorPlayer(trainer.actor, self.env.games, trainer.device, greedy, seed=cfg.seed * 1_000_003 + trainer.iteration)
+            played = evaluate.play(self.env, player, cfg.episode_ticks, cfg.eval_controller, cfg.controllers_timed)
+            line[label] = evaluate.measure(played, 0, cfg.decision_interval, cfg.episode_ticks)
+        line["score_name"] = cfg.pass_score
+        line["score"] = evaluate.SCORES[cfg.pass_score](line["greedy"]) if line["greedy"]["games"] else None
+        line["evaluation_wall_s"] = time.perf_counter() - begun
+        return line
+
+
+def stop_reason(history: list[tuple[int, float]], pass_line: float) -> str | None:
+    """Why a run stops early, or None (docs/v2/f0_pilots.md section 10.1, step 6).
+
+    `history` is (agent transitions of training, score) of every evaluation so far, oldest
+    first. The run stops when the pass line is met at two evaluations in a row. Nothing
+    else stops it before its budget: a flat greedy score can come just before a jump.
+    """
+    if pass_line > 0 and len(history) >= 2 and history[-1][1] >= pass_line and history[-2][1] >= pass_line:
+        return "passed"
+    return None
+
+
+def plateau(history: list[tuple[int, float]], budget_transitions: int, pass_line: float) -> bool:
+    """A reading for the person who looks at the curve. It never stops a run.
+
+    True when, past the middle of the training budget, the latest quarter of the budget
+    improved the score by less than 5% of the pass line.
+    """
+    if pass_line <= 0 or not history:
+        return False
+    now, score = history[-1]
+    a_quarter_ago = [earlier for transitions, earlier in history if transitions <= now - budget_transitions / 4]
+    return now > budget_transitions / 2 and bool(a_quarter_ago) and score - a_quarter_ago[-1] < 0.05 * pass_line
+
+
+def claim_folder(out: Path, iteration: int) -> None:
+    """Makes `out` the folder of a run that is at `iteration`.
+
+    A new run refuses a folder that holds an earlier run: its lines would be read as this
+    run's. A resumed run cuts the two line files back to the checkpoint's iteration, because
+    a run stopped between two checkpoints has written lines the resumed run writes again.
+    """
+    out.mkdir(parents=True, exist_ok=True)
+    if iteration == 0:
+        used = [name for name in RUN_FILES if (out / name).exists()]
+        if used:
+            raise RunFolderInUse(f"{out} already holds a run ({', '.join(used)}). Give a new run an empty folder, or continue that run with --resume.")
+        return
+    for name in ("metrics.jsonl", "evaluation.jsonl"):
+        path = out / name
+        if not path.exists():
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        kept = [text for text in lines if json.loads(text)["iteration"] <= iteration]
+        if len(kept) != len(lines):
+            partial = path.with_suffix(".partial")
+            partial.write_text("".join(text + "\n" for text in kept), encoding="utf-8")
+            partial.replace(path)
 
 
 def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
     """Trains up to the configured number of iterations. Returns the metrics of the iterations it ran."""
     cfg = trainer.cfg
-    out.mkdir(parents=True, exist_ok=True)
+    claim_folder(out, trainer.iteration)
     lines = []
+    curve = LearningCurve(trainer) if cfg.eval_every else None
+    curve_path = out / "evaluation.jsonl"
+    # A resumed run takes up the curve where the checkpoint left it.
+    history = []
+    if curve and curve_path.exists():
+        earlier = [json.loads(text) for text in curve_path.read_text(encoding="utf-8").splitlines()]
+        history = [(line["agent_transitions"], line["score"]) for line in earlier if line["score"] is not None]
     with open(out / "metrics.jsonl", "a", encoding="utf-8") as metrics:
         while trainer.iteration < cfg.iterations:
             line = trainer.iterate()
@@ -174,8 +318,23 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
                 f"{line['agent_transitions_per_s']:,.0f} per second, explained variance {line['explained_variance']:.3f}, "
                 f"entropy {line['entropy']:.3f}")
             last = trainer.iteration == cfg.iterations
-            if last or (cfg.checkpoint_every and trainer.iteration % cfg.checkpoint_every == 0):
+            stop = None
+            if curve and (last or trainer.iteration % cfg.eval_every == 0):
+                point = curve.line()
+                if point["score"] is not None:
+                    history.append((point["agent_transitions"], point["score"]))
+                stop = stop_reason(history, cfg.pass_line)
+                point["stopped"] = stop
+                point["plateau"] = plateau(history, planned_training_transitions(cfg), cfg.pass_line)
+                with open(curve_path, "a", encoding="utf-8") as curve_file:
+                    curve_file.write(json.dumps(point) + "\n")
+                log(f"  evaluation: {cfg.pass_score} greedy {point['score']}, sampled "
+                    f"{evaluate.SCORES[cfg.pass_score](point['sampled']) if point['sampled']['games'] else None}"
+                    + (f", stopping early: {stop}" if stop else "") + (", plateau by the greedy score" if point["plateau"] else ""))
+            if last or stop or (cfg.checkpoint_every and trainer.iteration % cfg.checkpoint_every == 0):
                 trainer.save(out / "checkpoint.pt")
+            if stop:
+                break
     return lines
 
 
@@ -194,13 +353,21 @@ def main(argv: list[str] | None = None) -> int:
             parser.add_argument(name, action=argparse.BooleanOptionalAction, default=None)
         elif f.name == "controllers":
             parser.add_argument(name, nargs="*", default=None, choices=[kind.name for kind in lanesim.BotKind])
+        elif f.name == "eval_controller":
+            parser.add_argument(name, default=None, choices=[kind.name for kind in lanesim.BotKind])
+        elif f.name == "pass_score":
+            parser.add_argument(name, default=None, choices=list(evaluate.SCORES))
         else:
             parser.add_argument(name, type=type(getattr(defaults, f.name)), default=None)
     args = parser.parse_args(argv)
 
     if args.resume:
+        given = [f.name for f in dataclasses.fields(Config) if f.name not in RESUME_OPTIONS and getattr(args, f.name, None) is not None]
+        if given:
+            parser.error("--resume continues a run with its saved configuration. It takes --iterations, --ruleset, --device and --start-book, not "
+                         + ", ".join("--" + name.replace("_", "-") for name in given))
         out = Path(args.resume)
-        trainer = Trainer.resume(out / "checkpoint.pt", ruleset=args.ruleset, device=args.device)
+        trainer = Trainer.resume(out / "checkpoint.pt", ruleset=args.ruleset, device=args.device, start_book=args.start_book)
         cfg = trainer.cfg
         if args.iterations is not None:
             cfg.iterations = args.iterations
@@ -215,12 +382,16 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         check_budget(cfg, args.confirm_long_run)
-    except BudgetNotApproved as refusal:
+    except budget.BudgetNotApproved as refusal:
         print(refusal, file=sys.stderr)
         return 2
-    if trainer is None:
-        trainer = Trainer(cfg)
-    run(trainer, out)
+    try:
+        if trainer is None:
+            trainer = Trainer(cfg)
+        run(trainer, out)
+    except (RunFolderInUse, start_book.WrongSplit) as refusal:
+        print(refusal, file=sys.stderr)
+        return 2
     return 0
 
 

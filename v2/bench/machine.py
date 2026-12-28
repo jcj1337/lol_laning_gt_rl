@@ -179,6 +179,22 @@ def peak_process_ram_gb() -> float | None:
     return peak / 2**30 if sys.platform == "darwin" else peak / 2**20
 
 
+def process_ram_gb() -> float | None:
+    """The memory this process holds now."""
+    if psutil:
+        return psutil.Process().memory_info().rss / 2**30
+    if not WINDOWS:
+        return None
+    counters = _PROCESS_MEMORY_COUNTERS()
+    counters.size = ctypes.sizeof(counters)
+    kernel32 = ctypes.windll.kernel32
+    kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel32.K32GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
+    if kernel32.K32GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.size):
+        return counters.working_set / 2**30
+    return None
+
+
 def _number(text: str) -> float | None:
     try:
         return float(text)
@@ -298,16 +314,27 @@ class Sampler:
         reasons = 0
         for bits in gpu_column("throttle_reasons"):
             reasons |= int(bits)
+
+        def mean(values):
+            return sum(values) / len(values) if values else None
+
+        busy, power, temperature = gpu_column("utilization_percent"), gpu_column("power_w"), gpu_column("temperature_c")
         return {
             "samples": len(self.samples),
-            "cpu_utilization_percent_mean": sum(cpu) / len(cpu) if cpu else None,
+            "cpu_utilization_percent_mean": mean(cpu),
             "cpu_utilization_percent_max": max(cpu, default=None),
             "available_ram_gb_min": min(ram, default=None),
             "cpu_frequency_share_min": min(frequency, default=None),
-            "gpu_utilization_percent_max": max(gpu_column("utilization_percent"), default=None),
+            "cpu_frequency_share_first": frequency[0] if frequency else None,
+            "cpu_frequency_share_last": frequency[-1] if frequency else None,
+            "gpu_utilization_percent_mean": mean(busy),
+            "gpu_utilization_percent_max": max(busy, default=None),
             "gpu_memory_used_gb_max": max(gpu_column("memory_used_gb"), default=None),
-            "gpu_temperature_c_max": max(gpu_column("temperature_c"), default=None),
-            "gpu_power_w_max": max(gpu_column("power_w"), default=None),
+            "gpu_temperature_c_first": temperature[0] if temperature else None,
+            "gpu_temperature_c_last": temperature[-1] if temperature else None,
+            "gpu_temperature_c_max": max(temperature, default=None),
+            "gpu_power_w_mean": mean(power),
+            "gpu_power_w_max": max(power, default=None),
             "gpu_throttle_reasons": reasons,
         }
 
