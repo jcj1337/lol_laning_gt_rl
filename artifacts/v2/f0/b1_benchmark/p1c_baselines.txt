@@ -1,0 +1,5 @@
+32 games of 10 minutes from 0:00, seat 1 against an idle agent
+  LAST_HITTER untimed  creep score   56.0, gold    1081, enemy minions that died  115.0. Distinct games (creep score, gold, deaths in reach, own deaths) x count: (56, 1081, 100, 0) x32
+  LAST_HITTER timed    creep score   49.0, gold     946, enemy minions that died  114.0. Distinct games (creep score, gold, deaths in reach, own deaths) x count: (42, 871, 106, 0) x8, (46, 843, 102, 0) x14, (54, 1035, 105, 0) x3, (61, 1201, 110, 0) x7
+  PUSHER      untimed  creep score   41.0, gold     693, enemy minions that died  114.0. Distinct games (creep score, gold, deaths in reach, own deaths) x count: (41, 693, 97, 2) x32
+  PUSHER      timed    creep score   41.5, gold     704, enemy minions that died  115.0. Distinct games (creep score, gold, deaths in reach, own deaths) x count: (38, 667, 98, 2) x7, (40, 650, 96, 2) x14, (44, 769, 104, 2) x8, (50, 865, 106, 1) x3

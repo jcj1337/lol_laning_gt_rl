@@ -149,6 +149,18 @@ an estimate, and the command prints how each was derived and from which numbers:
 measurements of `docs/v2/learning_interface.md` §10. For training it also gives an upper bound that prices the work at
 10,000 agent transitions per second, the line below which criterion B1 says stop.
 
+**tables.py.** Renders the Markdown tables of a report from the results files of one profile, so that no number is
+copied by hand:
+
+```bash
+"$LANESIM_PY" v2/bench/tables.py artifacts/v2/f0/b1_benchmark/everyday_*.json
+```
+
+**run_profile.sh.** Runs every part of the suite for one profile, one after another, with the settings of pilots P1a,
+P1b and P1c included. The training parts refuse to start without `--confirm-long-run`, which only the owner approves.
+
+**update_cuts.py.** Times the PPO update alone against how often a game ends, in under a minute on the GPU.
+
 ## The protocol
 
 The code in `f0_bench.py` (`PROTOCOL`, `watched` and `result_of`) carries the protocol out, and every report prints it.

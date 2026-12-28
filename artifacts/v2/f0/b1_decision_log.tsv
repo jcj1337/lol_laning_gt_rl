@@ -1,0 +1,11 @@
+ts	phase	decision	why	evidence	result
+2026-12-28	frame	ran the seven parts as separate processes, and P1a, P1b and P1c with their own start books and episode lengths	the default sweep has ten-minute episodes, which train at another speed than the pilots	v2/bench/run_profile.sh	done
+2026-12-28	correctness	contended flag also reads other programs' CPU use during a run	it read only the second before a run	v2/bench/machine.py, D-122	fixed, tested
+2026-12-28	correctness	CPU clock read from the counter % Processor Performance	the old reading never left its nominal value, so the thermal flag could not fire	v2/bench/machine.py, D-122	fixed, tested
+2026-12-28	correctness	results saved after each measurement, with a retry on a locked file	OneDrive locked the file and ended the first attempt after two results	v2/tests/test_bench.py	fixed, tested, attempt discarded and run again
+2026-12-28	measure	everyday profile run once, no measurement repeated	contention came from outside and is what this profile describes; the dedicated run is the clean comparison	artifacts/v2/f0/b1_benchmark	46 measurements, 45 contended, 0 thermal, 0 failed
+2026-12-28	explain	timed the PPO update against the spacing of episode ends	P1a's update took 62% of its time and self-play's 19%	artifacts/v2/f0/b1_benchmark/update_cuts.txt	0.30 s with no cut, 0.88 s with one at every step
+2026-12-28	explain	measured the scripts' own scores from 0:00	P1c needs a pass line in creep score	artifacts/v2/f0/b1_benchmark/p1c_baselines.txt	timed last-hitter 50.8, timed Pusher 43.0
+2026-12-28	recommend	width stays 128 as a default	the ranges of the three widths overlap at 1,024 games	D-123	provisional
+2026-12-28	recommend	trainer not optimized	every pilot fits its ceiling at the measured speed	D-123	provisional
+2026-12-28	safety	dedicated profile not started, and no automatic start left armed	the owner's other project was using the machine, and two quiet minutes can occur between its steps	the owner's message of 2026-12-28	waits for the owner
