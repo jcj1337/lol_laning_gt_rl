@@ -7,7 +7,7 @@
     python v2/bench/f0_bench.py train --smoke       # PPO end to end: batch sizes, widths, a soak
     python v2/bench/f0_bench.py train --smoke --controller-share 1 --controllers STILL   # the setting of pilots P1a to P1c
     python v2/bench/f0_bench.py all --smoke         # the four above and the projection
-    python v2/bench/f0_bench.py project             # nights of training, from results files
+    python v2/bench/f0_bench.py project             # what minutes and nights of training hold, from results files
 
 `--smoke` takes under a minute (`all --smoke --device cpu` took 43 s on 2026-12-28) and
 proves only that the harness works. Its numbers are not representative. Without it the benchmarks load the machine for the time `plan` prints,
@@ -51,6 +51,7 @@ PROTOCOL = {
     "machine": "a snapshot before and after, and a sample every second during the run",
     "contended_when": {
         "cpu_utilization_before_percent_above": 15.0,
+        "other_cpu_utilization_during_percent_above": 15.0,
         "other_gpu_memory_gb_above": 1.5,
         "other_gpu_utilization_percent_above": 10.0,
         "spread_above": 0.10,
@@ -58,7 +59,7 @@ PROTOCOL = {
     "thermal_when": {
         "gpu_temperature_c_at_least": 83.0,
         "gpu_reports_a_slowdown_reason": True,
-        "cpu_frequency_share_of_maximum_below": 0.80,
+        "cpu_frequency_share_of_nominal_below": 0.80,
     },
     "profiles": {
         "everyday": "physical cores minus 2 threads, at most 60% of the free GPU memory: the machine stays usable",
@@ -110,6 +111,7 @@ SIZES = {
 SMOKE_THREADS = 2
 # A soak's spread is taken over the medians of this many equal consecutive blocks of its iterations.
 SOAK_BLOCKS = 5
+BUDGET_MINUTES = (5, 15, 30, 60, 120)
 NIGHT_HOURS = (6, 7, 8)
 TARGETS = (1e8, 1e9, 1e10)
 # The power of everything but the GPU, which is the only part whose draw is sampled. An
@@ -194,6 +196,8 @@ def train_config(spec: dict, args):
         cfg.controller_share = args.controller_share
     if args.controllers:
         cfg.controllers = tuple(args.controllers)
+    if args.start_book:
+        cfg.start_book = str(args.start_book)
     return cfg
 
 
@@ -211,14 +215,14 @@ def check_training_budget(specs: list[dict], sizes: dict, args) -> None:
         return
     planned = [planned_agent_transitions(spec, args) for spec in specs]
     largest = specs[planned.index(max(planned))]
-    soak = max(planned_agent_transitions(soak_spec(sizes, spec), args) for spec in specs)
+    soak = 0 if args.no_soak else max(planned_agent_transitions(soak_spec(sizes, spec), args) for spec in specs)
     size = (f"{len(specs)} measurements of {sum(planned):,} agent transitions together, the largest {max(planned):,} "
             f"({largest['games']} games, rollout {largest['rollout']}, {largest['iterations']} iterations), "
-            f"and a soak of {sizes['soak_s']:.0f} s that is at most {soak:,}")
+            + ("and no soak" if args.no_soak else f"and a soak of {sizes['soak_s']:.0f} s that is at most {soak:,}"))
     try:
         if sum(planned) + soak > budget.LONG_RUN_AGENT_TRANSITIONS and not args.confirm_long_run:
             raise budget.BudgetNotApproved("the sweep and its soak together are above the limit")
-        for spec in (*specs, soak_spec(sizes, largest)):
+        for spec in (*specs, *(() if args.no_soak else (soak_spec(sizes, largest),))):
             train.check_budget(train_config(spec, args), args.confirm_long_run)
     except budget.BudgetNotApproved:
         print(f"REFUSED: the training benchmark at this size is {size}. That is above {budget.LONG_RUN_AGENT_TRANSITIONS:,} agent transitions.\n"
@@ -296,6 +300,9 @@ def flags_of(before: dict, own_gpu_gb: float, during: dict, spread: float, sprea
         busy = gpu["utilization_percent"]
         if busy is not None and busy > limits["other_gpu_utilization_percent_above"]:
             contended.append(f"GPU utilization before the run was {busy:.0f}%")
+    others = during.get("other_cpu_utilization_percent_mean")
+    if others is not None and others > limits["other_cpu_utilization_during_percent_above"]:
+        contended.append(f"other processes used {others:.0f}% of the CPU during the run")
     if spread > limits["spread_above"]:
         contended.append(f"{spread_of_what} spread by {100 * spread:.0f}% of their median")
 
@@ -307,19 +314,33 @@ def flags_of(before: dict, own_gpu_gb: float, during: dict, spread: float, sprea
     if during["gpu_throttle_reasons"] & machine.GPU_SLOWDOWN_BITS:
         thermal.append(f"the GPU reported slowdown reasons {during['gpu_throttle_reasons']:#x}")
     slowest = during["cpu_frequency_share_min"]
-    if slowest is not None and slowest < limits["cpu_frequency_share_of_maximum_below"]:
-        thermal.append(f"the CPU frequency fell to {100 * slowest:.0f}% of its maximum")
+    if slowest is not None and slowest < limits["cpu_frequency_share_of_nominal_below"]:
+        thermal.append(f"the CPU frequency fell to {100 * slowest:.0f}% of its nominal one")
     return {"contended": bool(contended), "thermal": bool(thermal), "reasons": contended + thermal}
 
 
-def watched(run):
-    """Runs `run()` between two snapshots of the machine and beside the sampler. Returns its result and the machine's record."""
+def split_cpu(busy_percent: float | None, own_core_seconds: float, wall_s: float, logical_cores: int) -> dict:
+    """The CPU use of a run, split into the benchmark's own and everyone else's, in percent of all logical cores."""
+    own = 100 * own_core_seconds / (wall_s * logical_cores)
+    return {"own_cpu_utilization_percent_mean": own, "other_cpu_utilization_percent_mean": None if busy_percent is None else max(0.0, busy_percent - own)}
+
+
+def watched(run, child_threads: int = 0):
+    """Runs `run()` between two snapshots of the machine and beside the sampler. Returns its result and the machine's record.
+
+    `child_threads` is how many threads a child process keeps busy throughout, because this
+    process's own CPU time does not hold a child's.
+    """
     before = machine.snapshot(1.0)
     own_gpu_gb = own_gpu_memory_gb()
     with machine.Sampler() as sampler:
+        wall, cpu = time.perf_counter(), time.process_time()
         out = run()
+        wall, cpu = time.perf_counter() - wall, time.process_time() - cpu
     after = machine.snapshot(0.5)
-    return out, {"before": before, "during": sampler.summary(), "after": after, "own_gpu_memory_gb_before": own_gpu_gb}
+    during = sampler.summary()
+    during |= split_cpu(during["cpu_utilization_percent_mean"], cpu + child_threads * wall, wall, os.cpu_count() or 1)
+    return out, {"before": before, "during": during, "after": after, "own_gpu_memory_gb_before": own_gpu_gb}
 
 
 def spread_of(values) -> dict:
@@ -494,7 +515,7 @@ def bench_env(args, rules, sizes: dict, doc: dict) -> list[dict]:
                               f"{shown(busy, '.0f')}% of {logical} logical cores, which also holds the untimed drawing of actions on one thread. "
                               f"{threads} busy thread(s) alone are {100 * threads / logical:.0f}%.")
         results.append(result)
-        print_result(result)
+        keep(doc, result)
         del env
     add_scaling(results)
     print("    CPU scaling of the environment, from the medians above:")
@@ -534,7 +555,7 @@ def bench_interface(args, rules, sizes: dict, doc: dict) -> list[dict]:
             raise SystemExit(f"{program.name} failed: {done.stderr.strip()}")
         return json.loads(done.stdout)
 
-    report, watch = watched(run)
+    report, watch = watched(run, child_threads=1)
     results = []
     for matchup in report["matchups"]:
         ticks = matchup["simulation_ticks_per_run"]
@@ -572,7 +593,7 @@ def bench_interface(args, rules, sizes: dict, doc: dict) -> list[dict]:
             "remainder: the counts of each tick, the decoding and checking of orders, the report"
             + (", and the scripted controller's decision on every tick." if matchup["matchup"] != "self_play_shaped" else "."))
         results.append(result)
-        print_result(result)
+        keep(doc, result)
     return results
 
 
@@ -671,7 +692,7 @@ def bench_inference(args, rules, sizes: dict, doc: dict) -> list[dict]:
             result["bound_by"] = (f"the CPU arithmetic of the networks on {limits['torch_threads']} PyTorch thread(s). The sampled CPU utilization "
                                   f"averaged {shown(during['cpu_utilization_percent_mean'], '.0f')}%.")
         results.append(result)
-        print_result(result)
+        keep(doc, result)
     return results
 
 
@@ -715,7 +736,8 @@ def run_training(args, sizes: dict, spec: dict, torch, device, limits: dict) -> 
 
     params = {"games": games, "rollout": rollout, "agent_rows": selfplay.agent_rows(cfg), "threads": spec["threads"], "device": str(device),
               "width": spec["width"], "epochs": cfg.epochs, "minibatches": cfg.minibatches, "decision_interval": cfg.decision_interval,
-              "controller_share": cfg.controller_share, "controllers": list(cfg.controllers),
+              "controller_share": cfg.controller_share, "controllers": list(cfg.controllers), "episode_ticks": cfg.episode_ticks,
+              "start_book": Path(cfg.start_book).name if cfg.start_book else None,
               "game_time_at_start_s": start_tick / lanesim.TICKS_PER_SECOND, **limits}
     unit = "agent transitions per second"
     if "soak_s" not in spec:
@@ -745,7 +767,6 @@ def run_training(args, sizes: dict, spec: dict, torch, device, limits: dict) -> 
     largest = max(result["wall_share"], key=result["wall_share"].get)
     result["bound_by"] = (f"the {largest}, {100 * result['wall_share'][largest]:.0f}% of the wall time. " + (gpu_reading(during) + " " if device.type == "cuda" else "") +
                           f"The sampled CPU utilization averaged {shown(during['cpu_utilization_percent_mean'], '.0f')}% with {spec['threads']} environment thread(s).")
-    print_result(result)
     return result
 
 
@@ -764,22 +785,30 @@ def bench_train(args, rules, sizes: dict, doc: dict) -> list[dict]:
             doc["skipped"].append(skipped("train", spec, needs, reason))
             continue
         results.append(run_training(args, sizes, spec, torch, device, limits))
+        keep(doc, results[-1])
         ran.append(spec)
         gc.collect()
-    if not results:
+    if not results or args.no_soak:
         return results
     # The soak repeats the fastest size, the one a night of training would use.
     fastest = ran[max(range(len(results)), key=lambda i: results[i]["median"])]
     results.append(run_training(args, sizes, soak_spec(sizes, fastest), torch, device, limits))
+    keep(doc, results[-1])
     return results
 
 
 # ---------------------------------------------------------------------------------------------
-# project: what a night buys.
+# project: what a stretch of training holds.
+
+
+def in_minutes(rate: float) -> dict:
+    """The agent transitions of BUDGET_MINUTES of uninterrupted training at `rate` per second.
+    Evaluations and checkpoints are not in it."""
+    return {str(count): rate * 60 * count for count in BUDGET_MINUTES}
 
 
 def project(result: dict, rest_of_machine_w: float) -> dict:
-    """What nights of 6, 7 and 8 hours hold at the speed of one `train` or `soak` result."""
+    """What BUDGET_MINUTES and nights of 6, 7 and 8 hours hold at the speed of one `train` or `soak` result."""
     params = result["params"]
     steps_per_transition = params["games"] / params["agent_rows"]
     ticks_per_transition = steps_per_transition * params["decision_interval"]
@@ -802,7 +831,7 @@ def project(result: dict, rest_of_machine_w: float) -> dict:
                 "game_hours": transitions * ticks_per_transition / lanesim.TICKS_PER_SECOND / 3600,
                 "nights_for": {f"{target:.0e}": target / transitions for target in TARGETS},
             }
-        out["rates"][name] = {"agent_transitions_per_s": rate, "nights": nights}
+        out["rates"][name] = {"agent_transitions_per_s": rate, "agent_transitions_in_minutes": in_minutes(rate), "nights": nights}
     return out
 
 
@@ -816,6 +845,8 @@ def print_projection(projection: dict, smoke: bool) -> None:
         print("    The everyday profile leaves the machine usable. A dedicated night needs the overnight profile, measured on an idle machine.")
     for name, rate in projection["rates"].items():
         print(f"    at the {name} of the repeats, {rate['agent_transitions_per_s']:,.0f} agent transitions per second:")
+        print("      training alone, evaluations not counted: "
+              + ", ".join(f"{count} min {transitions:.2e}" for count, transitions in rate["agent_transitions_in_minutes"].items()))
         for hours, night in rate["nights"].items():
             needed = ", ".join(f"{target}: {count:,.1f}" for target, count in night["nights_for"].items())
             print(f"      {hours} h night  {night['agent_transitions']:.2e} agent transitions  {night['environment_steps']:.2e} environment steps  "
@@ -934,7 +965,7 @@ def plan_rows(args, sizes: dict, commands: tuple[str, ...]) -> list[dict]:
                          "how": f"{sizes['train_start_game_time_s']:.0f} s of game time played forward, then {spec['iterations']} iterations of "
                                 f"{transitions:,} agent transitions at {parts['environment']:.2f} + {parts['inference']:.2f} + {parts['update']:.2f} s "
                                 f"(environment, inference, update: {transitions / one:,.0f} agent transitions/s)"})
-        if fastest:
+        if fastest and not args.no_soak:
             spec, _, needs, forward, agent_rows = fastest
             rows.append({"benchmark": "soak", "what": f"the fastest size of the sweep for {sizes['soak_s']:.0f} s. Shown: games {spec['games']}, width {spec['width']}",
                          "passes": None, "seconds": forward + sizes["soak_s"] + overhead, "seconds_at_most": None, "cores": spec["threads"],
@@ -1018,12 +1049,12 @@ def print_protocol(doc: dict) -> None:
     print(f"  timed repeats: {doc['repeats']}. Reported: {PROTOCOL['reported']}")
     print(f"  machine: {PROTOCOL['machine']}")
     c, t = PROTOCOL["contended_when"], PROTOCOL["thermal_when"]
-    print(f"  contended when the CPU utilization before the run is above {c['cpu_utilization_before_percent_above']:.0f}%, another process holds more than "
-          f"{c['other_gpu_memory_gb_above']} GB of GPU memory")
+    print(f"  contended when the CPU utilization before the run is above {c['cpu_utilization_before_percent_above']:.0f}%, other processes use more than "
+          f"{c['other_cpu_utilization_during_percent_above']:.0f}% of the CPU during it, another process holds more than {c['other_gpu_memory_gb_above']} GB of GPU memory")
     print(f"    or the GPU is more than {c['other_gpu_utilization_percent_above']:.0f}% busy, or the repeats spread by more than {100 * c['spread_above']:.0f}%")
     print(f"  soak: {PROTOCOL['soak_spread']}")
     print(f"  thermal when the GPU reaches {t['gpu_temperature_c_at_least']:.0f} C or reports a slowdown reason, or the CPU frequency falls under "
-          f"{100 * t['cpu_frequency_share_of_maximum_below']:.0f}% of its maximum")
+          f"{100 * t['cpu_frequency_share_of_nominal_below']:.0f}% of its nominal one")
     print(f"  profile {doc['profile']}: {PROTOCOL['profiles'][doc['profile']]}")
     print(f"  {PROTOCOL['flagged_runs']}")
     print(f"  {PROTOCOL['bound_by']}")
@@ -1046,7 +1077,9 @@ def print_result(result: dict) -> None:
     if "block_medians" in result["spread_over"]:
         print(f"    the spread is over {result['spread_over']['what']}: " + ", ".join(f"{value:,.0f}" for value in result["spread_over"]["block_medians"]))
     during, before = result["machine"]["during"], result["machine"]["before"]
-    print(f"    machine: CPU before {shown(before['cpu_utilization_percent'], '.0f')}%, during mean {shown(during['cpu_utilization_percent_mean'], '.0f')}%, "
+    print(f"    machine: CPU before {shown(before['cpu_utilization_percent'], '.0f')}%, during mean {shown(during['cpu_utilization_percent_mean'], '.0f')}% "
+          f"(this program {shown(during['own_cpu_utilization_percent_mean'], '.0f')}%, others {shown(during['other_cpu_utilization_percent_mean'], '.0f')}%), "
+          f"lowest clock {shown(during['cpu_frequency_share_min'], '.2f')} of nominal, "
           f"RAM free min {shown(during['available_ram_gb_min'], '.1f')} GB, GPU mean {shown(during['gpu_utilization_percent_mean'], '.0f')}% "
           f"max {shown(during['gpu_utilization_percent_max'], '.0f')}%, {shown(during['gpu_memory_used_gb_max'], '.1f')} GB, "
           f"{shown(during['gpu_temperature_c_max'], '.0f')} C, {shown(during['gpu_power_w_mean'], '.0f')} W mean")
@@ -1089,6 +1122,23 @@ def versions() -> dict:
     return out
 
 
+def save(doc: dict) -> Path:
+    path = OUT / doc["file"]
+    OUT.mkdir(exist_ok=True)
+    partial = path.with_suffix(".partial")
+    partial.write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    partial.replace(path)
+    return path
+
+
+def keep(doc: dict, result: dict) -> None:
+    """Prints a result and saves the file at once, so that a run that breaks off keeps what it measured."""
+    doc["results"].append(result)
+    print_result(result)
+    sys.stdout.flush()
+    save(doc)
+
+
 def git_commit() -> str | None:
     try:
         done = subprocess.run(["git", "rev-parse", "HEAD"], cwd=V2, capture_output=True, text=True, timeout=10, check=False)
@@ -1109,7 +1159,7 @@ def newest_trained_results() -> list[tuple[Path, dict]]:
     return [found[profile] for profile in sorted(found)]
 
 
-SCHEMA = 2
+SCHEMA = 3
 BENCHMARKS = {"env": bench_env, "interface": bench_interface, "inference": bench_inference, "train": bench_train}
 
 
@@ -1133,6 +1183,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--controller-share", type=float,
                         help="train: the share of games with a scripted controller at seat 1, the trainer's 0.25 by default. Pilots P1a to P1c use 1")
     parser.add_argument("--controllers", nargs="+", choices=[kind.name for kind in lanesim.BotKind], help="train: those controllers, LAST_HITTER and PUSHER by default")
+    parser.add_argument("--start-book", type=Path, help="train: a training start book that every episode begins from. Pilots P1a and P1b use one, with --episode-ticks")
+    parser.add_argument("--no-soak", action="store_true", help="train: the sweep alone, without the ten minutes of uninterrupted training after it")
     parser.add_argument("--env-bench-exe", type=Path, help="interface: the native program, $LANESIM_BUILD_ROOT/clang-release/lanesim_env_bench by default")
     parser.add_argument("--results", type=Path, nargs="+", help="project: the results files to read, the newest with a train result of each profile by default")
     parser.add_argument("--rest-of-machine-watts", type=float, default=REST_OF_MACHINE_W,
@@ -1158,8 +1210,11 @@ def main(argv: list[str] | None = None) -> int:
         device = devices_for(args.device, both=False)[0]
         check_training_budget(train_specs(sizes, device, profile_threads(args.profile, args.smoke), args.train_games, args.widths, args.train_rollout), sizes, args)
     rules = lanesim.load_ruleset(args.ruleset)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     doc = {
         "schema": SCHEMA,
+        "file": f"f0_{stamp}_{args.command}_{'smoke' if args.smoke else args.profile}.json",
+        "complete": False,
         "created": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "command": args.command,
         "smoke": args.smoke,
@@ -1177,16 +1232,13 @@ def main(argv: list[str] | None = None) -> int:
     }
     print_protocol(doc)
     for name in names:
-        doc["results"] += BENCHMARKS[name](args, rules, sizes, doc)
+        BENCHMARKS[name](args, rules, sizes, doc)
     doc["projections"] = print_projections(doc, args.rest_of_machine_watts)
     if doc["skipped"]:
         print(f"{len(doc['skipped'])} size(s) were SKIPPED by the memory guard and are recorded in the results file.")
 
-    OUT.mkdir(exist_ok=True)
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    path = OUT / f"f0_{stamp}_{args.command}_{'smoke' if args.smoke else args.profile}.json"
-    path.write_text(json.dumps(doc, indent=1), encoding="utf-8")
-    print(f"saved {path}")
+    doc["complete"] = True
+    print(f"saved {save(doc)}")
     return 0 if all(result["work_ran"] for result in doc["results"]) else 1
 
 

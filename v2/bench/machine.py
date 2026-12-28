@@ -6,13 +6,14 @@ Everything here only reads. It never stops, slows or changes any other process.
 
 The numbers come from `psutil` when it is installed (`pip install "./v2[bench]"`).
 Without it, on Windows, the same numbers come from the operating system directly:
-GlobalMemoryStatusEx for the memory, CallNtPowerInformation for the CPU frequency and
-GetLogicalProcessorInformation for the physical cores. Without psutil on another system,
+GlobalMemoryStatusEx for the memory, CallNtPowerInformation for the nominal CPU frequency
+and GetLogicalProcessorInformation for the physical cores. Without psutil on another system,
 the CPU utilization, the frequency and the physical core count are None, and a report
 says so.
 
 On Windows the CPU utilization always comes from the system counter "% Processor Time",
-the number that Performance Monitor shows.
+the number that Performance Monitor shows, and the CPU frequency from "% Processor
+Performance", the clock as a share of the nominal one.
 
 GPU numbers come from `nvidia-smi`. A field that the driver does not support is None.
 """
@@ -66,39 +67,51 @@ class _PROCESS_MEMORY_COUNTERS(ctypes.Structure):
                 ("peak_pagefile", ctypes.c_size_t)]
 
 
-def _windows_cpu_utilization(seconds: float) -> float | None:
-    """The system counter "% Processor Time" of all cores, read over `seconds`."""
+CPU_TIME_COUNTER = r"\Processor(_Total)\% Processor Time"
+CPU_CLOCK_COUNTER = r"\Processor Information(_Total)\% Processor Performance"
+
+
+def _windows_counters(paths: tuple[str, ...], seconds: float) -> list[float | None]:
+    """System counters read together over `seconds`. One that the system does not have is None."""
     pdh = ctypes.windll.pdh
     pdh.PdhAddEnglishCounterW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_void_p)]
     pdh.PdhCollectQueryData.argtypes = [ctypes.c_void_p]
     pdh.PdhGetFormattedCounterValue.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(_PDH_VALUE)]
     pdh.PdhCloseQuery.argtypes = [ctypes.c_void_p]
-    query, counter, value = ctypes.c_void_p(), ctypes.c_void_p(), _PDH_VALUE()
+    query = ctypes.c_void_p()
     if pdh.PdhOpenQueryW(None, 0, ctypes.byref(query)) != 0:
-        return None
+        return [None] * len(paths)
     try:
-        if pdh.PdhAddEnglishCounterW(query, r"\Processor(_Total)\% Processor Time", 0, ctypes.byref(counter)) != 0:
-            return None
+        counters = [ctypes.c_void_p() for _ in paths]
+        added = [pdh.PdhAddEnglishCounterW(query, path, 0, ctypes.byref(counter)) == 0 for path, counter in zip(paths, counters)]
         pdh.PdhCollectQueryData(query)
         time.sleep(seconds)
         pdh.PdhCollectQueryData(query)
-        format_double = 0x200
-        if pdh.PdhGetFormattedCounterValue(counter, format_double, None, ctypes.byref(value)) != 0:
-            return None
-        return float(value.value)
+        # Values above 100 are kept: a boosted clock is above its nominal one.
+        format_double_uncapped = 0x200 | 0x8000
+        values = []
+        for counter, present in zip(counters, added):
+            value = _PDH_VALUE()
+            read = present and pdh.PdhGetFormattedCounterValue(counter, format_double_uncapped, None, ctypes.byref(value)) == 0
+            values.append(float(value.value) if read else None)
+        return values
     finally:
         pdh.PdhCloseQuery(query)
 
 
-def cpu_utilization(seconds: float = 1.0) -> float | None:
-    """The share of all cores' time that was not idle over the next `seconds`, in percent."""
+def cpu_load(seconds: float = 1.0) -> tuple[float | None, float | None]:
+    """Over the next `seconds`: the share of all cores' time that was not idle, in percent,
+    and the CPU's clock as a share of its nominal one, above 1 when it boosts.
+
+    The clock is None where only `cpu_frequency_mhz` can give one."""
     # On Windows the counter is used even with psutil. On the development machine
-    # GetSystemTimes, which psutil reads, returned an idle time that did not advance.
+    # GetSystemTimes, which psutil reads, once returned an idle time that did not advance.
     if WINDOWS:
-        return _windows_cpu_utilization(seconds)
+        busy, clock = _windows_counters((CPU_TIME_COUNTER, CPU_CLOCK_COUNTER), seconds)
+        return busy, None if clock is None else clock / 100
     if psutil:
-        return psutil.cpu_percent(interval=seconds)
-    return None
+        return psutil.cpu_percent(interval=seconds), None
+    return None, None
 
 
 def available_ram_gb() -> float | None:
@@ -114,7 +127,8 @@ def available_ram_gb() -> float | None:
 
 def cpu_frequency_mhz() -> tuple[float | None, float | None]:
     """The current and the maximum CPU frequency. On Windows the current value is what the
-    power manager reports, which on some machines never leaves the nominal frequency."""
+    power manager reports, which on some machines never leaves the nominal frequency, so
+    `snapshot` replaces it by the clock of `cpu_load`."""
     if psutil:
         try:
             freq = psutil.cpu_freq()
@@ -261,8 +275,10 @@ def static() -> dict:
 
 def snapshot(cpu_seconds: float = 1.0) -> dict:
     """How busy the machine is now. Takes `cpu_seconds`, the time over which the CPU utilization is measured."""
-    utilization = cpu_utilization(cpu_seconds)
+    utilization, clock = cpu_load(cpu_seconds)
     current, maximum = cpu_frequency_mhz()
+    if clock is not None and maximum is not None:
+        current = clock * maximum
     return {
         "time": time.time(),
         "cpu_utilization_percent": utilization,

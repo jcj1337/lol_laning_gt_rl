@@ -48,11 +48,14 @@ Options:
 - `--device cpu`, `--device cuda`, or `--device auto` (the default). With `auto`, training uses the GPU when there is
   one, and the inference benchmark runs on the GPU and then on the CPU.
 - `--games`, `--threads`, `--rows`, `--widths`, `--train-games`, `--train-rollout` replace the sizes of a sweep.
+- `--start-book FILE` and `--episode-ticks N` give training the starts and the episode length of a pilot. `--no-soak`
+  leaves out the ten minutes of uninterrupted training after the sweep.
 - `--env-bench-exe FILE` names the native program of `interface`. The default is
   `$LANESIM_BUILD_ROOT/clang-release/lanesim_env_bench`, which the `clang-release` preset builds.
 - `--results FILE...` chooses the files that `project` reads. `--rest-of-machine-watts` replaces its power assumption.
 
-Results are written to `v2/bench/out/`, one JSON file per run. That folder is not tracked by git. Each file holds the git
+Results are written to `v2/bench/out/`, one JSON file per run, saved again after every result. A run that breaks off
+keeps what it measured, and its file says `"complete": false`. That folder is not tracked by git. Each file holds the git
 commit, the ruleset hash, the package versions, the machine, the protocol, the sizes, every result with its flags, the
 sizes the memory guard skipped, and the projections.
 
@@ -108,6 +111,16 @@ training. `--controller-share` and `--controllers` change that, and every result
 a controller in every game, where an environment step gives one agent transition and not two. To measure that
 setting, pass `--controller-share 1 --controllers STILL`. `plan` prints the share it would use.
 
+The length of an episode matters too. The update cuts the recurrent network's sequence at every step in which any game
+of the batch ends. With ten-minute episodes that is one or two cuts per rollout. With the 40 s and 5 s episodes of
+pilots P1b and P1a it is a cut every few steps or at every step. Measure a pilot with its own start book and episode
+length:
+
+```bash
+"$LANESIM_PY" v2/bench/f0_bench.py train --no-soak --controller-share 1 --controllers STILL \
+    --start-book runs/v2/f0_pilots/books/p1b_training.book --episode-ticks 1200
+```
+
 After the sweep comes one **soak**: the fastest size of the sweep trains for 10 minutes without a pause. Five repeats
 of a few seconds cannot show a machine that slows as it heats, and a night of training runs at the heated speed. The
 soak's iterations are cut into 5 equal consecutive blocks. Its spread is (maximum − minimum) / median of the 5 block
@@ -119,7 +132,8 @@ whose estimate, times 1.5, exceeds what is free is skipped and recorded in the r
 everyday profile "free" on the GPU is the profile's cap. The estimate of the update's working memory is an assumption,
 40 floats per step, row and unit of width. A full run reports the measured peak beside the estimate.
 
-**project.** From each training result of a results file: agent transitions, environment steps, simulation ticks and
+**project.** From each training result of a results file: agent transitions in 5, 15, 30, 60 and 120 minutes of
+training, evaluations not counted. Then agent transitions, environment steps, simulation ticks and
 game-hours in a night of 6, 7 and 8 hours, and the nights needed for 1e8, 1e9 and 1e10 agent transitions, at the
 median, the minimum and the maximum of the repeats. It prints one line per training size and the whole table for the
 soak and for the fastest size of the sweep. Without `--results` it reads the newest file with a training result for
@@ -145,15 +159,17 @@ The code in `f0_bench.py` (`PROTOCOL`, `watched` and `result_of`) carries the pr
    interface program runs its four pieces one after another within each repeat, so a slow moment falls on all four.
 3. **Machine state.** A snapshot is taken before and after, and a sampler thread takes one every second during the
    run: CPU utilization, available RAM, CPU frequency against its maximum, and per GPU the utilization, memory,
-   temperature, power draw and throttle reasons. Every result carries the means and the extremes.
+   temperature, power draw and throttle reasons. Every result carries the means and the extremes. It also splits the
+   CPU utilization during the run into the benchmark's own, from its process time, and that of other programs.
 4. **The `contended` flag** is set when any of these holds:
    - the CPU utilization before the run is above 15%;
+   - other programs use more than 15% of the CPU during the run;
    - other processes hold more than 1.5 GB of GPU memory, or the GPU is more than 10% busy, before the run;
    - the repeats spread by more than 10%. For the soak this is the spread of its 5 block medians. Over a hundred
      single iterations the extremes lie farther apart than over 5 repeats, and the rule for 5 would flag almost
      every soak.
 5. **The `thermal` flag** is set when the GPU reaches 83 C, when the GPU reports a slowdown reason, or when the CPU
-   frequency falls under 80% of its maximum during the run.
+   frequency falls under 80% of its nominal one during the run.
 6. **Profiles.** `everyday` uses the physical cores minus 2 as threads and caps PyTorch at 60% of the free GPU memory,
    so the machine stays usable for other work. `overnight` uses all physical cores and no cap, for a dedicated run.
    Every result records its profile, a results file holds one profile, and `project` never mixes two. An everyday
@@ -174,15 +190,17 @@ The harness only reads the state of the machine. It never stops, slows or change
 ## How the machine is read
 
 `machine.py` uses `psutil` when it is installed (`pip install "./v2[bench]"`). Without it, on Windows, it reads the
-memory, the CPU frequency and the core counts from the operating system directly. On another system without `psutil`
+memory and the core counts from the operating system directly. On another system without `psutil`
 those numbers are missing and the flags that need them cannot be raised.
 
-Three limits are worth knowing.
+Four limits are worth knowing.
 
 - On Windows the CPU utilization always comes from the system counter "% Processor Time". On the development machine
   the call that `psutil` uses returned an idle time that did not advance.
-- Windows reports the CPU frequency through its power manager. On some machines that number stays at the nominal
-  frequency, and the frequency part of the thermal flag then never fires.
+- On Windows the CPU frequency comes from the system counter "% Processor Performance", because the power manager's
+  number never left the nominal frequency on the development machine. It is an average over all logical cores, and a
+  boosting processor reads above 100% of nominal.
+- The CPU time of the `nvidia-smi` calls that the sampler starts counts as another program's.
 - The GPU memory of other processes is the total in use minus what this process took through PyTorch. The CUDA context
   of this process, a few hundred megabytes, counts as someone else's.
 

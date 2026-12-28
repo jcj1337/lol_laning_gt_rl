@@ -1,6 +1,8 @@
 """The arithmetic of the benchmark program (v2/bench/f0_bench.py). Nothing here measures anything."""
 
 import argparse
+import copy
+import json
 import sys
 from pathlib import Path
 
@@ -58,7 +60,7 @@ def test_five_repeats_keep_their_rule():
 
 def test_the_training_benchmark_can_put_a_controller_in_every_game():
     spec = {"games": 8, "rollout": 16, "threads": 1, "device": "cpu", "width": 32, "iterations": 4}
-    args = argparse.Namespace(ruleset="ruleset.toml", seed=0, episode_ticks=18000, controller_share=None, controllers=None)
+    args = argparse.Namespace(ruleset="ruleset.toml", seed=0, episode_ticks=18000, controller_share=None, controllers=None, start_book=None)
     default = f0_bench.train_config(spec, args)
     assert (default.controller_share, default.controllers) == (0.25, ("LAST_HITTER", "PUSHER"))
     assert selfplay.agent_rows(default) == 14
@@ -67,3 +69,42 @@ def test_the_training_benchmark_can_put_a_controller_in_every_game():
     pilot = f0_bench.train_config(spec, args)
     assert (pilot.controller_share, pilot.controllers) == (1.0, ("STILL",))
     assert selfplay.agent_rows(pilot) == 8, "one agent transition per game and step"
+
+
+def test_the_load_of_other_programs_during_a_run_is_told_from_the_benchmarks_own():
+    # 4 of 12 logical cores for 10 s are the benchmark's third of the machine. The rest of the 60% is not.
+    quiet = f0_bench.split_cpu(busy_percent=36.0, own_core_seconds=40.0, wall_s=10.0, logical_cores=12)
+    busy = f0_bench.split_cpu(busy_percent=60.0, own_core_seconds=40.0, wall_s=10.0, logical_cores=12)
+    assert quiet["other_cpu_utilization_percent_mean"] == pytest.approx(36 - 100 / 3)
+    assert busy["other_cpu_utilization_percent_mean"] == pytest.approx(60 - 100 / 3)
+    assert f0_bench.split_cpu(None, 40.0, 10.0, 12)["other_cpu_utilization_percent_mean"] is None
+
+    def flags(split):
+        watch = copy.deepcopy(QUIET_MACHINE)
+        watch["during"] |= split
+        return f0_bench.result_of("train", {}, "", "everyday", [{"value": 100}] * 5, watch)["flags"]
+
+    assert not flags(quiet)["contended"]
+    assert flags(busy)["contended"] and "other processes used 27% of the CPU" in flags(busy)["reasons"][0]
+
+
+def test_a_slow_clock_raises_the_thermal_flag():
+    watch = copy.deepcopy(QUIET_MACHINE)
+    watch["during"]["cpu_frequency_share_min"] = 0.7
+    assert f0_bench.result_of("train", {}, "", "everyday", [{"value": 100}] * 5, watch)["flags"]["thermal"]
+    watch["during"]["cpu_frequency_share_min"] = 1.18
+    assert not f0_bench.result_of("train", {}, "", "everyday", [{"value": 100}] * 5, watch)["flags"]["thermal"]
+
+
+def test_a_projection_states_what_each_budget_holds():
+    assert f0_bench.in_minutes(10_000) == {"5": 3e6, "15": 9e6, "30": 1.8e7, "60": 3.6e7, "120": 7.2e7}
+
+
+def test_each_result_is_on_disk_before_the_next_measurement(tmp_path, monkeypatch):
+    monkeypatch.setattr(f0_bench, "OUT", tmp_path)
+    monkeypatch.setattr(f0_bench, "print_result", lambda result: None)
+    doc = {"file": "run.json", "complete": False, "results": []}
+    f0_bench.keep(doc, {"median": 1.0})
+    f0_bench.keep(doc, {"median": 2.0})
+    on_disk = json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))
+    assert [r["median"] for r in on_disk["results"]] == [1.0, 2.0] and on_disk["complete"] is False
