@@ -706,7 +706,7 @@ Both rounds together trained for 19.2 minutes, the diagnosis of section 10.9 inc
 
 ### 10.11 A minimal self-play experiment for Checkpoint C, recommended
 
-Status: waits for the owner (O-75). Nothing here has run. Every number is `assumed` unless it says measured.
+Status: run on 2026-12-28, after the owner approved it (O-75) and with kill gold built first (D-131). The results are in [f0_selfplay.md](f0_selfplay.md). The run from scratch did not learn to farm, and a second one from the agent of P1b met C1 (D-133). The text below is the proposal as it stood.
 
 | | Proposal |
 |---|---|
@@ -768,7 +768,5 @@ The project's rule is that no strategy enters a reward or an action. We checked 
 
 ## 13. Waiting on the owner
 
-- **O-75.** The self-play experiment of section 10.11: its budget, its starts and its pass lines.
-- **O-71.** Whether H-8 to H-10 are replaced by H-11 to H-14 as written.
+- O-75, O-71 and O-58 were answered on 2026-12-28 ([f0_selfplay.md](f0_selfplay.md)).
 - **O-72.** The thresholds marked `assumed`, other than those of section 10.8, which the owner approved.
-- **O-58.** Kill gold and kill experience at the boundary to F1, with the variant of section 10.7 as the first comparison.

@@ -35,6 +35,9 @@ step "start books of pilots P1a and P1b, smoke size"
 test -s "$smoke/books/p1a_one_training.book" && test -s "$smoke/books/p1b_held_out_final.book" \
   || { echo "FAILED: the start books were not written"; exit 1; }
 
+step "start books of the self-play run, smoke size, each held-out start beside its mirror image"
+"$LANESIM_PY" studies/f0_selfplay/build_books.py --smoke --out "$smoke/books_c" | tail -4
+
 step "trainer: two tiny iterations on the CPU from a start book, and a resume to four that continues the games"
 train_args=(--ruleset data/ruleset.toml --games 8 --rollout 16 --episode-ticks 600 --width 32 --device cpu --seed 0
   --start-book "$smoke/books/p1b_training.book" --eval-every 2 --eval-book "$smoke/books/p1b_held_out_stopping.book")

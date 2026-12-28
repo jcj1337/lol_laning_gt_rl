@@ -1,0 +1,825 @@
+diff --git a/v2/data/ruleset.toml b/v2/data/ruleset.toml
+index 6b456d53..ec99428a 100644
+--- a/v2/data/ruleset.toml
++++ b/v2/data/ruleset.toml
+@@ -1153,3 +1153,167 @@ value = 52500
+ unit = "ms"
+ provenance = "reference"
+ source = "Wiki, Death page, through a summarizing tool: the respawn time at level 18. The time factor after 15:00 is not modelled."
++
++# Kill economics, and what a tower does about a champion that steps away (decision D-131).
++
++[champion.kill_gold]
++value = 30000
++unit = "hundredths"
++provenance = "reference"
++source = "Wiki, Kill page, through a summarizing tool: 300 gold for a champion with no recent kills or deaths. Bounties and the reduction for repeated deaths are not modelled."
++
++[champion.kill_gold_per_level]
++value = 1000
++unit = "hundredths"
++provenance = "reference"
++source = "Wiki, Kill page, through a summarizing tool: 10 more gold per level of the victim above 6, 420 at level 18."
++
++[champion.kill_gold_flat_levels]
++value = 6
++unit = "count"
++provenance = "reference"
++source = "Wiki, Kill page, through a summarizing tool: the victim's level up to which the gold does not rise."
++
++[champion.kill_credit_ms]
++value = 15000
++unit = "ms"
++provenance = "reference"
++source = "Wiki, Kill page, through a summarizing tool: a champion that damaged the victim within the last 15 seconds gets the kill, whoever dealt the last blow. An older revision said 13 seconds."
++
++[champion.kill_xp_level_1]
++value = 4200
++unit = "hundredths"
++provenance = "reference"
++source = "Dot Esports on patch 13.4, through a summarizing tool: a level 1 champion is worth 42 experience."
++
++[champion.kill_xp_level_2]
++value = 11400
++unit = "hundredths"
++provenance = "reference"
++source = "Dot Esports on patch 13.4, through a summarizing tool: a level 2 champion is worth 114 experience."
++
++[champion.kill_xp_level_3]
++value = 14400
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_4]
++value = 17400
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_5]
++value = 20400
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_6]
++value = 23400
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_7]
++value = 30800
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_8]
++value = 39200
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_9]
++value = 48600
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_10]
++value = 59000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_11]
++value = 64000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_12]
++value = 69000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_13]
++value = 74000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_14]
++value = 79000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_15]
++value = 84000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_16]
++value = 89000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_17]
++value = 94000
++unit = "hundredths"
++provenance = "assumed"
++source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
++
++[champion.kill_xp_level_18]
++value = 99000
++unit = "hundredths"
++provenance = "reference"
++source = "Wiki, Experience (champion), through a summarizing tool: champion kills give 42 to 990 experience by the victim's level."
++
++[champion.kill_xp_range]
++value = 1600
++unit = "units"
++provenance = "reference"
++source = "Wiki, Experience (champion), through a summarizing tool: enemies within 1600 units of a champion's death share its experience. The champion credited with the kill gets it at any distance."
++
++[champion.kill_xp_level_share]
++value = 2000
++unit = "ten_thousandths"
++provenance = "reference"
++source = "Wiki, Experience (champion), through a summarizing tool: 20 percent less or more for each full level of difference beyond the first."
++
++[champion.kill_xp_least_share]
++value = 4000
++unit = "ten_thousandths"
++provenance = "reference"
++source = "Wiki, Experience (champion), through a summarizing tool: the reduction for a killer that is ahead stops at 60 percent."
++
++[minion.windup_hold_margin]
++value = 0
++unit = "units"
++provenance = "assumed"
++source = "0 is the rule of stage S3: a minion gives up an attack on a champion that leaves its acquisition range. A positive value lets the attack finish until the champion is that far outside the attack's reach (open question O-53)."
++
++[tower.champion_call_ms]
++value = 2500
++unit = "ms"
++provenance = "assumed"
++source = "The wiki's turret page says a turret turns to a champion that damages an allied champion, and gives no time. The length is that of the minions' call for help (open question O-56)."
+diff --git a/v2/engine/core/champion.cpp b/v2/engine/core/champion.cpp
+index 0a7c81ce..b0bf3813 100644
+--- a/v2/engine/core/champion.cpp
++++ b/v2/engine/core/champion.cpp
+@@ -5,6 +5,7 @@
+ // picks a target on its own. The champion's attacks are in combat.cpp with every other
+ // unit's, because they follow the same windup, launch and timer rules.
+ #include <algorithm>
++#include <array>
+ #include <cmath>
+ 
+ #include "phases.hpp"
+@@ -43,7 +44,35 @@ void die(Champion& c, const Tuning& t, Team team, std::uint32_t now) {
+     c.fountain_heal_at = 0;
+     c.help_until = 0;
+     c.regen_carry = 0;
+-    c.hit_champion = 0;
++    c.champion_hit_at = 0;
++}
++
++// The level with the part of the way to the next one, in ten-thousandths of a level.
++std::int32_t exact_level(const Champion& c, const Tuning& t) {
++    if (c.level == CHAMPION_MAX_LEVEL) {
++        return c.level * SHARE_SCALE;
++    }
++    const std::int64_t reached = c.level == 1 ? 0 : t.champion[c.level - 1U].xp_for_next;
++    const std::int64_t part = (c.xp - reached) * SHARE_SCALE / (t.champion[c.level].xp_for_next - reached);
++    return static_cast<std::int32_t>(c.level * SHARE_SCALE + std::clamp<std::int64_t>(part, 0, SHARE_SCALE - 1));
++}
++
++// What the death of champion `team` gives the enemy champion. The gold goes with the credit:
++// the enemy champion damaged it within the credit time, whoever dealt the last blow, and
++// being dead or far away does not matter. An execution pays no gold. The experience goes
++// with the credit too, and also to a living enemy champion that is near.
++void reward_kill(const State& before, Champion& paid, const Tuning& t, Team team, std::uint32_t now) {
++    const Champion& victim = before.champions[team];
++    const Champion& enemy = before.champions[enemy_of(team)];
++    const bool credited = t.kill_credit != 0 && victim.champion_hit_at != 0 && now - victim.champion_hit_at <= t.kill_credit;
++    const bool near = enemy.alive == 1 && distance_squared(victim.pos, enemy.pos) <= t.kill_xp_range * t.kill_xp_range;
++    if (credited) {
++        paid.kills += 1;
++        paid.gold = saturating_add(paid.gold, kill_gold(t.values, victim.level));
++    }
++    if (credited || near) {
++        paid.xp = saturating_add(paid.xp, kill_xp(t.values, exact_level(victim, t), exact_level(enemy, t)));
++    }
+ }
+ 
+ }  // namespace
+@@ -186,16 +215,25 @@ void move_champions(State& s, const Tuning& t) {
+ 
+ void kill_champions(State& s, const Tuning& t) {
+     const std::uint32_t now = now_subticks(s);
++    std::array<bool, TEAMS> dies{};
+     for (std::size_t team = 0; team < TEAMS; ++team) {
+-        Champion& c = s.champions[team];
+-        if (c.alive == 0) {
+-            continue;
+-        }
++        const Champion& c = s.champions[team];
+         // The enemy fountain kills a champion that enters it (decision D-13).
+         const float r = t.fountain_radius;
+         const bool in_enemy_fountain = distance_squared(c.pos, fountain_position(t, enemy_of(static_cast<Team>(team)))) <= r * r;
+-        if (c.hp <= 0 || in_enemy_fountain) {
+-            die(c, t, static_cast<Team>(team), now);
++        dies[team] = c.alive == 1 && (c.hp <= 0 || in_enemy_fountain);
++    }
++    // Both rewards come from the state in which both champions still stand, so two champions
++    // that kill each other in one tick are paid alike.
++    const State before = s;
++    for (std::size_t team = 0; team < TEAMS; ++team) {
++        if (dies[team]) {
++            reward_kill(before, s.champions[1 - team], t, static_cast<Team>(team), now);
++        }
++    }
++    for (std::size_t team = 0; team < TEAMS; ++team) {
++        if (dies[team]) {
++            die(s.champions[team], t, static_cast<Team>(team), now);
+         }
+     }
+ }
+@@ -204,14 +242,15 @@ void champion_upkeep(State& s, const Tuning& t) {
+     const std::uint32_t now = now_subticks(s);
+     for (std::size_t team = 0; team < TEAMS; ++team) {
+         Champion& c = s.champions[team];
+-        if (c.alive == 0) {
+-            continue;
+-        }
+-        // Levels. A new level adds its HP to the champion's current HP as well.
++        // Levels. A new level adds its HP to the champion's current HP as well. A dead
++        // champion can gain one from a kill, and comes back with that level's HP.
+         while (c.level < CHAMPION_MAX_LEVEL && c.xp >= t.champion[c.level].xp_for_next) {
+-            c.hp += t.champion[c.level + 1].max_hp - t.champion[c.level].max_hp;
++            c.hp += c.alive == 1 ? t.champion[c.level + 1].max_hp - t.champion[c.level].max_hp : 0;
+             c.level += 1;
+         }
++        if (c.alive == 0) {
++            continue;
++        }
+         const ChampionStats& stats = t.champion[c.level];
+ 
+         // A recall that was not interrupted ends at the fountain.
+diff --git a/v2/engine/core/combat.cpp b/v2/engine/core/combat.cpp
+index 489b9a6e..8c70290e 100644
+--- a/v2/engine/core/combat.cpp
++++ b/v2/engine/core/combat.cpp
+@@ -266,10 +266,6 @@ float missile_step(const Tuning& t, ProjectileSource source) {
+     return 0.0f;
+ }
+ 
+-std::int32_t saturating_add(std::int32_t a, std::int64_t b) {
+-    return static_cast<std::int32_t>(std::min<std::int64_t>(a + b, std::numeric_limits<std::int32_t>::max()));
+-}
+-
+ // Whether the champion's hit is the one that kills. The tick's hits on the minion are put in
+ // order by the time their attacks began, and a hit by a minion or a tower goes before a
+ // champion's hit that began at the same time (docs/v2/design.md section 5.4). The kill is
+@@ -369,12 +365,11 @@ void apply_damage(State& s, const Tuning& t, const Damage& damage) {
+             }
+         }
+         Champion& c = s.champions[team];
+-        // Set for one tick: the towers read it in the next tick's target selection. A shot
+-        // that outlived the champion that fired it marks nobody.
+-        Champion& attacker = s.champions[1 - team];
+-        attacker.hit_champion = attacker.alive == 1 ? damage.champions_hit_by_champion[team] : std::uint8_t{0};
+         if (c.alive == 1 && damage.champions[team] > 0) {
+             c.hp = static_cast<std::int32_t>(std::max<std::int64_t>(c.hp - damage.champions[team], 0));
++            if (damage.champions_hit_by_champion[team] == 1) {
++                c.champion_hit_at = now;
++            }
+             if (c.order == Order::Recall) {  // damage interrupts a recall
+                 c.order = Order::None;
+                 c.recall_ends_at = 0;
+diff --git a/v2/engine/core/phases.hpp b/v2/engine/core/phases.hpp
+index 25d606dc..f156db15 100644
+--- a/v2/engine/core/phases.hpp
++++ b/v2/engine/core/phases.hpp
+@@ -6,8 +6,10 @@
+ // the same phase and a slot number never gives an advantage.
+ #pragma once
+ 
++#include <algorithm>
+ #include <array>
+ #include <cstdint>
++#include <limits>
+ 
+ #include "state.hpp"
+ #include "tick.hpp"
+@@ -44,6 +46,11 @@ struct Damage {
+ 
+ inline Team enemy_of(Team team) { return static_cast<Team>(1 - team); }
+ 
++// Gold and experience stop at the largest number they can hold.
++inline std::int32_t saturating_add(std::int32_t a, std::int64_t b) {
++    return static_cast<std::int32_t>(std::min<std::int64_t>(a + b, std::numeric_limits<std::int32_t>::max()));
++}
++
+ inline std::uint32_t now_subticks(const State& s) { return s.tick * SUBTICKS_PER_TICK; }
+ 
+ inline float distance_squared(Vec2 a, Vec2 b) {
+diff --git a/v2/engine/core/ruleset.cpp b/v2/engine/core/ruleset.cpp
+index 4d7d8f27..033833cc 100644
+--- a/v2/engine/core/ruleset.cpp
++++ b/v2/engine/core/ruleset.cpp
+@@ -31,6 +31,14 @@ constexpr std::array<std::int32_t RulesetValues::*, CHAMPION_MAX_LEVEL> RESPAWN_
+     &RulesetValues::champion_respawn_level_13_ms, &RulesetValues::champion_respawn_level_14_ms, &RulesetValues::champion_respawn_level_15_ms,
+     &RulesetValues::champion_respawn_level_16_ms, &RulesetValues::champion_respawn_level_17_ms, &RulesetValues::champion_respawn_level_18_ms};
+ 
++constexpr std::array<std::int32_t RulesetValues::*, CHAMPION_MAX_LEVEL> KILL_XP{
++    &RulesetValues::champion_kill_xp_level_1, &RulesetValues::champion_kill_xp_level_2, &RulesetValues::champion_kill_xp_level_3,
++    &RulesetValues::champion_kill_xp_level_4, &RulesetValues::champion_kill_xp_level_5, &RulesetValues::champion_kill_xp_level_6,
++    &RulesetValues::champion_kill_xp_level_7, &RulesetValues::champion_kill_xp_level_8, &RulesetValues::champion_kill_xp_level_9,
++    &RulesetValues::champion_kill_xp_level_10, &RulesetValues::champion_kill_xp_level_11, &RulesetValues::champion_kill_xp_level_12,
++    &RulesetValues::champion_kill_xp_level_13, &RulesetValues::champion_kill_xp_level_14, &RulesetValues::champion_kill_xp_level_15,
++    &RulesetValues::champion_kill_xp_level_16, &RulesetValues::champion_kill_xp_level_17, &RulesetValues::champion_kill_xp_level_18};
++
+ // What `levels_gained` levels add to a statistic that grows by `per_level`: the reference
+ // game's formula per_level * n * (0.7025 + 0.0175 * n). At 17 levels the bracket is exactly 1.
+ std::int64_t level_growth(const RulesetValues& v, std::int64_t per_level, std::int64_t levels_gained) {
+@@ -233,6 +241,26 @@ ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level) {
+             .respawn = static_cast<std::uint32_t>(v.*RESPAWN_MS[static_cast<std::size_t>(level - 1)]) * SUBTICKS_PER_MS};
+ }
+ 
++std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level) {
++    const std::int64_t above = std::max(victim_level - v.champion_kill_gold_flat_levels, 0);
++    return static_cast<std::int32_t>(v.champion_kill_gold + above * v.champion_kill_gold_per_level);
++}
++
++std::int32_t kill_xp(const RulesetValues& v, std::int32_t victim_exact_level, std::int32_t killer_exact_level) {
++    const std::int64_t base = v.*KILL_XP[static_cast<std::size_t>(victim_exact_level / SHARE_SCALE - 1)];
++    // The first level of difference changes nothing. Beyond it, a killer that is ahead gets
++    // less, down to the least share, and one that is behind gets more.
++    const std::int64_t ahead = std::int64_t{killer_exact_level} - victim_exact_level;
++    std::int64_t share = SHARE_SCALE;
++    if (ahead > SHARE_SCALE) {
++        share -= (ahead - SHARE_SCALE) * v.champion_kill_xp_level_share / SHARE_SCALE;
++        share = std::max<std::int64_t>(share, v.champion_kill_xp_least_share);
++    } else if (ahead < -SHARE_SCALE) {
++        share += (-ahead - SHARE_SCALE) * v.champion_kill_xp_level_share / SHARE_SCALE;
++    }
++    return static_cast<std::int32_t>(base * share / SHARE_SCALE);
++}
++
+ std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time) {
+     const bool outer = slot == OUTER_TOWER;
+     const std::int64_t base = outer ? v.tower_ad : v.tower_inner_ad;
+diff --git a/v2/engine/core/ruleset.hpp b/v2/engine/core/ruleset.hpp
+index 10ec584f..0413107d 100644
+--- a/v2/engine/core/ruleset.hpp
++++ b/v2/engine/core/ruleset.hpp
+@@ -313,6 +313,36 @@ struct RulesetValues {
+     std::int32_t champion_respawn_level_16_ms;
+     std::int32_t champion_respawn_level_17_ms;
+     std::int32_t champion_respawn_level_18_ms;
++
++    // Kill economics, and what minions and towers do to a champion that steps away.
++    // Zero in any of them switches that rule off.
++    std::int32_t champion_kill_gold;
++    std::int32_t champion_kill_gold_per_level;
++    std::int32_t champion_kill_gold_flat_levels;
++    std::int32_t champion_kill_credit_ms;
++    std::int32_t champion_kill_xp_level_1;
++    std::int32_t champion_kill_xp_level_2;
++    std::int32_t champion_kill_xp_level_3;
++    std::int32_t champion_kill_xp_level_4;
++    std::int32_t champion_kill_xp_level_5;
++    std::int32_t champion_kill_xp_level_6;
++    std::int32_t champion_kill_xp_level_7;
++    std::int32_t champion_kill_xp_level_8;
++    std::int32_t champion_kill_xp_level_9;
++    std::int32_t champion_kill_xp_level_10;
++    std::int32_t champion_kill_xp_level_11;
++    std::int32_t champion_kill_xp_level_12;
++    std::int32_t champion_kill_xp_level_13;
++    std::int32_t champion_kill_xp_level_14;
++    std::int32_t champion_kill_xp_level_15;
++    std::int32_t champion_kill_xp_level_16;
++    std::int32_t champion_kill_xp_level_17;
++    std::int32_t champion_kill_xp_level_18;
++    std::int32_t champion_kill_xp_range;
++    std::int32_t champion_kill_xp_level_share;
++    std::int32_t champion_kill_xp_least_share;
++    std::int32_t minion_windup_hold_margin;
++    std::int32_t tower_champion_call_ms;
+ };
+ 
+ struct RulesetField {
+@@ -327,7 +357,7 @@ inline constexpr std::int32_t MAX_DURATION_MS = 3'600'000;
+ // The latest time a timer can hold is the last tick plus one longest duration. It must fit in 32 bits.
+ static_assert(std::uint64_t{MAX_TICK} * SUBTICKS_PER_TICK + std::uint64_t{MAX_DURATION_MS} * SUBTICKS_PER_MS < (std::uint64_t{1} << 32));
+ 
+-inline constexpr std::array<RulesetField, 169> RULESET_FIELDS{{
++inline constexpr std::array<RulesetField, 196> RULESET_FIELDS{{
+     {"lane.half_width", &RulesetValues::lane_half_width, 1, 100'000},
+     {"lane.outer_tower_x", &RulesetValues::lane_outer_tower_x, 1, 1'000'000},
+     {"lane.outer_tower_y", &RulesetValues::lane_outer_tower_y, 0, 100'000},
+@@ -497,6 +527,33 @@ inline constexpr std::array<RulesetField, 169> RULESET_FIELDS{{
+     {"champion.respawn_level_16_ms", &RulesetValues::champion_respawn_level_16_ms, 1, MAX_DURATION_MS},
+     {"champion.respawn_level_17_ms", &RulesetValues::champion_respawn_level_17_ms, 1, MAX_DURATION_MS},
+     {"champion.respawn_level_18_ms", &RulesetValues::champion_respawn_level_18_ms, 1, MAX_DURATION_MS},
++    {"champion.kill_gold", &RulesetValues::champion_kill_gold, 0, 100'000'000},
++    {"champion.kill_gold_per_level", &RulesetValues::champion_kill_gold_per_level, 0, 1'000'000},
++    {"champion.kill_gold_flat_levels", &RulesetValues::champion_kill_gold_flat_levels, 1, CHAMPION_MAX_LEVEL},
++    {"champion.kill_credit_ms", &RulesetValues::champion_kill_credit_ms, 0, MAX_DURATION_MS},
++    {"champion.kill_xp_level_1", &RulesetValues::champion_kill_xp_level_1, 0, 100'000'000},
++    {"champion.kill_xp_level_2", &RulesetValues::champion_kill_xp_level_2, 0, 100'000'000},
++    {"champion.kill_xp_level_3", &RulesetValues::champion_kill_xp_level_3, 0, 100'000'000},
++    {"champion.kill_xp_level_4", &RulesetValues::champion_kill_xp_level_4, 0, 100'000'000},
++    {"champion.kill_xp_level_5", &RulesetValues::champion_kill_xp_level_5, 0, 100'000'000},
++    {"champion.kill_xp_level_6", &RulesetValues::champion_kill_xp_level_6, 0, 100'000'000},
++    {"champion.kill_xp_level_7", &RulesetValues::champion_kill_xp_level_7, 0, 100'000'000},
++    {"champion.kill_xp_level_8", &RulesetValues::champion_kill_xp_level_8, 0, 100'000'000},
++    {"champion.kill_xp_level_9", &RulesetValues::champion_kill_xp_level_9, 0, 100'000'000},
++    {"champion.kill_xp_level_10", &RulesetValues::champion_kill_xp_level_10, 0, 100'000'000},
++    {"champion.kill_xp_level_11", &RulesetValues::champion_kill_xp_level_11, 0, 100'000'000},
++    {"champion.kill_xp_level_12", &RulesetValues::champion_kill_xp_level_12, 0, 100'000'000},
++    {"champion.kill_xp_level_13", &RulesetValues::champion_kill_xp_level_13, 0, 100'000'000},
++    {"champion.kill_xp_level_14", &RulesetValues::champion_kill_xp_level_14, 0, 100'000'000},
++    {"champion.kill_xp_level_15", &RulesetValues::champion_kill_xp_level_15, 0, 100'000'000},
++    {"champion.kill_xp_level_16", &RulesetValues::champion_kill_xp_level_16, 0, 100'000'000},
++    {"champion.kill_xp_level_17", &RulesetValues::champion_kill_xp_level_17, 0, 100'000'000},
++    {"champion.kill_xp_level_18", &RulesetValues::champion_kill_xp_level_18, 0, 100'000'000},
++    {"champion.kill_xp_range", &RulesetValues::champion_kill_xp_range, 0, 100'000},
++    {"champion.kill_xp_level_share", &RulesetValues::champion_kill_xp_level_share, 0, 10'000},
++    {"champion.kill_xp_least_share", &RulesetValues::champion_kill_xp_least_share, 0, 10'000},
++    {"minion.windup_hold_margin", &RulesetValues::minion_windup_hold_margin, 0, 10'000},
++    {"tower.champion_call_ms", &RulesetValues::tower_champion_call_ms, 0, MAX_DURATION_MS},
+ }};
+ 
+ // The values of one minion kind, so that code can treat the three kinds alike.
+@@ -547,6 +604,11 @@ struct ChampionStats {
+     std::uint32_t respawn;        // sub-ticks from death to respawn
+ };
+ ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level);
++// What the champion credited with a kill is paid, by the level of the champion that died. Hundredths.
++std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level);
++// The experience a champion's death gives the enemy champion. Hundredths. The levels are exact:
++// 30000 is level 3 and nothing more, 35000 is halfway from level 3 to level 4.
++std::int32_t kill_xp(const RulesetValues& v, std::int32_t victim_exact_level, std::int32_t killer_exact_level);
+ 
+ // A tower's attack damage against champions at a time in sub-ticks. Hundredths.
+ std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time);
+diff --git a/v2/engine/core/state.cpp b/v2/engine/core/state.cpp
+index b6013524..d3d747a9 100644
+--- a/v2/engine/core/state.cpp
++++ b/v2/engine/core/state.cpp
+@@ -166,7 +166,7 @@ std::string_view projectiles_error(const State& state, const RulesetValues& v) {
+ std::string_view champions_error(const State& state, const RulesetValues& v) {
+     for (std::size_t team = 0; team < TEAMS; ++team) {
+         const Champion& c = state.champions[team];
+-        if (c.alive > 1 || c.level < 1 || c.level > CHAMPION_MAX_LEVEL || c.hit_champion > 1 || c.reserved != std::array<std::uint8_t, 3>{}) {
++        if (c.alive > 1 || c.level < 1 || c.level > CHAMPION_MAX_LEVEL) {
+             return "a champion has an invalid flag or level";
+         }
+         const ChampionStats stats = champion_level_stats(v, c.level);
+@@ -178,7 +178,7 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
+         }
+         if (c.attack_ready_at > LATEST_TIME || c.windup_began_at > c.windup_ends_at || c.windup_ends_at > LATEST_TIME ||
+             c.respawn_at > LATEST_TIME || c.recall_ends_at > LATEST_TIME || c.fountain_heal_at > LATEST_TIME || c.help_until > LATEST_TIME ||
+-            c.regen_carry >= 5 * TICKS_PER_SECOND) {
++            c.champion_hit_at > now_subticks(state) || c.regen_carry >= 5 * TICKS_PER_SECOND) {
+             return "a champion's timers are invalid";
+         }
+         if (!is_valid_ref(c.target, true)) {
+@@ -198,7 +198,7 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
+             return "a champion's attack state is invalid";
+         }
+         if (c.alive == 0 && (c.order != Order::None || winding || c.respawn_at == 0 || c.fountain_heal_at != 0 || c.help_until != 0 ||
+-                             c.hit_champion != 0 || c.regen_carry != 0)) {
++                             c.champion_hit_at != 0 || c.regen_carry != 0)) {
+             return "a dead champion still acts";
+         }
+         if (c.alive == 1 && c.respawn_at != 0) {
+diff --git a/v2/engine/core/state.hpp b/v2/engine/core/state.hpp
+index 839d602a..767b357c 100644
+--- a/v2/engine/core/state.hpp
++++ b/v2/engine/core/state.hpp
+@@ -81,9 +81,10 @@ struct Champion {
+     Vec2 destination;  // where a Move order leads, otherwise 0
+     EntityRef target;  // what an Attack order aims at, otherwise empty
+     std::int32_t hp;    // hundredths, 0 while dead
+-    std::int32_t gold;  // hundredths, earned from the minions it killed
++    std::int32_t gold;  // hundredths, earned from the minions and the champions it killed
+     std::int32_t xp;    // hundredths, all it has ever gained
+     std::uint32_t creep_score;      // minions it was credited with
++    std::uint32_t kills;            // champion kills it was credited with
+     std::uint32_t attack_ready_at;  // sub-ticks, separate from the order as for a minion
+     std::uint32_t windup_began_at;  // sub-ticks, 0 unless action is WindingUp
+     std::uint32_t windup_ends_at;   // sub-ticks, 0 unless action is WindingUp
+@@ -93,14 +94,14 @@ struct Champion {
+     // Sub-ticks. Until then it counts as "attacking an enemy champion" for the minions near
+     // its victim (the call for help). 0 when it has not attacked the enemy champion lately.
+     std::uint32_t help_until;
++    // Sub-ticks: the last tick in which the enemy champion damaged it, 0 for none since it
++    // last appeared. It decides who is paid for its death, and which champion a tower turns to.
++    std::uint32_t champion_hit_at;
+     std::uint32_t regen_carry;  // the part of its regeneration not yet a whole hundredth
+     std::uint8_t alive;  // 1 or 0
+     std::uint8_t level;  // 1 to CHAMPION_MAX_LEVEL
+     Order order;
+     Action action;
+-    // 1 during the tick after one in which it damaged the enemy champion. Towers read it.
+-    std::uint8_t hit_champion;
+-    std::array<std::uint8_t, 3> reserved;  // always 0
+ };
+ 
+ // Both teams spawn at the same instants, so one spawner serves both.
+@@ -136,9 +137,9 @@ static_assert(sizeof(EntityRef) == 8 && alignof(EntityRef) == 4);
+ static_assert(sizeof(Minion) == 48 && alignof(Minion) == 4);
+ static_assert(sizeof(Tower) == 28 && alignof(Tower) == 4);
+ static_assert(sizeof(Projectile) == 28 && alignof(Projectile) == 4);
+-static_assert(sizeof(Champion) == 80 && alignof(Champion) == 4);
++static_assert(sizeof(Champion) == 84 && alignof(Champion) == 4);
+ static_assert(sizeof(WaveSpawner) == 24 && alignof(WaveSpawner) == 4);
+-static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 80 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
++static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 84 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
+                                    28 * PROJECTILES_PER_TEAM * TEAMS);
+ static_assert(alignof(State) == 4);
+ static_assert(std::is_trivially_copyable_v<State> && std::is_standard_layout_v<State>);
+diff --git a/v2/engine/core/targeting.cpp b/v2/engine/core/targeting.cpp
+index c9e24ea5..635dda9d 100644
+--- a/v2/engine/core/targeting.cpp
++++ b/v2/engine/core/targeting.cpp
+@@ -8,6 +8,7 @@
+ // Champions enter the list at both ends. An enemy champion is the last choice, unless it
+ // has just attacked the allied champion near this minion: then it is the first. That is the
+ // reference game's "call for help", and it is read from physical state only.
++#include <algorithm>
+ #include <limits>
+ 
+ #include "phases.hpp"
+@@ -59,8 +60,13 @@ Priority minion_priority(const State& before, Team team_of_candidate, const Mini
+ // keeps a champion as its target, so a champion that walks away is let go (decision D-81).
+ Priority champion_priority(const State& before, const Tuning& t, Team team, const Minion& m) {
+     const Champion& foe = before.champions[enemy_of(team)];
+-    const float acquisition = t.kinds[static_cast<std::size_t>(m.kind)].acquisition_range;
+-    if (foe.alive == 0 || distance_squared(m.pos, foe.pos) > acquisition * acquisition) {
++    const KindTuning& kind = t.kinds[static_cast<std::size_t>(m.kind)];
++    float range = kind.acquisition_range;
++    if (t.windup_hold_margin > 0.0f && m.action == Action::WindingUp && m.target.kind == RefKind::Champion) {
++        // An attack that has begun is given up only when the champion is well outside its reach.
++        range = std::max(range, kind.attack_range + kind.radius + t.champion_radius + t.windup_hold_margin);
++    }
++    if (foe.alive == 0 || distance_squared(m.pos, foe.pos) > range * range) {
+         return Priority::None;
+     }
+     // The call for help: the enemy champion has begun an attack on the allied champion, and
+@@ -199,15 +205,17 @@ bool tower_reaches_champion(const Tuning& t, Vec2 tower_pos, const Champion& c)
+ }
+ 
+ // A tower keeps its target until the target dies or leaves its range, with one exception:
+-// an enemy champion that has just damaged the allied champion near the tower becomes the
+-// target at once.
++// an enemy champion that has damaged the allied champion near the tower becomes the target.
++// The tower answers on the next tick, and for the call time after that, so an attacker that
++// was out of range when its attack landed is answered when it comes back.
+ void select_for_tower(Tower& tower, const State& before, const Tuning& t, Team team, std::size_t slot) {
+     const Team enemy = enemy_of(team);
+     const Vec2 pos = tower_position(t, team, slot);
+     const Champion& foe = before.champions[enemy];
+     const Champion& ally = before.champions[team];
+     const EntityRef champion_ref{.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
+-    const bool defends = foe.hit_champion == 1 && ally.alive == 1 && tower_reaches_champion(t, pos, foe) &&
++    const bool called = ally.champion_hit_at != 0 && now_subticks(before) - ally.champion_hit_at <= SUBTICKS_PER_TICK + t.tower_call;
++    const bool defends = called && ally.alive == 1 && tower_reaches_champion(t, pos, foe) &&
+                          distance_squared(pos, ally.pos) <= t.tower_switch_range * t.tower_switch_range;
+     const Minion* current = find_minion(before, enemy, tower.target);
+     const bool keeps = (current != nullptr && tower_reaches(t, pos, *current)) ||
+diff --git a/v2/engine/core/tick.cpp b/v2/engine/core/tick.cpp
+index 4f8d4dda..43e75094 100644
+--- a/v2/engine/core/tick.cpp
++++ b/v2/engine/core/tick.cpp
+@@ -204,6 +204,10 @@ Tuning::Tuning(const RulesetValues& v)
+       recall_time(subticks(v.champion_recall_ms)),
+       fountain_heal_interval(subticks(v.champion_fountain_heal_interval_ms)),
+       help_duration(subticks(v.minion_help_duration_ms)),
++      kill_credit(subticks(v.champion_kill_credit_ms)),
++      tower_call(subticks(v.tower_champion_call_ms)),
++      kill_xp_range(static_cast<float>(v.champion_kill_xp_range)),
++      windup_hold_margin(static_cast<float>(v.minion_windup_hold_margin)),
+       tower_ramp_reset(subticks(v.tower_ramp_reset_ms)),
+       fountain_heal_share(v.champion_fountain_heal_share),
+       minion_champion_damage_share(v.minion_champion_damage_share),
+diff --git a/v2/engine/core/tick.hpp b/v2/engine/core/tick.hpp
+index 063edffd..ca504a9e 100644
+--- a/v2/engine/core/tick.hpp
++++ b/v2/engine/core/tick.hpp
+@@ -89,6 +89,10 @@ struct Tuning {
+     std::uint32_t recall_time;
+     std::uint32_t fountain_heal_interval;
+     std::uint32_t help_duration;
++    std::uint32_t kill_credit;  // sub-ticks, 0 when kills pay nothing
++    std::uint32_t tower_call;
++    float kill_xp_range;
++    float windup_hold_margin;
+     std::uint32_t tower_ramp_reset;
+     std::int32_t fountain_heal_share;
+     std::int32_t minion_champion_damage_share;
+diff --git a/v2/studies/f0_selfplay/readiness.py b/v2/studies/f0_selfplay/readiness.py
+new file mode 100644
+index 00000000..e12ef069
+--- /dev/null
++++ b/v2/studies/f0_selfplay/readiness.py
+@@ -0,0 +1,189 @@
++"""Which open rules of the S3 engine can an agent use, at an agent's timing? (docs/v2/f0_selfplay.md section 1)
++
++    "$LANESIM_PY" v2/studies/f0_selfplay/readiness.py
++
++The closeout measured its exploits with scripts that act on every tick from the present
++state. An agent orders every 4 ticks from a view 5 ticks old, and sees only its own order
++and timers without delay. This script repeats the exploits under both timings, over the
++four phases of the decision interval.
++
++1. O-53: step out of reach only when a minion is seen to wind up on the champion.
++2. O-56: attack a champion that stands near its tower and step out of the tower's reach
++   while the missile flies. With a call time the attacker can also wait outside until the
++   call has ended, which is the third policy.
++3. O-53 again, beside two waves that fight: the price of attacking the enemy champion.
++4. What a kill is worth beside a wave, and what a death costs, from the ruleset.
++
++Sections 1 to 3 run once with the rule of stage S3 and once with the candidate rule.
++"""
++
++import math
++import re
++import sys
++from pathlib import Path
++
++import lanesim
++
++sys.path[:0] = [str(Path(__file__).resolve().parents[1] / name) for name in ("f0_pilots", "s3_closeout")]
++import o53_wave_trade  # noqa: E402
++from common import KIND_NAMES, RULESET_PATH, SUBTICKS, VALUES, WINDING_UP  # noqa: E402
++
++DELAY, INTERVAL = 5, 4
++CHAMPION, ATTACKING = int(lanesim.RefKind.CHAMPION), int(lanesim.Order.ATTACK)
++TOWER_REACH = VALUES["tower.attack_range"] + VALUES["champion.radius"]
++
++
++def with_values(**changes: int) -> lanesim.Ruleset:
++    text = RULESET_PATH.read_text(encoding="utf-8")
++    for key, value in changes.items():
++        text, count = re.subn(rf"(\[{re.escape(key.replace('__', '.'))}\]\nvalue = )-?\d+", rf"\g<1>{value}", text)
++        assert count == 1, key
++    return lanesim.Ruleset.parse(text)
++
++
++class Played:
++    """A game in which seat 0 decides at an agent's timing, or on every tick when `agent` is false."""
++
++    def __init__(self, rules: lanesim.Ruleset, setup: list, phase: int, agent: bool):
++        self.game, self.old = lanesim.Game(rules), lanesim.Game(rules)
++        self.phase, self.agent = phase, agent
++        self.tick(setup)
++        self.history = [self.game.snapshot()] * (DELAY + 1)
++
++    def tick(self, commands: list) -> None:
++        if self.game.step(commands, 1) != 1:
++            raise RuntimeError(f"the game failed: {self.game.failure!r}")
++
++    def run(self, policy, seconds: float) -> None:
++        for tick in range(int(seconds * lanesim.TICKS_PER_SECOND)):
++            commands = []
++            me = self.game.champions()[0]
++            if me["alive"] and (not self.agent or tick % INTERVAL == self.phase):
++                self.old.restore(self.history[0] if self.agent else self.history[-1])
++                order = policy(me, self.old)
++                commands = [order] if order is not None else []
++            self.tick(commands)
++            self.history = [*self.history[1:], self.game.snapshot()]
++            yield self.game
++
++
++def dodge_minion(kind: lanesim.MinionKind, inside: float, agent: bool, phase: int, margin: int) -> tuple[int, float]:
++    """20 s beside one minion: its attacks that began, and the HP the champion lost."""
++    rules = with_values(waves__first_spawn_ms=3_600_000, tower__attack_range=1, minion__windup_hold_margin=margin)
++    home = -reach_on_champion(kind) + inside
++    play = Played(rules, [lanesim.place_minion(1, kind, 0.0, 0.0), lanesim.place_champion(0, home, 0.0)], phase, agent)
++
++    def policy(me, seen):
++        enemies = seen.minions()
++        threatened = len(enemies) and enemies["action"][0] == WINDING_UP and enemies["target_kind"][0] == CHAMPION
++        spot = float(enemies["x"][0]) if len(enemies) else 0.0
++        return lanesim.move(0, float(me["x"]) - 400.0, 0.0) if threatened else lanesim.move(0, spot + home, 0.0)
++
++    windups, lost, winding = 0, 0, False
++    hp = int(play.game.champions()[0]["hp"])
++    for game in play.run(policy, 20):
++        now = int(game.champions()[0]["hp"])
++        lost, hp = lost + max(hp - now, 0), now
++        minions = game.minions()
++        winds = bool(len(minions)) and minions["action"][0] == WINDING_UP
++        windups, winding = windups + (winds and not winding), winds
++    return windups, lost / 100
++
++
++def reach_on_champion(kind: lanesim.MinionKind) -> float:
++    name = KIND_NAMES[kind]
++    return float(VALUES[name + ".attack_range"] + VALUES[name + ".radius"] + VALUES["champion.radius"])
++
++
++def dodge_tower(depth: float, stays_out: float | None, agent: bool, phase: int, call_ms: int) -> tuple[float, float, float]:
++    """25 s against a victim near its tower: HP the victim lost, HP the attacker lost, deepest point inside the reach.
++
++    `stays_out` is None for an attacker that never leaves, or how many seconds it waits outside after each attack.
++    """
++    rules = with_values(tower__champion_call_ms=call_ms)
++    game = lanesim.Game(rules)
++    towers = game.towers()
++    tower = towers[(towers["team"] == 1) & (towers["slot"] == 0)][0]
++    tx, ty = float(tower["x"]), float(tower["y"])
++    range_on_champion = VALUES["champion.attack_range"] + 2 * VALUES["champion.radius"]
++    victim_x = tx - TOWER_REACH + depth + range_on_champion
++    setup = [lanesim.place_champion(1, victim_x, ty), lanesim.place_champion(0, tx - TOWER_REACH - 60.0, ty)]
++    setup += [lanesim.place_minion(0, lanesim.MinionKind.SIEGE, tx - 400.0 - 20.0 * i, ty + 60.0 * (i - 3)) for i in range(7)]
++    play = Played(rules, setup, phase, agent)
++    outside = tx - TOWER_REACH - 40.0
++
++    back_at = [0]
++
++    def policy(me, seen):
++        # The champion knows its own timer without delay. After a launch the timer runs and the windup is over.
++        fired = me["action"] != WINDING_UP and int(me["attack_ready_at"]) > (play.game.tick + 12) * SUBTICKS
++        if stays_out is None:
++            return lanesim.attack_champion(0)
++        if fired and play.game.tick >= back_at[0] and int(me["order"]) == ATTACKING:
++            back_at[0] = play.game.tick + int(stays_out * lanesim.TICKS_PER_SECOND)
++        return lanesim.move(0, outside, ty) if fired or play.game.tick < back_at[0] else lanesim.attack_champion(0)
++
++    lost, hp, deepest = [0, 0], [int(play.game.champions()[team]["hp"]) for team in (0, 1)], -1000.0
++    for now in play.run(policy, 25):
++        champions = now.champions()
++        for team in (0, 1):
++            after = int(champions[team]["hp"])
++            lost[team] += max(hp[team] - after, 0)
++            hp[team] = after
++        if champions[0]["alive"]:
++            deepest = max(deepest, TOWER_REACH - math.hypot(float(champions[0]["x"]) - tx, float(champions[0]["y"]) - ty))
++        if not champions["alive"].all():
++            break
++    return lost[1] / 100, lost[0] / 100, deepest
++
++
++def worth() -> None:
++    v = VALUES
++    wave = {name: v[f"waves.{name}_count"] for name in ("melee", "caster") if f"waves.{name}_count" in v} or {"melee": 3, "caster": 3}
++    gold = sum(count * v[f"{name}.gold"] for name, count in wave.items()) / 100
++    xp = sum(count * v[f"{name}.xp"] for name, count in wave.items()) / 100
++    print(f"\n4. A first wave without a siege minion pays {gold:.0f} gold and {xp:.0f} experience to a champion that gets all of it.")
++    for level in (1, 2, 3, 6, 9):
++        kill = v["champion.kill_gold"] + max(level - v["champion.kill_gold_flat_levels"], 0) * v["champion.kill_gold_per_level"]
++        print(f"   a level {level} victim pays {kill / 100:.0f} gold ({kill / 100 / gold:.1f} waves) and {v[f'champion.kill_xp_level_{level}'] / 100:.0f} "
++              f"experience ({v[f'champion.kill_xp_level_{level}'] / 100 / xp:.1f} waves), and is away for {v[f'champion.respawn_level_{level}_ms'] / 1000:.0f} s")
++
++
++def spread(values: list[float]) -> str:
++    return f"{min(values):.0f}" if max(values) - min(values) < 1 else f"{min(values):.0f} to {max(values):.0f}"
++
++
++def main() -> int:
++    phases = range(INTERVAL)
++    print("1. O-53. 20 s beside one minion, stepping away only when it is seen to wind up. HP lost over the four phases, agent timing.")
++    print(f"   {'minion':<8}{'inside':>7}{'S3 rule':>14}{'margin 100':>14}{'S3, every tick':>16}{'100, every tick':>17}")
++    for kind in KIND_NAMES:
++        for inside in (5.0, 50.0, 100.0):
++            timed = [spread([dodge_minion(kind, inside, True, phase, margin)[1] for phase in phases]) for margin in (0, 100)]
++            every = [spread([dodge_minion(kind, inside, False, 0, margin)[1]]) for margin in (0, 100)]
++            print(f"   {KIND_NAMES[kind]:<8}{inside:>7.0f}{timed[0]:>14}{timed[1]:>14}{every[0]:>16}{every[1]:>17}")
++    print("\n2. O-56. Attack a champion near its tower for 25 s, or until one dies. The tower always has a minion to shoot.")
++    print("   Depth is how far inside the tower's reach the attacker has to stand. HP lost by victim / attacker, agent timing, four phases.")
++    print(f"   {'depth':<7}{'policy':<22}{'S3 rule':>26}{'call time 2.5 s':>26}")
++    for depth in (5.0, 60.0, 100.0, 200.0):
++        for name, stays_out in (("stays", None), ("steps out", 0.0), ("steps out, waits 3 s", 3.0)):
++            cells = []
++            for call_ms in (0, 2500):
++                played = [dodge_tower(depth, stays_out, True, phase, call_ms) for phase in phases]
++                cells.append(f"{spread([p[0] for p in played])} / {spread([p[1] for p in played])}")
++            print(f"   {depth:<7.0f}{name:<22}{cells[0]:>26}{cells[1]:>26}")
++    print("\n3. Attacking the enemy champion for 20 s beside two fighting waves of 3 melee, 1 siege and 3 casters (every-tick scripts).")
++    print(f"   {'policy':<22}{'S3 rule: dealt / taken':>26}{'margin 100: dealt / taken':>28}")
++    for name in ("stand, trade", "walk, 1 attack", "in and out 10", "in and out 20", "in and out 30", "in and out, free"):
++        cells = []
++        for margin in (0, 100):
++            o53_wave_trade.RULES = with_values(waves__first_spawn_ms=3_600_000, minion__windup_hold_margin=margin)
++            end = o53_wave_trade.run(name, True, 200.0)[20]
++            cells.append(f"{end['dealt']:.0f} / {end['taken_total']:.0f}")
++        print(f"   {name:<22}{cells[0]:>26}{cells[1]:>28}")
++    worth()
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

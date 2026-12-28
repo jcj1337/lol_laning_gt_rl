@@ -1,0 +1,16 @@
+runs/v2/f0_selfplay/from_p1b iteration 261
+  age 0-17 s: 32 games, deaths per seat 0.00, kills 0.00, zero-death games 1.00, max 0.0
+  age 17-60 s: 88 games, deaths per seat 0.00, kills 0.00, zero-death games 1.00, max 0.0
+  age 60-120 s: 59 games, deaths per seat 0.00, kills 0.00, zero-death games 1.00, max 0.0
+  age 120-240 s: 159 games, deaths per seat 0.03, kills 0.02, zero-death games 0.94, max 1.0
+  age 240-360 s: 143 games, deaths per seat 0.30, kills 0.24, zero-death games 0.52, max 1.0
+  age 360-480 s: 145 games, deaths per seat 0.83, kills 0.63, zero-death games 0.03, max 2.0
+  age 480-600 s: 142 games, deaths per seat 1.24, kills 0.83, zero-death games 0.00, max 2.0
+runs/v2/f0_selfplay/seed0 iteration 174
+  age 0-17 s: 18 games, deaths per seat 0.00, kills 0.00, zero-death games 1.00, max 0.0
+  age 17-60 s: 48 games, deaths per seat 0.02, kills 0.00, zero-death games 0.96, max 1.0
+  age 60-120 s: 73 games, deaths per seat 0.29, kills 0.00, zero-death games 0.53, max 1.0
+  age 120-240 s: 146 games, deaths per seat 0.85, kills 0.00, zero-death games 0.14, max 2.0
+  age 240-360 s: 184 games, deaths per seat 1.29, kills 0.00, zero-death games 0.00, max 2.0
+  age 360-480 s: 147 games, deaths per seat 1.29, kills 0.00, zero-death games 0.00, max 2.0
+  age 480-600 s: 152 games, deaths per seat 1.29, kills 0.00, zero-death games 0.00, max 3.0

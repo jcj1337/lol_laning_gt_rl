@@ -1,0 +1,32 @@
+
+agent, the enemy played by agent: 298 branch points
+  all                           response in units      -12.869 [-19.538, -6.020], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]
+  the enemy's hit did not kill  response in units      -10.438 [-16.571, -4.850], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]
+
+LAST_HITTER, the enemy played by agent: 300 branch points
+  all                           response in units      -16.978 [-22.067, -12.223], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]
+  the enemy's hit did not kill  response in units       -8.978 [-13.489, -4.797], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]
+
+p1b, the enemy played by p1b: 240 branch points
+  all                           response in units      -10.919 [-18.647, -3.175], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]
+  the enemy's hit did not kill  response in units       -4.184 [-11.302, 2.558], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]
+
+LAST_HITTER, the enemy played by p1b: 437 branch points
+  all                           response in units      -15.683 [-20.862, -11.220], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]
+  the enemy's hit did not kill  response in units       -5.290 [-9.581, -2.154], median 0.0
+                                attacks, attack finished    0.000 [0.000, 0.000]
+                                attacks, attack stopped     0.000 [0.000, 0.000]

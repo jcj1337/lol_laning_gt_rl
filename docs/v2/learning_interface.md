@@ -156,6 +156,7 @@ Every step also writes a report for each seat, `info`. A step that cuts an episo
 | `enemy_minion_deaths_in_range` | Those of them that stood within reach of this seat's living champion on the tick before they died |
 | `views_with_dropped_minions`, `views_with_dropped_projectiles` | Views of this episode in which a living unit had no row |
 | `start_index` | The entry of the start book this episode began from, 0 without a book |
+| `kills` | Champion kills the seat was credited with this episode (mechanics version 4, D-131) |
 
 f0_pilots.md §7 defines the diagnostics built from these counts, and it says where the counts are only approximate.
 
@@ -241,7 +242,7 @@ The risks, each with the check that would show it:
 ### 6.2 Reproducibility, evaluation and checkpoints
 
 - A run is defined by a commit, a ruleset hash, a mechanics version, an observation layout, a configuration and a seed. A checkpoint stores all of them with both networks, the optimizer, the return normalizer, the counters, the random generators' states, the running games, both hidden states and the digests of the run's training book and stopping book (format 3, D-115 and D-119). Loading under a different ruleset, mechanics version or layout is refused. So is a checkpoint whose games do not fit the run's number of games, configuration or start book.
-- **Saving does not change a run.** `VecEnv.snapshot()` returns every game with its episode, its opponent and its delay history, and `restore` continues from there. A game takes 59,884 bytes at d = 5, so 1,024 games take about 61 MB before the checkpoint compresses them. Tests on the CPU show that a resumed run equals the unbroken one bit for bit, and that a run which saves at every iteration equals one that never saves. They also show that the games keep their age across a save.
+- **Saving does not change a run.** `VecEnv.snapshot()` returns every game with its episode, its opponent and its delay history, and `restore` continues from there. A game takes 59,948 bytes at d = 5, so 1,024 games take about 61 MB before the checkpoint compresses them. Tests on the CPU show that a resumed run equals the unbroken one bit for bit, and that a run which saves at every iteration equals one that never saves. They also show that the games keep their age across a save.
 - On the CPU, the same seed gives the same parameters, by test. On this machine's GPU it did so as well at the one size we measured, and so did a resumed run (f0_pilots.md §11). Two tests pin that size and skip without CUDA. We do not rely on it at other sizes, on other machines or under other drivers.
 - The environment itself is deterministic everywhere: the number of threads does not change any array, which a test checks, and ThreadSanitizer runs that test on Linux.
 - `lanesim.rl.evaluate` plays whole episodes with the checkpoint at seat 0, with sampled and with greedy actions, against each scripted controller at seat 1, untimed and timed. The episodes begin at 0:00 or from the starts of a held-out book, in order. Two baselines need no checkpoint: the uniform random policy and an agent that always continues. It reports the earned-gold lead per ten minutes and the diagnostics of f0_pilots.md §7, with standard errors over games.
@@ -310,7 +311,9 @@ Checkpoint A.1, built on 2026-12-28. It holds what had to come before any long r
 | C3 | No artifact | Each of the audit's exploits is measured in the agent's play: tower-reach dodges per game, deaths taken above the HP share where dying beats recalling, time behind the enemy towers and behind the spawn point, cancelled attacks on the enemy champion. If removing the games that use one changes the sign of C1, the result is reported as an artifact. |
 | C4 | Feasibility | A written estimate, from measured speed and the learning curves, of the training hours that the next stage needs, set against the limit of two hours per seed. |
 
-Behaviours are measured and never used as pass lines. They are stated as hypotheses so that they are on record before any agent exists. The first three, H-8 to H-10, did not measure what they named. H-8 compared two numbers that are equal by definition, and the other two can come out positive without the behaviour. If the owner agrees (O-71), four others replace them:
+**Result on 2026-12-28, one seed** ([f0_selfplay.md](f0_selfplay.md)). C1 is met by the run that began from the agent of P1b, by a thin margin. C2 was not run, because the owner asked to avoid it unless the result called for it. C3: no exploit carries the result, and kill gold on the pusher is a weakness of that script. C4: §11 and §12 there.
+
+Behaviours are measured and never used as pass lines. They are stated as hypotheses so that they are on record before any agent exists. The first three, H-8 to H-10, did not measure what they named. H-8 compared two numbers that are equal by definition, and the other two can come out positive without the behaviour. Four others replace them (O-71):
 
 - **H-11**, the response to a spent attack, and **H-12**, standing back while the enemy champion is present, replace H-8.
 - **H-13**, answering a last hit, replaces H-9.

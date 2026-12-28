@@ -54,7 +54,7 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 flowchart TD
     S3["S0 to S3, built<br/>waves, towers, a champion<br/>with basic attacks"]
     F0["F0 Learning on the<br/>basic-attack lane"]
-    F1["F1 Mana, cooldowns,<br/>a first area ability,<br/>kill gold and experience"]
+    F1["F1 Mana, cooldowns,<br/>a first area ability"]
     F2["F2 Skillshots, projectile<br/>blocking, dodging"]
     F3["F3 The full kit: combinations,<br/>crowd control, then items,<br/>plates and tower gold"]
     F4["F4 Champion archetypes,<br/>asymmetric matchups"]
@@ -156,20 +156,20 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 | A.1 | Review items that come before any long run: running games saved in checkpoints (O-63), larger benchmark batches, a separate measurement of the interface's overhead, start variation and held-out evaluation scenarios, diagnostics, fair comparisons with the scripted controllers, the F0 walkthrough ([walkthroughs/f0.md](walkthroughs/f0.md)) | Built on 2026-12-28. Approved for progression by the owner the same day. |
 | B1 | Benchmarks in both profiles, the rules of minimum necessary compute, and a recommendation for the first three pilots (f0_pilots.md §10.8) | Measured on 2026-12-28 in both profiles. Approved by the owner the same day. |
 | B2 | Farming alone against the scripted last-hitter's score: pilots P1a, P1b and P1c, one seed each | Done on 2026-12-28, waiting for the owner's review. P1a missed, was repaired and passed. P1b passed. P1c was met by the agent of P1b without training (f0_pilots.md §10.9 and §10.10). |
-| C | Self-play pilots: competence against the scripted controllers, exploitability, the artifact check, the cost estimate for F1 | Proposed in f0_pilots.md §10.11, waits for the owner (O-75) |
+| C | Self-play pilots: competence against the scripted controllers, exploitability, the artifact check, the cost estimate for F1 | Done on 2026-12-28, one seed, waiting for the owner's review ([f0_selfplay.md](f0_selfplay.md)). C1 met from the agent of B2, and not from scratch. C2 not run. C3: no exploit carries the result. |
 | D | Small exploratory counterfactual decision experiments on a handful of saved states. They test the evaluation method (PQ-7) and give the reference values for F1. They make no claim about the game. | After C. Proposed. |
 
-**Owner decisions it depends on.** The ones of s3_closeout.md §6. None blocks Checkpoint B. O-53 and the tower rule should be settled before Checkpoint C is read.
+**Owner decisions it depends on.** The ones of s3_closeout.md §6. The owner settled O-53, O-56 and O-58 before Checkpoint C (D-131).
 
 ### F1: resources and a first area ability
 
 **Scope.** Mana and its regeneration, cooldowns, ability ranks on a fixed order, the ability parts for a delayed area (the Orb of design.md §9.3), the one buffered command (D-87), spell entities in the state.
 
-**First step: kill gold and kill experience, before any ability.** The F0 game is trained with both switched on and nothing else changed. This keeps a change of economic incentive apart from a change of mechanical fidelity. Without them a death is a fast recall. The step depends on the owner's answer to O-58. It is a ruleset change, so it is not built at F0.
+**Kill gold and kill experience are built.** The owner moved them ahead of self-play and of any ability (D-131), so F1 begins from a game that has them.
 
 **What becomes testable.** Spending a resource on the wave or on the enemy, aiming at where a target will be, mana held back for a threat.
 
-**Comparisons.** The F0 game with and without kill gold and experience. Then F1 with the ability on and off, which answers PQ-1 for the ability. F1 with mana free runs only if the ability changes a decision. Details and costs are in research_framework.md §4.
+**Comparisons.** F1 with the ability on and off, which answers PQ-1 for the ability. F1 with mana free runs only if the ability changes a decision. Details and costs are in research_framework.md §4.
 
 **Contains from the first plan.** S4a.
 

@@ -203,7 +203,7 @@ We foresee five comparisons.
 |---|---|---|---|
 | F0 | Decision interval of 1, 2 and 4 ticks (P-01) | Which interval the later stages use | proposed |
 | F0 | With and without one derived feature, "this minion dies to one attack" | Whether later stages can afford the rule against derived features (D-95). A measure of cost, not a proposed feature. | proposed |
-| F0 to F1 | Kill gold and kill experience on, with no ability | Whether a later change comes from the economic incentive or from the ability | Waits for the owner's answer to O-58. It is a ruleset change, so it is not built at Checkpoint A.1. |
+| F0 to F1 | Kill gold and kill experience on, with no ability | Whether a later change comes from the economic incentive or from the ability | Not run. The owner put both into F0 before self-play (D-131), so the stages no longer differ in them. A comparison without them would need its own run. |
 | F1 | The area ability on and off | Whether the ability is continued, simplified or abandoned | proposed |
 | F1 | Mana as designed, and mana free | Whether mana is carried forward | proposed, only if the ability changes a decision |
 
@@ -239,8 +239,8 @@ The controllers' own scores are needed because each stage brings new controllers
 
 | Stage or variant | Behaviour | Strategic decision quality | Compute cost | Learning, transitions | Learning, wall-clock | Transfer |
 |---|---|---|---|---|---|---|
-| F0 | not measured | not measured | Dedicated profile: engine 425,000 to 451,000 ticks/s on one core, self-play training 133,200 agent transitions/s (131,800 to 134,500) at 1,024 games and width 128, 1.5 GB of GPU memory. Everyday, contended: 94,300 (67,400 to 118,200). Limiter: the parts run in turn, inference first | Farming alone, one seed: at the timed last-hitter's level (52.9 ± 0.7 against 52.5 ± 0.6 creep score per ten minutes) after 34.9 million agent transitions (f0_pilots.md §10.10). Self-play: not measured. | Farming alone: 13.4 minutes for one seed, everyday. All pilots of B2 together: 19.2. Self-play: not measured. | does not apply |
-| F0 with kill gold and experience | not measured | not measured | not measured | not measured | not measured | not measured |
+| F0 | not measured | not measured | Dedicated profile: engine 425,000 to 451,000 ticks/s on one core, self-play training 133,200 agent transitions/s (131,800 to 134,500) at 1,024 games and width 128, 1.5 GB of GPU memory. Everyday, contended: 94,300 (67,400 to 118,200). Limiter: the parts run in turn, inference first | Farming alone, one seed: at the timed last-hitter's level (52.9 ± 0.7 against 52.5 ± 0.6 creep score per ten minutes) after 34.9 million agent transitions (f0_pilots.md §10.10). Self-play without kill gold: not run. | Farming alone: 13.4 minutes for one seed, everyday. All pilots of B2 together: 19.2. | does not apply |
+| F0 with kill gold and experience | One seed: farms beside its own copy, 52 creep score per ten minutes, no recall, no denial, almost no kills. A first sign that it attacks when fewer minions would answer (f0_selfplay.md §8) | not measured | Everyday: self-play training 84,000 to 92,000 agent transitions/s | One seed. From the farming agent: C1 met at 40 and 60 million. From scratch: no gold after 41 million. | One seed, everyday: 11.9 minutes of training from the farming agent, after that agent's own 13.4 | Not a ratio: the start from scratch never got there. The farming agent cost 34.9 million agent transitions. |
 | F1 | not measured | not measured | not measured | not measured | not measured | not measured |
 | F1 with mana free | not measured | not measured | not measured | not measured | not measured | not measured |
 | F2 | not measured | not measured | not measured | not measured | not measured | not measured |

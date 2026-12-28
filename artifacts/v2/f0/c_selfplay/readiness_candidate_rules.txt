@@ -1,0 +1,46 @@
+Output of v2/studies/f0_selfplay/readiness.py on 2026-12-28, on a build that held two candidate rules the owner then declined:
+minion.windup_hold_margin (O-53) and tower.champion_call_ms (O-56). candidate_rules.patch holds that build and that script.
+
+1. O-53. 20 s beside one minion, stepping away only when it is seen to wind up. HP lost over the four phases, agent timing.
+   minion   inside       S3 rule    margin 100  S3, every tick  100, every tick
+   melee         5            84            84             126              126
+   melee        50    105 to 126    105 to 126             131              131
+   melee       100           131           131             131              131
+   caster        5             0            93               0                0
+   caster       50            56    112 to 121               0                0
+   caster      100    112 to 121           121               0              121
+   siege         5    259 to 327    276 to 327               0              345
+   siege        50           345           345             345              345
+   siege       100           345           345             345              345
+
+2. O-56. Attack a champion near its tower for 25 s, or until one dies. The tower always has a minion to shoot.
+   Depth is how far inside the tower's reach the attacker has to stand. HP lost by victim / attacker, agent timing, four phases.
+   depth  policy                                   S3 rule           call time 2.5 s
+   5      stays                                  129 / 586                 129 / 586
+   5      steps out                                610 / 0                 345 / 591
+   5      steps out, waits 3 s                     302 / 0                   302 / 0
+   60     stays                                  129 / 586                 129 / 586
+   60     steps out                                610 / 0                 216 / 586
+   60     steps out, waits 3 s                     302 / 0                   302 / 0
+   100    stays                                  129 / 586                 129 / 586
+   100    steps out                                611 / 0   129 to 216 / 586 to 589
+   100    steps out, waits 3 s                     302 / 0                   302 / 0
+   200    stays                                  129 / 586                 129 / 586
+   200    steps out                  259 to 561 / 0 to 593          129 / 586 to 588
+   200    steps out, waits 3 s                   259 / 146                 259 / 146
+
+3. Attacking the enemy champion for 20 s beside two fighting waves of 3 melee, 1 siege and 3 casters (every-tick scripts).
+   policy                    S3 rule: dealt / taken   margin 100: dealt / taken
+   stand, trade                           563 / 452                   563 / 452
+   walk, 1 attack                           43 / 16                     43 / 16
+   in and out 10                          571 / 562                   571 / 562
+   in and out 20                          521 / 573                   521 / 582
+   in and out 30                          392 / 499                   392 / 517
+   in and out, free                       173 / 239                   173 / 148
+
+4. A first wave without a siege minion pays 102 gold and 279 experience to a champion that gets all of it.
+   a level 1 victim pays 300 gold (2.9 waves) and 42 experience (0.2 waves), and is away for 10 s
+   a level 2 victim pays 300 gold (2.9 waves) and 114 experience (0.4 waves), and is away for 10 s
+   a level 3 victim pays 300 gold (2.9 waves) and 144 experience (0.5 waves), and is away for 12 s
+   a level 6 victim pays 300 gold (2.9 waves) and 234 experience (0.8 waves), and is away for 16 s
+   a level 9 victim pays 330 gold (3.2 waves) and 486 experience (1.7 waves), and is away for 28 s

@@ -1,0 +1,9 @@
+ts	phase	decision	why	evidence	result
+2026-12-28	readiness	kill gold and experience built, no tower memory, minion rule kept	the owner's answers to three questions	D-131, f0_selfplay.md 1	tested
+2026-12-28	step 0	measured the P1b agent before training	it shows what farming alone is worth	step0_panel.json	beats three of four controllers
+2026-12-28	run 1	from scratch, seed 0	authorized	run1/	no gold for 160 iterations
+2026-12-28	run 1	paused by hand at iteration 178, before the automatic pause could act	no reward signal was left, and the rest of the budget had better uses	run1/evaluation.jsonl	7.4 minutes of training spent
+2026-12-28	diagnosis	first explanation (too little time near waves) corrected	at iteration 174 the agent stood near waves and did not attack	exposure_run1.txt, attacks_run1.jsonl	last hits had become rarer than under the untrained policy
+2026-12-28	run 2	from the P1b actor with a new critic	the owner chose it among four options	D-133	C1 met twice, stopped at iteration 261
+2026-12-28	reading	deaths in training against deaths in evaluation did not agree, and we looked for the cause before reporting	40 times apart	deaths_by_age_of_running_games.txt	a phase of fighting ended before the last checkpoint
+2026-12-28	C2	attacker not trained	the owner asked to avoid it unless the result called for it	f0_selfplay.md 12	not run

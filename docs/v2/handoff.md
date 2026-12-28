@@ -2,20 +2,19 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-28, at F0 Checkpoint B2.
+Last updated: 2026-12-28, at F0 Checkpoint C.
 
 ## Where we are
 
-- **F0 has finished Checkpoint B2, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not begin self-play, change a mechanic, add an ability or merge into `main`.**
-- **One agent farms the lane alone at the level of the timed scripted last-hitter** (D-129). It takes 52.9 ± 0.7 minions in ten minutes against 52.5 ± 0.6. It learned this in pilot P1b, from 40 s episodes at a fighting wave: 34.9 million agent transitions, 13.4 minutes. It met the line of P1c without training, so P1c's 60 minutes are unspent. One training seed, which supports no claim.
-- **It times its attacks.** It lands 10 attacks per 40 s where `Pusher` lands 24, at a median of 1.3 attacks from the kill. Early in training it attacked like `Pusher`.
-- **Its known fault:** in an empty lane it walks forward and dies to the enemy tower. No training start showed it one.
-- P1a missed first and passed after its repair (D-127, D-128). The trainer tells a terminal episode from a truncation. Truncation is the default, and only P1a uses `--time-limit-is-terminal`.
-- [f0_pilots.md](f0_pilots.md) §10.10 has the results, and §10.11 recommends the self-play experiment.
+- **F0 has finished Checkpoint C, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not begin Checkpoint D or F1, add an ability, train further or merge into `main`.**
+- **Self-play met criterion C1 on one seed** ([f0_selfplay.md](f0_selfplay.md)). The agent leads all four timed controllers, by a thin margin over the last-hitter and the pusher. It began from the farming agent of B2 (D-133) and needed 11.9 minutes of training.
+- **From scratch it failed.** After 41 million agent transitions it survived and took no last hits.
+- **Behaviour:** it farms better than the agent it came from. We saw no denial, no trading on last hits, no wave control and no recall. There is a first sign for H-14. The policy went through a phase of fighting that no saved policy holds.
+- **No exploit carries the result.** Free hits under the tower are rare. Kills on the pusher come from a weakness of that script.
+- **The game changed: mechanics version 4.** A champion kill pays gold and experience (D-131). Towers keep no memory and minions drop a champion that leaves, both on the owner's decision. Older checkpoints and start books are refused, and saved actors still load.
+- 19.3 of the 30 authorized minutes of training are spent. The final evaluation book is unread.
 - The rules of minimum necessary compute are in force (D-120, research_framework.md §1.1).
-- Benchmark P0 is measured in both profiles, and criteria B1 and B2 pass. Self-play trains at about 133,000 agent transitions per second on a free machine and 94,000 on a busy one, with 1,024 games and width 128.
 - S0 to S3 are committed on `main`. Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
-- B2 changed the trainer, study scripts and documents. The engine and the interface are as at A.1.
 
 ## What V2 is, in four sentences
 
@@ -33,18 +32,16 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The owner's review of B2 and the answer to O-75,** the self-play experiment of f0_pilots.md §10.11: one seed, from scratch, at most 30 minutes of training.
-2. Can be built before the answer, without training: the training and stopping books for self-play (0:00, the empty lane, contested waves), evaluation against four controllers in one run, and the recorder of the true state per tick. `attack_timing.py` shows how to rebuild every tick from `VecEnv.snapshot()`.
-3. Then step 0 of the experiment, which trains nothing: the agent of P1b against the four timed controllers.
-4. O-53 and O-56 should be settled before any self-play result is read. Review H3 in the viewer can proceed in parallel.
+1. **The owner's review of Checkpoint C and the answer to O-76.** We recommend no more F0 training, then a small Checkpoint D, then F1.
+2. Checkpoint D trains nothing. It values a few decisions on saved states (research_framework.md §3), with the P1b agent, the agents at 40 and 60 million transitions and the last-hitter as different ways to play on.
+3. Before the next self-play run: save the policy every 20 iterations, and count deaths and kills per iteration (D-134).
 
 ## Waiting on the owner
 
-- **O-75: the self-play experiment of Checkpoint C.**
-- **The review of B2:** D-126 to D-130.
+- **O-76: Checkpoint D, and F1 after it.**
+- **The review of B2 and C:** D-126 to D-134.
 - **The research framework:** the thresholds (O-64), the decision set of Checkpoint D (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
-- **The pilots' design:** the replacement hypotheses (O-71) and the remaining `assumed` thresholds (O-72).
-- **Kill gold and kill experience** at the boundary to F1 (O-58).
+- **The remaining `assumed` thresholds of the pilots** (O-72).
 - **Older items:** D-73 to D-119, open questions O-35 to O-62, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
 ## Things a new session should know
@@ -66,6 +63,8 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 - Each team numbers its own minions, so a serial needs its team. A study script that forgot this read the wrong minion's HP.
 - A rising critic value at the cut is no alarm by itself. Compare it with the income per decision divided by 1 − γ (walkthroughs/f0.md §3.5).
 - Do not run `pip install ./v2` while a training run uses the package.
+- The deaths and kills in a training line belong to games that lasted 35 iterations. They can describe a policy that no longer exists.
+- A run that begins from a saved actor uses `--init-actor` and `--critic-warmup`.
 - Greedy evaluation from 0:00 against a controller has at most four distinct games. Evaluate on a held-out start book.
 - A step is refused when it holds an order and a placement for one champion. Scripts and tests place first and order on the next tick.
 - Mirror symmetry is exact and fragile: any loop over both teams must add in an order that maps through the mirror. The observation's mirror test will catch a slip.
@@ -85,3 +84,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-28 | A.1 approved for progression. Checkpoint B1: the rules of minimum necessary compute, corrections to the benchmark program, the everyday profile, three minimal pilots recommended. The dedicated profile followed the same day. |
 | 2026-12-28 | B1 approved. Checkpoint B2: P1a missed, its cause found and tested inside its budget. P1b and P1c not started, by the owner's rule. |
 | 2026-12-28 | O-74 approved. P1a repeated and passed, P1b passed, P1c met without training. Self-play experiment recommended (O-75). |
+| 2026-12-28 | Checkpoint C. The owner settled the mechanical questions, and kill gold and experience were built. Self-play from scratch failed and was paused. A second run from the B2 agent met C1. |
