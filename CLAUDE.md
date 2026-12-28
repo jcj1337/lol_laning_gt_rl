@@ -10,13 +10,13 @@ through self-play on an economic objective. It has two generations.
 - **V1** (research complete): a turn-based abstract lane game. The `lanegame` library, the `experiments` studies, the
   web demo in `web/`. Results are in `docs/findings.md`. The owner still has a few open V1 items, listed in
   `docs/agent_guide_v1.md`.
-- **V2** (stages S0 to S3 committed, stage F0 at Checkpoint A.1, built 2026-12-28, awaiting the owner's approval of
-  the benchmark window): a real-time 2D
+- **V2** (stages S0 to S3 committed, stage F0 at Checkpoint B1, 2026-12-28: the everyday benchmark is measured, the
+  dedicated one waits for a free machine, and no learning pilot may start before the owner's review): a real-time 2D
   simulator with individually simulated minions and champions. Its engine is C++20 in `v2/engine/`, with Python
   bindings, a WebAssembly build and a viewer. Minion waves fight each other and the towers, and two champions move,
   attack, farm, die and recall under human, scripted or learned control. `v2/engine/env` is the learning interface,
   `lanesim.rl` a first PPO trainer, and `v2/bench` the benchmark program. There are no abilities or items yet, no
-  training or benchmark beyond smoke size has run, and nothing has been compared with real play. The plan is
+  training beyond smoke size has run, and nothing has been compared with real play. The plan is
   progressive fidelity: stages F0 to F5 each add mechanics and then learn on them (decision D-90). The primary
   objective is macro decision evaluation, and micro is kept only while its cost is proportionate (D-102).
   `v2/spikes/` holds the throwaway S0 feasibility code. The plan is in `docs/v2/`.
@@ -70,7 +70,8 @@ Do not read `docs/archive/` unless a task needs a specific historical report.
 **Stop and ask the owner before:**
 
 1. changing a frozen ruleset;
-2. starting a long training run, a full benchmark, or any run behind a confirm flag. Smoke runs are routine;
+2. starting a long training run, a full benchmark, or any run behind a confirm flag. Smoke runs are routine. An
+   experiment above two hours per seed also needs a written justification (`docs/v2/research_framework.md` §1.1);
 3. writing a research claim, or changing a pre-registration;
 4. doing anything hard to undo: deleting records, rewriting history, publishing.
 
@@ -89,6 +90,9 @@ in `docs/v2/decisions.md` as you make them.
 - The learning interface lives in `v2/engine/env`, outside the core, and adds no order that executes a tactic. An
   observation holds no derived tactical feature. Speed and data are stated in simulation ticks, environment steps,
   agent transitions or game time, never in "samples" or "frames" (`docs/v2/learning_interface.md` §1).
+- A learning experiment uses the minimum necessary compute (D-120): its budget is a ceiling, its competency criterion is
+  written before it trains, it stops when it meets it, it starts with one seed, and a plateau is diagnosed before
+  anything is extended. The final evaluation books stay unread until formal validation.
 - A benchmark follows the protocol of `docs/v2/learning_interface.md` §9.2 and never touches another process.
 - Scripted controllers live in `v2/engine/bots`, outside the core. Words such as last hit and push belong there and in
   the studies, never in `v2/engine/core`.

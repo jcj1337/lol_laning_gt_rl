@@ -2,23 +2,18 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-28, at F0 Checkpoint A.1.
+Last updated: 2026-12-28, at F0 Checkpoint B1.
 
 ## Where we are
 
-- **The research priority was set on 2026-12-28 (D-102).** Macro decision evaluation and counterfactual post-game analysis come first. Mechanical fidelity is kept only while its cost is proportionate, and scripted execution, hierarchical policies and abstractions stay open. [research_framework.md](research_framework.md) holds the persistent questions PQ-1 to PQ-7, the longitudinal matrix and the criteria to continue, simplify or abandon a fidelity level.
-- **S0 to S3 are committed on `main`.** Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
-- **F0 is at Checkpoint A.1, on the branch `v2/f0-checkpoint-a`. Stop here until the owner approves a benchmark window. Do not run the full benchmark or any training above smoke size.**
-- Built at A.1, with the core engine unchanged (mechanics version 3, the same golden digests):
-  - the environment starts episodes from a **start book** of saved states, and a whole batch can be **snapshotted and restored**;
-  - a **checkpoint keeps the games** and the hidden states, so saving no longer restarts anything (O-63 answered by D-115);
-  - 15 named per-episode counters, a scripted opponent under the agent's timing, a trace decay defined in game time;
-  - evaluation on held-out books with baselines, and the P1a and P1b start books in `v2/studies/f0_pilots`;
-  - the benchmark suite P0 with a `plan` command, the measurement of criterion B2, and batches up to 1,024 games behind the owner's flag.
-- [f0_pilots.md](f0_pilots.md) holds the pilot ladder P1a to P2, the diagnostics, and the review of H-8 to H-10. H-8 is withdrawn, and H-11 to H-14 replace the three, subject to the owner (O-71).
-- [walkthroughs/f0.md](walkthroughs/f0.md) is the walkthrough of the learning interface, the C++ decisions and the RL mathematics.
-- The only learning evidence is a smoke run of P1a on one seed: the one-minion task was learned in under ten seconds. Nothing is known about the lane. A random policy from 0:00 earns a reward on 8 of 216,000 agent transitions, so P1b is probably needed before P1c.
-- An independent review found no critical defect and seven major findings, all fixed with tests. `accept_f0.sh` passes on Windows. The Linux container was not run locally, because Docker was not started. Continuous integration passed both its jobs on commit `078860ed`: Linux with GCC and ThreadSanitizer, and Windows.
+- **F0 is at Checkpoint B1, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not start a learning pilot, change a mechanic, add an ability or merge into `main`.**
+- **The owner's rules of minimum necessary compute are in force (D-120).** Budgets are ceilings, competency is written before training, runs stop early, and exploratory work starts with one seed. Anything above two hours per seed needs a written justification and the owner's approval. [research_framework.md](research_framework.md) §1.1 has the rules and our definitions.
+- **The everyday profile of benchmark P0 is measured, on a machine that other programs kept busy.** Self-play trains at about 94,000 agent transitions per second with 1,024 games and width 128, and P1a, P1b and P1c at 40,000, 70,500 and 58,800. Criterion B2 passes. [decisions.md](decisions.md), "Measurements", has the tables, and `artifacts/v2/f0/b1_benchmark/` the records.
+- **The dedicated profile has not run,** so criterion B1 is formally open, and the batch and width choices are provisional (D-123).
+- Three minimal pilots are recommended in [f0_pilots.md](f0_pilots.md) §10.8, with ceilings of 5, 30 and 60 minutes. None has run.
+- S0 to S3 are committed on `main`. Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
+- The only learning evidence is a smoke run of P1a on one seed. Nothing is known about learning the lane.
+- B1 changed the benchmark program, two study scripts and documents. The engine and the interface are as at A.1, so `accept_f0.sh` was not rerun.
 
 ## What V2 is, in four sentences
 
@@ -36,20 +31,21 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The owner's approval of a benchmark window.** `"$LANESIM_PY" v2/bench/f0_bench.py plan --profile everyday` prints what a full run does: about 42 minutes, at most 53, on 4 cores with about 1.7 GB of host memory and 2.6 GB of GPU memory. The overnight profile takes about 44 minutes, at most 55, on 6 cores. The training sweep and the soak need `--confirm-long-run`, which only the owner approves.
-2. **Then benchmark P0** in both profiles, each on two occasions, and record the results in decisions.md under "Measurements" and in the matrix of research_framework.md §6.
-3. **Then the pilot ladder** of f0_pilots.md §10: P1a as a trainer check, P1b, then P1c (criterion B3) and P1d. Every run above 200,000 agent transitions needs the owner's flag.
-4. Before Checkpoint C: a recorder of the true state per tick for evaluation games, which the behaviour statistics H-11 to H-14 need. It is not built.
-5. The owner's review H3 in the viewer and the decisions of s3_closeout.md §6 can proceed in parallel. O-53 and the tower rule (O-56) should be settled before any self-play result is read.
+1. **The dedicated benchmark, only when the owner says the machine is free.** `bash v2/bench/run_profile.sh overnight --confirm-long-run` takes about 50 minutes (estimate). The owner approved the flag for this one run on 2026-12-28. Check with them first, because another project was using the computer. Copy the records to `artifacts/v2/f0/b1_benchmark/overnight_*.json`, render the tables, then revisit criterion B1, D-123 and the F0 row of research_framework.md §6.
+2. **The owner's review of B1.** Then the pilots of f0_pilots.md §10.8, one at a time, each with the owner's flag.
+3. Before P1c: build its mixed training book and its stopping book.
+4. Before Checkpoint C: a recorder of the true state per tick for evaluation games, which H-11 to H-14 need.
+5. Review H3 in the viewer and the decisions of s3_closeout.md §6 can proceed in parallel. O-53 and O-56 should be settled before any self-play result is read.
 
 ## Waiting on the owner
 
-- **The benchmark window**, and the review of Checkpoints A and A.1: D-91 to D-119.
-- **The research framework**: the thresholds for continue, simplify and abandon (O-64), the decision set of Checkpoint D (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
-- **The pilots**: which scripted last-hitter is the pass line of B3 (O-70, we recommend the timed one), the replacement hypotheses (O-71), the `assumed` thresholds (O-72), the pass line of P1b (O-73: the timed last-hitter and the timed pusher separate clearly only on the final book).
-- **Kill gold and kill experience** at the boundary to F1 (O-58), as the first controlled comparison.
-- **Open questions O-56 to O-62**, review H3, decisions D-73 to D-89, open questions O-35 to O-55, review H2's comparison with real play, review H0.
-- The tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
+- **A time for the dedicated benchmark.**
+- **The review of B1:** D-121 to D-124, and the three pilots with their pass lines, intervals and ceilings.
+- **Which scripted last-hitter is the pass line** of B3 (O-70, we recommend the timed one) and of P1b (O-73).
+- **The research framework:** the thresholds (O-64), the decision set of Checkpoint D (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
+- **The pilots' design:** the replacement hypotheses (O-71) and the `assumed` thresholds (O-72).
+- **Kill gold and kill experience** at the boundary to F1 (O-58).
+- **Older items:** D-73 to D-119, open questions O-35 to O-62, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
 ## Things a new session should know
 
@@ -65,6 +61,7 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 - A checkpoint holds the games. A batch snapshot is native bytes for the same build and machine, so a checkpoint does not move between machines or builds.
 - A new run refuses a used `--out` folder, and `--resume` refuses options it does not honour.
 - The Microsoft compiler can fail with an internal error on stale output in the default build folder. `cmake --build --preset msvc-release --target clean` fixes it.
+- OneDrive can lock a file while the benchmark replaces it. The program retries and goes on.
 - Two agents that build at once: 16 GB of memory is tight on this machine. Check free memory before a benchmark.
 - Greedy evaluation from 0:00 against a controller has at most four distinct games. Evaluate on a held-out start book.
 - A step is refused when it holds an order and a placement for one champion. Scripts and tests place first and order on the next tick.
@@ -82,3 +79,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-15 | S2 closed out. Stage S3 built, audited and committed to `main`. Continuous integration: Linux passed, Windows failed while unpacking Clang. |
 | 2026-12-27 | The owner changed the direction to progressive fidelity. S3 closed out with three investigations. F0 Checkpoint A built on `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, revised roadmap. No benchmark and no training run. |
 | 2026-12-28 | The owner set the research priority. F0 Checkpoint A.1 built: research framework, pilot design, start books, saved games in checkpoints, diagnostics, benchmark suite P0, the F0 walkthrough. Reviewed independently and fixed. No benchmark and no training beyond smoke size. |
+| 2026-12-28 | A.1 approved for progression. Checkpoint B1: the rules of minimum necessary compute, corrections to the benchmark program, the everyday profile, three minimal pilots recommended. The dedicated profile waits for a free machine. |

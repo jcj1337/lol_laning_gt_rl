@@ -656,7 +656,7 @@ flowchart LR
     subgraph Loop["At every stage"]
         direction TB
         Q1["PQ-1 Decision relevance: does the<br/>new fidelity change a decision?"]
-        Q2["PQ-2 Cost: ticks, steps, transitions<br/>per second, nights"]
+        Q2["PQ-2 Cost: ticks, steps, transitions<br/>per second, training hours"]
         Q3["PQ-3 Learnability: training needed to<br/>beat the scripted controllers"]
         Q4["PQ-4 Behaviour: what appears that<br/>the reward does not name"]
         Q5["PQ-5 Transfer: does the previous<br/>policy speed learning?"]

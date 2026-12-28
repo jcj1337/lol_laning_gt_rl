@@ -1,6 +1,6 @@
 # V2 research framework
 
-Status: proposed on 2026-12-28, at F0 Checkpoint A.1. Section 1 is the owner's direction and is agreed. Everything after it is our design for carrying that direction out, and it waits for the owner's review. Thresholds are labelled `assumed`. Nothing on this page has been measured.
+Status: written on 2026-12-28 at F0 Checkpoint A.1, and revised the same day at Checkpoint B1. The owner's direction is in section 1 and in the first list of section 1.1, and it is agreed. Everything else is our design for carrying that direction out, and it waits for the owner's review. Thresholds are labelled `assumed`, except the limit of two hours per seed, which the owner set.
 
 This page says which questions V2 asks at every fidelity stage, how an answer is recorded, and what makes us continue, simplify or abandon a stage. Other pages hold the rest:
 
@@ -20,6 +20,49 @@ Agreed: the owner set this direction on 2026-12-28 (D-102).
 - Scripted mechanical execution, hierarchical RL, configurable abstractions and other cheaper alternatives stay open.
 - Explicit criteria say when to continue, simplify or abandon a fidelity level. Section 7 proposes them.
 - The work stays proportionate. We do not commit to an exhaustive grid of experiments.
+- Mechanical RL is an exploratory feasibility investigation. It is a means to the primary objective.
+
+### 1.1 Minimum necessary compute
+
+Agreed: the owner set these rules for every learning experiment on 2026-12-28 (D-120).
+
+- A training budget is a ceiling and never a target.
+- The competency criterion is measurable and is written down before training starts.
+- The policy is evaluated at regular intervals on held-out validation scenarios.
+- A run stops early once it has shown competency consistently.
+- A plateau is detected, and it is diagnosed before a run is extended.
+- The time and the agent transitions to competency are recorded.
+- Exploratory feasibility begins with one seed.
+- Replication and extensive optimization wait until findings justify them.
+- The final evaluation scenarios stay untouched until formal validation.
+- A failure to learn is told apart from a simulation that is expensive to run.
+- Scripted mechanical execution stays available as an alternative.
+- **An experiment above two hours per seed needs a written justification and the owner's approval**, for as long as the work is exploratory.
+
+What follows is how we propose to apply them (D-121). Each definition is `assumed`.
+
+| Term | Definition |
+|---|---|
+| **Competency** | The greedy score on the stopping book is at or above the pass line at two evaluations in a row. The trainer stops there. |
+| **Time to competency** | The training time and the agent transitions at the first of those two evaluations. Evaluation time is reported beside it. The spacing of the evaluations limits its precision, so it is reported as the interval between the last evaluation that failed and the first that passed. |
+| **Plateau** | Past the middle of the budget, the last quarter of the budget improved the greedy score by less than 5% of the pass line. The sampled score is read as well, because it can rise while the greedy score is still flat. |
+| **Ceiling** | The largest number of agent transitions a run may use, set from the benchmarked speed so that training and evaluation together stay inside the stated time |
+| **Extension** | Any training past the ceiling. It is a new experiment: it needs a diagnosis of the first run, a new ceiling and, above two hours per seed in total, the owner's approval. |
+
+A plateau does not stop a run before its ceiling. The smoke run of pilot P1a was flat by the greedy score for five evaluations and passed at the sixth, so a rule that stopped there would have reported a false failure (D-119). The ceiling already limits what a plateau can cost.
+
+**When a run ends without competency, the report names one of four causes.** Each has its own evidence, and only the third is an argument for more compute.
+
+| Cause | Evidence | What follows |
+|---|---|---|
+| Defect | A script that gives the right orders fails in the same scene, or the speed or the losses are not what the benchmark and the tests say | Fix it. The run does not count. |
+| Failure to learn | The planned agent transitions were used at the expected speed, and both scores are flat | Diagnose with the tables of f0_pilots.md §10. Change one thing, or hand the skill to a script. More of the same training is not the answer. |
+| Learning, but too slowly for the ceiling | Both scores were still rising in the last quarter of the budget | State the transitions that the slope suggests and what they cost at the benchmarked speed. Then ask the owner. |
+| Expensive simulation | The run reached its time limit with far fewer agent transitions than planned, because the environment, the inference or the update was slower than the benchmark | Name the part of the wall time that grew. The question is then one of engineering, and nothing was learned about learnability. |
+
+**One seed answers whether something can be learned at all.** It gives no spread, so it supports no comparison and no claim. A run that fails on one seed is weaker evidence still, because another seed may succeed. The report says so.
+
+**Scripted execution can be chosen at any of these points.** If a mechanical skill is not learned within its ceiling and no defect is found, the default is to try a scripted executor for it before asking for more training time (section 7.4).
 
 ## 2. The questions
 
@@ -30,7 +73,7 @@ These seven questions are asked at every stage, and their ids do not change. The
 | Id | Question | What answers it |
 |---|---|---|
 | PQ-1 | **Decision relevance.** Does this stage's added fidelity change a strategically relevant decision? A change means that the sign or the ranking of the counterfactual values moves, in the fixed set of decisions of section 3. | Decision values with the new mechanic on and off |
-| PQ-2 | **Cost.** What does the stage cost to simulate and to learn? | Simulation ticks, environment steps and agent transitions per second, memory, and nights until the stage is learned (section 7) |
+| PQ-2 | **Cost.** What does the stage cost to simulate and to learn? | Simulation ticks, environment steps and agent transitions per second, memory, and hours of training until the stage is learned (section 7) |
 | PQ-3 | **Learnability.** How much training do agents need to beat the stage's scripted controllers? | Agent transitions and wall-clock time to that point |
 | PQ-4 | **Behaviour.** Which behaviours appear that the reward does not name? | Measures over physical state, each divided by the number of opportunities for the behaviour |
 | PQ-5 | **Transfer.** Does the previous stage's policy speed learning? | Learning curves of a warm start and a fresh start |
@@ -67,7 +110,7 @@ The table also bears on the order of the stages. Recall timing and wave control 
 | Earlier question | Now |
 |---|---|
 | 1 Cost | PQ-2 |
-| 2 Feasibility | PQ-3, with the nights it takes in PQ-2 |
+| 2 Feasibility | PQ-3, with the hours it takes in PQ-2 |
 | 3 Emergence | PQ-4 |
 | 4 Does fidelity matter? | PQ-1 for decisions and PQ-4 for behaviour. The method is kept: train with the new mechanic switched off in data. |
 | 5 Transfer | PQ-5 |
@@ -151,8 +194,8 @@ A controlled comparison changes one mechanic and keeps the rest. It follows four
 
 1. **One mechanic at a time, switched by data** (D-92). The variant is a ruleset file labelled `intervention`, or a named configuration when the change is outside the ruleset.
 2. **It names the decision it informs before it runs.** We do not run a comparison that nobody can name a decision for.
-3. **It has at least 3 training seeds per arm before anyone reads it.** Three seeds resolve only large effects: the 95% interval of three values is their mean plus or minus 2.5 standard deviations.
-4. **Its budget is stated in agent transitions and in wall-clock time** (section 5).
+3. **It begins with one seed per arm, and it needs at least 3 before anyone reads a difference from it.** The single seed shows whether both arms learn at all and what they cost. The others run only if that result justifies them. Three seeds resolve only large effects: the 95% interval of three values is their mean plus or minus 2.5 standard deviations.
+4. **Its ceiling is stated in agent transitions and in wall-clock time** (section 5), and section 1.1 applies to every run in it.
 
 We foresee five comparisons.
 
@@ -164,9 +207,9 @@ We foresee five comparisons.
 | F1 | The area ability on and off | Whether the ability is continued, simplified or abandoned | proposed |
 | F1 | Mana as designed, and mana free | Whether mana is carried forward | proposed, only if the ability changes a decision |
 
-The "ability off" arm of F1 is the kill-gold variant with a wider observation. If F1 with an empty kit plays the same games, the kill-gold runs serve as that arm and save its nights.
+The "ability off" arm of F1 is the kill-gold variant with a wider observation. If F1 with an empty kit plays the same games, the kill-gold runs serve as that arm and save its training time.
 
-The list is short because each entry is expensive. At the ceiling of section 7, 3 nights per seed, two arms of 3 seeds take 18 nights. A new comparison joins the list when a checkpoint names a decision that needs it. Pilots on trainer settings, such as the network's width, are in f0_pilots.md and do not belong here.
+The list is short because each entry is expensive. At the limit of two hours per seed, two arms of 3 seeds take up to 12 hours. A new comparison joins the list when a checkpoint names a decision that needs it. Pilots on trainer settings, such as the network's width, are in f0_pilots.md and do not belong here.
 
 ## 5. Two axes for every learning curve
 
@@ -174,10 +217,10 @@ Every learning curve is reported against agent transitions and against wall-cloc
 
 Two arms that differ in cost cannot match on both axes, so we use one budget and read it twice:
 
-- **Every arm gets the same wall-clock budget.** Comparing the arms at the end of it says what we can afford.
+- **Every arm gets the same wall-clock ceiling.** Comparing the time to competency, or the scores at the ceiling when an arm does not get there, says what we can afford.
 - **The arms are then compared at the largest number of agent transitions that all of them reached.** That says which one learns more from the same data. When the arms differ in decision interval, a transition covers a different length of game time in each. This second reading then uses simulated game time, and the discount's half-life and the GAE trace are held fixed in game seconds.
 
-Wall-clock time here means training time in one named benchmark profile. Evaluation time is reported apart. The pilots will often share the machine with the owner's work, so a run reports its measured hours and also the hours that its transitions take at the benchmarked overnight speed.
+Wall-clock time here means training time in one named benchmark profile. Evaluation time is reported apart. The pilots will often share the machine with the owner's work, so a run reports its measured time and also the time that its transitions take at the benchmarked speed of the dedicated profile, which the program calls `overnight`.
 
 ## 6. The longitudinal matrix
 
@@ -188,15 +231,15 @@ The matrix has one row per stage and per named variant. A cell is filled only fr
 | Behaviour | The stage's behaviour measures with their opportunity counts, for the trained policy, the random policy and the scripted controllers | PQ-4 |
 | Strategic decision quality | The table of decision values with their readings (section 3.3), and the gold that the policy's own choices give up | PQ-1, PQ-6, PQ-7 |
 | Compute cost | Median ticks, steps and transitions per second with their range, peak memory, the named limiter and the profile | PQ-2 |
-| Learning, transitions | Agent transitions to beat each scripted controller, per seed, with the controllers' own scores beside them | PQ-3 |
-| Learning, wall-clock | Nights to the same point, per seed, in the overnight profile | PQ-2, PQ-3 |
-| Transfer | Transitions and nights of a warm start over those of a fresh start. The earlier stage's training cost is stated beside it. | PQ-5 |
+| Learning, transitions | Agent transitions to competency, and to beat each scripted controller, per seed, with the controllers' own scores beside them | PQ-3 |
+| Learning, wall-clock | Training hours to the same points, per seed, with the profile named | PQ-2, PQ-3 |
+| Transfer | Transitions and hours of a warm start over those of a fresh start. The earlier stage's training cost is stated beside it. | PQ-5 |
 
 The controllers' own scores are needed because each stage brings new controllers. Without the scores, a stage with weak controllers would look easy to learn.
 
 | Stage or variant | Behaviour | Strategic decision quality | Compute cost | Learning, transitions | Learning, wall-clock | Transfer |
 |---|---|---|---|---|---|---|
-| F0 | not measured | not measured | not measured | not measured | not measured | does not apply |
+| F0 | not measured | not measured | Everyday profile, contended: engine 455,000 to 474,000 ticks/s on one core, self-play training 94,300 agent transitions/s (67,400 to 118,200) at 1,024 games and width 128, 1.5 GB of GPU memory. Limiter: the parts run in turn, inference first. The dedicated profile has not run. | not measured | not measured | does not apply |
 | F0 with kill gold and experience | not measured | not measured | not measured | not measured | not measured | not measured |
 | F1 | not measured | not measured | not measured | not measured | not measured | not measured |
 | F1 with mana free | not measured | not measured | not measured | not measured | not measured | not measured |
@@ -209,23 +252,25 @@ An empty cell is acceptable. The matrix records what we ran for a reason, and it
 
 ## 7. Continue, simplify or abandon
 
-Status: proposed. Every threshold is `assumed`, and the owner sets it (O-64). The chart gives a recommendation. The owner decides at each checkpoint.
+Status: proposed, and revised on 2026-12-28 at the owner's request. The first version let a stage train for 3 to 5 nights per seed. Every threshold but the two-hour limit is `assumed`, and the owner sets it (O-64). The chart gives a recommendation. The owner decides at each checkpoint.
 
 Three terms are used below.
 
-- A **night** is 7 hours of training in the overnight profile.
-- A stage is **learned** when its agents lead each of the stage's scripted controllers in earned gold, by criterion C1 of learning_interface.md §8.3.
+- **Training hours** are hours of training at the benchmarked speed of the dedicated profile, with the evaluations counted.
+- A stage is **learned** when its agents lead each of the stage's scripted controllers in earned gold, by criterion C1 of learning_interface.md §8.3. One seed is enough for a feasibility decision. Any claim needs 3 of 3.
 - **Changed**, **unchanged** and **inconclusive** have the meanings of section 3.3.
 
 ### 7.1 The three outcomes
 
 | Outcome | What happens to the mechanic | Proposed criterion |
 |---|---|---|
-| **Continue** | It stays at full fidelity, and agents learn to execute it. | The benchmarks meet the stage's pass line, and the stage is learned within about 3 nights per seed. Also, a decision of the fixed set changed, or a named later stage needs this stage's learned execution. |
-| **Simplify** | It stays in the simulator. A script, a hierarchical policy or an abstraction takes over its execution. | It changes a decision, but learning it takes more than about 5 nights per seed, or more than 3 nights and about ten times the previous stage. Or it is learned and the decision values are unchanged, so learned execution buys nothing for the primary objective. |
-| **Abandon** | It is not carried forward. The stage's tag still reproduces it. | It does not change a decision, it cannot be learned within about 5 nights per seed, and no later stage needs the mechanic. Or its engineering passes the number of sessions written in the stage's plan, with no effect on PQ-1. |
+| **Continue** | It stays at full fidelity, and agents learn to execute it. | The benchmarks meet the stage's pass line, and the stage is learned within 2 training hours on the first seed. Also, a decision of the fixed set changed, or a named later stage needs this stage's learned execution. |
+| **Simplify** | It stays in the simulator. A script, a hierarchical policy or an abstraction takes over its execution. | It changes a decision, but it is not learned within 2 training hours and the owner does not approve an extension. Or it is learned and the decision values are unchanged, so learned execution buys nothing for the primary objective. |
+| **Abandon** | It is not carried forward. The stage's tag still reproduces it. | It does not change a decision, it is not learned within 2 training hours, and no later stage needs the mechanic. Or its engineering passes the number of sessions written in the stage's plan, with no effect on PQ-1. |
 
-For scale, 3 nights at the 30,000 transitions per second of criterion B1 are about 2.3 × 10⁹ agent transitions. Honor of Kings Arena reports about 2 × 10⁹ samples to beat a scripted controller in a full 1v1 game.
+**An extension is the exception.** We ask for one only when all four of these hold. The scores were still rising in the last quarter of the budget. The diagnosis of section 1.1 found no defect. The mechanic changes a decision when scripts play it. And the estimate of the remaining training is at most 8 hours for one seed. If the estimate is larger, the outcome is simplify.
+
+For scale, 2 hours at 30,000 agent transitions per second are 2.2 × 10⁸. Honor of Kings Arena reports about 2 × 10⁹ samples to beat a scripted controller in a full 1v1 game, about nine times as many. The later stages may therefore not be learnable inside this limit. That is a result the limit is meant to bring out early, and the scripted alternatives exist for it.
 
 ### 7.2 The decision
 
@@ -234,26 +279,28 @@ flowchart TD
     S["Stage checkpoint:<br/>the persistent questions<br/>are answered in writing"]
     E{"Engineering over the stage's<br/>session limit, with no<br/>effect on PQ-1?"}
     D{"PQ-1: does a decision<br/>of the fixed set change?"}
-    N{"Nights per seed<br/>until the stage is learned?"}
-    L{"Learned within about<br/>5 nights per seed?"}
+    N{"Learned within<br/>2 training hours<br/>on the first seed?"}
+    L{"Learned within<br/>2 training hours<br/>on the first seed?"}
+    X{"Still improving, no defect,<br/>and at most 8 more<br/>hours estimated?"}
     P1{"Does a named later stage<br/>need the learned execution?"}
     P2{"Does a later stage<br/>need the mechanic at all?"}
     CONT(["Continue<br/>at full fidelity"])
     SIMP(["Simplify:<br/>script, hierarchy<br/>or abstraction"])
     ABAN(["Abandon:<br/>not carried forward"])
-    OWN(["Owner's choice,<br/>with the cost estimate"])
+    OWN(["Owner's choice: extend with<br/>a written justification,<br/>or simplify"])
 
     S --> E
     E -->|"yes"| ABAN
     E -->|"no"| D
     D -->|"changed"| N
     D -->|"unchanged, or inconclusive after<br/>seeds were added once"| L
-    N -->|"up to 3, and the<br/>benchmarks pass"| CONT
-    N -->|"3 to 5, or a benchmark<br/>misses its line"| OWN
-    N -->|"over 5, or over 3 and<br/>ten times the last stage"| SIMP
+    N -->|"yes, and the<br/>benchmarks pass"| CONT
+    N -->|"no, or a benchmark<br/>misses its line"| X
+    X -->|"yes"| OWN
+    X -->|"no"| SIMP
     L -->|"yes"| P1
     L -->|"no"| P2
-    P1 -->|"yes"| N
+    P1 -->|"yes"| CONT
     P1 -->|"no"| SIMP
     P2 -->|"yes"| SIMP
     P2 -->|"no"| ABAN
@@ -262,10 +309,11 @@ flowchart TD
 ### 7.3 How to apply it
 
 - **The clause about a later stage is narrow on purpose.** Every stage comes before another one, so a loose clause would let every stage pass. The stage's plan must name the later stage, must name the decision which that later stage is expected to change, and must say why a scripted execution would not do. If the later stage needs only the mechanic, the outcome is simplify.
-- **Inconclusive leads to the cheaper outcome.** We may add seeds once, if the owner approves the nights. After that we treat the decision as unchanged. The priority of section 1 sets that default.
+- **Inconclusive leads to the cheaper outcome.** We may add seeds once, if the owner approves their training time. After that we treat the decision as unchanged. The priority of section 1 sets that default.
 - **A stage that is not learned still gets an answer to PQ-1.** Its decision values then come from scripted controllers alone, and the report says that they rest on weaker evidence. A stage that reaches its session limit before it trains is judged in the same way.
-- **F0 has no earlier stage, so PQ-1 does not apply.** F0 continues if it is learned within the budget. If it is not, the first thing to simplify is last-hitting, with a scripted executor.
-- **A tenfold rise in cost below 3 nights is a warning.** It does not stop the stage, but the next stage's estimate must account for it.
+- **PQ-1 can be asked before any training.** Scripts can play both alternatives of a decision with the new mechanic on and off. If that changes nothing, a learned policy has to justify its cost in another way. This costs minutes, so it comes first.
+- **F0 has no earlier stage, so PQ-1 does not apply.** F0 continues if it is learned within the limit. If it is not, the first thing to simplify is last-hitting, with a scripted executor.
+- **A tenfold rise in cost over the previous stage is a warning,** even inside the limit. It does not stop the stage, but the next stage's estimate must account for it.
 
 ### 7.4 Simplifying is a normal outcome
 
@@ -278,7 +326,7 @@ PQ-6 tests the stand-in. It passes when the decision values under it and under l
 
 ### 7.5 Mechanical emergence as a side study
 
-Interest in mechanical behaviour alone can justify a side study. Its size in nights and in sessions is written down before it starts, and it stops when that is spent. It never becomes the main line and never delays a stage's checkpoint.
+Interest in mechanical behaviour alone can justify a side study. Its size in training hours and in sessions is written down before it starts, section 1.1 applies to it, and it stops when that is spent. It never becomes the main line and never delays a stage's checkpoint.
 
 ## 8. What this framework does not settle
 

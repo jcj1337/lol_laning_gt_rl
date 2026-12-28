@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28 and waits for the owner's approval of the benchmark window. Neither a benchmark nor training has run beyond smoke size.
+Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the everyday profile of the benchmark was measured. The dedicated profile waits for a free machine. No training has run beyond smoke size.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today. [learning_interface.md](learning_interface.md) holds the F0 design, its success criteria and the benchmark protocol. [research_framework.md](research_framework.md) holds the questions every stage answers, the rules for comparisons, and the criteria to continue, simplify or abandon a stage. [f0_pilots.md](f0_pilots.md) holds the F0 pilots.
 
@@ -11,6 +11,8 @@ Stages named S built the simulator up to the basic-attack lane. Stages named F a
 This is the owner's direction and is agreed (D-102). **The primary long-term objective is macro decision evaluation and counterfactual post-game analysis.** The progressive-fidelity investigation determines how much micro we can reasonably keep while pursuing it.
 
 Mechanical emergence is independently interesting. We do not become attached to detailed mechanical simulation or mechanical RL if their computational or engineering costs become disproportionate to their strategic contribution. Scripted mechanical execution, hierarchical RL, configurable abstractions and other cheaper alternatives stay open at every stage. Explicit criteria say when to continue, simplify or abandon a fidelity level. They are proposed in [research_framework.md](research_framework.md) §7 and wait for the owner.
+
+**Every learning experiment uses the minimum necessary compute.** The owner agreed this on 2026-12-28 as well (D-120). A budget is a ceiling, competency is defined before training, a run stops as soon as it shows it, and exploratory work begins with one seed. An experiment above two hours per seed needs a written justification and the owner's approval. Mechanical RL is an exploratory feasibility investigation, and a scripted executor is the alternative when it costs too much. The rules are in research_framework.md §1.1.
 
 The section below records the change of the day before. The priority sharpens it and does not replace it: the fidelity stages stay, and each is now judged first by whether it changes a macro decision.
 
@@ -36,7 +38,7 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 | S1 | Walking skeleton | Built 2026-12-14, committed to `main`. The owner accepted review H1 for progression. Not yet done: the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
 | S2 | Waves and towers | Built 2026-12-14, committed to `main`, closed out 2026-12-15. The owner approved review H2 provisionally. Not yet done, all with the owner: the comparison with real play, the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
 | S3 | Champion basics and farming | Built 2026-12-15, committed to `main`. `v2/tools/accept_s3.sh` passes on Windows and in a Linux container. Continuous integration ran on it once: Linux passed, Windows failed while unpacking Clang. That is fixed on the F0 branch, where both jobs pass. The closeout investigation of 2026-12-27 is in [s3_closeout.md](s3_closeout.md). Not yet done, all with the owner: review H3, the decisions of s3_closeout.md §6, the tag. See [walkthroughs/s3.md](walkthroughs/s3.md) and [lane_results.md](lane_results.md). |
-| F0 | Learning on the basic-attack lane | **Checkpoint A reached 2026-12-27** on the branch `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, tests. **Checkpoint A.1 built on 2026-12-28**: start books, saved games, diagnostics, controllers with an agent's timing, the full benchmark suite, the pilot plan. Benchmarks and training wait for the owner's approval. See [walkthroughs/f0.md](walkthroughs/f0.md). |
+| F0 | Learning on the basic-attack lane | **Checkpoint A reached 2026-12-27** on the branch `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, tests. **Checkpoint A.1 built on 2026-12-28**: start books, saved games, diagnostics, controllers with an agent's timing, the full benchmark suite, the pilot plan. **Checkpoint B1, 2026-12-28**: the everyday benchmark is measured, and the dedicated one waits for a free machine. The learning pilots wait for the owner. See [walkthroughs/f0.md](walkthroughs/f0.md). |
 | F1 | Resources and a first area ability | proposed |
 | F2 | Skillshots and dodging | proposed |
 | F3 | The full kit, and the lane's economy | proposed |
@@ -88,7 +90,7 @@ flowchart LR
     R["2 Owner's review in the viewer.<br/>Exploit audit of the new rules."]
     Z["3 Freeze the stage's ruleset<br/>by hash"]
     M["4 Benchmarks:<br/>ticks, steps and transitions<br/>per second, memory"]
-    T["5 Small tasks with known optima,<br/>then self-play pilots sized<br/>in nights"]
+    T["5 Small tasks with known optima,<br/>then self-play pilots. Each stops<br/>at competency or at its ceiling"]
     Q["6 Answer the persistent questions<br/>PQ-1 to PQ-7<br/>and the stage's own questions"]
     D{"7 Checkpoint with the owner"}
 
@@ -151,9 +153,10 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 | Checkpoint | Content | State |
 |---|---|---|
 | A | Design, interface, trainer, benchmark program, tests | Reached 2026-12-27 |
-| A.1 | Review items that come before any long run: running games saved in checkpoints (O-63), larger benchmark batches, a separate measurement of the interface's overhead, start variation and held-out evaluation scenarios, diagnostics, fair comparisons with the scripted controllers, the F0 walkthrough ([walkthroughs/f0.md](walkthroughs/f0.md)) | Built on 2026-12-28. Waits for the owner's review and approval of the benchmark window. |
-| B | Benchmarks in both profiles. Farming alone against the scripted last-hitter's score. | After A.1. Needs the owner's approval of the compute |
-| C | Self-play pilots: competence against the scripted controllers, exploitability, the artifact check, the cost estimate for F1 | After B |
+| A.1 | Review items that come before any long run: running games saved in checkpoints (O-63), larger benchmark batches, a separate measurement of the interface's overhead, start variation and held-out evaluation scenarios, diagnostics, fair comparisons with the scripted controllers, the F0 walkthrough ([walkthroughs/f0.md](walkthroughs/f0.md)) | Built on 2026-12-28. Approved for progression by the owner the same day. |
+| B1 | Benchmarks in both profiles, the rules of minimum necessary compute, and a recommendation for the first three pilots (f0_pilots.md §10.8) | The everyday profile is measured. The dedicated profile waits for a free machine. |
+| B2 | Farming alone against the scripted last-hitter's score: pilots P1a, P1b and P1c, one seed each | Proposed. Needs the owner's review of B1 and approval of each run |
+| C | Self-play pilots: competence against the scripted controllers, exploitability, the artifact check, the cost estimate for F1 | After B2 |
 | D | Small exploratory counterfactual decision experiments on a handful of saved states. They test the evaluation method (PQ-7) and give the reference values for F1. They make no claim about the game. | After C. Proposed. |
 
 **Owner decisions it depends on.** The ones of s3_closeout.md §6. None blocks Checkpoint B. O-53 and the tower rule should be settled before Checkpoint C is read.

@@ -1,6 +1,6 @@
 # The learning interface and the F0 plan
 
-Status: F0 Checkpoint A.1, 2026-12-28. The interface, a small trainer and a benchmark program were built at Checkpoint A on 2026-12-27. Checkpoint A.1 added start books, saved games, named diagnostics, controllers held to an agent's timing, and a complete benchmark suite. No full benchmark has run, and no training beyond two smoke runs of 57,344 agent transitions each. Everything marked provisional waits for the owner's review.
+Status: F0 Checkpoint B1, 2026-12-28, with the everyday benchmark measured and the dedicated one still to run. The interface, a small trainer and a benchmark program were built at Checkpoint A on 2026-12-27. Checkpoint A.1 added start books, saved games, named diagnostics, controllers held to an agent's timing, and a complete benchmark suite. The everyday profile of that suite ran at Checkpoint B1 (§10). No training has run beyond two smoke runs of 57,344 agent transitions each. Everything marked provisional waits for the owner's review.
 
 This page says how a learning agent meets the S3 engine, why each choice was made, how we will measure cost, and what F0 must show. [design.md](design.md) §12 to §14 hold the earlier plan this page builds on. Where the two differ, this page says so. [f0_pilots.md](f0_pilots.md) holds the learning pilots, the behaviour metrics and the diagnostics. Decisions are in [decisions.md](decisions.md) under D-90 to D-101 and D-110 to D-119.
 
@@ -262,7 +262,7 @@ We did not put the engine on the GPU. Design.md §5.2 explains why: branching en
 
 ## 8. What F0 must show
 
-These criteria are fixed now, before any training. A missed criterion is a result with a written conclusion. It is never a reason to change a rule or a reward.
+These criteria are fixed before any training. A missed criterion is a result with a written conclusion. It is never a reason to change a rule or a reward. On 2026-12-28, still before any training, the owner set the rules of minimum necessary compute (D-120, [research_framework.md](research_framework.md) §1.1). They changed the training budgets of B3, C1 and C4 below and no pass line.
 
 ### 8.1 Checkpoints A and A.1: the interface
 
@@ -289,8 +289,8 @@ Checkpoint A.1, built on 2026-12-28. It holds what had to come before any long r
 | A timed controller with no delay and a decision on every tick plays the untimed controller's game | Test passes, by digest |
 | The trace decay covers the same game time at every decision interval | Test passes |
 | The same seed on this GPU gives the same parameters, and so does a resumed run | Tests pass at one size |
-| The interface's cost is measured apart from the engine's (criterion B2) | The `interface` benchmark is built. Smoke run only. |
-| The training benchmark reaches 1,024 games, behind the owner's flag (criterion B1) | Built. `plan` prints it, and it has not run at full size. |
+| The interface's cost is measured apart from the engine's (criterion B2) | Built at A.1, and measured at B1 (§10) |
+| The training benchmark reaches 1,024 games, behind the owner's flag (criterion B1) | Built at A.1. Measured at B1 in the everyday profile (§10). |
 
 ### 8.2 Checkpoint B: cost and single-agent learning
 
@@ -298,17 +298,17 @@ Checkpoint A.1, built on 2026-12-28. It holds what had to come before any long r
 |---|---|---|
 | B1 | End-to-end training speed, measured by the protocol of §9 | At least 30,000 agent transitions per second in the overnight profile, the bar gate G0a used. Between 10,000 and 30,000 we continue with smaller batches and say so. Below 10,000 we stop and review. |
 | B2 | Cost of the interface | Building observations and masks costs less than the tick itself (the roadmap's R0 target): the ratio that `interface` reports is below 1. |
-| B3 | Farming alone: seat 1 stands still | In at most one night of training, creep score per ten minutes at least that of the scripted last-hitter in the same setting, on 3 of 3 seeds. The owner decides whether that is the timed or the untimed last-hitter (O-70). We recommend the timed one, with the untimed score printed beside it. |
+| B3 | Farming alone: seat 1 stands still | Creep score per ten minutes at least that of the scripted last-hitter in the same setting, within the ceiling of pilot P1c and never above two hours per seed. One seed answers whether it is feasible. A claim needs 3 of 3 seeds, and they run only once the first has justified them. The owner decides whether that is the timed or the untimed last-hitter (O-70). We recommend the timed one, with the untimed score printed beside it. |
 | B4 | The floor and the ceiling are known | The random policy's creep score, the scripted last-hitter's in both timings, and the count of minions that died within reach, all reported beside B3. That count is not a true ceiling (f0_pilots.md §7). |
 
 ### 8.3 Checkpoint C: self-play on the basic-attack lane
 
 | Id | Criterion | Pass line |
 |---|---|---|
-| C1 | Competence | A positive earned-gold lead per ten minutes against each of the four scripted controllers, with an interval that excludes zero, on 3 of 3 seeds. |
+| C1 | Competence | A positive earned-gold lead per ten minutes against each of the four scripted controllers, with an interval that excludes zero, on one seed for feasibility and on 3 of 3 for a claim. |
 | C2 | Exploitability | A fresh attacker trained against the frozen agent for one tenth of its budget leads by less than the agent's own lead over the scripted last-hitter. |
 | C3 | No artifact | Each of the audit's exploits is measured in the agent's play: tower-reach dodges per game, deaths taken above the HP share where dying beats recalling, time behind the enemy towers and behind the spawn point, cancelled attacks on the enemy champion. If removing the games that use one changes the sign of C1, the result is reported as an artifact. |
-| C4 | Feasibility | A written estimate, from measured speed and the learning curves, of the nights each later stage needs. |
+| C4 | Feasibility | A written estimate, from measured speed and the learning curves, of the training hours that the next stage needs, set against the limit of two hours per seed. |
 
 Behaviours are measured and never used as pass lines. They are stated as hypotheses so that they are on record before any agent exists. The first three, H-8 to H-10, did not measure what they named. H-8 compared two numbers that are equal by definition, and the other two can come out positive without the behaviour. If the owner agrees (O-71), four others replace them:
 
@@ -332,11 +332,11 @@ f0_pilots.md §3 to §6 defines them, with the controls that each metric has to 
 | `inference` | Agent transitions per second of the policy's forward pass, with the copy of observations to the device and of actions back, on the GPU and the CPU, across batch sizes and at widths 64, 128 and 256 |
 | `train` | End-to-end agent transitions per second at 256, 512 and 1,024 games and widths 64, 128 and 256. Each result splits the wall time into environment, inference and update, and gives the peak memory of the process and of the GPU. Then ten minutes of uninterrupted training at the fastest size, to see whether the machine slows as it heats. |
 | `all` | The four measurements and the projection |
-| `project` | From a results file: agent transitions, environment steps, simulation ticks and game-hours in nights of 6, 7 and 8 hours, and nights for 10⁸, 10⁹ and 10¹⁰ transitions |
+| `project` | From a results file: agent transitions in 5, 15, 30, 60 and 120 minutes of training. Also what nights of 6, 7 and 8 hours hold, and nights for 10⁸, 10⁹ and 10¹⁰ transitions. |
 
 At full size the training sweep is above 200,000 agent transitions. It refuses to start without `--confirm-long-run`, which only the owner approves. `--widths` and similar options shorten a sweep.
 
-`all --smoke` runs everything at small sizes in about 43 s. It needs `lanesim_env_bench`, which the `clang-release` preset builds. That is the only mode run so far, and its numbers prove that the program runs and nothing else.
+`all --smoke` runs everything at small sizes in about 43 s. It needs `lanesim_env_bench`, which the `clang-release` preset builds. Its numbers prove that the program runs and nothing else.
 
 ### 9.2 The protocol
 
@@ -345,8 +345,8 @@ The machine is the owner's working computer, with other programs running. Conten
 1. **Claim first.** Each benchmark has its sentence written before it runs, such as "end-to-end training reaches at least 30,000 agent transitions per second at 1,024 games and width 128".
 2. **Snapshot.** Before a run: CPU model and core counts, CPU utilization over one second, available memory, CPU frequency against its maximum, and per GPU its utilization, memory in use, temperature, power draw and throttle reasons. A sampler records the same once a second during the run.
 3. **Warm-up, then repeats.** One untimed warm-up, then at least 5 timed repeats. We report the median, the minimum, the maximum and the relative spread, never one number.
-4. **Flags.** A run is marked `contended` when background CPU use before it exceeds 15%, or another process holds more than 1.5 GB of GPU memory or 10% of GPU utilization, or the repeats spread by more than 10%. For the soak the spread is taken over the medians of 5 consecutive blocks of its iterations. It is marked `thermal` when the GPU reaches 83 °C or reports a throttle reason, or the CPU frequency falls under 80% of its maximum. A flagged run is kept and labelled.
-5. **Two profiles.** `everyday` uses the physical cores minus two and at most 60% of the free GPU memory, and stands for training while the machine is in use. `overnight` uses every physical core and stands for a dedicated 6 to 8 hour window. Every result names its profile, and the two are never mixed in one comparison.
+4. **Flags.** A run is marked `contended` when background CPU use before it exceeds 15%, or other programs use more than 15% of the CPU during it, or another process holds more than 1.5 GB of GPU memory or 10% of GPU utilization, or the repeats spread by more than 10%. For the soak the spread is taken over the medians of 5 consecutive blocks of its iterations. It is marked `thermal` when the GPU reaches 83 °C or reports a throttle reason, or the CPU frequency falls under 80% of its nominal one. A flagged run is kept and labelled.
+5. **Two profiles.** `everyday` uses the physical cores minus two and at most 60% of the free GPU memory, and stands for training while the machine is in use. `overnight` uses every physical core and stands for a dedicated window, in which nobody uses the machine. Every result names its profile, and the two are never mixed in one comparison.
 6. **Nothing else is touched.** The program never stops, slows or reprioritizes another process.
 7. **Errors are counted.** Failed and refused games, masked and stale orders. The program checks that the timed work happened: ticks advanced by the expected count and digests changed.
 8. **The limiter is named.** Each result says what bounds it, from the wall-time split and the sampled utilization. A profiler runs only in a separate run that is not reported as a speed.
@@ -359,17 +359,35 @@ The learning pilots P1a to P2 are a ladder of their own. f0_pilots.md §10 holds
 
 | Pilot | Question | Size |
 |---|---|---|
-| P0 | The benchmarks of §9.1 in both profiles | `plan` estimates 42 minutes in the everyday profile on 4 cores (at most 53) and 44 overnight on 6 (at most 55), with 1.7 GB of host memory and 2.6 GB of GPU memory. These are estimates and not measurements. |
+| P0 | The benchmarks of §9.1 in both profiles | The everyday profile ran on 2026-12-28 in 40 minutes, the three pilot settings included. `plan` estimates 44 minutes for the dedicated one on 6 cores, and at most 55. |
 | P1a to P1d | The trainer works, then farming beside a wave, then B3 and B4 | f0_pilots.md §10 |
-| A1 | Decision interval 1, 2, 4 on the farming task, equal wall time, with the rollout and the trace equal in game seconds (f0_pilots.md §8) | 3 short runs, then one night |
-| A2 | Width 64, 128, 256 and a feed-forward policy on the farming task | Short runs |
-| A3 | With and without a derived "dies to one attack" feature, as a measure of what leaving it out costs | Short runs, intervention variant only |
+| A1 | Decision interval 1, 2, 4 on the farming task, equal wall time, with the rollout and the trace equal in game seconds (f0_pilots.md §8) | One short run each, within the limit of two hours per seed. Deferred until P1c has learned. |
+| A2 | Width 64, 128, 256 and a feed-forward policy on the farming task | Short runs. Deferred, because it optimizes a trainer that has not yet been shown to work. |
+| A3 | With and without a derived "dies to one attack" feature, as a measure of what leaving it out costs | Short runs, intervention variant only. First choice if P1b or P1c fails to learn and no defect is found. |
 | P2 | C1 to C3: self-play, 3 seeds, half-life 60 s | f0_pilots.md §10 |
-| A4 | Half-life 60 s against 300 s in self-play | One night each |
+| A4 | Half-life 60 s against 300 s in self-play | Within the limit of two hours per seed. Deferred until P2 has shown competence. |
 
-## 10. Preliminary cost estimates
+## 10. What F0 costs
 
-None of these is a benchmark of the F0 system. Each is labelled with where it comes from.
+### 10.1 Measured at Checkpoint B1
+
+The everyday profile of benchmark P0 ran once on 2026-12-28, while other programs used much of the machine. The dedicated profile has not run. [decisions.md](decisions.md), under "Measurements", has the full tables, the state of the machine and the limits. The records are in `artifacts/v2/f0/b1_benchmark/`.
+
+| Quantity | Measured, everyday profile, contended |
+|---|---|
+| Engine alone, one core | 455,000 to 474,000 ticks per second |
+| Environment with observations, one core, native | 356,000 to 383,000 ticks per second |
+| `VecEnv` at 4 threads | 646,000 to 848,000 ticks per second, which is 161,000 to 212,000 environment steps |
+| Observations and masks over the engine (criterion B2) | 0.14 to 0.15. Passes in every repeat. |
+| Batched decision on the GPU | About 2.2 to 2.4 ms fixed, plus 0.5 to 1.4 µs per row |
+| Self-play training at 1,024 games | 94,000 to 113,000 agent transitions per second at the medians of the three widths |
+| Training in the settings of P1a, P1b and P1c, 1,024 games | 40,000, 70,500 and 58,800 agent transitions per second |
+
+**The estimates below had the order of the limiters wrong.** They put the update first and the environment last. At 1,024 games and width 128 inference takes 45% of the time, the environment 36% and the update 19%. The parts run one after another, and none of them fills the machine.
+
+### 10.2 The estimates made before the benchmark
+
+These stay on record, to be compared with the measurements. None was a benchmark of the F0 system. Each is labelled with where it came from.
 
 | Quantity | Estimate | Source |
 |---|---|---|
@@ -384,14 +402,11 @@ None of these is a benchmark of the F0 system. Each is labelled with where it co
 | Saved games in a checkpoint | About 61 MB for 1,024 games before compression | Computed, 59,884 bytes per game |
 | Rollout on the GPU, 2,048 seats × 64 steps | About 260 MB of observations | Arithmetic |
 
-Expected limiters, in order: the update's GPU arithmetic, then the fixed cost of each batched forward pass, then the environment. The environment should not bind at four or more threads, because 60,000 transitions per second at k = 4 needs 120,000 ticks per second across all threads. That ordering is an inference from S0. Benchmark P0 exists to test it.
+Expected limiters, in order: the update's GPU arithmetic, then the fixed cost of each batched forward pass, then the environment. The environment should not bind at four or more threads, because 60,000 transitions per second at k = 4 needs 120,000 ticks per second across all threads. That ordering was an inference from S0, and benchmark P0 did not confirm it.
 
-What a night buys, as arithmetic on two assumed speeds:
+### 10.3 What a run can hold
 
-| Speed | Agent transitions in 7 hours | Ten-minute self-play games | Game time |
-|---|---|---|---|
-| 30,000 per second | 7.6 × 10⁸ | 84,000 | 14,000 hours |
-| 60,000 per second | 1.5 × 10⁹ | 168,000 | 28,000 hours |
+At the measured everyday speeds, two hours of self-play hold about 6.8 × 10⁸ agent transitions, or 75,000 ten-minute games. Decisions.md has the table for 5 to 120 minutes in each setting. These figures leave out the evaluations.
 
 For scale, Honor of Kings Arena reports about 2 × 10⁹ samples for PPO to beat a scripted baseline in a full 1v1 game with abilities and shaped rewards. F0 is far smaller and its reward is sparser, so that figure is an upper landmark and not a forecast.
 
@@ -410,7 +425,7 @@ Later stages raise the cost in three known ways: more entities per tick, a wider
 | Policy and critic, PPO, collector, diagnostics, checkpoints, training and evaluation commands | `v2/python/lanesim/rl/` | Built. 38 tests at tiny sizes, two of them on the GPU. The longest run has 14 iterations: the smoke test of pilot P1a, run twice with one seed, which learned the one-minion task (f0_pilots.md §10.2). |
 | Python tests of the batch | `v2/tests/test_vec_env.py` | 20 tests |
 | Start books of the pilots, and the checks behind the pilot plan | `v2/studies/f0_pilots/` | Built. 18 books, written to `runs/v2/f0_pilots/books`, outside git. |
-| Benchmark program | `v2/bench/`, with the native part in `v2/apps/env_bench.cpp` | Built, with 4 tests of its arithmetic in `v2/tests/test_bench.py`. Smoke mode run only. |
+| Benchmark program | `v2/bench/`, with the native part in `v2/apps/env_bench.cpp` | Built, with 9 tests in `v2/tests/test_bench.py`. The everyday profile has run at full size. |
 | Acceptance script | `v2/tools/accept_f0.sh` | Runs every S3 check and the new ones |
 
 Not built, on purpose: the viewer's display of an agent's view, the antisymmetric critic, the search for the best achievable creep score, and any ability.
@@ -422,9 +437,10 @@ Not built, on purpose: the viewer's display of an agent's view, the antisymmetri
 - **The reach rule is written twice.** The count of deaths in reach repeats the test of `champion_attacks`, because the engine's own is private to `combat.cpp`. A test compares the two at 401 distances for each kind of minion and fails if one changes alone.
 - **A random draw does not cover a start book evenly.** Each episode draws its start independently, so a short run repeats some starts and misses others. An evaluation reads its book in order for that reason.
 - **A timed controller is not an agent's equal in information.** It sees its own champion late, and it still sees every unit on the lane. Nobody has retuned it for the delay (f0_pilots.md §9).
-- **P0 does not measure training alone.** Its sweep has a controller at seat 1 in a quarter of the games. On the pilots P1a to P1d a controller sits there in every game, so an environment step gives one agent transition and not two. `f0_bench.py train --controller-share 1` measures that setting, and the default sweep does not.
+- **The default training sweep does not describe the pilots.** It has a controller at seat 1 in a quarter of the games and ten-minute episodes. The pilots P1a to P1d have a controller in every game, and two of them have short episodes. Measure a pilot with its own start book, episode length and controller share, as Checkpoint B1 did.
+- **Short episodes slow the update.** The recurrent sequence is cut at every step in which some game of the batch ends. With 1,024 rows the update took 0.88 s with a cut at every step and 0.30 s with none (`v2/bench/update_cuts.py`).
 - **Greedy evaluation from 0:00 has few distinct games.** The game is deterministic, so against a scripted controller a greedy policy plays at most four different games, one per phase. Its standard error understates the uncertainty. A held-out start book gives one game per start. Checkpoint C needs a book for the whole lane, which is not built yet.
-- **The machine reader is tested on this machine only.** `psutil` is not installed, so the benchmark program reads CPU load from the Windows performance counter. The `psutil` path, the paths for other systems and the thermal flag have not fired in a test.
+- **The machine reader is tested on this machine only.** `psutil` is not installed, so the benchmark program reads the CPU's load and clock from the Windows performance counters. The `psutil` path and the paths for other systems have not run. A test raises the thermal flag from made-up readings, and no real run has raised it.
 - **One optimizer serves both networks**, and the entropy bonus is constant. Design.md §14.1 plans an annealed entropy. Both are trainer settings to revisit at pilot P1c.
 - **GPU determinism is tested at one size only** (§6.2).
 - **A checkpoint's commit can be stale.** It stores the commit of the tree, with no mark for uncommitted changes, and it does not check the observation's scale constants at load. Run from a clean tree.
