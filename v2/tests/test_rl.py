@@ -489,6 +489,26 @@ def test_a_run_that_meets_the_pass_line_twice_in_a_row_is_stopped_early_with_a_c
     assert train.Trainer.resume(tmp_path / "checkpoint.pt").iteration == 4
 
 
+def test_a_run_pauses_once_at_its_first_plateau_and_goes_on_when_resumed(tmp_path):
+    out = tmp_path / "run"
+    train.run(train.Trainer(tiny(out, iterations=8, eval_every=1, pass_line=0.5, pause_on_plateau=True)), out, **QUIET)
+    points = [json.loads(line) for line in (out / "evaluation.jsonl").read_text().splitlines()]
+    assert [point["stopped"] for point in points] == [None] * 4 + ["plateau"]
+    train.run(train.Trainer.resume(out / "checkpoint.pt"), out, **QUIET)
+    points = [json.loads(line) for line in (out / "evaluation.jsonl").read_text().splitlines()]
+    assert len(points) == 8 and [point["stopped"] for point in points[5:]] == [None] * 3
+    assert len(list((out / "actors").iterdir())) == 8, "the actor of every evaluation is kept"
+
+
+def test_a_run_ends_inside_its_time_limit_with_an_evaluation_and_a_checkpoint(tmp_path):
+    out = tmp_path / "run"
+    train.run(train.Trainer(tiny(out, iterations=100_000, eval_every=1000, max_minutes=0.05)), out, **QUIET)
+    points = [json.loads(line) for line in (out / "evaluation.jsonl").read_text().splitlines()]
+    assert points[-1]["stopped"] == "time" and points[-1]["run_s"] <= 3.0
+    resumed = train.Trainer.resume(out / "checkpoint.pt")
+    assert resumed.iteration == points[-1]["iteration"] and resumed.run_s == points[-1]["run_s"]
+
+
 def test_a_new_run_refuses_a_folder_that_holds_an_earlier_run(tmp_path, capsys):
     train.run(train.Trainer(tiny(tmp_path / "run", iterations=1, eval_every=1)), tmp_path / "run", **QUIET)
     before = {name: (tmp_path / "run" / name).read_bytes() for name in train.RUN_FILES}

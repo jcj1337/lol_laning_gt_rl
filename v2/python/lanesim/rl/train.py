@@ -14,7 +14,10 @@ gives the parameters of the unbroken run, wherever its checkpoints fall.
 With `--eval-every`, a line of DIR/evaluation.jsonl is written every so many iterations:
 whole episodes from a held-out start book, with sampled and with greedy actions. With
 `--pass-line` the run stops early when two evaluations in a row meet the line
-(docs/v2/f0_pilots.md section 10.1).
+(docs/v2/f0_pilots.md section 10.1). `--pause-on-plateau` saves and stops at the first
+evaluation that reads as a plateau, and `--resume` goes on from there. `--max-minutes` ends
+the run with a last evaluation before that much time has passed, evaluations included.
+Every evaluation keeps its actor in DIR/actors, for reading how the behaviour changed.
 
 A new run needs a folder that holds no earlier run. A resumed run first cuts both files
 back to the checkpoint's iteration, so that no iteration is written twice.
@@ -29,6 +32,7 @@ the owner approved the compute budget. The periodic evaluations count toward tha
 import argparse
 import dataclasses
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -99,6 +103,8 @@ class Trainer:
         self.counters = {"environment_steps": 0, "agent_transitions": 0, "simulation_ticks": 0}
         # Seconds spent in `iterate` over the whole run, across resumes.
         self.wall_s = 0.0
+        # Seconds the run has taken, evaluations and saving included, across resumes.
+        self.run_s = 0.0
         self.book = start_book.read(cfg.start_book, self.rules) if cfg.start_book else None
         if self.book:
             start_book.require_split(self.book, "training", "training")
@@ -170,6 +176,7 @@ class Trainer:
             "iteration": self.iteration,
             "counters": dict(self.counters),
             "wall_s": self.wall_s,
+            "run_s": self.run_s,
             "torch_rng": self.sampling.get_state(),
             "numpy_rng": self.shuffling.bit_generator.state,
             "games": checkpoint.pack_games(self.env.snapshot()),
@@ -197,6 +204,7 @@ class Trainer:
         self.iteration = record["iteration"]
         self.counters = dict(record["counters"])
         self.wall_s = record["wall_s"]
+        self.run_s = record.get("run_s", record["wall_s"])
         self.sampling.set_state(record["torch_rng"].cpu())
         self.shuffling.bit_generator.state = record["numpy_rng"]
 
@@ -305,9 +313,15 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
     curve_path = out / "evaluation.jsonl"
     # A resumed run takes up the curve where the checkpoint left it.
     history = []
+    may_pause = cfg.pause_on_plateau
+    limit_s = cfg.max_minutes * 60 if cfg.max_minutes else math.inf
+    evaluation_s = 0.0
     if curve and curve_path.exists():
         earlier = [json.loads(text) for text in curve_path.read_text(encoding="utf-8").splitlines()]
         history = [(line["agent_transitions"], line["score"]) for line in earlier if line["score"] is not None]
+        may_pause = may_pause and not any(line["stopped"] == "plateau" for line in earlier)
+        evaluation_s = max((line["evaluation_wall_s"] for line in earlier), default=0.0)
+    begun = time.perf_counter() - trainer.run_s
     with open(out / "metrics.jsonl", "a", encoding="utf-8") as metrics:
         while trainer.iteration < cfg.iterations:
             line = trainer.iterate()
@@ -317,15 +331,27 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
             log(f"iteration {line['iteration']}: {line['agent_transitions']:,} agent transitions, "
                 f"{line['agent_transitions_per_s']:,.0f} per second, explained variance {line['explained_variance']:.3f}, "
                 f"entropy {line['entropy']:.3f}")
-            last = trainer.iteration == cfg.iterations
+            trainer.run_s = time.perf_counter() - begun
+            # Out of time when another iteration and its evaluation would pass the limit.
+            out_of_time = trainer.run_s + 2 * (line["wall_s"]["total"] + evaluation_s) > limit_s
+            last = trainer.iteration == cfg.iterations or out_of_time
             stop = None
             if curve and (last or trainer.iteration % cfg.eval_every == 0):
                 point = curve.line()
                 if point["score"] is not None:
                     history.append((point["agent_transitions"], point["score"]))
                 stop = stop_reason(history, cfg.pass_line)
-                point["stopped"] = stop
                 point["plateau"] = plateau(history, planned_training_transitions(cfg), cfg.pass_line)
+                if not stop and out_of_time:
+                    stop = "time"
+                if not stop and may_pause and point["plateau"]:
+                    stop = "plateau"
+                evaluation_s = max(evaluation_s, point["evaluation_wall_s"])
+                trainer.run_s = time.perf_counter() - begun
+                point["run_s"] = trainer.run_s
+                point["stopped"] = stop
+                (out / "actors").mkdir(exist_ok=True)
+                torch.save(trainer.actor.state_dict(), out / "actors" / f"{trainer.iteration:06d}.pt")
                 with open(curve_path, "a", encoding="utf-8") as curve_file:
                     curve_file.write(json.dumps(point) + "\n")
                 log(f"  evaluation: {cfg.pass_score} greedy {point['score']}, sampled "
@@ -333,7 +359,7 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
                     + (f", stopping early: {stop}" if stop else "") + (", plateau by the greedy score" if point["plateau"] else ""))
             if last or stop or (cfg.checkpoint_every and trainer.iteration % cfg.checkpoint_every == 0):
                 trainer.save(out / "checkpoint.pt")
-            if stop:
+            if stop or last:
                 break
     return lines
 

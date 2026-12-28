@@ -55,6 +55,11 @@ class Config:
     # names the scores). A pass line of 0 never stops a run early.
     pass_score: str = "gold_share"
     pass_line: float = 0.0
+    # The first evaluation that reads as a plateau saves the run and stops it, so that someone
+    # looks before more is spent. `--resume` goes on, and the run does not pause again.
+    pause_on_plateau: bool = False
+    # The most minutes a run may take, its evaluations included, across resumes. 0 is no limit.
+    max_minutes: float = 0.0
 
     width: int = 128
     half_life_s: float = 60.0
