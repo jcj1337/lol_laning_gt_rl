@@ -532,17 +532,20 @@ Status: recommended, and waiting for the owner. None has run. Every ceiling, int
 | Printed beside it | The random policy, 4% to 5% | Timed `Pusher` 4.06, untimed last-hitter 5.69, and capture against both | Timed `Pusher` 43.0 and untimed last-hitter 56, from 0:00 alone |
 | Batch | 256 games, rollout 64, width 128 | 1,024 games, rollout 128, width 128 | 1,024 games, rollout 128, width 128 |
 | Measured training speed, everyday | 15,000 per second (11,500 to 16,900), at rollout 128 | 70,500 per second (67,000 to 71,800) | 58,800 per second (57,200 to 65,600) |
+| Measured training speed, dedicated | 17,700 per second (17,100 to 18,200), at rollout 128 | 75,800 per second (74,600 to 77,200) | 96,600 per second (92,300 to 97,400) |
 | Ceiling, agent transitions | 3 million | 100 million | 150 million |
-| Ceiling, training time at that speed | 3.3 minutes | 24 minutes | 43 minutes |
+| Ceiling, training time, everyday and dedicated | 3.3 and 2.8 minutes | 24 and 22 minutes | 43 and 26 minutes |
 | Evaluation interval | Every 8 iterations: 131,000 transitions, about 9 s | Every 19 iterations: 2.5 million, about 35 s | Every 76 iterations: 10 million, about 3 minutes |
 | Limit with evaluations | 5 minutes | 30 minutes | 60 minutes |
 
 **All three together take at most 95 minutes for one seed,** so none comes near the limit of two hours per seed. We expect them to stop earlier, and we have no basis for saying how much earlier.
 
+The time limits are set for a machine in everyday use, so the pilots do not need a freed one.
+
 **Why these sizes.**
 
 - P1a uses the smaller batch because the smoke run needed 14 updates to learn the easier version of this task, not many games. Small batches reach the same number of updates sooner.
-- P1b and P1c use 1,024 games, the fastest batch measured for their settings: 2.2 to 2.3 times the transitions per second of 256 games.
+- P1b and P1c use 1,024 games, the fastest batch measured for their settings: 2.1 to 2.5 times the transitions per second of 256 games.
 - The ceilings are generous guesses. P1a's is about 50 times what the smoke run used. 100 million transitions are 333,000 episodes of P1b, and 150 million are 33,000 ten-minute games. Nothing measured says how much is needed.
 
 **Cheaper checks come first.** Before P1c trains, the agent of P1b plays P1c's validation starts once, with no further training. If it already farms the lane, P1c is answered for the price of one evaluation. If it does not, the score says where P1c starts from.

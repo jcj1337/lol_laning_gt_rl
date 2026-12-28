@@ -161,6 +161,8 @@ P1b and P1c included. The training parts refuse to start without `--confirm-long
 
 **update_cuts.py.** Times the PPO update alone against how often a game ends, in under a minute on the GPU.
 
+**width_check.py.** Times one decision at seven network widths that take turns, in about a minute on the GPU.
+
 ## The protocol
 
 The code in `f0_bench.py` (`PROTOCOL`, `watched` and `result_of`) carries the protocol out, and every report prints it.

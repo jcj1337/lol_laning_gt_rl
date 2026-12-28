@@ -225,7 +225,7 @@ The owner approved Checkpoint A.1 for progression on 2026-12-28, set the rules o
 | D-120 | **Agreed, the owner's direction of 2026-12-28.** Learning experiments use the minimum necessary compute. A training budget is a ceiling and never a target. Competency criteria are measurable and written before training. The policy is evaluated at intervals on held-out validation scenarios, and the run stops early once it shows competency consistently. Plateaus are detected and diagnosed before a run is extended. Time and agent transitions to competency are recorded. Exploratory feasibility begins with one seed, and replication and extensive optimization wait until findings justify them. The final evaluation scenarios stay untouched until formal validation. A failure to learn is told apart from an expensive simulation. Scripted mechanical execution stays available. An experiment above two hours per seed needs explicit justification and the owner's approval at this exploratory stage. Macro decision evaluation remains the primary objective (D-102), and mechanical RL is an exploratory feasibility investigation. | The owner's instruction. |
 | D-121 | research_framework.md §1.1 defines competency, time to competency, plateau, ceiling and extension, and names four causes for a run that ends without competency: a defect, a failure to learn, learning too slowly for the ceiling, and an expensive simulation. **The thresholds of D-107 change.** The limits of 3 and 5 nights per seed are replaced by 2 training hours on the first seed. An extension is asked for only when the scores still rise, no defect is found, scripts show that the mechanic changes a decision, and at most 8 more hours are estimated. Otherwise the outcome is simplify or abandon. PQ-1 is first asked with scripts, before any training. | D-120 asks for a revision of the multi-night thresholds. Only one of the four causes is an argument for more compute, so a report has to say which one it found. A question that scripts can answer in minutes should not wait for a trained agent. |
 | D-122 | **Corrections to the benchmark program, made before its first full run.** The `contended` flag also reads the CPU use of other programs during a run, which is the sampled total minus the benchmark's own process time. On Windows the CPU clock comes from the counter "% Processor Performance". Every result is saved as soon as it exists, and a locked results file is retried and never ends a run. Training can be measured with a pilot's start book and episode length. `project` states what 5 to 120 minutes hold. `v2/bench/tables.py` renders the tables of a report from the records. | The flag looked only at the second before a run. The clock it read never left its nominal value, so the thermal flag could not fire for the CPU. One crash would have lost an hour of measurements. The default sweep has ten-minute episodes, and the pilots have episodes of 5 s and 40 s, which train at a different speed. |
-| D-123 | **Recommended from the everyday run of B1.** Pilots P1b and P1c and self-play train with 1,024 games, a rollout of 128 and width 128. P1a uses 256 games. The choice of width is a default and not a finding. The trainer is not optimized now, because every pilot fits inside its ceiling at the measured speed. | "Measurements", Checkpoint B1. The dedicated run has to confirm it. |
+| D-123 | **Recommended from B1.** Pilots P1b and P1c and self-play train with 1,024 games, a rollout of 128 and width 128. P1a uses 256 games. The choice of width is a default and not a finding: width 64 trains 1.3 times as fast, and width 256 as fast as 128. The trainer is not optimized now, because every pilot fits inside its ceiling at the measured speed. | "Measurements", Checkpoint B1. Both profiles agree on the batch. |
 | D-124 | **Recommended, waiting for the owner.** Three minimal experiments, P1a, P1b and P1c, with one seed each and ceilings of 5, 30 and 60 minutes, evaluations included. f0_pilots.md §10.8 has their pass lines, evaluation intervals and stopping rules. Exploratory runs never read a final book. If P1b or P1c misses with flat scores and no defect, the next step is a scripted last-hit executor and not a longer run. | D-120. The ceilings are guesses sized by what the machine can do, because nothing measured says how much training is needed. |
 
 ## Provisional values
@@ -697,9 +697,13 @@ A copy of one state took about 175 ns. With a controller at seat 1, the environm
 
 **Records.** `artifacts/v2/f0/a1_decision_log.tsv` is the session's decision trail. The scripts are in `v2/studies/f0_pilots`. The output of the smoke runs is in `runs/v2/f0_pilots` and `v2/bench/out` (the table above is `f0_20261228-024310_interface_smoke.json`), outside git.
 
-### Stage F0, Checkpoint B1, benchmark P0 (2026-12-28): the everyday profile
+### Stage F0, Checkpoint B1, benchmark P0 (2026-12-28)
 
-**The everyday profile ran once, in full. The dedicated profile has not run.** The machine was in heavy use by another project, and the owner asked to wait. Every number below is therefore from the everyday profile: 4 environment threads, at most 60% of the free GPU memory, 5 timed repeats after a warm-up, medians with their range.
+Both profiles ran once, in full. The everyday one comes first. The dedicated one, on a freed machine, follows it.
+
+#### The everyday profile
+
+The machine was in heavy use by another project. The settings were 4 environment threads, at most 60% of the free GPU memory, 5 timed repeats after a warm-up, medians with their range.
 
 **State of the runs.** 46 measurements, no failed check, no failed and no refused episode. 45 of them are flagged `contended`, and none `thermal`. Other programs used 8% to 51% of the CPU while a measurement ran. A look at the processes with no benchmark running showed a web browser at more than 60% of the CPU, so the load was not ours. We repeated nothing: a loaded machine is what this profile describes, and the dedicated run is the clean comparison. By rule 9 of the protocol no architectural choice may rest on these runs alone.
 
@@ -757,14 +761,55 @@ Repeats spread by up to 44% of their median here, so the differences between bat
 | P1b | 21 | 63 | 127 | 254 | 508 |
 | P1c | 18 | 53 | 106 | 212 | 423 |
 
-**Reading.**
+#### The dedicated profile
 
-- **Computationally, F0 is feasible.** Every setting at 1,024 games trained above 30,000 agent transitions per second on a machine in heavy use. Criterion B1 names the dedicated profile, so it stays formally open. Feasible here means affordable to run. Whether an agent learns the lane is not measured.
-- **Batch.** 1,024 games for P1b, P1c and self-play. In the pilots' settings it gave 2.2 to 2.7 times the speed of 256 games.
-- **Width.** Not resolved. At 1,024 games the ranges of widths 64, 128 and 256 overlap. We keep the default of 128 and do not call it the fastest.
-- **Two hours of self-play hold about 7 × 10⁸ agent transitions,** a third of the 2 × 10⁹ samples that Honor of Kings Arena reports for its scripted opponent in a larger game.
+It ran once the same day, from 11:53 to 12:31, on commit `6413aca4`, after the owner freed the machine: 6 environment threads and no cap on GPU memory. 49 measurements, no failed check, none `thermal`.
 
-**Records.** `artifacts/v2/f0/b1_benchmark/` holds the seven results files and `everyday_tables.md`, which `v2/bench/tables.py` renders from them. `update_cuts.txt` and `p1c_baselines.txt` there are the output of the two side checks. The seven parts ran on commit `8fd704ab`, and `v2/bench/run_profile.sh` repeats them for either profile. The decision trail is `artifacts/v2/f0/b1_decision_log.tsv`. One earlier attempt stopped after two results because the results file was locked (D-122). It is not used.
+**Nearly every measurement is flagged, and mostly by one reading.** The GPU reported 11% to 40% utilization before a run, above the limit of 10%. During the runs that use only the CPU it reported about 27% while it drew 20 W. We infer that this is the desktop on an idle card at a low clock, because utilization is a share of time and not of the card's capacity. Other programs used 0% to 16% of the CPU, against 8% to 51% in the everyday run. We did not change the flag after seeing the data. We repeated nothing, because no recommendation depends on a difference inside the spread.
+
+| Quantity | Everyday, 4 threads, busy machine | Dedicated, 6 threads |
+|---|---|---|
+| Engine alone, one core, ticks/s | 455,000 to 474,000 | 425,000 to 451,000 |
+| Environment, one core, native, ticks/s | 356,000 to 383,000 | 333,000 to 364,000 |
+| Observe and mask / engine (B2) | 0.139 to 0.145 | 0.147 to 0.149, at most 0.151 in any repeat |
+| `VecEnv` at 1,024 games, 1 / 2 / 4 / 6 threads, ticks/s | 234,000 / 393,000 / 646,000 / not run | 253,000 / 484,000 / 890,000 / 1,093,000 |
+| Best speed-up | 3.7 at 4 threads | 4.3 to 5.1 at 6 threads |
+| Self-play training, 1,024 games, width 64 | 112,800 | 172,600 (167,000 to 175,600) |
+| The same, width 128 | 94,300 | 133,200 (131,800 to 134,500) |
+| The same, width 256 | 107,600 | 134,400 (132,800 to 135,500) |
+| Self-play training, width 128, 256 / 512 games | 74,400 / 77,900 | 73,900 / 110,600 |
+| Pilot P1a, 256 / 1,024 games | 15,000 / 40,100 | 17,700 / 43,800 |
+| Pilot P1b, 256 / 1,024 games | 31,200 / 70,500 | 35,800 / 75,800 |
+| Pilot P1c, 256 / 1,024 games | 26,500 / 58,800 | 39,100 / 96,600 |
+| Ten minutes without a pause, width 64, 1,024 games | 105,600, blocks spread by 27% | 171,500, blocks spread by 3% |
+| Highest GPU temperature | 62 °C | 55 °C |
+
+Training rows are agent transitions per second. The profiles differ in threads as well as in load, so the gap between the columns has two causes that we did not separate. The one-core rows are 3% to 7% slower in the dedicated run, which we did not explain.
+
+**Criterion B1 passes.** It asks for 30,000 agent transitions per second in this profile, and self-play at 1,024 games and width 128 reaches 133,200, over four times the line. P1a at 256 games is below that figure, by choice of batch and of episode length, and it needs only 3 million transitions.
+
+**What a stretch of training holds, dedicated,** in millions of agent transitions, width 128 and 1,024 games unless stated, evaluations not counted.
+
+| Setting | 5 min | 15 min | 30 min | 60 min | 120 min |
+|---|---|---|---|---|---|
+| Self-play | 40 | 120 | 240 | 479 | 959 |
+| P1a, 256 games | 5 | 16 | 32 | 64 | 128 |
+| P1b | 23 | 68 | 136 | 273 | 545 |
+| P1c | 29 | 87 | 174 | 348 | 696 |
+
+**What limits it.** The picture is the everyday one. At 1,024 games and width 128 inference takes 51% of the time, the environment 28% and the update 20%. The GPU was busy 43% of the time, and the benchmark used about a fifth of the CPU.
+
+**The cost of a GRU step on the GPU does not follow its width.** Both profiles showed a decision for 2,048 rows taking about 5.7 ms at width 128, and less at width 256. `v2/bench/width_check.py` lets the widths take turns, which rules out a change of the machine between them. One GRU step for 1,024 rows took 0.34 ms at width 64, 1.33 ms at 128, 3.91 ms at 192 and 0.20 ms at 256. The effect is real on this machine. Its cause is a guess: the library may pick another GPU routine at some sizes. So a speed measured at one width predicts nothing about the next one, and width 256 trains as fast as width 128 at 1,024 games although its update is slower.
+
+#### Reading of both profiles
+
+- **Computationally, F0 is feasible.** Criteria B1 and B2 pass, and every setting at 1,024 games trained above 30,000 agent transitions per second even on a machine in heavy use. Feasible here means affordable to run. Whether an agent learns the lane is not measured.
+- **Batch.** 1,024 games for P1b, P1c and self-play. In the pilots' settings it gave 2.1 to 2.7 times the speed of 256 games, in both profiles. Rule 9 of the protocol also asks for alternation and an unflagged occasion, which this comparison does not have, so the choice stays a default that later data may change.
+- **Width.** In the dedicated run width 64 trains 1.3 times as fast as 128, and 128 and 256 are equal. The everyday run could not separate them. Speed does not decide between them, because every pilot fits its ceiling at 128. Which width learns best is not measured. We keep 128, the width of the smoke runs.
+- **CPU for small evaluations.** At 256 rows the CPU decides faster than the GPU at width 64 in both profiles. At width 128 it is faster in the everyday run and level in the dedicated one.
+- **Two hours of self-play hold 7 × 10⁸ to 1 × 10⁹ agent transitions,** a third to a half of the 2 × 10⁹ samples that Honor of Kings Arena reports for its scripted opponent in a larger game.
+
+**Records.** `artifacts/v2/f0/b1_benchmark/` holds the seven results files of each profile, and `everyday_tables.md` and `overnight_tables.md`, which `v2/bench/tables.py` renders from them. `overnight` is the program's name for the dedicated profile. `update_cuts.txt`, `width_check.txt` and `p1c_baselines.txt` there are the output of the three side checks. The everyday parts ran on commit `8fd704ab`, and `v2/bench/run_profile.sh` repeats them for either profile. The decision trail is `artifacts/v2/f0/b1_decision_log.tsv`. One earlier attempt stopped after two results because the results file was locked (D-122). It is not used.
 
 ## Full decision records
 
@@ -832,4 +877,4 @@ Repeats spread by up to 44% of their median here, so the differences between bat
 | 2026-12-27 | The owner changed the direction to progressive fidelity with learning at every stage: D-90 added as agreed, D-35 superseded. S3 closed out and F0 Checkpoint A built: D-91 to D-101, P-10 to P-13, O-56 to O-63 and H-8 to H-10 added, H-2 annotated. |
 | 2026-12-28 | The owner set the research priority: D-102 added as agreed. F0 Checkpoint A.1 built: D-103 to D-107, D-110 to D-118, O-64 to O-67, O-70 to O-72 and H-11 to H-14 added. O-63 answered by D-115. The six questions of D-91 replaced by D-103. H-8 withdrawn, H-9 and H-10 replaced. O-14, O-28, P-11 and P-13 annotated. Smoke measurements recorded. |
 | 2026-12-28 | After the independent review of Checkpoint A.1: D-119 and O-73 added. The start books of P1a (two minions) and P1b rebuilt, the P1a smoke run repeated, and the baselines of P1b measured over 12 seeds. |
-| 2026-12-28 | The owner approved A.1 for progression, set the rules of minimum necessary compute and authorized B1: D-120 added as agreed, D-121 to D-124 added, D-105 and D-107 annotated, O-64 revised. The everyday profile of benchmark P0 measured. |
+| 2026-12-28 | The owner approved A.1 for progression, set the rules of minimum necessary compute and authorized B1: D-120 added as agreed, D-121 to D-124 added, D-105 and D-107 annotated, O-64 revised. Both profiles of benchmark P0 measured, and criteria B1 and B2 passed. |

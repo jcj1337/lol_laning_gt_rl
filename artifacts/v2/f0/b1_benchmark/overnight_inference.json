@@ -1,0 +1,2814 @@
+{
+ "schema": 3,
+ "file": "f0_20261228-121434_inference_overnight.json",
+ "complete": true,
+ "created": "2026-12-28T12:14:34-05:00",
+ "command": "inference",
+ "smoke": false,
+ "profile": "overnight",
+ "repeats": 5,
+ "sizes": {
+  "repeats": 5,
+  "env_games": [
+   64,
+   256,
+   1024
+  ],
+  "interface_episodes": 10,
+  "inference_widths": [
+   64,
+   128,
+   256
+  ],
+  "inference_rows": {
+   "cuda": [
+    256,
+    512,
+    1024,
+    2048
+   ],
+   "cpu": [
+    256,
+    2048
+   ]
+  },
+  "inference_steps": 200,
+  "train_games": [
+   256,
+   512,
+   1024
+  ],
+  "train_widths": [
+   64,
+   128,
+   256
+  ],
+  "train_rollout": 128,
+  "train_start_game_time_s": 300.0,
+  "soak_s": 600.0,
+  "soak_iterations_at_most": 2000
+ },
+ "git_commit": "6413aca4c691d192c847188f667835782f8a9db2",
+ "ruleset_hash": "ce6e01bb5f4a8638fb607e0e5a752c50a38a36c37b563b4795b909cc96b3b1dc",
+ "mechanics_version": 3,
+ "versions": {
+  "python": "3.13.9",
+  "numpy": "2.5.5",
+  "lanesim": "0.1.0",
+  "torch": "2.14.1+cu130",
+  "psutil": null
+ },
+ "machine": {
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+  "physical_cores": 6,
+  "logical_cores": 12,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source": "windows api"
+ },
+ "protocol": {
+  "warm_up": "one untimed pass of the same work before the timed repeats",
+  "timed_repeats": {
+   "full": 5,
+   "smoke": 3
+  },
+  "reported": "median, minimum, maximum and relative spread (maximum - minimum) / median of the repeats",
+  "soak_spread": "the soak's iterations are cut into 5 equal consecutive blocks, and its spread is (maximum - minimum) / median of the block medians. Its median, minimum and maximum are over all iterations",
+  "machine": "a snapshot before and after, and a sample every second during the run",
+  "contended_when": {
+   "cpu_utilization_before_percent_above": 15.0,
+   "other_cpu_utilization_during_percent_above": 15.0,
+   "other_gpu_memory_gb_above": 1.5,
+   "other_gpu_utilization_percent_above": 10.0,
+   "spread_above": 0.1
+  },
+  "thermal_when": {
+   "gpu_temperature_c_at_least": 83.0,
+   "gpu_reports_a_slowdown_reason": true,
+   "cpu_frequency_share_of_nominal_below": 0.8
+  },
+  "profiles": {
+   "everyday": "physical cores minus 2 threads, at most 60% of the free GPU memory: the machine stays usable",
+   "overnight": "all physical cores, no GPU memory cap: a dedicated run"
+  },
+  "flagged_runs": "a contended or thermal run is saved and marked. No architectural conclusion should be drawn from it alone.",
+  "bound_by": "each result says what bounds it, read from the wall-time split and the sampled utilization. No profiler runs.",
+  "memory_guard": "a size whose estimated memory, times 1.5, exceeds what is free is skipped and recorded, never run into swap",
+  "units": {
+   "simulation tick": "1/30 s of game time",
+   "environment step": "one env.step call for one game: decision_interval simulation ticks",
+   "agent transition": "one seat's observation, action and reward from one environment step: 2 per step of a self-play game, 1 per step of a game against a controller",
+   "game time": "simulation ticks / 30, in seconds"
+  }
+ },
+ "results": [
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 256,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 64,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    116648.86935576457,
+    123972.41516267788,
+    114185.4451763728,
+    120484.2809115073,
+    127028.26551324851
+   ],
+   "median": 120484.2809115073,
+   "min": 114185.4451763728,
+   "max": 127028.26551324851,
+   "spread": 0.1065933268615218,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 16%",
+     "the repeats spread by 11% of their median"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 116648.86935576457,
+     "seconds": 0.4389241000171751,
+     "seconds_per_batch": 0.0021946205000858755,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 123972.41516267788,
+     "seconds": 0.4129951000213623,
+     "seconds_per_batch": 0.0020649755001068116,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 114185.4451763728,
+     "seconds": 0.44839340006001294,
+     "seconds_per_batch": 0.0022419670003000648,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 120484.2809115073,
+     "seconds": 0.42495170002803206,
+     "seconds_per_batch": 0.0021247585001401602,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 127028.26551324851,
+     "seconds": 0.40305990003980696,
+     "seconds_per_batch": 0.002015299500199035,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478077.6851497,
+     "cpu_utilization_percent": 16.31873418182044,
+     "available_ram_gb": 5.9364166259765625,
+     "cpu_frequency_mhz": 4709.609077513669,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 3.0,
+       "memory_used_gb": 1.0283203125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 43.56,
+       "throttle_reasons": 0
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 18.673678660418194,
+     "cpu_utilization_percent_max": 24.439813568165636,
+     "available_ram_gb_min": 5.484691619873047,
+     "cpu_frequency_share_min": 1.1794372106839617,
+     "cpu_frequency_share_first": 1.1838284315906562,
+     "cpu_frequency_share_last": 1.1817642847048848,
+     "gpu_utilization_percent_mean": 29.0,
+     "gpu_utilization_percent_max": 30.0,
+     "gpu_memory_used_gb_max": 1.0693359375,
+     "gpu_temperature_c_first": 50.0,
+     "gpu_temperature_c_last": 50.0,
+     "gpu_temperature_c_max": 50.0,
+     "gpu_power_w_mean": 48.080000000000005,
+     "gpu_power_w_max": 49.06,
+     "gpu_throttle_reasons": 0,
+     "own_cpu_utilization_percent_mean": 8.288337606245628,
+     "other_cpu_utilization_percent_mean": 10.385341054172565
+    },
+    "after": {
+     "time": 1798478081.450495,
+     "cpu_utilization_percent": 0.9549649914050717,
+     "available_ram_gb": 5.493686676025391,
+     "cpu_frequency_mhz": 4696.433368556333,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.06640625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 46.84,
+       "throttle_reasons": 0
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.001953125
+   },
+   "seconds_per_batch": 0.0021247585001401602,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 29% and peaked at 30%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 512,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 64,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    234514.11033718614,
+    227381.48239065407,
+    237675.8458704663,
+    229792.09649075204,
+    237465.24402016378
+   ],
+   "median": 234514.11033718614,
+   "min": 227381.48239065407,
+   "max": 237675.8458704663,
+   "spread": 0.04389656326014204,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 19%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 234514.11033718614,
+     "seconds": 0.4366475000279024,
+     "seconds_per_batch": 0.002183237500139512,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 227381.48239065407,
+     "seconds": 0.45034450001548976,
+     "seconds_per_batch": 0.002251722500077449,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 237675.8458704663,
+     "seconds": 0.43083890003617853,
+     "seconds_per_batch": 0.0021541945001808927,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 229792.09649075204,
+     "seconds": 0.4456202000146732,
+     "seconds_per_batch": 0.002228101000073366,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 237465.24402016378,
+     "seconds": 0.4312210000352934,
+     "seconds_per_batch": 0.002156105000176467,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478082.5061893,
+     "cpu_utilization_percent": 19.219833031729085,
+     "available_ram_gb": 5.4977569580078125,
+     "cpu_frequency_mhz": 4718.3200912486445,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.06640625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 43.19,
+       "throttle_reasons": 0
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 21.21165761607891,
+     "cpu_utilization_percent_max": 33.23771286473607,
+     "available_ram_gb_min": 5.494686126708984,
+     "cpu_frequency_share_min": 1.1794822393624698,
+     "cpu_frequency_share_first": 1.1794822393624698,
+     "cpu_frequency_share_last": 1.1879150353816597,
+     "gpu_utilization_percent_mean": 27.666666666666668,
+     "gpu_utilization_percent_max": 43.0,
+     "gpu_memory_used_gb_max": 1.0615234375,
+     "gpu_temperature_c_first": 49.0,
+     "gpu_temperature_c_last": 49.0,
+     "gpu_temperature_c_max": 50.0,
+     "gpu_power_w_mean": 42.803333333333335,
+     "gpu_power_w_max": 43.69,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 8.313704329384105,
+     "other_cpu_utilization_percent_mean": 12.897953286694804
+    },
+    "after": {
+     "time": 1798478086.214761,
+     "cpu_utilization_percent": 4.211297535348524,
+     "available_ram_gb": 5.512977600097656,
+     "cpu_frequency_mhz": 4648.271615338764,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.0615234375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 40.53,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.021484375
+   },
+   "seconds_per_batch": 0.002183237500139512,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 28% and peaked at 43%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 1024,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 64,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    421036.35800187447,
+    454882.3557813503,
+    471760.04737856,
+    448972.8540215543,
+    470541.4190941214
+   ],
+   "median": 454882.3557813503,
+   "min": 421036.35800187447,
+   "max": 471760.04737856,
+   "spread": 0.111509467738219,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "the repeats spread by 11% of their median"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 421036.35800187447,
+     "seconds": 0.4864187999628484,
+     "seconds_per_batch": 0.002432093999814242,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 454882.3557813503,
+     "seconds": 0.4502263000467792,
+     "seconds_per_batch": 0.002251131500233896,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 471760.04737856,
+     "seconds": 0.43411899998318404,
+     "seconds_per_batch": 0.00217059499991592,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 448972.8540215543,
+     "seconds": 0.45615230000112206,
+     "seconds_per_batch": 0.0022807615000056103,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 470541.4190941214,
+     "seconds": 0.4352432999294251,
+     "seconds_per_batch": 0.0021762164996471257,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478087.2757106,
+     "cpu_utilization_percent": 13.453113671078743,
+     "available_ram_gb": 5.5200958251953125,
+     "cpu_frequency_mhz": 4759.988073100634,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 8.0,
+       "memory_used_gb": 1.0615234375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 36.19,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 17.427527301436673,
+     "cpu_utilization_percent_max": 24.279712403543908,
+     "available_ram_gb_min": 5.521480560302734,
+     "cpu_frequency_share_min": 1.1795133183968136,
+     "cpu_frequency_share_first": 1.1797897684623824,
+     "cpu_frequency_share_last": 1.1804106542733281,
+     "gpu_utilization_percent_mean": 51.0,
+     "gpu_utilization_percent_max": 52.0,
+     "gpu_memory_used_gb_max": 1.076171875,
+     "gpu_temperature_c_first": 51.0,
+     "gpu_temperature_c_last": 52.0,
+     "gpu_temperature_c_max": 52.0,
+     "gpu_power_w_mean": 55.07,
+     "gpu_power_w_max": 63.13,
+     "gpu_throttle_reasons": 1024,
+     "own_cpu_utilization_percent_mean": 8.263104996417516,
+     "other_cpu_utilization_percent_mean": 9.164422305019157
+    },
+    "after": {
+     "time": 1798478090.9681244,
+     "cpu_utilization_percent": 6.272300233575445,
+     "available_ram_gb": 5.524303436279297,
+     "cpu_frequency_mhz": 4677.4568707482995,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.076171875,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 58.75,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0234375
+   },
+   "seconds_per_batch": 0.002251131500233896,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 51% and peaked at 52%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 2048,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 64,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    717207.6248429196,
+    739925.4257994306,
+    775023.358529043,
+    761645.7796226133,
+    783395.3840604228
+   ],
+   "median": 761645.7796226133,
+   "min": 717207.6248429196,
+   "max": 783395.3840604228,
+   "spread": 0.08690097285157727,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 21%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 717207.6248429196,
+     "seconds": 0.5711038000881672,
+     "seconds_per_batch": 0.002855519000440836,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 739925.4257994306,
+     "seconds": 0.553569299983792,
+     "seconds_per_batch": 0.00276784649991896,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 775023.358529043,
+     "seconds": 0.5285002000164241,
+     "seconds_per_batch": 0.0026425010000821203,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 761645.7796226133,
+     "seconds": 0.5377828000346199,
+     "seconds_per_batch": 0.0026889140001730995,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 783395.3840604228,
+     "seconds": 0.5228521999670193,
+     "seconds_per_batch": 0.0026142609998350964,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478092.0331466,
+     "cpu_utilization_percent": 20.52381544633701,
+     "available_ram_gb": 5.521415710449219,
+     "cpu_frequency_mhz": 4699.89391811298,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.076171875,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 49.35,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "during": {
+     "samples": 4,
+     "cpu_utilization_percent_mean": 16.57542218646117,
+     "cpu_utilization_percent_max": 25.801877078172264,
+     "available_ram_gb_min": 5.514751434326172,
+     "cpu_frequency_share_min": 1.179454295385477,
+     "cpu_frequency_share_first": 1.1815854740247318,
+     "cpu_frequency_share_last": 1.186406207311076,
+     "gpu_utilization_percent_mean": 53.75,
+     "gpu_utilization_percent_max": 72.0,
+     "gpu_memory_used_gb_max": 1.099609375,
+     "gpu_temperature_c_first": 52.0,
+     "gpu_temperature_c_last": 52.0,
+     "gpu_temperature_c_max": 53.0,
+     "gpu_power_w_mean": 62.852500000000006,
+     "gpu_power_w_max": 69.76,
+     "gpu_throttle_reasons": 1024,
+     "own_cpu_utilization_percent_mean": 8.259356414883307,
+     "other_cpu_utilization_percent_mean": 8.316065771577865
+    },
+    "after": {
+     "time": 1798478096.7600358,
+     "cpu_utilization_percent": 1.5464223981766834,
+     "available_ram_gb": 5.510982513427734,
+     "cpu_frequency_mhz": 4713.44864532364,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.099609375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 52.39,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0390625
+   },
+   "seconds_per_batch": 0.0026889140001730995,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 54% and peaked at 72%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 256,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 128,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    120280.06463160957,
+    122671.1646186275,
+    125727.63024048443,
+    123060.1502345013,
+    127102.02419745405
+   ],
+   "median": 123060.1502345013,
+   "min": 120280.06463160957,
+   "max": 127102.02419745405,
+   "spread": 0.05543597625100148,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 20%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 120280.06463160957,
+     "seconds": 0.4256731999339536,
+     "seconds_per_batch": 0.002128365999669768,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 122671.1646186275,
+     "seconds": 0.41737599996849895,
+     "seconds_per_batch": 0.0020868799998424946,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 125727.63024048443,
+     "seconds": 0.40722950000781566,
+     "seconds_per_batch": 0.002036147500039078,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 123060.1502345013,
+     "seconds": 0.4160566999344155,
+     "seconds_per_batch": 0.0020802834996720776,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 127102.02419745405,
+     "seconds": 0.4028260000050068,
+     "seconds_per_batch": 0.002014130000025034,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478097.8188288,
+     "cpu_utilization_percent": 19.580000603634073,
+     "available_ram_gb": 5.514820098876953,
+     "cpu_frequency_mhz": 4679.5370041375945,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 2.0,
+       "memory_used_gb": 1.099609375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 50.0,
+       "power_w": 44.56,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 18.551681641129534,
+     "cpu_utilization_percent_max": 23.654359936036606,
+     "available_ram_gb_min": 5.496036529541016,
+     "cpu_frequency_share_min": 1.1794211891784017,
+     "cpu_frequency_share_first": 1.1797710389109417,
+     "cpu_frequency_share_last": 1.1830940068749067,
+     "gpu_utilization_percent_mean": 31.666666666666668,
+     "gpu_utilization_percent_max": 47.0,
+     "gpu_memory_used_gb_max": 1.099609375,
+     "gpu_temperature_c_first": 52.0,
+     "gpu_temperature_c_last": 52.0,
+     "gpu_temperature_c_max": 53.0,
+     "gpu_power_w_mean": 56.72,
+     "gpu_power_w_max": 65.3,
+     "gpu_throttle_reasons": 1024,
+     "own_cpu_utilization_percent_mean": 8.3733287091689,
+     "other_cpu_utilization_percent_mean": 10.178352931960633
+    },
+    "after": {
+     "time": 1798478101.500865,
+     "cpu_utilization_percent": 3.8688450532454843,
+     "available_ram_gb": 5.5190582275390625,
+     "cpu_frequency_mhz": 4652.367087183608,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.095703125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 57.11,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0625
+   },
+   "seconds_per_batch": 0.0020802834996720776,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 32% and peaked at 47%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 512,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 128,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    225564.22443084998,
+    236176.5779592722,
+    227163.87453442463,
+    230917.97788829906,
+    225997.92758978056
+   ],
+   "median": 227163.87453442463,
+   "min": 225564.22443084998,
+   "max": 236176.5779592722,
+   "spread": 0.046716730598878785,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 18%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 225564.22443084998,
+     "seconds": 0.45397270005196333,
+     "seconds_per_batch": 0.0022698635002598166,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 236176.5779592722,
+     "seconds": 0.4335739000234753,
+     "seconds_per_batch": 0.0021678695001173766,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 227163.87453442463,
+     "seconds": 0.4507759000407532,
+     "seconds_per_batch": 0.002253879500203766,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 230917.97788829906,
+     "seconds": 0.4434475000016391,
+     "seconds_per_batch": 0.002217237500008196,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 225997.92758978056,
+     "seconds": 0.45310150005389005,
+     "seconds_per_batch": 0.0022655075002694504,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478102.5568392,
+     "cpu_utilization_percent": 18.491147211418024,
+     "available_ram_gb": 5.509471893310547,
+     "cpu_frequency_mhz": 4694.476216453168,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.095703125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 49.87,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 21.955342911967268,
+     "cpu_utilization_percent_max": 31.342029144135196,
+     "available_ram_gb_min": 5.51214599609375,
+     "cpu_frequency_share_min": 1.178664769514907,
+     "cpu_frequency_share_first": 1.1804311665341918,
+     "cpu_frequency_share_last": 1.178664769514907,
+     "gpu_utilization_percent_mean": 54.666666666666664,
+     "gpu_utilization_percent_max": 69.0,
+     "gpu_memory_used_gb_max": 1.095703125,
+     "gpu_temperature_c_first": 53.0,
+     "gpu_temperature_c_last": 52.0,
+     "gpu_temperature_c_max": 53.0,
+     "gpu_power_w_mean": 67.38000000000001,
+     "gpu_power_w_max": 74.93,
+     "gpu_throttle_reasons": 1024,
+     "own_cpu_utilization_percent_mean": 8.255742133127475,
+     "other_cpu_utilization_percent_mean": 13.699600778839793
+    },
+    "after": {
+     "time": 1798478106.2569063,
+     "cpu_utilization_percent": 11.973596438311084,
+     "available_ram_gb": 5.516590118408203,
+     "cpu_frequency_mhz": 4715.782775063283,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.095703125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 62.14,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0625
+   },
+   "seconds_per_batch": 0.002253879500203766,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 55% and peaked at 69%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 1024,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 128,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    299096.60558863985,
+    309786.1099179234,
+    308059.9802621656,
+    303537.1414547039,
+    301421.0648991246
+   ],
+   "median": 303537.1414547039,
+   "min": 299096.60558863985,
+   "max": 309786.1099179234,
+   "spread": 0.03521646240079228,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": false,
+    "thermal": false,
+    "reasons": []
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 299096.60558863985,
+     "seconds": 0.6847285999683663,
+     "seconds_per_batch": 0.0034236429998418315,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 309786.1099179234,
+     "seconds": 0.6611013000365347,
+     "seconds_per_batch": 0.003305506500182673,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 308059.9802621656,
+     "seconds": 0.6648055999539793,
+     "seconds_per_batch": 0.0033240279997698964,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 303537.1414547039,
+     "seconds": 0.6747114999452606,
+     "seconds_per_batch": 0.003373557499726303,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 301421.0648991246,
+     "seconds": 0.6794482000404969,
+     "seconds_per_batch": 0.0033972410002024844,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478107.3146327,
+     "cpu_utilization_percent": 14.774655094831502,
+     "available_ram_gb": 5.523220062255859,
+     "cpu_frequency_mhz": 4722.827291535818,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.095703125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 49.83,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "during": {
+     "samples": 5,
+     "cpu_utilization_percent_mean": 15.428908233666187,
+     "cpu_utilization_percent_max": 24.260126692787733,
+     "available_ram_gb_min": 5.513111114501953,
+     "cpu_frequency_share_min": 1.1794527467460334,
+     "cpu_frequency_share_first": 1.1866335078212737,
+     "cpu_frequency_share_last": 1.1937066776473817,
+     "gpu_utilization_percent_mean": 64.0,
+     "gpu_utilization_percent_max": 81.0,
+     "gpu_memory_used_gb_max": 1.095703125,
+     "gpu_temperature_c_first": 53.0,
+     "gpu_temperature_c_last": 52.0,
+     "gpu_temperature_c_max": 54.0,
+     "gpu_power_w_mean": 73.312,
+     "gpu_power_w_max": 82.07,
+     "gpu_throttle_reasons": 1024,
+     "own_cpu_utilization_percent_mean": 8.17602101213435,
+     "other_cpu_utilization_percent_mean": 7.252887221531836
+    },
+    "after": {
+     "time": 1798478113.097665,
+     "cpu_utilization_percent": 1.7626683868948612,
+     "available_ram_gb": 5.519405364990234,
+     "cpu_frequency_mhz": 4718.331255157727,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.095703125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 49.88,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0625
+   },
+   "seconds_per_batch": 0.003373557499726303,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 64% and peaked at 81%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 2048,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 128,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    339632.36952867295,
+    350301.8788336861,
+    352006.7953580109,
+    351759.5146554966,
+    353490.09329174226
+   ],
+   "median": 351759.5146554966,
+   "min": 339632.36952867295,
+   "max": 353490.09329174226,
+   "spread": 0.039395448269938564,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 21%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 339632.36952867295,
+     "seconds": 1.206009899964556,
+     "seconds_per_batch": 0.00603004949982278,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 350301.8788336861,
+     "seconds": 1.1692771998932585,
+     "seconds_per_batch": 0.005846385999466293,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 352006.7953580109,
+     "seconds": 1.163613900076598,
+     "seconds_per_batch": 0.00581806950038299,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 351759.5146554966,
+     "seconds": 1.1644319000188261,
+     "seconds_per_batch": 0.0058221595000941305,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 353490.09329174226,
+     "seconds": 1.1587312000337988,
+     "seconds_per_batch": 0.0057936560001689945,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478114.1611247,
+     "cpu_utilization_percent": 20.929339688683967,
+     "available_ram_gb": 5.504722595214844,
+     "cpu_frequency_mhz": 4683.014386373314,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 2.0,
+       "memory_used_gb": 1.095703125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 39.38,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 7,
+     "cpu_utilization_percent_mean": 20.446658370741915,
+     "cpu_utilization_percent_max": 40.13965718329031,
+     "available_ram_gb_min": 5.493370056152344,
+     "cpu_frequency_share_min": 1.1795773895032238,
+     "cpu_frequency_share_first": 1.1795773895032238,
+     "cpu_frequency_share_last": 1.2010998894641922,
+     "gpu_utilization_percent_mean": 86.42857142857143,
+     "gpu_utilization_percent_max": 88.0,
+     "gpu_memory_used_gb_max": 1.134765625,
+     "gpu_temperature_c_first": 54.0,
+     "gpu_temperature_c_last": 54.0,
+     "gpu_temperature_c_max": 54.0,
+     "gpu_power_w_mean": 81.85285714285715,
+     "gpu_power_w_max": 87.11,
+     "gpu_throttle_reasons": 1024,
+     "own_cpu_utilization_percent_mean": 8.307004914634742,
+     "other_cpu_utilization_percent_mean": 12.139653456107173
+    },
+    "after": {
+     "time": 1798478122.0341358,
+     "cpu_utilization_percent": 1.7567269508182326,
+     "available_ram_gb": 5.497615814208984,
+     "cpu_frequency_mhz": 4692.849466410749,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 20.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 52.0,
+       "power_w": 84.51,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0625
+   },
+   "seconds_per_batch": 0.0058221595000941305,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 86% and peaked at 88%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 256,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 256,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    121475.57710763243,
+    121729.2109933771,
+    112352.12912523175,
+    110629.02973921847,
+    121256.55897800274
+   ],
+   "median": 121256.55897800274,
+   "min": 110629.02973921847,
+   "max": 121729.2109933771,
+   "spread": 0.09154293464795021,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 20%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 121475.57710763243,
+     "seconds": 0.42148390004877,
+     "seconds_per_batch": 0.00210741950024385,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 121729.2109933771,
+     "seconds": 0.4206056999973953,
+     "seconds_per_batch": 0.0021030284999869766,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 112352.12912523175,
+     "seconds": 0.4557101000100374,
+     "seconds_per_batch": 0.0022785505000501873,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 110629.02973921847,
+     "seconds": 0.4628080000402406,
+     "seconds_per_batch": 0.002314040000201203,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 121256.55897800274,
+     "seconds": 0.4222452000249177,
+     "seconds_per_batch": 0.0021112260001245886,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478123.0945814,
+     "cpu_utilization_percent": 19.5701860729221,
+     "available_ram_gb": 5.503360748291016,
+     "cpu_frequency_mhz": 4657.368810868855,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 51.01,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 18.04225278054422,
+     "cpu_utilization_percent_max": 24.523645763187176,
+     "available_ram_gb_min": 5.503089904785156,
+     "cpu_frequency_share_min": 1.1794151699185942,
+     "cpu_frequency_share_first": 1.1795271285572277,
+     "cpu_frequency_share_last": 1.1822980913360648,
+     "gpu_utilization_percent_mean": 26.0,
+     "gpu_utilization_percent_max": 40.0,
+     "gpu_memory_used_gb_max": 1.134765625,
+     "gpu_temperature_c_first": 50.0,
+     "gpu_temperature_c_last": 49.0,
+     "gpu_temperature_c_max": 50.0,
+     "gpu_power_w_mean": 35.653333333333336,
+     "gpu_power_w_max": 39.44,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 8.422859159133312,
+     "other_cpu_utilization_percent_mean": 9.619393621410909
+    },
+    "after": {
+     "time": 1798478126.815513,
+     "cpu_utilization_percent": 3.9491755083828517,
+     "available_ram_gb": 5.498359680175781,
+     "cpu_frequency_mhz": 4721.197246641761,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 31.71,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.0021112260001245886,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 26% and peaked at 40%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 512,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 256,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    236155.28133755847,
+    235278.81801045014,
+    243349.9400493041,
+    229955.78289358952,
+    242841.91443161725
+   ],
+   "median": 236155.28133755847,
+   "min": 229955.78289358952,
+   "max": 243349.9400493041,
+   "spread": 0.056717584632668364,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 23%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 236155.28133755847,
+     "seconds": 0.433612999971956,
+     "seconds_per_batch": 0.00216806499985978,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 235278.81801045014,
+     "seconds": 0.43522830004803836,
+     "seconds_per_batch": 0.0021761415002401916,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 243349.9400493041,
+     "seconds": 0.4207932000281289,
+     "seconds_per_batch": 0.0021039660001406445,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 229955.78289358952,
+     "seconds": 0.44530300004407763,
+     "seconds_per_batch": 0.002226515000220388,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 242841.91443161725,
+     "seconds": 0.42167349997907877,
+     "seconds_per_batch": 0.002108367499895394,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478127.8788412,
+     "cpu_utilization_percent": 22.834094513456847,
+     "available_ram_gb": 5.4995269775390625,
+     "cpu_frequency_mhz": 4632.57014873319,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 9.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 29.37,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 19.860465696762756,
+     "cpu_utilization_percent_max": 28.195748728777538,
+     "available_ram_gb_min": 5.51123046875,
+     "cpu_frequency_share_min": 1.1795197393771675,
+     "cpu_frequency_share_first": 1.1797330739418197,
+     "cpu_frequency_share_last": 1.1807492902853294,
+     "gpu_utilization_percent_mean": 32.0,
+     "gpu_utilization_percent_max": 36.0,
+     "gpu_memory_used_gb_max": 1.146484375,
+     "gpu_temperature_c_first": 50.0,
+     "gpu_temperature_c_last": 50.0,
+     "gpu_temperature_c_max": 51.0,
+     "gpu_power_w_mean": 45.26333333333333,
+     "gpu_power_w_max": 54.89,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 8.203574537642758,
+     "other_cpu_utilization_percent_mean": 11.656891159119997
+    },
+    "after": {
+     "time": 1798478131.5775268,
+     "cpu_utilization_percent": 3.4679548985617314,
+     "available_ram_gb": 5.524387359619141,
+     "cpu_frequency_mhz": 4656.8756118143465,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.146484375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 43.35,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.00216806499985978,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 32% and peaked at 36%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 1024,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 256,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    388142.18057543226,
+    434054.3623978044,
+    450047.8724386176,
+    436770.2546267634,
+    436307.51753754204
+   ],
+   "median": 436307.51753754204,
+   "min": 388142.18057543226,
+   "max": 450047.8724386176,
+   "spread": 0.14188545779035,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 22%",
+     "the repeats spread by 14% of their median"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 388142.18057543226,
+     "seconds": 0.5276416999986395,
+     "seconds_per_batch": 0.0026382084999931974,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 434054.3623978044,
+     "seconds": 0.4718302999390289,
+     "seconds_per_batch": 0.0023591514996951445,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 450047.8724386176,
+     "seconds": 0.45506270008627325,
+     "seconds_per_batch": 0.002275313500431366,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 436770.2546267634,
+     "seconds": 0.4688963999506086,
+     "seconds_per_batch": 0.002344481999753043,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 436307.51753754204,
+     "seconds": 0.46939370001200587,
+     "seconds_per_batch": 0.0023469685000600295,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478132.6402223,
+     "cpu_utilization_percent": 22.436512049430068,
+     "available_ram_gb": 5.504444122314453,
+     "cpu_frequency_mhz": 4678.2293579431525,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 3.0,
+       "memory_used_gb": 1.146484375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 29.97,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 19.331262425498355,
+     "cpu_utilization_percent_max": 30.550270092964883,
+     "available_ram_gb_min": 5.498176574707031,
+     "cpu_frequency_share_min": 1.1794661711047278,
+     "cpu_frequency_share_first": 1.1794661711047278,
+     "cpu_frequency_share_last": 1.1801309739034742,
+     "gpu_utilization_percent_mean": 38.666666666666664,
+     "gpu_utilization_percent_max": 42.0,
+     "gpu_memory_used_gb_max": 1.146484375,
+     "gpu_temperature_c_first": 50.0,
+     "gpu_temperature_c_last": 52.0,
+     "gpu_temperature_c_max": 52.0,
+     "gpu_power_w_mean": 59.156666666666666,
+     "gpu_power_w_max": 72.01,
+     "gpu_throttle_reasons": 1025,
+     "own_cpu_utilization_percent_mean": 8.253624541455288,
+     "other_cpu_utilization_percent_mean": 11.077637884043067
+    },
+    "after": {
+     "time": 1798478136.308273,
+     "cpu_utilization_percent": 7.660006983837286,
+     "available_ram_gb": 5.5458831787109375,
+     "cpu_frequency_mhz": 4715.6949960722695,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.146484375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 50.0,
+       "power_w": 63.75,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.0023469685000600295,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 39% and peaked at 42%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 2048,
+    "steps": 200,
+    "device": "cuda:0",
+    "width": 256,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    777321.788649537,
+    727464.4099995545,
+    796087.819130496,
+    774797.5897679529,
+    757134.7846155918
+   ],
+   "median": 774797.5897679529,
+   "min": 727464.4099995545,
+   "max": 796087.819130496,
+   "spread": 0.0885694664479968,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 21%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 777321.788649537,
+     "seconds": 0.5269374999916181,
+     "seconds_per_batch": 0.0026346874999580907,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 727464.4099995545,
+     "seconds": 0.563051600009203,
+     "seconds_per_batch": 0.0028152580000460146,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 796087.819130496,
+     "seconds": 0.5145161000546068,
+     "seconds_per_batch": 0.002572580500273034,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 774797.5897679529,
+     "seconds": 0.5286542000249028,
+     "seconds_per_batch": 0.002643271000124514,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 757134.7846155918,
+     "seconds": 0.5409868999850005,
+     "seconds_per_batch": 0.0027049344999250024,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478137.3751166,
+     "cpu_utilization_percent": 21.316295327433256,
+     "available_ram_gb": 5.523796081542969,
+     "cpu_frequency_mhz": 4648.955589073236,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.146484375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 50.0,
+       "power_w": 49.77,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "during": {
+     "samples": 4,
+     "cpu_utilization_percent_mean": 17.177183340880497,
+     "cpu_utilization_percent_max": 23.470920249127204,
+     "available_ram_gb_min": 5.512233734130859,
+     "cpu_frequency_share_min": 1.179086331514087,
+     "cpu_frequency_share_first": 1.179086331514087,
+     "cpu_frequency_share_last": 1.205451445849014,
+     "gpu_utilization_percent_mean": 45.75,
+     "gpu_utilization_percent_max": 62.0,
+     "gpu_memory_used_gb_max": 1.150390625,
+     "gpu_temperature_c_first": 52.0,
+     "gpu_temperature_c_last": 50.0,
+     "gpu_temperature_c_max": 53.0,
+     "gpu_power_w_mean": 70.8925,
+     "gpu_power_w_max": 86.75,
+     "gpu_throttle_reasons": 1024,
+     "own_cpu_utilization_percent_mean": 8.235712017579164,
+     "other_cpu_utilization_percent_mean": 8.941471323301332
+    },
+    "after": {
+     "time": 1798478142.1450965,
+     "cpu_utilization_percent": 8.958513543479175,
+     "available_ram_gb": 5.495044708251953,
+     "cpu_frequency_mhz": 4693.861914659494,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.150390625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 50.0,
+       "power_w": 49.82,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.002643271000124514,
+   "bound_by": "the GPU or the fixed cost of each batched call on one Python thread. The sampled GPU utilization averaged 46% and peaked at 62%. A low average means the fixed cost of a call bounds the speed, and rows are then nearly free."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 256,
+    "steps": 200,
+    "device": "cpu",
+    "width": 64,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    150613.52950821872,
+    177810.6851012097,
+    163667.95227987034,
+    170469.3767673673,
+    180870.2189484666
+   ],
+   "median": 170469.3767673673,
+   "min": 150613.52950821872,
+   "max": 180870.2189484666,
+   "spread": 0.17749046787176298,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 23%",
+     "the repeats spread by 18% of their median"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 150613.52950821872,
+     "seconds": 0.3399428999982774,
+     "seconds_per_batch": 0.0016997144999913872,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 177810.6851012097,
+     "seconds": 0.2879467000020668,
+     "seconds_per_batch": 0.001439733500010334,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 163667.95227987034,
+     "seconds": 0.312828499940224,
+     "seconds_per_batch": 0.00156414249970112,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 170469.3767673673,
+     "seconds": 0.3003472000127658,
+     "seconds_per_batch": 0.0015017360000638292,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 180870.2189484666,
+     "seconds": 0.2830758999334648,
+     "seconds_per_batch": 0.001415379499667324,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478143.1973643,
+     "cpu_utilization_percent": 22.79097974035308,
+     "available_ram_gb": 5.511074066162109,
+     "cpu_frequency_mhz": 4620.45550101179,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 2.0,
+       "memory_used_gb": 1.150390625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 39.29,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 2,
+     "cpu_utilization_percent_mean": 56.29529629186126,
+     "cpu_utilization_percent_max": 61.48206860112113,
+     "available_ram_gb_min": 5.516551971435547,
+     "cpu_frequency_share_min": 1.1794404293560916,
+     "cpu_frequency_share_first": 1.1794404293560916,
+     "cpu_frequency_share_last": 1.1795345876276218,
+     "gpu_utilization_percent_mean": 6.5,
+     "gpu_utilization_percent_max": 7.0,
+     "gpu_memory_used_gb_max": 1.150390625,
+     "gpu_temperature_c_first": 48.0,
+     "gpu_temperature_c_last": 48.0,
+     "gpu_temperature_c_max": 48.0,
+     "gpu_power_w_mean": 29.509999999999998,
+     "gpu_power_w_max": 29.63,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 49.26989187782508,
+     "other_cpu_utilization_percent_mean": 7.025404414036181
+    },
+    "after": {
+     "time": 1798478145.8438005,
+     "cpu_utilization_percent": 7.920840339256829,
+     "available_ram_gb": 5.532135009765625,
+     "cpu_frequency_mhz": 4786.693793918919,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 7.0,
+       "memory_used_gb": 1.150390625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 29.41,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.0015017360000638292,
+   "bound_by": "the CPU arithmetic of the networks on 6 PyTorch thread(s). The sampled CPU utilization averaged 56%."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 2048,
+    "steps": 200,
+    "device": "cpu",
+    "width": 64,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    350732.7969203874,
+    343879.41651778494,
+    343289.2524432798,
+    350205.1384664976,
+    353954.1587912963
+   ],
+   "median": 350205.1384664976,
+   "min": 343289.2524432798,
+   "max": 353954.1587912963,
+   "spread": 0.030453312006547783,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 30%",
+     "GPU utilization before the run was 11%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 350732.7969203874,
+     "seconds": 1.167840600013733,
+     "seconds_per_batch": 0.005839203000068665,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 343879.41651778494,
+     "seconds": 1.1911152000539005,
+     "seconds_per_batch": 0.005955576000269502,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 343289.2524432798,
+     "seconds": 1.1931629000464454,
+     "seconds_per_batch": 0.005965814500232227,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 350205.1384664976,
+     "seconds": 1.1696002000244334,
+     "seconds_per_batch": 0.005848001000122167,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 353954.1587912963,
+     "seconds": 1.1572119999909773,
+     "seconds_per_batch": 0.005786059999954887,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478146.9035773,
+     "cpu_utilization_percent": 30.023904040212336,
+     "available_ram_gb": 5.52899169921875,
+     "cpu_frequency_mhz": 4627.507880578798,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 11.0,
+       "memory_used_gb": 1.150390625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 47.0,
+       "power_w": 22.79,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 7,
+     "cpu_utilization_percent_mean": 58.3683077306902,
+     "cpu_utilization_percent_max": 64.08374805465087,
+     "available_ram_gb_min": 5.517780303955078,
+     "cpu_frequency_share_min": 1.1793033688970835,
+     "cpu_frequency_share_first": 1.1794639231289867,
+     "cpu_frequency_share_last": 1.179545939942762,
+     "gpu_utilization_percent_mean": 23.428571428571427,
+     "gpu_utilization_percent_max": 34.0,
+     "gpu_memory_used_gb_max": 1.150390625,
+     "gpu_temperature_c_first": 47.0,
+     "gpu_temperature_c_last": 46.0,
+     "gpu_temperature_c_max": 47.0,
+     "gpu_power_w_mean": 20.232857142857142,
+     "gpu_power_w_max": 20.45,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 49.39701293506234,
+     "other_cpu_utilization_percent_mean": 8.971294795627855
+    },
+    "after": {
+     "time": 1798478154.8040571,
+     "cpu_utilization_percent": 3.515076440279552,
+     "available_ram_gb": 5.525371551513672,
+     "cpu_frequency_mhz": 4725.362141758129,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.150390625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 46.0,
+       "power_w": 20.43,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.005848001000122167,
+   "bound_by": "the CPU arithmetic of the networks on 6 PyTorch thread(s). The sampled CPU utilization averaged 58%."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 256,
+    "steps": 200,
+    "device": "cpu",
+    "width": 128,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    121488.02901952478,
+    127481.53262145659,
+    131327.37605124115,
+    143976.13145539135,
+    131591.35845085478
+   ],
+   "median": 131327.37605124115,
+   "min": 121488.02901952478,
+   "max": 143976.13145539135,
+   "spread": 0.17123697367632013,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 18%",
+     "GPU utilization before the run was 27%",
+     "the repeats spread by 17% of their median"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 121488.02901952478,
+     "seconds": 0.42144070006906986,
+     "seconds_per_batch": 0.002107203500345349,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 127481.53262145659,
+     "seconds": 0.40162679995410144,
+     "seconds_per_batch": 0.0020081339997705073,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 131327.37605124115,
+     "seconds": 0.3898654000367969,
+     "seconds_per_batch": 0.0019493270001839846,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 143976.13145539135,
+     "seconds": 0.35561450000386685,
+     "seconds_per_batch": 0.0017780725000193342,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 131591.35845085478,
+     "seconds": 0.3890833000186831,
+     "seconds_per_batch": 0.0019454165000934154,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478155.8596277,
+     "cpu_utilization_percent": 17.822655122194007,
+     "available_ram_gb": 5.5176239013671875,
+     "cpu_frequency_mhz": 4685.97847005536,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.150390625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 46.0,
+       "power_w": 20.46,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 3,
+     "cpu_utilization_percent_mean": 48.59921529983211,
+     "cpu_utilization_percent_max": 64.85952104695413,
+     "available_ram_gb_min": 5.515289306640625,
+     "cpu_frequency_share_min": 1.1794825741713293,
+     "cpu_frequency_share_first": 1.1795301967510303,
+     "cpu_frequency_share_last": 1.181427980975059,
+     "gpu_utilization_percent_mean": 30.333333333333332,
+     "gpu_utilization_percent_max": 35.0,
+     "gpu_memory_used_gb_max": 1.1494140625,
+     "gpu_temperature_c_first": 46.0,
+     "gpu_temperature_c_last": 45.0,
+     "gpu_temperature_c_max": 46.0,
+     "gpu_power_w_mean": 20.423333333333332,
+     "gpu_power_w_max": 20.45,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 49.73644705414699,
+     "other_cpu_utilization_percent_mean": 0.0
+    },
+    "after": {
+     "time": 1798478159.5526788,
+     "cpu_utilization_percent": 11.60412016420117,
+     "available_ram_gb": 5.502399444580078,
+     "cpu_frequency_mhz": 4658.376706306307,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.1416015625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 45.0,
+       "power_w": 20.41,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.0019493270001839846,
+   "bound_by": "the CPU arithmetic of the networks on 6 PyTorch thread(s). The sampled CPU utilization averaged 49%."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 2048,
+    "steps": 200,
+    "device": "cpu",
+    "width": 128,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    225561.15635101323,
+    222099.821500241,
+    227017.95181837675,
+    224196.87462960996,
+    226645.02178086192
+   ],
+   "median": 225561.15635101323,
+   "min": 222099.821500241,
+   "max": 227017.95181837675,
+   "spread": 0.02180397723481372,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 17%",
+     "GPU utilization before the run was 27%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 225561.15635101323,
+     "seconds": 1.81591549993027,
+     "seconds_per_batch": 0.00907957749965135,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 222099.821500241,
+     "seconds": 1.8442158000543714,
+     "seconds_per_batch": 0.009221079000271857,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 227017.95181837675,
+     "seconds": 1.8042626000242308,
+     "seconds_per_batch": 0.009021313000121154,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 224196.87462960996,
+     "seconds": 1.8269657000200823,
+     "seconds_per_batch": 0.009134828500100412,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 226645.02178086192,
+     "seconds": 1.807231399929151,
+     "seconds_per_batch": 0.009036156999645755,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478160.6151843,
+     "cpu_utilization_percent": 16.906239697933543,
+     "available_ram_gb": 5.510368347167969,
+     "cpu_frequency_mhz": 4749.967158354908,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.1416015625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 45.0,
+       "power_w": 20.42,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 11,
+     "cpu_utilization_percent_mean": 54.245992294806435,
+     "cpu_utilization_percent_max": 69.43892961506324,
+     "available_ram_gb_min": 5.488727569580078,
+     "cpu_frequency_share_min": 1.1790863171109394,
+     "cpu_frequency_share_first": 1.179473243558895,
+     "cpu_frequency_share_last": 1.1801989937808819,
+     "gpu_utilization_percent_mean": 27.181818181818183,
+     "gpu_utilization_percent_max": 28.0,
+     "gpu_memory_used_gb_max": 1.138671875,
+     "gpu_temperature_c_first": 45.0,
+     "gpu_temperature_c_last": 44.0,
+     "gpu_temperature_c_max": 45.0,
+     "gpu_power_w_mean": 20.335454545454546,
+     "gpu_power_w_max": 20.41,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 49.554176851248876,
+     "other_cpu_utilization_percent_mean": 4.691815443557559
+    },
+    "after": {
+     "time": 1798478172.788522,
+     "cpu_utilization_percent": 9.285125820482653,
+     "available_ram_gb": 5.507026672363281,
+     "cpu_frequency_mhz": 4710.901588859225,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 44.0,
+       "power_w": 20.24,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.00907957749965135,
+   "bound_by": "the CPU arithmetic of the networks on 6 PyTorch thread(s). The sampled CPU utilization averaged 54%."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 256,
+    "steps": 200,
+    "device": "cpu",
+    "width": 256,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    78654.25035093156,
+    79797.0785147002,
+    81985.45718349626,
+    78741.78017294794,
+    81938.38042009348
+   ],
+   "median": 79797.0785147002,
+   "min": 78654.25035093156,
+   "max": 81985.45718349626,
+   "spread": 0.04174597484732506,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 18%",
+     "GPU utilization before the run was 27%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 78654.25035093156,
+     "seconds": 0.6509502000408247,
+     "seconds_per_batch": 0.0032547510002041233,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 79797.0785147002,
+     "seconds": 0.6416275000665337,
+     "seconds_per_batch": 0.0032081375003326683,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 81985.45718349626,
+     "seconds": 0.6245010000420734,
+     "seconds_per_batch": 0.003122505000210367,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 78741.78017294794,
+     "seconds": 0.6502266000024974,
+     "seconds_per_batch": 0.003251133000012487,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 81938.38042009348,
+     "seconds": 0.6248597999801859,
+     "seconds_per_batch": 0.0031242989999009296,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478173.841324,
+     "cpu_utilization_percent": 17.627230645089398,
+     "available_ram_gb": 5.5048675537109375,
+     "cpu_frequency_mhz": 4704.278343539919,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 44.0,
+       "power_w": 20.25,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 4,
+     "cpu_utilization_percent_mean": 57.535021664730756,
+     "cpu_utilization_percent_max": 69.95115658813617,
+     "available_ram_gb_min": 5.517421722412109,
+     "cpu_frequency_share_min": 1.179344713012144,
+     "cpu_frequency_share_first": 1.1794832701649012,
+     "cpu_frequency_share_last": 1.1797829964869275,
+     "gpu_utilization_percent_mean": 28.75,
+     "gpu_utilization_percent_max": 34.0,
+     "gpu_memory_used_gb_max": 1.134765625,
+     "gpu_temperature_c_first": 44.0,
+     "gpu_temperature_c_last": 43.0,
+     "gpu_temperature_c_max": 44.0,
+     "gpu_power_w_mean": 20.2,
+     "gpu_power_w_max": 20.25,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 49.43166237513686,
+     "other_cpu_utilization_percent_mean": 8.103359289593897
+    },
+    "after": {
+     "time": 1798478178.5749283,
+     "cpu_utilization_percent": 12.117294037232273,
+     "available_ram_gb": 5.513298034667969,
+     "cpu_frequency_mhz": 4754.039950417776,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 43.0,
+       "power_w": 20.18,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.0032081375003326683,
+   "bound_by": "the CPU arithmetic of the networks on 6 PyTorch thread(s). The sampled CPU utilization averaged 58%."
+  },
+  {
+   "benchmark": "inference",
+   "params": {
+    "rows": 2048,
+    "steps": 200,
+    "device": "cpu",
+    "width": 256,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null,
+    "includes": "host-to-device copy of observations and masks, actor and critic forward, sampling, device-to-host copy of actions"
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second, forward passes only",
+   "warm_up_passes": 1,
+   "values": [
+    103380.522905974,
+    101941.51294931596,
+    101520.70380399986,
+    102447.21279674456,
+    100374.54211331617
+   ],
+   "median": 101941.51294931596,
+   "min": 100374.54211331617,
+   "max": 103380.522905974,
+   "spread": 0.029487308022908755,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "CPU utilization before the run was 22%",
+     "GPU utilization before the run was 27%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "actions_in_range": true,
+    "hidden_state_moved": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 103380.522905974,
+     "seconds": 3.9620616000611335,
+     "seconds_per_batch": 0.019810308000305667,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 101941.51294931596,
+     "seconds": 4.017990199965425,
+     "seconds_per_batch": 0.020089950999827123,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 101520.70380399986,
+     "seconds": 4.0346450000070035,
+     "seconds_per_batch": 0.020173225000035017,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 102447.21279674456,
+     "seconds": 3.998156600049697,
+     "seconds_per_batch": 0.019990783000248483,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    },
+    {
+     "value": 100374.54211331617,
+     "seconds": 4.080716000054963,
+     "seconds_per_batch": 0.020403580000274816,
+     "checks": {
+      "actions_in_range": true,
+      "hidden_state_moved": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478179.6398168,
+     "cpu_utilization_percent": 22.05992393339875,
+     "available_ram_gb": 5.5160064697265625,
+     "cpu_frequency_mhz": 4689.557081686701,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.134765625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 43.0,
+       "power_w": 20.22,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 23,
+     "cpu_utilization_percent_mean": 57.39306829205119,
+     "cpu_utilization_percent_max": 66.84634188863379,
+     "available_ram_gb_min": 5.458103179931641,
+     "cpu_frequency_share_min": 1.1790038857247578,
+     "cpu_frequency_share_first": 1.179394740746148,
+     "cpu_frequency_share_last": 1.179397398505284,
+     "gpu_utilization_percent_mean": 27.130434782608695,
+     "gpu_utilization_percent_max": 28.0,
+     "gpu_memory_used_gb_max": 1.146484375,
+     "gpu_temperature_c_first": 43.0,
+     "gpu_temperature_c_last": 43.0,
+     "gpu_temperature_c_max": 43.0,
+     "gpu_power_w_mean": 20.000434782608696,
+     "gpu_power_w_max": 20.35,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 49.43540846535699,
+     "other_cpu_utilization_percent_mean": 7.957659826694197
+    },
+    "after": {
+     "time": 1798478204.5289142,
+     "cpu_utilization_percent": 12.461559976212321,
+     "available_ram_gb": 5.483043670654297,
+     "cpu_frequency_mhz": 4654.333003993492,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.146484375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 43.0,
+       "power_w": 19.72,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.1015625
+   },
+   "seconds_per_batch": 0.020089950999827123,
+   "bound_by": "the CPU arithmetic of the networks on 6 PyTorch thread(s). The sampled CPU utilization averaged 57%."
+  }
+ ],
+ "skipped": [],
+ "projections": []
+}

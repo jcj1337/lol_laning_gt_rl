@@ -9,3 +9,7 @@ ts	phase	decision	why	evidence	result
 2026-12-28	recommend	width stays 128 as a default	the ranges of the three widths overlap at 1,024 games	D-123	provisional
 2026-12-28	recommend	trainer not optimized	every pilot fits its ceiling at the measured speed	D-123	provisional
 2026-12-28	safety	dedicated profile not started, and no automatic start left armed	the owner's other project was using the machine, and two quiet minutes can occur between its steps	the owner's message of 2026-12-28	waits for the owner
+2026-12-28	measure	dedicated profile run once, after the owner freed the machine	the owner's message of 2026-12-28	artifacts/v2/f0/b1_benchmark/overnight_tables.md	49 measurements, 0 thermal, 0 failed, criteria B1 and B2 pass
+2026-12-28	measure	GPU utilization flag left as it is, and nothing repeated	the idle card reads about 27% at 20 W; a limit is not moved after seeing the data	docs/v2/learning_interface.md known limits	nearly all measurements flagged, stated in the report
+2026-12-28	explain	timed seven network widths in alternation	a decision at width 128 took longer than at 256 in both profiles	artifacts/v2/f0/b1_benchmark/width_check.txt	real effect: a GRU step takes 1.33 ms at 128 and 0.20 ms at 256, cause unknown
+2026-12-28	verify	continuous integration read on commit 6413aca4	the owner asked for it	GitHub Actions runs 52340614665 and 52340619008	V1 and V2 passed on Linux and Windows

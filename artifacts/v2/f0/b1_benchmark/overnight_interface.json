@@ -1,0 +1,837 @@
+{
+ "schema": 3,
+ "file": "f0_20261228-115308_interface_overnight.json",
+ "complete": true,
+ "created": "2026-12-28T11:53:08-05:00",
+ "command": "interface",
+ "smoke": false,
+ "profile": "overnight",
+ "repeats": 5,
+ "sizes": {
+  "repeats": 5,
+  "env_games": [
+   64,
+   256,
+   1024
+  ],
+  "interface_episodes": 10,
+  "inference_widths": [
+   64,
+   128,
+   256
+  ],
+  "inference_rows": {
+   "cuda": [
+    256,
+    512,
+    1024,
+    2048
+   ],
+   "cpu": [
+    256,
+    2048
+   ]
+  },
+  "inference_steps": 200,
+  "train_games": [
+   256,
+   512,
+   1024
+  ],
+  "train_widths": [
+   64,
+   128,
+   256
+  ],
+  "train_rollout": 128,
+  "train_start_game_time_s": 300.0,
+  "soak_s": 600.0,
+  "soak_iterations_at_most": 2000
+ },
+ "git_commit": "6413aca4c691d192c847188f667835782f8a9db2",
+ "ruleset_hash": "ce6e01bb5f4a8638fb607e0e5a752c50a38a36c37b563b4795b909cc96b3b1dc",
+ "mechanics_version": 3,
+ "versions": {
+  "python": "3.13.9",
+  "numpy": "2.5.5",
+  "lanesim": "0.1.0",
+  "torch": "2.14.1+cu130",
+  "psutil": null
+ },
+ "machine": {
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+  "physical_cores": 6,
+  "logical_cores": 12,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source": "windows api"
+ },
+ "protocol": {
+  "warm_up": "one untimed pass of the same work before the timed repeats",
+  "timed_repeats": {
+   "full": 5,
+   "smoke": 3
+  },
+  "reported": "median, minimum, maximum and relative spread (maximum - minimum) / median of the repeats",
+  "soak_spread": "the soak's iterations are cut into 5 equal consecutive blocks, and its spread is (maximum - minimum) / median of the block medians. Its median, minimum and maximum are over all iterations",
+  "machine": "a snapshot before and after, and a sample every second during the run",
+  "contended_when": {
+   "cpu_utilization_before_percent_above": 15.0,
+   "other_cpu_utilization_during_percent_above": 15.0,
+   "other_gpu_memory_gb_above": 1.5,
+   "other_gpu_utilization_percent_above": 10.0,
+   "spread_above": 0.1
+  },
+  "thermal_when": {
+   "gpu_temperature_c_at_least": 83.0,
+   "gpu_reports_a_slowdown_reason": true,
+   "cpu_frequency_share_of_nominal_below": 0.8
+  },
+  "profiles": {
+   "everyday": "physical cores minus 2 threads, at most 60% of the free GPU memory: the machine stays usable",
+   "overnight": "all physical cores, no GPU memory cap: a dedicated run"
+  },
+  "flagged_runs": "a contended or thermal run is saved and marked. No architectural conclusion should be drawn from it alone.",
+  "bound_by": "each result says what bounds it, read from the wall-time split and the sampled utilization. No profiler runs.",
+  "memory_guard": "a size whose estimated memory, times 1.5, exceeds what is free is skipped and recorded, never run into swap",
+  "units": {
+   "simulation tick": "1/30 s of game time",
+   "environment step": "one env.step call for one game: decision_interval simulation ticks",
+   "agent transition": "one seat's observation, action and reward from one environment step: 2 per step of a self-play game, 1 per step of a game against a controller",
+   "game time": "simulation ticks / 30, in seconds"
+  }
+ },
+ "results": [
+  {
+   "benchmark": "interface",
+   "params": {
+    "matchup": "self_play_shaped",
+    "threads": 1,
+    "seed": 0,
+    "episode_ticks": 18000,
+    "episodes_per_run": 10,
+    "decision_interval": 4,
+    "observation_delay": 5,
+    "simulation_ticks_per_run": 180000,
+    "environment_steps_per_run": 45000,
+    "views_per_run": 90020,
+    "actions": "uniform random among the allowed",
+    "program": "lanesim_env_bench.exe",
+    "final_digest": "a3c0517463eb5872e43b2272713c0b136e6109277207575c4d9800195ee8a71f",
+    "mean_living_minions": 17.85,
+    "mean_living_projectiles": 3.44,
+    "clock_pair_ns": 25.3,
+    "state_bytes": 8540
+   },
+   "profile": "overnight",
+   "unit": "observe and mask time / engine time",
+   "warm_up_passes": 1,
+   "values": [
+    0.14683861321638647,
+    0.13457612287497803,
+    0.1460536079028441,
+    0.14755138196930478,
+    0.1496043462544163
+   ],
+   "median": 0.14683861321638647,
+   "min": 0.13457612287497803,
+   "max": 0.1496043462544163,
+   "spread": 0.1023451737268327,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "GPU utilization before the run was 20%",
+     "the repeats spread by 10% of their median"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "recorded_commands_are_the_environments": true,
+    "engine_and_environment_end_on_one_digest": true,
+    "timed_views_are_the_environments": true,
+    "every_state_copy_ran": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 0.14683861321638647,
+     "interface_overhead": 0.22557028018998168,
+     "ns_per_simulation_tick": {
+      "engine": 2334.963333333333,
+      "environment": 2861.661666666667,
+      "observe_and_mask": 342.86277777777775,
+      "state_copy": 181.26666666666665
+     },
+     "remainder_ns_per_simulation_tick": 2.5688888888891683,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.13457612287497803,
+     "interface_overhead": 0.12310367122771747,
+     "ns_per_simulation_tick": {
+      "engine": 2572.587777777778,
+      "environment": 2889.282777777778,
+      "observe_and_mask": 346.2088888888889,
+      "state_copy": 180.14666666666668
+     },
+     "remainder_ns_per_simulation_tick": -209.66055555555573,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.1460536079028441,
+     "interface_overhead": 0.24499811055681747,
+     "ns_per_simulation_tick": {
+      "engine": 2380.1838888888888,
+      "environment": 2963.324444444445,
+      "observe_and_mask": 347.63444444444445,
+      "state_copy": 182.3511111111111
+     },
+     "remainder_ns_per_simulation_tick": 53.15500000000026,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.14755138196930478,
+     "interface_overhead": 0.21881914420236237,
+     "ns_per_simulation_tick": {
+      "engine": 2353.425,
+      "environment": 2868.3994444444447,
+      "observe_and_mask": 347.25111111111113,
+      "state_copy": 180.9038888888889
+     },
+     "remainder_ns_per_simulation_tick": -13.180555555555323,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.1496043462544163,
+     "interface_overhead": 0.2502123450109298,
+     "ns_per_simulation_tick": {
+      "engine": 2316.068333333333,
+      "environment": 2895.5772222222226,
+      "observe_and_mask": 346.4938888888889,
+      "state_copy": 182.8066666666667
+     },
+     "remainder_ns_per_simulation_tick": 50.20833333333366,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798476789.8942497,
+     "cpu_utilization_percent": 8.965240613403525,
+     "available_ram_gb": 6.123828887939453,
+     "cpu_frequency_mhz": 4638.532115165069,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 20.0,
+       "memory_used_gb": 0.943359375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 28.11,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 29,
+     "cpu_utilization_percent_mean": 21.992902408865877,
+     "cpu_utilization_percent_max": 32.4737639124333,
+     "available_ram_gb_min": 6.112117767333984,
+     "cpu_frequency_share_min": 1.1797046809262621,
+     "cpu_frequency_share_first": 1.1960828372809391,
+     "cpu_frequency_share_last": 1.1797046809262621,
+     "gpu_utilization_percent_mean": 38.689655172413794,
+     "gpu_utilization_percent_max": 70.0,
+     "gpu_memory_used_gb_max": 0.9287109375,
+     "gpu_temperature_c_first": 51.0,
+     "gpu_temperature_c_last": 48.0,
+     "gpu_temperature_c_max": 51.0,
+     "gpu_power_w_mean": 31.569310344827585,
+     "gpu_power_w_max": 32.3,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 8.342097210870309,
+     "other_cpu_utilization_percent_mean": 13.650805197995568
+    },
+    "after": {
+     "time": 1798476820.940627,
+     "cpu_utilization_percent": 11.87306788352237,
+     "available_ram_gb": 6.385028839111328,
+     "cpu_frequency_mhz": 4622.980825643516,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 40.0,
+       "memory_used_gb": 0.91015625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 31.84,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0
+   },
+   "interface": {
+    "ns_per_simulation_tick": {
+     "engine": {
+      "median": 2353.425,
+      "min": 2316.068333333333,
+      "max": 2572.587777777778,
+      "spread": 0.10899835110294341
+     },
+     "environment": {
+      "median": 2889.282777777778,
+      "min": 2861.661666666667,
+      "max": 2963.324444444445,
+      "spread": 0.03518616404032613
+     },
+     "observe_and_mask": {
+      "median": 346.4938888888889,
+      "min": 342.86277777777775,
+      "max": 347.63444444444445,
+      "spread": 0.013771286650878992
+     },
+     "state_copy": {
+      "median": 181.26666666666665,
+      "min": 180.14666666666668,
+      "max": 182.8066666666667,
+      "spread": 0.014674512688488553
+     }
+    },
+    "simulation_ticks_per_s": {
+     "engine": 424912.627341003,
+     "environment": 346106.65584250144
+    },
+    "overhead_of_the_whole_interface": {
+     "median": 0.22557028018998168,
+     "min": 0.12310367122771747,
+     "max": 0.2502123450109298,
+     "spread": 0.56349920599539
+    },
+    "remainder_ns_per_simulation_tick": 2.5688888888891683,
+    "one_view_ns": 692.8338147078427,
+    "one_view_in_ticks": 0.2943938365181991,
+    "criterion_b2": "passes in every run"
+   },
+   "bound_by": "one core throughout. The engine is bound by the arithmetic of the tick. Observe and mask are bound by building two views per environment step, one per seat: at 4 ticks per step that is half a view per tick, so the ratio doubles when the decision interval halves. The whole interface adds the views, one copy of the state per tick into the delay history, and a remainder: the counts of each tick, the decoding and checking of orders, the report."
+  },
+  {
+   "benchmark": "interface",
+   "params": {
+    "matchup": "LAST_HITTER",
+    "threads": 1,
+    "seed": 0,
+    "episode_ticks": 18000,
+    "episodes_per_run": 10,
+    "decision_interval": 4,
+    "observation_delay": 5,
+    "simulation_ticks_per_run": 180000,
+    "environment_steps_per_run": 45000,
+    "views_per_run": 90020,
+    "actions": "uniform random among the allowed",
+    "program": "lanesim_env_bench.exe",
+    "final_digest": "b6dc3f97a1091d1435ab8a5b4b086111bd850a7d14d93d3e7e509857a941b075",
+    "mean_living_minions": 17.17,
+    "mean_living_projectiles": 3.23,
+    "clock_pair_ns": 25.3,
+    "state_bytes": 8540
+   },
+   "profile": "overnight",
+   "unit": "observe and mask time / engine time",
+   "warm_up_passes": 1,
+   "values": [
+    0.14696579394577397,
+    0.1489793945497743,
+    0.1464896379520801,
+    0.14596217868233136,
+    0.15119267038251769
+   ],
+   "median": 0.14696579394577397,
+   "min": 0.14596217868233136,
+   "max": 0.15119267038251769,
+   "spread": 0.03558985774687289,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "GPU utilization before the run was 20%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "recorded_commands_are_the_environments": true,
+    "engine_and_environment_end_on_one_digest": true,
+    "timed_views_are_the_environments": true,
+    "every_state_copy_ran": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 0.14696579394577397,
+     "interface_overhead": 0.32258134736417826,
+     "ns_per_simulation_tick": {
+      "engine": 2271.3977777777777,
+      "environment": 3004.108333333333,
+      "observe_and_mask": 333.8177777777778,
+      "state_copy": 185.1511111111111
+     },
+     "remainder_ns_per_simulation_tick": 213.74166666666696,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.1489793945497743,
+     "interface_overhead": 0.29645248079432557,
+     "ns_per_simulation_tick": {
+      "engine": 2281.516111111111,
+      "environment": 2957.8772222222224,
+      "observe_and_mask": 339.8988888888889,
+      "state_copy": 192.25277777777777
+     },
+     "remainder_ns_per_simulation_tick": 144.20944444444442,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.1464896379520801,
+     "interface_overhead": 0.29794678294781934,
+     "ns_per_simulation_tick": {
+      "engine": 2315.7155555555555,
+      "environment": 3005.6755555555555,
+      "observe_and_mask": 339.22833333333335,
+      "state_copy": 184.59055555555557
+     },
+     "remainder_ns_per_simulation_tick": 166.14111111111103,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.14596217868233136,
+     "interface_overhead": 0.4141039235191894,
+     "ns_per_simulation_tick": {
+      "engine": 2288.0394444444446,
+      "environment": 3235.5255555555555,
+      "observe_and_mask": 333.96722222222223,
+      "state_copy": 183.86944444444444
+     },
+     "remainder_ns_per_simulation_tick": 429.6494444444442,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.15119267038251769,
+     "interface_overhead": 0.36879298242903885,
+     "ns_per_simulation_tick": {
+      "engine": 2301.6511111111113,
+      "environment": 3150.483888888889,
+      "observe_and_mask": 347.9927777777778,
+      "state_copy": 183.74944444444444
+     },
+     "remainder_ns_per_simulation_tick": 317.09055555555545,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798476789.8942497,
+     "cpu_utilization_percent": 8.965240613403525,
+     "available_ram_gb": 6.123828887939453,
+     "cpu_frequency_mhz": 4638.532115165069,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 20.0,
+       "memory_used_gb": 0.943359375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 28.11,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 29,
+     "cpu_utilization_percent_mean": 21.992902408865877,
+     "cpu_utilization_percent_max": 32.4737639124333,
+     "available_ram_gb_min": 6.112117767333984,
+     "cpu_frequency_share_min": 1.1797046809262621,
+     "cpu_frequency_share_first": 1.1960828372809391,
+     "cpu_frequency_share_last": 1.1797046809262621,
+     "gpu_utilization_percent_mean": 38.689655172413794,
+     "gpu_utilization_percent_max": 70.0,
+     "gpu_memory_used_gb_max": 0.9287109375,
+     "gpu_temperature_c_first": 51.0,
+     "gpu_temperature_c_last": 48.0,
+     "gpu_temperature_c_max": 51.0,
+     "gpu_power_w_mean": 31.569310344827585,
+     "gpu_power_w_max": 32.3,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 8.342097210870309,
+     "other_cpu_utilization_percent_mean": 13.650805197995568
+    },
+    "after": {
+     "time": 1798476820.940627,
+     "cpu_utilization_percent": 11.87306788352237,
+     "available_ram_gb": 6.385028839111328,
+     "cpu_frequency_mhz": 4622.980825643516,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 40.0,
+       "memory_used_gb": 0.91015625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 31.84,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0
+   },
+   "interface": {
+    "ns_per_simulation_tick": {
+     "engine": {
+      "median": 2288.0394444444446,
+      "min": 2271.3977777777777,
+      "max": 2315.7155555555555,
+      "spread": 0.019369324198227938
+     },
+     "environment": {
+      "median": 3005.6755555555555,
+      "min": 2957.8772222222224,
+      "max": 3235.5255555555555,
+      "spread": 0.09237468522513695
+     },
+     "observe_and_mask": {
+      "median": 339.22833333333335,
+      "min": 333.8177777777778,
+      "max": 347.9927777777778,
+      "spread": 0.04178601433645974
+     },
+     "state_copy": {
+      "median": 184.59055555555557,
+      "min": 183.74944444444444,
+      "max": 192.25277777777777,
+      "spread": 0.046065917661611416
+     }
+    },
+    "simulation_ticks_per_s": {
+     "engine": 437055.4023568455,
+     "environment": 332703.9068310766
+    },
+    "overhead_of_the_whole_interface": {
+     "median": 0.32258134736417826,
+     "min": 0.29645248079432557,
+     "max": 0.4141039235191894,
+     "spread": 0.36471867851689893
+    },
+    "remainder_ns_per_simulation_tick": 213.74166666666696,
+    "one_view_ns": 678.3059320151077,
+    "one_view_in_ticks": 0.296457272037898,
+    "criterion_b2": "passes in every run"
+   },
+   "bound_by": "one core throughout. The engine is bound by the arithmetic of the tick. Observe and mask are bound by building two views per environment step, one per seat: at 4 ticks per step that is half a view per tick, so the ratio doubles when the decision interval halves. The whole interface adds the views, one copy of the state per tick into the delay history, and a remainder: the counts of each tick, the decoding and checking of orders, the report, and the scripted controller's decision on every tick."
+  },
+  {
+   "benchmark": "interface",
+   "params": {
+    "matchup": "PUSHER",
+    "threads": 1,
+    "seed": 0,
+    "episode_ticks": 18000,
+    "episodes_per_run": 10,
+    "decision_interval": 4,
+    "observation_delay": 5,
+    "simulation_ticks_per_run": 180000,
+    "environment_steps_per_run": 45000,
+    "views_per_run": 90020,
+    "actions": "uniform random among the allowed",
+    "program": "lanesim_env_bench.exe",
+    "final_digest": "2fba5dcf2a95ba72312d5dd0cf865970db67f683160451917ec96d75434f9cba",
+    "mean_living_minions": 16.32,
+    "mean_living_projectiles": 2.95,
+    "clock_pair_ns": 25.3,
+    "state_bytes": 8540
+   },
+   "profile": "overnight",
+   "unit": "observe and mask time / engine time",
+   "warm_up_passes": 1,
+   "values": [
+    0.15070905127725323,
+    0.14203342402171018,
+    0.14559589565485603,
+    0.14878765362226942,
+    0.15074598171460865
+   ],
+   "median": 0.14878765362226942,
+   "min": 0.14203342402171018,
+   "max": 0.15074598171460865,
+   "spread": 0.058556993680518934,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "GPU utilization before the run was 20%"
+    ]
+   },
+   "errors": {},
+   "checks": {
+    "recorded_commands_are_the_environments": true,
+    "engine_and_environment_end_on_one_digest": true,
+    "timed_views_are_the_environments": true,
+    "every_state_copy_ran": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 0.15070905127725323,
+     "interface_overhead": 0.23835982582221135,
+     "ns_per_simulation_tick": {
+      "engine": 2196.988888888889,
+      "environment": 2720.6627777777776,
+      "observe_and_mask": 331.1061111111111,
+      "state_copy": 179.64999999999998
+     },
+     "remainder_ns_per_simulation_tick": 12.917777777778044,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.14203342402171018,
+     "interface_overhead": 0.2701368971998612,
+     "ns_per_simulation_tick": {
+      "engine": 2261.713333333333,
+      "environment": 2872.6855555555558,
+      "observe_and_mask": 321.2388888888889,
+      "state_copy": 185.20555555555555
+     },
+     "remainder_ns_per_simulation_tick": 104.52777777777774,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.14559589565485603,
+     "interface_overhead": 0.23025652657874923,
+     "ns_per_simulation_tick": {
+      "engine": 2219.0033333333336,
+      "environment": 2729.943333333333,
+      "observe_and_mask": 323.0777777777778,
+      "state_copy": 182.37500000000003
+     },
+     "remainder_ns_per_simulation_tick": 5.487222222222074,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.14878765362226942,
+     "interface_overhead": 0.2543901939141122,
+     "ns_per_simulation_tick": {
+      "engine": 2192.923888888889,
+      "environment": 2750.782222222222,
+      "observe_and_mask": 326.28,
+      "state_copy": 185.25277777777777
+     },
+     "remainder_ns_per_simulation_tick": 46.325555555555646,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    },
+    {
+     "value": 0.15074598171460865,
+     "interface_overhead": 0.3425869590336669,
+     "ns_per_simulation_tick": {
+      "engine": 2245.326111111111,
+      "environment": 3014.5455555555554,
+      "observe_and_mask": 338.4738888888889,
+      "state_copy": 189.69444444444446
+     },
+     "remainder_ns_per_simulation_tick": 241.05111111111148,
+     "checks": {
+      "recorded_commands_are_the_environments": true,
+      "engine_and_environment_end_on_one_digest": true,
+      "timed_views_are_the_environments": true,
+      "every_state_copy_ran": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798476789.8942497,
+     "cpu_utilization_percent": 8.965240613403525,
+     "available_ram_gb": 6.123828887939453,
+     "cpu_frequency_mhz": 4638.532115165069,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 20.0,
+       "memory_used_gb": 0.943359375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 51.0,
+       "power_w": 28.11,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 29,
+     "cpu_utilization_percent_mean": 21.992902408865877,
+     "cpu_utilization_percent_max": 32.4737639124333,
+     "available_ram_gb_min": 6.112117767333984,
+     "cpu_frequency_share_min": 1.1797046809262621,
+     "cpu_frequency_share_first": 1.1960828372809391,
+     "cpu_frequency_share_last": 1.1797046809262621,
+     "gpu_utilization_percent_mean": 38.689655172413794,
+     "gpu_utilization_percent_max": 70.0,
+     "gpu_memory_used_gb_max": 0.9287109375,
+     "gpu_temperature_c_first": 51.0,
+     "gpu_temperature_c_last": 48.0,
+     "gpu_temperature_c_max": 51.0,
+     "gpu_power_w_mean": 31.569310344827585,
+     "gpu_power_w_max": 32.3,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 8.342097210870309,
+     "other_cpu_utilization_percent_mean": 13.650805197995568
+    },
+    "after": {
+     "time": 1798476820.940627,
+     "cpu_utilization_percent": 11.87306788352237,
+     "available_ram_gb": 6.385028839111328,
+     "cpu_frequency_mhz": 4622.980825643516,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 40.0,
+       "memory_used_gb": 0.91015625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 48.0,
+       "power_w": 31.84,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.0
+   },
+   "interface": {
+    "ns_per_simulation_tick": {
+     "engine": {
+      "median": 2219.0033333333336,
+      "min": 2192.923888888889,
+      "max": 2261.713333333333,
+      "spread": 0.031000153722667144
+     },
+     "environment": {
+      "median": 2750.782222222222,
+      "min": 2720.6627777777776,
+      "max": 3014.5455555555554,
+      "spread": 0.10683607571826037
+     },
+     "observe_and_mask": {
+      "median": 326.28,
+      "min": 321.2388888888889,
+      "max": 338.4738888888889,
+      "spread": 0.05282272894446492
+     },
+     "state_copy": {
+      "median": 185.20555555555555,
+      "min": 179.64999999999998,
+      "max": 189.69444444444446,
+      "spread": 0.05423403425623201
+     }
+    },
+    "simulation_ticks_per_s": {
+     "engine": 450652.77053812443,
+     "environment": 363532.9587058873
+    },
+    "overhead_of_the_whole_interface": {
+     "median": 0.2543901939141122,
+     "min": 0.23025652657874923,
+     "max": 0.3425869590336669,
+     "spread": 0.4415674626705263
+    },
+    "remainder_ns_per_simulation_tick": 46.325555555555646,
+    "one_view_ns": 652.4150188846922,
+    "one_view_in_ticks": 0.29401263580106934,
+    "criterion_b2": "passes in every run"
+   },
+   "bound_by": "one core throughout. The engine is bound by the arithmetic of the tick. Observe and mask are bound by building two views per environment step, one per seat: at 4 ticks per step that is half a view per tick, so the ratio doubles when the decision interval halves. The whole interface adds the views, one copy of the state per tick into the delay history, and a remainder: the counts of each tick, the decoding and checking of orders, the report, and the scripted controller's decision on every tick."
+  }
+ ],
+ "skipped": [],
+ "projections": []
+}

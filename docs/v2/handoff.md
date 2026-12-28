@@ -8,8 +8,9 @@ Last updated: 2026-12-28, at F0 Checkpoint B1.
 
 - **F0 is at Checkpoint B1, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not start a learning pilot, change a mechanic, add an ability or merge into `main`.**
 - **The owner's rules of minimum necessary compute are in force (D-120).** Budgets are ceilings, competency is written before training, runs stop early, and exploratory work starts with one seed. Anything above two hours per seed needs a written justification and the owner's approval. [research_framework.md](research_framework.md) §1.1 has the rules and our definitions.
-- **The everyday profile of benchmark P0 is measured, on a machine that other programs kept busy.** Self-play trains at about 94,000 agent transitions per second with 1,024 games and width 128, and P1a, P1b and P1c at 40,000, 70,500 and 58,800. Criterion B2 passes. [decisions.md](decisions.md), "Measurements", has the tables, and `artifacts/v2/f0/b1_benchmark/` the records.
-- **The dedicated profile has not run,** so criterion B1 is formally open, and the batch and width choices are provisional (D-123).
+- **Benchmark P0 is measured in both profiles, and criteria B1 and B2 pass.** Self-play trains at about 133,000 agent transitions per second on a free machine and 94,000 on a busy one, with 1,024 games and width 128. P1b and P1c reach 75,800 and 96,600 with 1,024 games on a free machine, and P1a 17,700 with 256. [decisions.md](decisions.md), "Measurements", has the tables, and `artifacts/v2/f0/b1_benchmark/` the records.
+- Pilots use 1,024 games (P1a 256) and width 128. The width is a default and not a finding (D-123).
+- Continuous integration passed on commit `6413aca4`: V1 and V2, each on Linux and Windows.
 - Three minimal pilots are recommended in [f0_pilots.md](f0_pilots.md) §10.8, with ceilings of 5, 30 and 60 minutes. None has run.
 - S0 to S3 are committed on `main`. Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
 - The only learning evidence is a smoke run of P1a on one seed. Nothing is known about learning the lane.
@@ -31,15 +32,13 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The dedicated benchmark, only when the owner says the machine is free.** `bash v2/bench/run_profile.sh overnight --confirm-long-run` takes about 50 minutes (estimate). The owner approved the flag for this one run on 2026-12-28. Check with them first, because another project was using the computer. Copy the records to `artifacts/v2/f0/b1_benchmark/overnight_*.json`, render the tables, then revisit criterion B1, D-123 and the F0 row of research_framework.md §6.
-2. **The owner's review of B1.** Then the pilots of f0_pilots.md §10.8, one at a time, each with the owner's flag.
-3. Before P1c: build its mixed training book and its stopping book.
-4. Before Checkpoint C: a recorder of the true state per tick for evaluation games, which H-11 to H-14 need.
-5. Review H3 in the viewer and the decisions of s3_closeout.md §6 can proceed in parallel. O-53 and O-56 should be settled before any self-play result is read.
+1. **The owner's review of B1.** Then the pilots of f0_pilots.md §10.8, one at a time, each with the owner's flag.
+2. Before P1c: build its mixed training book and its stopping book.
+3. Before Checkpoint C: a recorder of the true state per tick for evaluation games, which H-11 to H-14 need.
+4. Review H3 in the viewer and the decisions of s3_closeout.md §6 can proceed in parallel. O-53 and O-56 should be settled before any self-play result is read.
 
 ## Waiting on the owner
 
-- **A time for the dedicated benchmark.**
 - **The review of B1:** D-121 to D-124, and the three pilots with their pass lines, intervals and ceilings.
 - **Which scripted last-hitter is the pass line** of B3 (O-70, we recommend the timed one) and of P1b (O-73).
 - **The research framework:** the thresholds (O-64), the decision set of Checkpoint D (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
@@ -79,4 +78,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-15 | S2 closed out. Stage S3 built, audited and committed to `main`. Continuous integration: Linux passed, Windows failed while unpacking Clang. |
 | 2026-12-27 | The owner changed the direction to progressive fidelity. S3 closed out with three investigations. F0 Checkpoint A built on `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, revised roadmap. No benchmark and no training run. |
 | 2026-12-28 | The owner set the research priority. F0 Checkpoint A.1 built: research framework, pilot design, start books, saved games in checkpoints, diagnostics, benchmark suite P0, the F0 walkthrough. Reviewed independently and fixed. No benchmark and no training beyond smoke size. |
-| 2026-12-28 | A.1 approved for progression. Checkpoint B1: the rules of minimum necessary compute, corrections to the benchmark program, the everyday profile, three minimal pilots recommended. The dedicated profile waits for a free machine. |
+| 2026-12-28 | A.1 approved for progression. Checkpoint B1: the rules of minimum necessary compute, corrections to the benchmark program, the everyday profile, three minimal pilots recommended. The dedicated profile followed the same day. |

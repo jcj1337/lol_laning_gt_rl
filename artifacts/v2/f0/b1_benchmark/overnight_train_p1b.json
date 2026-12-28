@@ -1,0 +1,952 @@
+{
+ "schema": 3,
+ "file": "f0_20261228-121733_train_overnight.json",
+ "complete": true,
+ "created": "2026-12-28T12:17:33-05:00",
+ "command": "train",
+ "smoke": false,
+ "profile": "overnight",
+ "repeats": 5,
+ "sizes": {
+  "repeats": 5,
+  "env_games": [
+   64,
+   256,
+   1024
+  ],
+  "interface_episodes": 10,
+  "inference_widths": [
+   64,
+   128,
+   256
+  ],
+  "inference_rows": {
+   "cuda": [
+    256,
+    512,
+    1024,
+    2048
+   ],
+   "cpu": [
+    256,
+    2048
+   ]
+  },
+  "inference_steps": 200,
+  "train_games": [
+   256,
+   512,
+   1024
+  ],
+  "train_widths": [
+   64,
+   128,
+   256
+  ],
+  "train_rollout": 128,
+  "train_start_game_time_s": 300.0,
+  "soak_s": 600.0,
+  "soak_iterations_at_most": 2000
+ },
+ "git_commit": "6413aca4c691d192c847188f667835782f8a9db2",
+ "ruleset_hash": "ce6e01bb5f4a8638fb607e0e5a752c50a38a36c37b563b4795b909cc96b3b1dc",
+ "mechanics_version": 3,
+ "versions": {
+  "python": "3.13.9",
+  "numpy": "2.5.5",
+  "lanesim": "0.1.0",
+  "torch": "2.14.1+cu130",
+  "psutil": null
+ },
+ "machine": {
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+  "physical_cores": 6,
+  "logical_cores": 12,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source": "windows api"
+ },
+ "protocol": {
+  "warm_up": "one untimed pass of the same work before the timed repeats",
+  "timed_repeats": {
+   "full": 5,
+   "smoke": 3
+  },
+  "reported": "median, minimum, maximum and relative spread (maximum - minimum) / median of the repeats",
+  "soak_spread": "the soak's iterations are cut into 5 equal consecutive blocks, and its spread is (maximum - minimum) / median of the block medians. Its median, minimum and maximum are over all iterations",
+  "machine": "a snapshot before and after, and a sample every second during the run",
+  "contended_when": {
+   "cpu_utilization_before_percent_above": 15.0,
+   "other_cpu_utilization_during_percent_above": 15.0,
+   "other_gpu_memory_gb_above": 1.5,
+   "other_gpu_utilization_percent_above": 10.0,
+   "spread_above": 0.1
+  },
+  "thermal_when": {
+   "gpu_temperature_c_at_least": 83.0,
+   "gpu_reports_a_slowdown_reason": true,
+   "cpu_frequency_share_of_nominal_below": 0.8
+  },
+  "profiles": {
+   "everyday": "physical cores minus 2 threads, at most 60% of the free GPU memory: the machine stays usable",
+   "overnight": "all physical cores, no GPU memory cap: a dedicated run"
+  },
+  "flagged_runs": "a contended or thermal run is saved and marked. No architectural conclusion should be drawn from it alone.",
+  "bound_by": "each result says what bounds it, read from the wall-time split and the sampled utilization. No profiler runs.",
+  "memory_guard": "a size whose estimated memory, times 1.5, exceeds what is free is skipped and recorded, never run into swap",
+  "units": {
+   "simulation tick": "1/30 s of game time",
+   "environment step": "one env.step call for one game: decision_interval simulation ticks",
+   "agent transition": "one seat's observation, action and reward from one environment step: 2 per step of a self-play game, 1 per step of a game against a controller",
+   "game time": "simulation ticks / 30, in seconds"
+  }
+ },
+ "results": [
+  {
+   "benchmark": "train",
+   "params": {
+    "games": 256,
+    "rollout": 128,
+    "agent_rows": 256,
+    "threads": 6,
+    "device": "cuda:0",
+    "width": 128,
+    "epochs": 2,
+    "minibatches": 4,
+    "decision_interval": 4,
+    "controller_share": 1.0,
+    "controllers": [
+     "STILL"
+    ],
+    "episode_ticks": 1200,
+    "start_book": "p1b_training.book",
+    "game_time_at_start_s": 216.73333333333332,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second",
+   "warm_up_passes": 1,
+   "values": [
+    35800.33490771312,
+    33562.37097791769,
+    37383.46758355423,
+    32919.098663720004,
+    36096.81984843493
+   ],
+   "median": 35800.33490771312,
+   "min": 32919.098663720004,
+   "max": 37383.46758355423,
+   "spread": 0.12470187587190378,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "the repeats spread by 12% of their median"
+    ]
+   },
+   "errors": {
+    "failed_episodes": 0,
+    "refused_episodes": 0
+   },
+   "checks": {
+    "counters_advanced_as_expected": true,
+    "game_advanced_as_expected": true,
+    "losses_finite": true,
+    "no_failed_or_refused_episode": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 35800.33490771312,
+     "environment_steps_per_s": 35800.33490771312,
+     "wall_s": {
+      "environment": 0.11939209990669042,
+      "inference": 0.45698819984681904,
+      "update": 0.3385641999775544,
+      "total": 0.9152986999833956
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 33562.37097791769,
+     "environment_steps_per_s": 33562.37097791769,
+     "wall_s": {
+      "environment": 0.1420562001876533,
+      "inference": 0.48552199988625944,
+      "update": 0.34843190002720803,
+      "total": 0.9763314999872819
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 37383.46758355423,
+     "environment_steps_per_s": 37383.46758355423,
+     "wall_s": {
+      "environment": 0.11660940002184361,
+      "inference": 0.4224430000176653,
+      "update": 0.33716440002899617,
+      "total": 0.8765371999470517
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 32919.098663720004,
+     "environment_steps_per_s": 32919.098663720004,
+     "wall_s": {
+      "environment": 0.15060369914863259,
+      "inference": 0.5206382008036599,
+      "update": 0.32384129997808486,
+      "total": 0.995409999974072
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 36096.81984843493,
+     "environment_steps_per_s": 36096.81984843493,
+     "wall_s": {
+      "environment": 0.12745839974377304,
+      "inference": 0.4473322002450004,
+      "update": 0.33265430002938956,
+      "total": 0.9077808000147343
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478258.6043127,
+     "cpu_utilization_percent": 2.5218412715674043,
+     "available_ram_gb": 5.979511260986328,
+     "cpu_frequency_mhz": 4689.6390143776935,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.0390625,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 43.3,
+       "throttle_reasons": 0
+      }
+     ]
+    },
+    "during": {
+     "samples": 6,
+     "cpu_utilization_percent_mean": 19.621905406489883,
+     "cpu_utilization_percent_max": 25.973435040184356,
+     "available_ram_gb_min": 5.094989776611328,
+     "cpu_frequency_share_min": 1.179156798424183,
+     "cpu_frequency_share_first": 1.1848821819710509,
+     "cpu_frequency_share_last": 1.1805029459233476,
+     "gpu_utilization_percent_mean": 32.833333333333336,
+     "gpu_utilization_percent_max": 43.0,
+     "gpu_memory_used_gb_max": 1.376953125,
+     "gpu_temperature_c_first": 50.0,
+     "gpu_temperature_c_last": 49.0,
+     "gpu_temperature_c_max": 50.0,
+     "gpu_power_w_mean": 47.35333333333333,
+     "gpu_power_w_max": 51.5,
+     "gpu_throttle_reasons": 1,
+     "own_cpu_utilization_percent_mean": 11.677591370618124,
+     "other_cpu_utilization_percent_mean": 7.944314035871759
+    },
+    "after": {
+     "time": 1798478265.4755833,
+     "cpu_utilization_percent": 3.670785664547349,
+     "available_ram_gb": 5.099983215332031,
+     "cpu_frequency_mhz": 4669.941961643836,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.376953125,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 43.39,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.001953125
+   },
+   "wall_share": {
+    "environment": 0.14040658244997498,
+    "inference": 0.4972921593665513,
+    "update": 0.36644782531640924
+   },
+   "drift": {
+    "compares": "the median of the first 1 timed repeat(s) with the median of the last 1",
+    "first": 35800.33490771312,
+    "last": 36096.81984843493,
+    "relative_change": 0.008281624780496929,
+    "gpu_temperature_c_first": 50.0,
+    "gpu_temperature_c_last": 49.0,
+    "cpu_frequency_share_first": 1.1848821819710509,
+    "cpu_frequency_share_last": 1.1805029459233476
+   },
+   "estimated_memory_gb": {
+    "host_new_gb": 0.016173124313354492,
+    "host_gb": 1.6161731243133546,
+    "gpu_gb": 0.2176513671875
+   },
+   "process_ram_gb": 1.6196784973144531,
+   "peak_process_ram_gb": 1.6197471618652344,
+   "peak_gpu_memory_gb": 0.22204351425170898,
+   "bound_by": "the inference, 50% of the wall time. The sampled GPU utilization averaged 33% and peaked at 43%. The sampled CPU utilization averaged 20% with 6 environment thread(s)."
+  },
+  {
+   "benchmark": "train",
+   "params": {
+    "games": 1024,
+    "rollout": 128,
+    "agent_rows": 1024,
+    "threads": 6,
+    "device": "cuda:0",
+    "width": 128,
+    "epochs": 2,
+    "minibatches": 4,
+    "decision_interval": 4,
+    "controller_share": 1.0,
+    "controllers": [
+     "STILL"
+    ],
+    "episode_ticks": 1200,
+    "start_book": "p1b_training.book",
+    "game_time_at_start_s": 216.73333333333332,
+    "torch_threads": 6,
+    "gpu_memory_cap_gb": null
+   },
+   "profile": "overnight",
+   "unit": "agent transitions per second",
+   "warm_up_passes": 1,
+   "values": [
+    76395.73377435422,
+    74699.6018453452,
+    75754.45827115487,
+    77234.43767404984,
+    74615.11070782664
+   ],
+   "median": 75754.45827115487,
+   "min": 74615.11070782664,
+   "max": 77234.43767404984,
+   "spread": 0.03457653880709711,
+   "spread_over": {
+    "what": "the repeats"
+   },
+   "flags": {
+    "contended": true,
+    "thermal": false,
+    "reasons": [
+     "GPU utilization before the run was 27%"
+    ]
+   },
+   "errors": {
+    "failed_episodes": 0,
+    "refused_episodes": 0
+   },
+   "checks": {
+    "counters_advanced_as_expected": true,
+    "game_advanced_as_expected": true,
+    "losses_finite": true,
+    "no_failed_or_refused_episode": true
+   },
+   "work_ran": true,
+   "runs": [
+    {
+     "value": 76395.73377435422,
+     "environment_steps_per_s": 76395.73377435422,
+     "wall_s": {
+      "environment": 0.5099351007957011,
+      "inference": 0.6513501993613318,
+      "update": 0.5540660999249667,
+      "total": 1.7156978999264538
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 74699.6018453452,
+     "environment_steps_per_s": 74699.6018453452,
+     "wall_s": {
+      "environment": 0.5627469000173733,
+      "inference": 0.6485916002420709,
+      "update": 0.5429755001096055,
+      "total": 1.754654600052163
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 75754.45827115487,
+     "environment_steps_per_s": 75754.45827115487,
+     "wall_s": {
+      "environment": 0.5102979999501258,
+      "inference": 0.6483511000405997,
+      "update": 0.5712390999542549,
+      "total": 1.7302216000389308
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 77234.43767404984,
+     "environment_steps_per_s": 77234.43767404984,
+     "wall_s": {
+      "environment": 0.5031053993152454,
+      "inference": 0.6418030008208007,
+      "update": 0.5518018000293523,
+      "total": 1.697066800086759
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    },
+    {
+     "value": 74615.11070782664,
+     "environment_steps_per_s": 74615.11070782664,
+     "wall_s": {
+      "environment": 0.5553705003112555,
+      "inference": 0.6439540995052084,
+      "update": 0.556962100090459,
+      "total": 1.756641500047408
+     },
+     "errors": {
+      "failed_episodes": 0,
+      "refused_episodes": 0
+     },
+     "checks": {
+      "counters_advanced_as_expected": true,
+      "game_advanced_as_expected": true,
+      "losses_finite": true,
+      "no_failed_or_refused_episode": true
+     }
+    }
+   ],
+   "machine": {
+    "before": {
+     "time": 1798478276.0707932,
+     "cpu_utilization_percent": 3.473288265691743,
+     "available_ram_gb": 5.032360076904297,
+     "cpu_frequency_mhz": 4658.267792247587,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 27.0,
+       "memory_used_gb": 1.091796875,
+       "memory_total_gb": 12.0,
+       "temperature_c": 46.0,
+       "power_w": 20.26,
+       "throttle_reasons": 1
+      }
+     ]
+    },
+    "during": {
+     "samples": 11,
+     "cpu_utilization_percent_mean": 25.734958973580014,
+     "cpu_utilization_percent_max": 33.01030599918562,
+     "available_ram_gb_min": 5.013866424560547,
+     "cpu_frequency_share_min": 1.1809786852291795,
+     "cpu_frequency_share_first": 1.1945086932425988,
+     "cpu_frequency_share_last": 1.205419439771813,
+     "gpu_utilization_percent_mean": 41.72727272727273,
+     "gpu_utilization_percent_max": 76.0,
+     "gpu_memory_used_gb_max": 1.9375,
+     "gpu_temperature_c_first": 48.0,
+     "gpu_temperature_c_last": 49.0,
+     "gpu_temperature_c_max": 52.0,
+     "gpu_power_w_mean": 69.7909090909091,
+     "gpu_power_w_max": 80.46,
+     "gpu_throttle_reasons": 1025,
+     "own_cpu_utilization_percent_mean": 17.506349854780623,
+     "other_cpu_utilization_percent_mean": 8.22860911879939
+    },
+    "after": {
+     "time": 1798478288.1545753,
+     "cpu_utilization_percent": 5.016289274979869,
+     "available_ram_gb": 5.005603790283203,
+     "cpu_frequency_mhz": 4719.885946715477,
+     "cpu_frequency_max_mhz": 3912.0,
+     "gpus": [
+      {
+       "name": "NVIDIA GeForce RTX 3060",
+       "utilization_percent": 1.0,
+       "memory_used_gb": 1.9375,
+       "memory_total_gb": 12.0,
+       "temperature_c": 49.0,
+       "power_w": 49.47,
+       "throttle_reasons": 1024
+      }
+     ]
+    },
+    "own_gpu_memory_gb_before": 0.03515625
+   },
+   "wall_share": {
+    "environment": 0.2972173019606542,
+    "inference": 0.3747214229818952,
+    "update": 0.3229391957341194
+   },
+   "drift": {
+    "compares": "the median of the first 1 timed repeat(s) with the median of the last 1",
+    "first": 76395.73377435422,
+    "last": 74615.11070782664,
+    "relative_change": -0.023307886167922755,
+    "gpu_temperature_c_first": 48.0,
+    "gpu_temperature_c_last": 49.0,
+    "cpu_frequency_share_first": 1.1945086932425988,
+    "cpu_frequency_share_last": 1.205419439771813
+   },
+   "estimated_memory_gb": {
+    "host_new_gb": 0.06469249725341797,
+    "host_gb": 1.664692497253418,
+    "gpu_gb": 0.87060546875
+   },
+   "process_ram_gb": 1.6852607727050781,
+   "peak_process_ram_gb": 1.6871910095214844,
+   "peak_gpu_memory_gb": 0.7462716102600098,
+   "bound_by": "the inference, 37% of the wall time. The sampled GPU utilization averaged 42% and peaked at 76%. The sampled CPU utilization averaged 26% with 6 environment thread(s)."
+  }
+ ],
+ "skipped": [],
+ "projections": [
+  {
+   "from": {
+    "benchmark": "train",
+    "profile": "overnight",
+    "flags": {
+     "contended": true,
+     "thermal": false,
+     "reasons": [
+      "the repeats spread by 12% of their median"
+     ]
+    },
+    "params": {
+     "games": 256,
+     "rollout": 128,
+     "agent_rows": 256,
+     "threads": 6,
+     "device": "cuda:0",
+     "width": 128,
+     "epochs": 2,
+     "minibatches": 4,
+     "decision_interval": 4,
+     "controller_share": 1.0,
+     "controllers": [
+      "STILL"
+     ],
+     "episode_ticks": 1200,
+     "start_book": "p1b_training.book",
+     "game_time_at_start_s": 216.73333333333332,
+     "torch_threads": 6,
+     "gpu_memory_cap_gb": null
+    }
+   },
+   "power": {
+    "gpu_w_sampled_mean": 47.35333333333333,
+    "rest_of_machine_w_assumed": 150.0,
+    "kwh_per_night": {
+     "6": 1.1841199999999998,
+     "7": 1.3814733333333333,
+     "8": 1.5788266666666666
+    }
+   },
+   "rates": {
+    "median": {
+     "agent_transitions_per_s": 35800.33490771312,
+     "agent_transitions_in_minutes": {
+      "5": 10740100.472313937,
+      "15": 32220301.41694181,
+      "30": 64440602.83388362,
+      "60": 128881205.66776724,
+      "120": 257762411.33553448
+     },
+     "nights": {
+      "6": {
+       "agent_transitions": 773287234.0066035,
+       "environment_steps": 773287234.0066035,
+       "simulation_ticks": 3093148936.026414,
+       "game_hours": 28640.267926170498,
+       "nights_for": {
+        "1e+08": 0.12931805363173246,
+        "1e+09": 1.2931805363173245,
+        "1e+10": 12.931805363173247
+       }
+      },
+      "7": {
+       "agent_transitions": 902168439.6743706,
+       "environment_steps": 902168439.6743706,
+       "simulation_ticks": 3608673758.6974826,
+       "game_hours": 33413.64591386558,
+       "nights_for": {
+        "1e+08": 0.11084404597005641,
+        "1e+09": 1.1084404597005642,
+        "1e+10": 11.08440459700564
+       }
+      },
+      "8": {
+       "agent_transitions": 1031049645.3421379,
+       "environment_steps": 1031049645.3421379,
+       "simulation_ticks": 4124198581.3685517,
+       "game_hours": 38187.023901560664,
+       "nights_for": {
+        "1e+08": 0.09698854022379935,
+        "1e+09": 0.9698854022379935,
+        "1e+10": 9.698854022379935
+       }
+      }
+     }
+    },
+    "min": {
+     "agent_transitions_per_s": 32919.098663720004,
+     "agent_transitions_in_minutes": {
+      "5": 9875729.599116001,
+      "15": 29627188.797348004,
+      "30": 59254377.59469601,
+      "60": 118508755.18939202,
+      "120": 237017510.37878403
+     },
+     "nights": {
+      "6": {
+       "agent_transitions": 711052531.1363521,
+       "environment_steps": 711052531.1363521,
+       "simulation_ticks": 2844210124.5454082,
+       "game_hours": 26335.278930976,
+       "nights_for": {
+        "1e+08": 0.14063658537321755,
+        "1e+09": 1.4063658537321755,
+        "1e+10": 14.063658537321754
+       }
+      },
+      "7": {
+       "agent_transitions": 829561286.325744,
+       "environment_steps": 829561286.325744,
+       "simulation_ticks": 3318245145.302976,
+       "game_hours": 30724.492086138667,
+       "nights_for": {
+        "1e+08": 0.12054564460561504,
+        "1e+09": 1.2054564460561503,
+        "1e+10": 12.054564460561505
+       }
+      },
+      "8": {
+       "agent_transitions": 948070041.5151361,
+       "environment_steps": 948070041.5151361,
+       "simulation_ticks": 3792280166.0605445,
+       "game_hours": 35113.70524130134,
+       "nights_for": {
+        "1e+08": 0.10547743902991315,
+        "1e+09": 1.0547743902991316,
+        "1e+10": 10.547743902991314
+       }
+      }
+     }
+    },
+    "max": {
+     "agent_transitions_per_s": 37383.46758355423,
+     "agent_transitions_in_minutes": {
+      "5": 11215040.27506627,
+      "15": 33645120.82519881,
+      "30": 67290241.65039761,
+      "60": 134580483.30079523,
+      "120": 269160966.60159045
+     },
+     "nights": {
+      "6": {
+       "agent_transitions": 807482899.8047713,
+       "environment_steps": 807482899.8047713,
+       "simulation_ticks": 3229931599.219085,
+       "game_hours": 29906.774066843383,
+       "nights_for": {
+        "1e+08": 0.12384163184654119,
+        "1e+09": 1.238416318465412,
+        "1e+10": 12.38416318465412
+       }
+      },
+      "7": {
+       "agent_transitions": 942063383.1055666,
+       "environment_steps": 942063383.1055666,
+       "simulation_ticks": 3768253532.4222665,
+       "game_hours": 34891.23641131728,
+       "nights_for": {
+        "1e+08": 0.10614997015417815,
+        "1e+09": 1.0614997015417815,
+        "1e+10": 10.614997015417815
+       }
+      },
+      "8": {
+       "agent_transitions": 1076643866.4063618,
+       "environment_steps": 1076643866.4063618,
+       "simulation_ticks": 4306575465.625447,
+       "game_hours": 39875.69875579118,
+       "nights_for": {
+        "1e+08": 0.09288122388490588,
+        "1e+09": 0.928812238849059,
+        "1e+10": 9.288122388490589
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "from": {
+    "benchmark": "train",
+    "profile": "overnight",
+    "flags": {
+     "contended": true,
+     "thermal": false,
+     "reasons": [
+      "GPU utilization before the run was 27%"
+     ]
+    },
+    "params": {
+     "games": 1024,
+     "rollout": 128,
+     "agent_rows": 1024,
+     "threads": 6,
+     "device": "cuda:0",
+     "width": 128,
+     "epochs": 2,
+     "minibatches": 4,
+     "decision_interval": 4,
+     "controller_share": 1.0,
+     "controllers": [
+      "STILL"
+     ],
+     "episode_ticks": 1200,
+     "start_book": "p1b_training.book",
+     "game_time_at_start_s": 216.73333333333332,
+     "torch_threads": 6,
+     "gpu_memory_cap_gb": null
+    }
+   },
+   "power": {
+    "gpu_w_sampled_mean": 69.7909090909091,
+    "rest_of_machine_w_assumed": 150.0,
+    "kwh_per_night": {
+     "6": 1.3187454545454549,
+     "7": 1.5385363636363638,
+     "8": 1.758327272727273
+    }
+   },
+   "rates": {
+    "median": {
+     "agent_transitions_per_s": 75754.45827115487,
+     "agent_transitions_in_minutes": {
+      "5": 22726337.481346462,
+      "15": 68179012.44403939,
+      "30": 136358024.88807878,
+      "60": 272716049.77615756,
+      "120": 545432099.5523151
+     },
+     "nights": {
+      "6": {
+       "agent_transitions": 1636296298.6569452,
+       "environment_steps": 1636296298.6569452,
+       "simulation_ticks": 6545185194.627781,
+       "game_hours": 60603.5666169239,
+       "nights_for": {
+        "1e+08": 0.06111362598697983,
+        "1e+09": 0.6111362598697984,
+        "1e+10": 6.111362598697983
+       }
+      },
+      "7": {
+       "agent_transitions": 1909012348.4331026,
+       "environment_steps": 1909012348.4331026,
+       "simulation_ticks": 7636049393.73241,
+       "game_hours": 70704.16105307787,
+       "nights_for": {
+        "1e+08": 0.05238310798883986,
+        "1e+09": 0.5238310798883986,
+        "1e+10": 5.238310798883986
+       }
+      },
+      "8": {
+       "agent_transitions": 2181728398.2092605,
+       "environment_steps": 2181728398.2092605,
+       "simulation_ticks": 8726913592.837042,
+       "game_hours": 80804.75548923186,
+       "nights_for": {
+        "1e+08": 0.04583521949023487,
+        "1e+09": 0.4583521949023487,
+        "1e+10": 4.583521949023487
+       }
+      }
+     }
+    },
+    "min": {
+     "agent_transitions_per_s": 74615.11070782664,
+     "agent_transitions_in_minutes": {
+      "5": 22384533.21234799,
+      "15": 67153599.63704397,
+      "30": 134307199.27408794,
+      "60": 268614398.5481759,
+      "120": 537228797.0963517
+     },
+     "nights": {
+      "6": {
+       "agent_transitions": 1611686391.2890553,
+       "environment_steps": 1611686391.2890553,
+       "simulation_ticks": 6446745565.156221,
+       "game_hours": 59692.08856626131,
+       "nights_for": {
+        "1e+08": 0.06204681043439116,
+        "1e+09": 0.6204681043439116,
+        "1e+10": 6.204681043439116
+       }
+      },
+      "7": {
+       "agent_transitions": 1880300789.8372312,
+       "environment_steps": 1880300789.8372312,
+       "simulation_ticks": 7521203159.348925,
+       "game_hours": 69640.76999397152,
+       "nights_for": {
+        "1e+08": 0.053182980372335285,
+        "1e+09": 0.5318298037233529,
+        "1e+10": 5.318298037233529
+       }
+      },
+      "8": {
+       "agent_transitions": 2148915188.385407,
+       "environment_steps": 2148915188.385407,
+       "simulation_ticks": 8595660753.541628,
+       "game_hours": 79589.45142168175,
+       "nights_for": {
+        "1e+08": 0.04653510782579338,
+        "1e+09": 0.46535107825793376,
+        "1e+10": 4.653510782579338
+       }
+      }
+     }
+    },
+    "max": {
+     "agent_transitions_per_s": 77234.43767404984,
+     "agent_transitions_in_minutes": {
+      "5": 23170331.302214954,
+      "15": 69510993.90664487,
+      "30": 139021987.81328973,
+      "60": 278043975.62657946,
+      "120": 556087951.2531589
+     },
+     "nights": {
+      "6": {
+       "agent_transitions": 1668263853.7594767,
+       "environment_steps": 1668263853.7594767,
+       "simulation_ticks": 6673055415.037907,
+       "game_hours": 61787.55013923988,
+       "nights_for": {
+        "1e+08": 0.059942556313647484,
+        "1e+09": 0.5994255631364749,
+        "1e+10": 5.994255631364748
+       }
+      },
+      "7": {
+       "agent_transitions": 1946307829.386056,
+       "environment_steps": 1946307829.386056,
+       "simulation_ticks": 7785231317.544224,
+       "game_hours": 72085.47516244651,
+       "nights_for": {
+        "1e+08": 0.05137933398312642,
+        "1e+09": 0.5137933398312642,
+        "1e+10": 5.137933398312642
+       }
+      },
+      "8": {
+       "agent_transitions": 2224351805.012635,
+       "environment_steps": 2224351805.012635,
+       "simulation_ticks": 8897407220.05054,
+       "game_hours": 82383.40018565315,
+       "nights_for": {
+        "1e+08": 0.04495691723523562,
+        "1e+09": 0.4495691723523562,
+        "1e+10": 4.495691723523562
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -239,7 +239,7 @@ The controllers' own scores are needed because each stage brings new controllers
 
 | Stage or variant | Behaviour | Strategic decision quality | Compute cost | Learning, transitions | Learning, wall-clock | Transfer |
 |---|---|---|---|---|---|---|
-| F0 | not measured | not measured | Everyday profile, contended: engine 455,000 to 474,000 ticks/s on one core, self-play training 94,300 agent transitions/s (67,400 to 118,200) at 1,024 games and width 128, 1.5 GB of GPU memory. Limiter: the parts run in turn, inference first. The dedicated profile has not run. | not measured | not measured | does not apply |
+| F0 | not measured | not measured | Dedicated profile: engine 425,000 to 451,000 ticks/s on one core, self-play training 133,200 agent transitions/s (131,800 to 134,500) at 1,024 games and width 128, 1.5 GB of GPU memory. Everyday, contended: 94,300 (67,400 to 118,200). Limiter: the parts run in turn, inference first | not measured | not measured | does not apply |
 | F0 with kill gold and experience | not measured | not measured | not measured | not measured | not measured | not measured |
 | F1 | not measured | not measured | not measured | not measured | not measured | not measured |
 | F1 with mana free | not measured | not measured | not measured | not measured | not measured | not measured |
@@ -270,7 +270,7 @@ Three terms are used below.
 
 **An extension is the exception.** We ask for one only when all four of these hold. The scores were still rising in the last quarter of the budget. The diagnosis of section 1.1 found no defect. The mechanic changes a decision when scripts play it. And the estimate of the remaining training is at most 8 hours for one seed. If the estimate is larger, the outcome is simplify.
 
-For scale, 2 hours at 30,000 agent transitions per second are 2.2 × 10⁸. Honor of Kings Arena reports about 2 × 10⁹ samples to beat a scripted controller in a full 1v1 game, about nine times as many. The later stages may therefore not be learnable inside this limit. That is a result the limit is meant to bring out early, and the scripted alternatives exist for it.
+For scale, 2 hours at the 133,000 agent transitions per second measured for F0 are 9.6 × 10⁸. Honor of Kings Arena reports about 2 × 10⁹ samples to beat a scripted controller in a full 1v1 game, about twice as many, and later stages will be slower than F0. The later stages may therefore not be learnable inside this limit. That is a result the limit is meant to bring out early, and the scripted alternatives exist for it.
 
 ### 7.2 The decision
 
