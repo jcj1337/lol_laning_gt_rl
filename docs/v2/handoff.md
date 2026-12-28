@@ -18,7 +18,7 @@ Last updated: 2026-12-28, at F0 Checkpoint A.1.
 - [f0_pilots.md](f0_pilots.md) holds the pilot ladder P1a to P2, the diagnostics, and the review of H-8 to H-10. H-8 is withdrawn, and H-11 to H-14 replace the three, subject to the owner (O-71).
 - [walkthroughs/f0.md](walkthroughs/f0.md) is the walkthrough of the learning interface, the C++ decisions and the RL mathematics.
 - The only learning evidence is a smoke run of P1a on one seed: the one-minion task was learned in under ten seconds. Nothing is known about the lane. A random policy from 0:00 earns a reward on 8 of 216,000 agent transitions, so P1b is probably needed before P1c.
-- An independent review found no critical defect and seven major findings, all fixed with tests. `accept_f0.sh` passes on Windows. The Linux container was not run locally, because Docker was not started.
+- An independent review found no critical defect and seven major findings, all fixed with tests. `accept_f0.sh` passes on Windows. The Linux container was not run locally, because Docker was not started. Continuous integration passed both its jobs on commit `078860ed`: Linux with GCC and ThreadSanitizer, and Windows.
 
 ## What V2 is, in four sentences
 
