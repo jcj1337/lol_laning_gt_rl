@@ -34,6 +34,11 @@ class Config:
     observation_delay: int = 5
     episode_ticks: int = 18000
     random_phases: bool = True
+    # What reaching `episode_ticks` means to the learner. False: a truncation. The game goes on,
+    # and the target credits the critic's value of the view at the cut. True: a terminal end.
+    # Nothing can be earned after it, and the target credits nothing. True is for a task that is
+    # over at its time limit, such as pilot P1a (docs/v2/f0_pilots.md section 10.9).
+    time_limit_is_terminal: bool = False
     # A start-book file (lanesim.start_book) that every training episode begins from. Empty
     # for the standard start at 0:00.
     start_book: str = ""
@@ -102,7 +107,8 @@ class Rollout:
     log_prob: torch.Tensor  # (steps, rows)
     value: torch.Tensor  # (steps, rows), in reward units
     reward: torch.Tensor  # (steps, rows)
-    ended: torch.Tensor  # (steps, rows) bool: the episode was cut by this step
+    ended: torch.Tensor  # (steps, rows) bool: the episode ended with this step, in either way
+    terminal: torch.Tensor  # (steps, rows) bool: of those, the ends after which nothing can be earned
     cut_value: torch.Tensor  # (steps, rows): the critic's value of the game at the cut, 0 elsewhere
     actor_h0: torch.Tensor  # (rows, width): hidden state before the first step
     critic_h0: torch.Tensor
@@ -121,6 +127,7 @@ class Rollout:
             value=zeros(steps, rows),
             reward=zeros(steps, rows),
             ended=zeros(steps, rows, dtype=torch.bool),
+            terminal=zeros(steps, rows, dtype=torch.bool),
             cut_value=zeros(steps, rows),
             actor_h0=zeros(0),
             critic_h0=zeros(0),
@@ -134,12 +141,13 @@ class Rollout:
         return resets
 
 
-def gae(reward, value, ended, cut_value, last_value, gamma: float, lam: float) -> tuple[torch.Tensor, torch.Tensor]:
+def gae(reward, value, ended, terminal, cut_value, last_value, gamma: float, lam: float) -> tuple[torch.Tensor, torch.Tensor]:
     """Generalized advantage estimates and the returns they imply.
 
-    Every argument but `last_value` is (steps, rows). A cut is a truncation, never a
-    terminal state: the step's target bootstraps from `cut_value`, and nothing after the
-    cut flows back across it.
+    Every argument but `last_value` is (steps, rows). An episode that `ended` is a truncation
+    unless `terminal` says otherwise. After a truncation the step's target bootstraps from
+    `cut_value`, and after a terminal end from nothing. Nothing of the next episode flows
+    back across either.
     """
     steps = reward.shape[0]
     advantage = torch.zeros_like(reward)
@@ -147,7 +155,7 @@ def gae(reward, value, ended, cut_value, last_value, gamma: float, lam: float) -
     next_value = last_value
     for t in reversed(range(steps)):
         cut = ended[t]
-        following = torch.where(cut, cut_value[t], next_value)
+        following = torch.where(cut, cut_value[t].masked_fill(terminal[t], 0.0), next_value)
         delta = reward[t] + gamma * following - value[t]
         carried = delta + gamma * lam * torch.where(cut, torch.zeros_like(carried), carried)
         advantage[t] = carried
@@ -195,7 +203,7 @@ def update(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimizer
     """One PPO update from one rollout. Returns the statistics of the update."""
     gamma = gamma_from_half_life(cfg.decision_interval, cfg.half_life_s)
     lam = lambda_for_interval(cfg.decision_interval, cfg.gae_lambda)
-    advantage, returns = gae(rollout.reward, rollout.value, rollout.ended, rollout.cut_value, rollout.last_value, gamma, lam)
+    advantage, returns = gae(rollout.reward, rollout.value, rollout.ended, rollout.terminal, rollout.cut_value, rollout.last_value, gamma, lam)
     normalizer.update(returns)
     target = (returns - normalizer.mean) / normalizer.std
     advantage = (advantage - advantage.mean()) / (advantage.std() + 1.0e-8)

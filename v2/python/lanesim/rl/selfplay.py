@@ -163,6 +163,9 @@ class Collector:
                 # The value of the game at the cut, from the hidden state that saw the episode.
                 cut_value, _ = self.critic(self.rows_of(env.final_obs)[None], self.critic_h, self.no_reset)
                 rollout.ended[t] = cut
+                if self.cfg.time_limit_is_terminal:
+                    # A game that the engine failed stopped for another reason, so it stays a truncation.
+                    rollout.terminal[t] = torch.from_numpy(ended[self.row_game] == int(lanesim.EpisodeEnd.TRUNCATED)).to(self.device)
                 rollout.cut_value[t] = torch.where(cut, cut_value[0] * normalizer.std + normalizer.mean, torch.zeros_like(cut_value[0]))
                 keep = (~cut).float().unsqueeze(-1)
                 self.actor_h = self.actor_h * keep

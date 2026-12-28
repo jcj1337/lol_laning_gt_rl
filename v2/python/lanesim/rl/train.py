@@ -86,6 +86,19 @@ def check_budget(cfg: Config, confirmed: bool) -> None:
                  f"in its {planned_evaluations(cfg)} evaluation(s)")
 
 
+def critic_value_gold(rollout: ppo.Rollout) -> dict:
+    """What the critic gives, in gold, to the first view of an episode and to the view at its end.
+
+    The value at a truncation is part of the target, and play after it never corrects it. If
+    it grows while the gold earned does not, the policy is learning from the critic's own
+    guess (docs/v2/f0_pilots.md section 10.9).
+    """
+    def mean(values: torch.Tensor) -> float | None:
+        return float(values.mean()) * lanesim.REWARD_GOLD_SCALE if values.numel() else None
+
+    return {"episode_start": mean(rollout.value[1:][rollout.ended[:-1]]), "episode_end": mean(rollout.cut_value[rollout.ended])}
+
+
 class Trainer:
     def __init__(self, cfg: Config):
         self.cfg = cfg
@@ -155,6 +168,7 @@ class Trainer:
             "episodes": episodes.report(),
             "reward_sparsity": episodes.reward_sparsity(rollout.reward.cpu().numpy()),
             "explained_variance": stats["explained_variance"],
+            "critic_value_gold": critic_value_gold(rollout),
             "entropy": stats["entropy"],
             "entropy_per_head": stats["entropy_per_head"],
             "approx_kl": stats["approx_kl"],
@@ -330,7 +344,8 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
             lines.append(line)
             log(f"iteration {line['iteration']}: {line['agent_transitions']:,} agent transitions, "
                 f"{line['agent_transitions_per_s']:,.0f} per second, explained variance {line['explained_variance']:.3f}, "
-                f"entropy {line['entropy']:.3f}")
+                f"entropy {line['entropy']:.3f}, critic's gold at an episode's start and end "
+                + " and ".join("-" if value is None else f"{value:.0f}" for value in line["critic_value_gold"].values()))
             trainer.run_s = time.perf_counter() - begun
             # Out of time when another iteration and its evaluation would pass the limit.
             out_of_time = trainer.run_s + 2 * (line["wall_s"]["total"] + evaluation_s) > limit_s

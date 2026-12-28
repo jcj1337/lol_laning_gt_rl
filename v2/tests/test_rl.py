@@ -124,9 +124,26 @@ def test_gae_matches_a_case_worked_by_hand():
     value = torch.tensor([[0.5], [1.0], [1.5]])
     ended = torch.tensor([[False], [True], [False]])
     cut_value = torch.tensor([[0.0], [4.0], [0.0]])
-    advantage, returns = ppo.gae(reward, value, ended, cut_value, torch.tensor([2.0]), gamma=0.5, lam=0.5)
+    never = torch.zeros_like(ended)
+    advantage, returns = ppo.gae(reward, value, ended, never, cut_value, torch.tensor([2.0]), gamma=0.5, lam=0.5)
     assert advantage.squeeze(1).tolist() == pytest.approx([1.75, 3.0, 2.5])
     assert returns.squeeze(1).tolist() == pytest.approx([2.25, 4.0, 4.0])
+
+    # The same episode with a terminal end: the cut value of 4 is worth nothing.
+    #   step 1: delta = 2 + 0 - 1.0 = 1.0                        advantage 1.0
+    #   step 0: delta = 1.0 as before                            advantage 1.0 + 0.5 * 0.5 * 1.0 = 1.25
+    advantage, returns = ppo.gae(reward, value, ended, ended, cut_value, torch.tensor([2.0]), gamma=0.5, lam=0.5)
+    assert advantage.squeeze(1).tolist() == pytest.approx([1.25, 1.0, 2.5])
+    assert returns.squeeze(1).tolist() == pytest.approx([1.75, 2.0, 4.0])
+
+
+@pytest.mark.parametrize("terminal", (False, True))
+def test_a_time_limit_is_a_truncation_unless_the_run_says_it_is_terminal(tmp_path, terminal):
+    trainer = train.Trainer(tiny(tmp_path, time_limit_is_terminal=True) if terminal else tiny(tmp_path))
+    rollout, _, _ = trainer.collector.collect(16, trainer.normalizer)
+    assert bool(rollout.ended.any())
+    assert torch.equal(rollout.terminal, rollout.ended if terminal else torch.zeros_like(rollout.ended))
+    assert bool((rollout.cut_value[rollout.ended] != 0).any()), "the critic's value at the end is reported in both cases"
 
 
 def test_the_half_life_is_in_seconds_of_game_time():
