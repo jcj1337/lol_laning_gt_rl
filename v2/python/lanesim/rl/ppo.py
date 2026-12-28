@@ -42,6 +42,12 @@ class Config:
     # A start-book file (lanesim.start_book) that every training episode begins from. Empty
     # for the standard start at 0:00.
     start_book: str = ""
+    # A file of saved actor parameters that a new run begins from, instead of random ones. The
+    # critic is new in any case: it depends on the opponents, and it must learn the new game.
+    init_actor: str = ""
+    # In the first so many iterations only the critic learns. A new critic's advantages are
+    # noise, and they would spoil an actor that already plays.
+    critic_warmup: int = 0
 
     # The share of games whose seat 1 is played by a scripted controller, and which ones.
     controller_share: float = 0.25
@@ -50,19 +56,22 @@ class Config:
     controllers_timed: bool = False
 
     # The learning curve: every `eval_every` iterations the actor plays whole episodes at
-    # seat 0 against `eval_controller`, from the starts of `eval_book` in order (from 0:00
-    # when that is empty). 0 never evaluates. A book used here must be a held-out one, and
+    # seat 0 against each of `eval_controllers`, from the starts of `eval_book` in order (from
+    # 0:00 when that is empty). 0 never evaluates. A book used here must be a held-out one, and
     # not the one kept for the final reading.
     eval_every: int = 0
     eval_book: str = ""
-    eval_controller: str = "STILL"
+    eval_controllers: tuple[str, ...] = ("STILL",)
     # Early stopping on the greedy score of those evaluations (lanesim.rl.evaluate.SCORES
-    # names the scores). A pass line of 0 never stops a run early.
+    # names the scores), the lowest over the controllers. A pass line of 0 never stops a run early.
     pass_score: str = "gold_share"
     pass_line: float = 0.0
     # The first evaluation that reads as a plateau saves the run and stops it, so that someone
     # looks before more is spent. `--resume` goes on, and the run does not pause again.
     pause_on_plateau: bool = False
+    # The least gain over a quarter of the budget that is not a plateau, in units of the score.
+    # 0 means 5% of the pass line.
+    plateau_gain: float = 0.0
     # The most minutes a run may take, its evaluations included, across resumes. 0 is no limit.
     max_minutes: float = 0.0
 
@@ -199,8 +208,8 @@ def explained_variance(value: torch.Tensor, returns: torch.Tensor) -> float:
 
 
 def update(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimizer, normalizer: ReturnNormalizer,
-           rollout: Rollout, cfg: Config, rng: np.random.Generator) -> dict:
-    """One PPO update from one rollout. Returns the statistics of the update."""
+           rollout: Rollout, cfg: Config, rng: np.random.Generator, train_actor: bool = True) -> dict:
+    """One PPO update from one rollout. Returns the statistics of the update. The actor stays as it is without `train_actor`."""
     gamma = gamma_from_half_life(cfg.decision_interval, cfg.half_life_s)
     lam = lambda_for_interval(cfg.decision_interval, cfg.gae_lambda)
     advantage, returns = gae(rollout.reward, rollout.value, rollout.ended, rollout.terminal, rollout.cut_value, rollout.last_value, gamma, lam)
@@ -229,7 +238,9 @@ def update(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimizer
             value, _ = critic(rollout.obs[:, idx], rollout.critic_h0[idx], resets[:, idx])
             value_loss = 0.5 * ((value - target[:, idx]) ** 2).mean()
 
-            loss = policy_loss - cfg.entropy_coef * action_entropy.mean() + value_loss
+            loss = value_loss
+            if train_actor:
+                loss = loss + policy_loss - cfg.entropy_coef * action_entropy.mean()
             optimizer.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(actor.parameters(), cfg.max_grad_norm)

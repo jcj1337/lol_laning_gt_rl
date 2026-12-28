@@ -74,6 +74,7 @@ struct Episode {
     // What each seat's champion had when the episode began.
     std::array<std::int32_t, SEATS> start_gold;
     std::array<std::uint32_t, SEATS> start_creep_score;
+    std::array<std::uint32_t, SEATS> start_kills;
     // Counts per seat since the episode began. layout.hpp says what each one counts.
     std::array<std::uint32_t, SEATS> deaths;
     std::array<std::uint32_t, SEATS> masked_orders;
@@ -84,7 +85,7 @@ struct Episode {
     std::array<std::uint32_t, SEATS> views_with_dropped_minions;
     std::array<std::uint32_t, SEATS> views_with_dropped_projectiles;
 };
-static_assert(sizeof(Episode) == 96 && std::has_unique_object_representations_v<Episode>);
+static_assert(sizeof(Episode) == 104 && std::has_unique_object_representations_v<Episode>);
 
 enum class EpisodeEnd : std::uint8_t {
     None = 0,

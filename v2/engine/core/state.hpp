@@ -81,9 +81,10 @@ struct Champion {
     Vec2 destination;  // where a Move order leads, otherwise 0
     EntityRef target;  // what an Attack order aims at, otherwise empty
     std::int32_t hp;    // hundredths, 0 while dead
-    std::int32_t gold;  // hundredths, earned from the minions it killed
+    std::int32_t gold;  // hundredths, earned from the minions and the champions it killed
     std::int32_t xp;    // hundredths, all it has ever gained
     std::uint32_t creep_score;      // minions it was credited with
+    std::uint32_t kills;            // champion kills it was credited with
     std::uint32_t attack_ready_at;  // sub-ticks, separate from the order as for a minion
     std::uint32_t windup_began_at;  // sub-ticks, 0 unless action is WindingUp
     std::uint32_t windup_ends_at;   // sub-ticks, 0 unless action is WindingUp
@@ -93,14 +94,14 @@ struct Champion {
     // Sub-ticks. Until then it counts as "attacking an enemy champion" for the minions near
     // its victim (the call for help). 0 when it has not attacked the enemy champion lately.
     std::uint32_t help_until;
+    // Sub-ticks: the last tick in which the enemy champion damaged it, 0 for none since it
+    // last appeared. It decides who is paid for its death, and which champion a tower turns to.
+    std::uint32_t champion_hit_at;
     std::uint32_t regen_carry;  // the part of its regeneration not yet a whole hundredth
     std::uint8_t alive;  // 1 or 0
     std::uint8_t level;  // 1 to CHAMPION_MAX_LEVEL
     Order order;
     Action action;
-    // 1 during the tick after one in which it damaged the enemy champion. Towers read it.
-    std::uint8_t hit_champion;
-    std::array<std::uint8_t, 3> reserved;  // always 0
 };
 
 // Both teams spawn at the same instants, so one spawner serves both.
@@ -136,9 +137,9 @@ static_assert(sizeof(EntityRef) == 8 && alignof(EntityRef) == 4);
 static_assert(sizeof(Minion) == 48 && alignof(Minion) == 4);
 static_assert(sizeof(Tower) == 28 && alignof(Tower) == 4);
 static_assert(sizeof(Projectile) == 28 && alignof(Projectile) == 4);
-static_assert(sizeof(Champion) == 80 && alignof(Champion) == 4);
+static_assert(sizeof(Champion) == 84 && alignof(Champion) == 4);
 static_assert(sizeof(WaveSpawner) == 24 && alignof(WaveSpawner) == 4);
-static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 80 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
+static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 84 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
                                    28 * PROJECTILES_PER_TEAM * TEAMS);
 static_assert(alignof(State) == 4);
 static_assert(std::is_trivially_copyable_v<State> && std::is_standard_layout_v<State>);

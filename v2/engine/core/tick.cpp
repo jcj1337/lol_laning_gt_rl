@@ -204,6 +204,8 @@ Tuning::Tuning(const RulesetValues& v)
       recall_time(subticks(v.champion_recall_ms)),
       fountain_heal_interval(subticks(v.champion_fountain_heal_interval_ms)),
       help_duration(subticks(v.minion_help_duration_ms)),
+      kill_credit(subticks(v.champion_kill_credit_ms)),
+      kill_xp_range(static_cast<float>(v.champion_kill_xp_range)),
       tower_ramp_reset(subticks(v.tower_ramp_reset_ms)),
       fountain_heal_share(v.champion_fountain_heal_share),
       minion_champion_damage_share(v.minion_champion_damage_share),

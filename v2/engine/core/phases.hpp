@@ -6,8 +6,10 @@
 // the same phase and a slot number never gives an advantage.
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <limits>
 
 #include "state.hpp"
 #include "tick.hpp"
@@ -43,6 +45,11 @@ struct Damage {
 };
 
 inline Team enemy_of(Team team) { return static_cast<Team>(1 - team); }
+
+// Gold and experience stop at the largest number they can hold.
+inline std::int32_t saturating_add(std::int32_t a, std::int64_t b) {
+    return static_cast<std::int32_t>(std::min<std::int64_t>(a + b, std::numeric_limits<std::int32_t>::max()));
+}
 
 inline std::uint32_t now_subticks(const State& s) { return s.tick * SUBTICKS_PER_TICK; }
 

@@ -9,7 +9,8 @@ namespace lanesim {
 // Changes whenever a rule in code changes. Each change needs an entry in docs/v2/decisions.md.
 // 1: stage S1, waves spawn and walk. 2: stage S2, minions and towers fight (D-59).
 // 3: stage S3, champions that move, attack, earn gold and experience, die and recall (D-75).
-inline constexpr std::uint32_t MECHANICS_VERSION = 3;
+// 4: stage F0, a champion kill pays gold and experience (D-131).
+inline constexpr std::uint32_t MECHANICS_VERSION = 4;
 
 inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 

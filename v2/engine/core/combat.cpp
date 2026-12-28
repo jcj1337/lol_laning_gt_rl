@@ -266,10 +266,6 @@ float missile_step(const Tuning& t, ProjectileSource source) {
     return 0.0f;
 }
 
-std::int32_t saturating_add(std::int32_t a, std::int64_t b) {
-    return static_cast<std::int32_t>(std::min<std::int64_t>(a + b, std::numeric_limits<std::int32_t>::max()));
-}
-
 // Whether the champion's hit is the one that kills. The tick's hits on the minion are put in
 // order by the time their attacks began, and a hit by a minion or a tower goes before a
 // champion's hit that began at the same time (docs/v2/design.md section 5.4). The kill is
@@ -369,12 +365,11 @@ void apply_damage(State& s, const Tuning& t, const Damage& damage) {
             }
         }
         Champion& c = s.champions[team];
-        // Set for one tick: the towers read it in the next tick's target selection. A shot
-        // that outlived the champion that fired it marks nobody.
-        Champion& attacker = s.champions[1 - team];
-        attacker.hit_champion = attacker.alive == 1 ? damage.champions_hit_by_champion[team] : std::uint8_t{0};
         if (c.alive == 1 && damage.champions[team] > 0) {
             c.hp = static_cast<std::int32_t>(std::max<std::int64_t>(c.hp - damage.champions[team], 0));
+            if (damage.champions_hit_by_champion[team] == 1) {
+                c.champion_hit_at = now;
+            }
             if (c.order == Order::Recall) {  // damage interrupts a recall
                 c.order = Order::None;
                 c.recall_ends_at = 0;

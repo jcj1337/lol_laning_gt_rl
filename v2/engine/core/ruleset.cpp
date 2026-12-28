@@ -31,6 +31,14 @@ constexpr std::array<std::int32_t RulesetValues::*, CHAMPION_MAX_LEVEL> RESPAWN_
     &RulesetValues::champion_respawn_level_13_ms, &RulesetValues::champion_respawn_level_14_ms, &RulesetValues::champion_respawn_level_15_ms,
     &RulesetValues::champion_respawn_level_16_ms, &RulesetValues::champion_respawn_level_17_ms, &RulesetValues::champion_respawn_level_18_ms};
 
+constexpr std::array<std::int32_t RulesetValues::*, CHAMPION_MAX_LEVEL> KILL_XP{
+    &RulesetValues::champion_kill_xp_level_1, &RulesetValues::champion_kill_xp_level_2, &RulesetValues::champion_kill_xp_level_3,
+    &RulesetValues::champion_kill_xp_level_4, &RulesetValues::champion_kill_xp_level_5, &RulesetValues::champion_kill_xp_level_6,
+    &RulesetValues::champion_kill_xp_level_7, &RulesetValues::champion_kill_xp_level_8, &RulesetValues::champion_kill_xp_level_9,
+    &RulesetValues::champion_kill_xp_level_10, &RulesetValues::champion_kill_xp_level_11, &RulesetValues::champion_kill_xp_level_12,
+    &RulesetValues::champion_kill_xp_level_13, &RulesetValues::champion_kill_xp_level_14, &RulesetValues::champion_kill_xp_level_15,
+    &RulesetValues::champion_kill_xp_level_16, &RulesetValues::champion_kill_xp_level_17, &RulesetValues::champion_kill_xp_level_18};
+
 // What `levels_gained` levels add to a statistic that grows by `per_level`: the reference
 // game's formula per_level * n * (0.7025 + 0.0175 * n). At 17 levels the bracket is exactly 1.
 std::int64_t level_growth(const RulesetValues& v, std::int64_t per_level, std::int64_t levels_gained) {
@@ -231,6 +239,26 @@ ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level) {
             .attack_period = static_cast<std::uint32_t>(period),
             .attack_windup = static_cast<std::uint32_t>(period * v.champion_attack_windup_share / SHARE_SCALE),
             .respawn = static_cast<std::uint32_t>(v.*RESPAWN_MS[static_cast<std::size_t>(level - 1)]) * SUBTICKS_PER_MS};
+}
+
+std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level) {
+    const std::int64_t above = std::max(victim_level - v.champion_kill_gold_flat_levels, 0);
+    return static_cast<std::int32_t>(v.champion_kill_gold + above * v.champion_kill_gold_per_level);
+}
+
+std::int32_t kill_xp(const RulesetValues& v, std::int32_t victim_exact_level, std::int32_t killer_exact_level) {
+    const std::int64_t base = v.*KILL_XP[static_cast<std::size_t>(victim_exact_level / SHARE_SCALE - 1)];
+    // The first level of difference changes nothing. Beyond it, a killer that is ahead gets
+    // less, down to the least share, and one that is behind gets more.
+    const std::int64_t ahead = std::int64_t{killer_exact_level} - victim_exact_level;
+    std::int64_t share = SHARE_SCALE;
+    if (ahead > SHARE_SCALE) {
+        share -= (ahead - SHARE_SCALE) * v.champion_kill_xp_level_share / SHARE_SCALE;
+        share = std::max<std::int64_t>(share, v.champion_kill_xp_least_share);
+    } else if (ahead < -SHARE_SCALE) {
+        share += (-ahead - SHARE_SCALE) * v.champion_kill_xp_level_share / SHARE_SCALE;
+    }
+    return static_cast<std::int32_t>(base * share / SHARE_SCALE);
 }
 
 std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time) {

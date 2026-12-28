@@ -89,6 +89,8 @@ struct Tuning {
     std::uint32_t recall_time;
     std::uint32_t fountain_heal_interval;
     std::uint32_t help_duration;
+    std::uint32_t kill_credit;  // sub-ticks, 0 when kills pay nothing
+    float kill_xp_range;
     std::uint32_t tower_ramp_reset;
     std::int32_t fountain_heal_share;
     std::int32_t minion_champion_damage_share;

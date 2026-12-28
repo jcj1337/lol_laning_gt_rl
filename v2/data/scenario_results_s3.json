@@ -7295,8 +7295,8 @@
    }
   },
   "lasthit-vs-push": {
-   "measured": "Champion 0: creep score 20 (39% of the 51 enemy minions that died), 328 gold, level 6, lost 65.3 HP, died 0 times. Champion 1: creep score 23 (48% of the 48 enemy minions that died), 461 gold, level 5, lost 1128.0 HP, died 1 times. Team 0's wave first stood in team 1's tower range at never, team 1's in team 0's at 1:20. Outer towers at the end: 8892 and 9000 HP.",
-   "verdict": "The wave part is met: team 1's wave stood in team 0's tower range at 1:20. The share part is met: 20 of 51, 39%, against 54% in the empty lane. The third clause is missed: the audit found the tower shooting team 1's champion with no team 1 minion in its reach. Team 1's champion died once, to minions, and still ended with more gold, 461 against 328.",
+   "measured": "Champion 0: creep score 21 (41% of the 51 enemy minions that died), 342 gold, level 6, lost 65.3 HP, died 0 times. Champion 1: creep score 23 (48% of the 48 enemy minions that died), 461 gold, level 5, lost 1128.0 HP, died 1 times. Team 0's wave first stood in team 1's tower range at never, team 1's in team 0's at 1:20. Outer towers at the end: 8892 and 9000 HP.",
+   "verdict": "The wave part is met: team 1's wave stood in team 0's tower range at 1:20. The share part is met: 21 of 51, 41%, against 54% in the empty lane. The third clause is missed: the audit found the tower shooting team 1's champion with no team 1 minion in its reach. Team 1's champion died once, to minions, and still ended with more gold, 461 against 342.",
    "history": {
     "every_s": 1,
     "front0": [
@@ -7593,14 +7593,14 @@
      -1052.6,
      -1042.5,
      -1042.5,
-     -1003.5,
-     -909.0,
-     -863.4,
-     -863.4,
-     -847.2,
-     -847.2,
-     -847.2,
-     -867.0
+     -1005.4,
+     -900.2,
+     -855.7,
+     -855.7,
+     -836.4,
+     -833.1,
+     -833.1,
+     -878.7
     ],
     "front1": [
      7632,
@@ -7897,13 +7897,13 @@
      -907.5,
      -907.5,
      -903.7,
-     -708.8,
-     -729.5,
-     -765.7,
-     -695.6,
-     -695.6,
-     -695.6,
-     -683.5
+     -706.2,
+     -721.8,
+     -754.5,
+     -686.3,
+     -686.3,
+     -686.3,
+     -673.1
     ],
     "count0": [
      0,
@@ -8807,12 +8807,12 @@
      3827,
      3768,
      3768,
-     3719,
-     3635,
-     3519,
-     3382,
-     3252,
-     3184
+     3697,
+     3636,
+     3502,
+     3384,
+     3216,
+     3162
     ],
     "hp1": [
      0,
@@ -9111,10 +9111,10 @@
      3658,
      3516,
      3388,
-     3129,
+     3128,
      2981,
-     2852,
-     2579,
+     2853,
+     2638,
      2446
     ],
     "tower0": [

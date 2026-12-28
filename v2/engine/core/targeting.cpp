@@ -200,14 +200,16 @@ bool tower_reaches_champion(const Tuning& t, Vec2 tower_pos, const Champion& c) 
 
 // A tower keeps its target until the target dies or leaves its range, with one exception:
 // an enemy champion that has just damaged the allied champion near the tower becomes the
-// target at once.
+// target at once. The tower does not remember: an attacker that was out of its range when the
+// damage landed is let go, and only new damage calls the tower again (decision D-131).
 void select_for_tower(Tower& tower, const State& before, const Tuning& t, Team team, std::size_t slot) {
     const Team enemy = enemy_of(team);
     const Vec2 pos = tower_position(t, team, slot);
     const Champion& foe = before.champions[enemy];
     const Champion& ally = before.champions[team];
     const EntityRef champion_ref{.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
-    const bool defends = foe.hit_champion == 1 && ally.alive == 1 && tower_reaches_champion(t, pos, foe) &&
+    const bool hit_last_tick = ally.champion_hit_at != 0 && now_subticks(before) - ally.champion_hit_at == SUBTICKS_PER_TICK;
+    const bool defends = hit_last_tick && ally.alive == 1 && tower_reaches_champion(t, pos, foe) &&
                          distance_squared(pos, ally.pos) <= t.tower_switch_range * t.tower_switch_range;
     const Minion* current = find_minion(before, enemy, tower.target);
     const bool keeps = (current != nullptr && tower_reaches(t, pos, *current)) ||

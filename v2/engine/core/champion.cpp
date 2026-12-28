@@ -5,6 +5,7 @@
 // picks a target on its own. The champion's attacks are in combat.cpp with every other
 // unit's, because they follow the same windup, launch and timer rules.
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #include "phases.hpp"
@@ -43,7 +44,35 @@ void die(Champion& c, const Tuning& t, Team team, std::uint32_t now) {
     c.fountain_heal_at = 0;
     c.help_until = 0;
     c.regen_carry = 0;
-    c.hit_champion = 0;
+    c.champion_hit_at = 0;
+}
+
+// The level with the part of the way to the next one, in ten-thousandths of a level.
+std::int32_t exact_level(const Champion& c, const Tuning& t) {
+    if (c.level == CHAMPION_MAX_LEVEL) {
+        return c.level * SHARE_SCALE;
+    }
+    const std::int64_t reached = c.level == 1 ? 0 : t.champion[c.level - 1U].xp_for_next;
+    const std::int64_t part = (c.xp - reached) * SHARE_SCALE / (t.champion[c.level].xp_for_next - reached);
+    return static_cast<std::int32_t>(std::int64_t{c.level} * SHARE_SCALE + std::clamp<std::int64_t>(part, 0, SHARE_SCALE - 1));
+}
+
+// What the death of champion `team` gives the enemy champion. The gold goes with the credit:
+// the enemy champion damaged it within the credit time, whoever dealt the last blow, and
+// being dead or far away does not matter. An execution pays no gold. The experience goes
+// with the credit too, and also to a living enemy champion that is near.
+void reward_kill(const State& before, Champion& paid, const Tuning& t, Team team, std::uint32_t now) {
+    const Champion& victim = before.champions[team];
+    const Champion& enemy = before.champions[enemy_of(team)];
+    const bool credited = t.kill_credit != 0 && victim.champion_hit_at != 0 && now - victim.champion_hit_at <= t.kill_credit;
+    const bool near = enemy.alive == 1 && distance_squared(victim.pos, enemy.pos) <= t.kill_xp_range * t.kill_xp_range;
+    if (credited) {
+        paid.kills += 1;
+        paid.gold = saturating_add(paid.gold, kill_gold(t.values, victim.level));
+    }
+    if (credited || near) {
+        paid.xp = saturating_add(paid.xp, kill_xp(t.values, exact_level(victim, t), exact_level(enemy, t)));
+    }
 }
 
 }  // namespace
@@ -186,16 +215,25 @@ void move_champions(State& s, const Tuning& t) {
 
 void kill_champions(State& s, const Tuning& t) {
     const std::uint32_t now = now_subticks(s);
+    std::array<bool, TEAMS> dies{};
     for (std::size_t team = 0; team < TEAMS; ++team) {
-        Champion& c = s.champions[team];
-        if (c.alive == 0) {
-            continue;
-        }
+        const Champion& c = s.champions[team];
         // The enemy fountain kills a champion that enters it (decision D-13).
         const float r = t.fountain_radius;
         const bool in_enemy_fountain = distance_squared(c.pos, fountain_position(t, enemy_of(static_cast<Team>(team)))) <= r * r;
-        if (c.hp <= 0 || in_enemy_fountain) {
-            die(c, t, static_cast<Team>(team), now);
+        dies[team] = c.alive == 1 && (c.hp <= 0 || in_enemy_fountain);
+    }
+    // Both rewards come from the state in which both champions still stand, so two champions
+    // that kill each other in one tick are paid alike.
+    const State before = s;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        if (dies[team]) {
+            reward_kill(before, s.champions[1 - team], t, static_cast<Team>(team), now);
+        }
+    }
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        if (dies[team]) {
+            die(s.champions[team], t, static_cast<Team>(team), now);
         }
     }
 }
@@ -204,13 +242,14 @@ void champion_upkeep(State& s, const Tuning& t) {
     const std::uint32_t now = now_subticks(s);
     for (std::size_t team = 0; team < TEAMS; ++team) {
         Champion& c = s.champions[team];
+        // Levels. A new level adds its HP to the champion's current HP as well. A dead
+        // champion can gain one from a kill, and comes back with that level's HP.
+        while (c.level < CHAMPION_MAX_LEVEL && c.xp >= t.champion[c.level].xp_for_next) {
+            c.hp += c.alive == 1 ? t.champion[c.level + 1].max_hp - t.champion[c.level].max_hp : 0;
+            c.level += 1;
+        }
         if (c.alive == 0) {
             continue;
-        }
-        // Levels. A new level adds its HP to the champion's current HP as well.
-        while (c.level < CHAMPION_MAX_LEVEL && c.xp >= t.champion[c.level].xp_for_next) {
-            c.hp += t.champion[c.level + 1].max_hp - t.champion[c.level].max_hp;
-            c.level += 1;
         }
         const ChampionStats& stats = t.champion[c.level];
 

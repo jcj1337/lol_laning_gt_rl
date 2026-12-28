@@ -39,6 +39,7 @@ RATIOS = {
     "gold": ("gold", "episodes"),
     "creep_score": ("creep_score", "episodes"),
     "deaths": ("deaths", "episodes"),
+    "kills": ("kills", "episodes"),
     "opportunity_rate": ("enemy_minion_deaths_in_range", "minutes"),
     "opportunity_share": ("enemy_minion_deaths_in_range", "enemy_minion_deaths"),
     "capture": ("creep_score", "enemy_minion_deaths_in_range"),

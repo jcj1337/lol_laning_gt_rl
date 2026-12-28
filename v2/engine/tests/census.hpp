@@ -64,8 +64,8 @@ public:
                 is.creep_score - was.creep_score > enemy_gone) {
                 return "a champion lost gold, experience or a level, or was credited with a minion that did not die";
             }
-            if ((is.gold > was.gold) != (is.creep_score > was.creep_score)) {
-                return "a champion's gold and creep score did not rise together";
+            if ((is.gold > was.gold) != (is.creep_score > was.creep_score || is.kills > was.kills)) {
+                return "a champion was paid without a kill, or killed without pay";
             }
             // An attack is released when the windup ends in a launch. The next one comes no
             // sooner than one attack period later, less the tick a release is rounded to.

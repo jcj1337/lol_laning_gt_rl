@@ -6,7 +6,7 @@
 With --check it writes nothing: it runs every scenario and fails unless each summary equals
 the one on record. The acceptance script runs it that way.
 
-Without it, writes artifacts/v2/s3/lane_book_results.json (every scenario's summary and
+Without it, writes lane_book_results.json into the artifacts folder below (every scenario's summary and
 digest), v2/data/scenarios_s3.json and v2/data/scenario_results_s3.json (the viewer's library).
 """
 from __future__ import annotations
@@ -21,7 +21,8 @@ from lane_run import run, summarize
 from lane_texts import VERDICT
 
 ROOT = Path(__file__).resolve().parents[3]
-ARTIFACT = ROOT / "artifacts" / "v2" / "s3"
+# Mechanics version 4, with kill gold and experience. The record of version 3 stays in artifacts/v2/s3 (decision D-131).
+ARTIFACT = ROOT / "artifacts" / "v2" / "f0" / "lane_book_mechanics_4"
 DATA = ROOT / "v2" / "data"
 
 

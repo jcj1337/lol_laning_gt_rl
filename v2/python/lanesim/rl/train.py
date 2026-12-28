@@ -12,12 +12,15 @@ so saving changes nothing about the run: on the CPU, a run that is stopped and r
 gives the parameters of the unbroken run, wherever its checkpoints fall.
 
 With `--eval-every`, a line of DIR/evaluation.jsonl is written every so many iterations:
-whole episodes from a held-out start book, with sampled and with greedy actions. With
+whole episodes from a held-out start book against every controller of `--eval-controllers`, with sampled and with greedy actions. With
 `--pass-line` the run stops early when two evaluations in a row meet the line
 (docs/v2/f0_pilots.md section 10.1). `--pause-on-plateau` saves and stops at the first
 evaluation that reads as a plateau, and `--resume` goes on from there. `--max-minutes` ends
 the run with a last evaluation before that much time has passed, evaluations included.
 Every evaluation keeps its actor in DIR/actors, for reading how the behaviour changed.
+
+`--init-actor FILE` begins a new run from the actor of an earlier one, and `--critic-warmup N`
+lets only the critic learn in the first N iterations.
 
 A new run needs a folder that holds no earlier run. A resumed run first cuts both files
 back to the checkpoint's iteration, so that no iteration is written twice.
@@ -67,11 +70,11 @@ def planned_evaluations(cfg: Config) -> int:
 
 
 def planned_evaluation_transitions(cfg: Config) -> int:
-    """The agent transitions of the run's periodic evaluations: each plays every game twice, sampled and greedy."""
+    """The agent transitions of the run's periodic evaluations: each plays every start twice per controller, sampled and greedy."""
     if not cfg.eval_every:
         return 0
     games = len(start_book.header(cfg.eval_book)["starts"]) if cfg.eval_book else evaluate.GAMES_WITHOUT_BOOK
-    return planned_evaluations(cfg) * 2 * evaluate.play_agent_transitions(games, cfg.episode_ticks, cfg.decision_interval)
+    return planned_evaluations(cfg) * len(cfg.eval_controllers) * 2 * evaluate.play_agent_transitions(games, cfg.episode_ticks, cfg.decision_interval)
 
 
 def planned_agent_transitions(cfg: Config) -> int:
@@ -140,7 +143,8 @@ class Trainer:
         begun = time.perf_counter()
         rollout, episodes, wall = self.collector.collect(cfg.rollout, self.normalizer)
         update_begun = time.perf_counter()
-        stats = ppo.update(self.actor, self.critic, self.optimizer, self.normalizer, rollout, cfg, self.shuffling)
+        stats = ppo.update(self.actor, self.critic, self.optimizer, self.normalizer, rollout, cfg, self.shuffling,
+                           train_actor=self.iteration >= cfg.critic_warmup)
         if self.device.type == "cuda":
             torch.cuda.synchronize()
         ended = time.perf_counter()
@@ -242,30 +246,45 @@ class Trainer:
 
 
 class LearningCurve:
-    """The periodic evaluation of a run: whole episodes at seat 0 against one controller,
+    """The periodic evaluation of a run: whole episodes at seat 0 against each controller,
     from a held-out book in order, with its own games and its own random stream. Nothing
-    of the training run is read but the actor, and nothing of it is changed."""
+    of the training run is read but the actor, and nothing of it is changed.
+
+    All controllers are met in one batch, which holds the book once for each of them."""
 
     def __init__(self, trainer: Trainer):
         cfg = trainer.cfg
         self.trainer, self.cfg = trainer, cfg
         self.book = trainer.eval_book
-        self.env = evaluate.build_env(trainer.rules, cfg, self.book, None, cfg.seed + 1, cfg.threads)
+        starts = len(self.book) if self.book else evaluate.GAMES_WITHOUT_BOOK
+        self.controller_of = [name for name in cfg.eval_controllers for _ in range(starts)]
+        self.env = evaluate.build_env(trainer.rules, cfg, self.book, len(self.controller_of), cfg.seed + 1, cfg.threads)
 
     def line(self) -> dict:
         trainer, cfg = self.trainer, self.cfg
         begun = time.perf_counter()
         line = {"iteration": trainer.iteration, **trainer.counters, "wall_s": trainer.wall_s,
                 "game_time_s": trainer.counters["simulation_ticks"] / lanesim.TICKS_PER_SECOND,
-                "book": self.book.name if self.book else None, "controller": cfg.eval_controller, "timed": cfg.controllers_timed}
+                "book": self.book.name if self.book else None, "controllers": list(cfg.eval_controllers), "timed": cfg.controllers_timed,
+                "by_controller": {name: {} for name in cfg.eval_controllers}}
         for label, greedy in (("sampled", False), ("greedy", True)):
             player = evaluate.ActorPlayer(trainer.actor, self.env.games, trainer.device, greedy, seed=cfg.seed * 1_000_003 + trainer.iteration)
-            played = evaluate.play(self.env, player, cfg.episode_ticks, cfg.eval_controller, cfg.controllers_timed)
+            played = evaluate.play(self.env, player, cfg.episode_ticks, self.controller_of, cfg.controllers_timed)
             line[label] = evaluate.measure(played, 0, cfg.decision_interval, cfg.episode_ticks)
+            for name in cfg.eval_controllers:
+                of_it = played.of_games(np.array(self.controller_of) == name)
+                line["by_controller"][name][label] = evaluate.measure(of_it, 0, cfg.decision_interval, cfg.episode_ticks)
         line["score_name"] = cfg.pass_score
-        line["score"] = evaluate.SCORES[cfg.pass_score](line["greedy"]) if line["greedy"]["games"] else None
+        line["score"] = lowest_score(line, cfg.pass_score, "greedy")
         line["evaluation_wall_s"] = time.perf_counter() - begun
         return line
+
+
+def lowest_score(line: dict, name: str, label: str) -> float | None:
+    """The score against the controller it is lowest against, or None when one has no whole episode."""
+    rows = [of_it[label] for of_it in line["by_controller"].values()]
+    scores = [evaluate.SCORES[name](row) if row["games"] else None for row in rows]
+    return None if None in scores else min(scores)
 
 
 def stop_reason(history: list[tuple[int, float]], pass_line: float) -> str | None:
@@ -280,17 +299,17 @@ def stop_reason(history: list[tuple[int, float]], pass_line: float) -> str | Non
     return None
 
 
-def plateau(history: list[tuple[int, float]], budget_transitions: int, pass_line: float) -> bool:
+def plateau(history: list[tuple[int, float]], budget_transitions: int, pass_line: float, least_gain: float = 0.0) -> bool:
     """A reading for the person who looks at the curve. It never stops a run.
 
     True when, past the middle of the training budget, the latest quarter of the budget
-    improved the score by less than 5% of the pass line.
+    improved the score by less than `least_gain`, or by less than 5% of the pass line when that is 0.
     """
     if pass_line <= 0 or not history:
         return False
     now, score = history[-1]
     a_quarter_ago = [earlier for transitions, earlier in history if transitions <= now - budget_transitions / 4]
-    return now > budget_transitions / 2 and bool(a_quarter_ago) and score - a_quarter_ago[-1] < 0.05 * pass_line
+    return now > budget_transitions / 2 and bool(a_quarter_ago) and score - a_quarter_ago[-1] < (least_gain or 0.05 * pass_line)
 
 
 def claim_folder(out: Path, iteration: int) -> None:
@@ -322,6 +341,8 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
     """Trains up to the configured number of iterations. Returns the metrics of the iterations it ran."""
     cfg = trainer.cfg
     claim_folder(out, trainer.iteration)
+    if cfg.init_actor and trainer.iteration == 0:
+        trainer.actor.load_state_dict(torch.load(cfg.init_actor, map_location=trainer.device, weights_only=True))
     lines = []
     curve = LearningCurve(trainer) if cfg.eval_every else None
     curve_path = out / "evaluation.jsonl"
@@ -356,7 +377,7 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
                 if point["score"] is not None:
                     history.append((point["agent_transitions"], point["score"]))
                 stop = stop_reason(history, cfg.pass_line)
-                point["plateau"] = plateau(history, planned_training_transitions(cfg), cfg.pass_line)
+                point["plateau"] = plateau(history, planned_training_transitions(cfg), cfg.pass_line, cfg.plateau_gain)
                 if not stop and out_of_time:
                     stop = "time"
                 if not stop and may_pause and point["plateau"]:
@@ -370,7 +391,7 @@ def run(trainer: Trainer, out: Path, log=print) -> list[dict]:
                 with open(curve_path, "a", encoding="utf-8") as curve_file:
                     curve_file.write(json.dumps(point) + "\n")
                 log(f"  evaluation: {cfg.pass_score} greedy {point['score']}, sampled "
-                    f"{evaluate.SCORES[cfg.pass_score](point['sampled']) if point['sampled']['games'] else None}"
+                    f"{lowest_score(point, cfg.pass_score, 'sampled')}"
                     + (f", stopping early: {stop}" if stop else "") + (", plateau by the greedy score" if point["plateau"] else ""))
             if last or stop or (cfg.checkpoint_every and trainer.iteration % cfg.checkpoint_every == 0):
                 trainer.save(out / "checkpoint.pt")
@@ -392,10 +413,8 @@ def main(argv: list[str] | None = None) -> int:
         name = "--" + f.name.replace("_", "-")
         if f.type is bool:
             parser.add_argument(name, action=argparse.BooleanOptionalAction, default=None)
-        elif f.name == "controllers":
+        elif f.name in ("controllers", "eval_controllers"):
             parser.add_argument(name, nargs="*", default=None, choices=[kind.name for kind in lanesim.BotKind])
-        elif f.name == "eval_controller":
-            parser.add_argument(name, default=None, choices=[kind.name for kind in lanesim.BotKind])
         elif f.name == "pass_score":
             parser.add_argument(name, default=None, choices=list(evaluate.SCORES))
         else:
@@ -418,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
         out = Path(args.out)
         given = {f.name: getattr(args, f.name, None) for f in dataclasses.fields(Config)}
         cfg = Config(**{name: value for name, value in given.items() if value is not None})
-        cfg.controllers = tuple(cfg.controllers)
+        cfg.controllers, cfg.eval_controllers = tuple(cfg.controllers), tuple(cfg.eval_controllers)
         trainer = None
 
     try:

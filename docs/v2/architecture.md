@@ -186,7 +186,7 @@ flowchart TD
 
 The order is fixed and is part of the mechanics version. Each step reads the state as it was when the step began, so no entity sees another's update from the same step. As built, steps 3 and 4 copy the state they read before they write, and steps 5 and 6 read only fields that no code in those steps writes, with one exception from S3. A tower's shot that hits a champion in step 6 raises that tower's ramp count, which only the same tower's shots read. Step 4 has two parts that each copy the state when they begin, champions first and minions second. A champion walks toward where its target stood when the step began. A minion reads the champions' new positions, so a minion that chases a champion stops half a unit inside its reach of where the champion is now, and step 5 finds the champion in reach. In the other order a minion stopped at the edge of its reach of where the champion had been, the champion's own step then carried it out of reach, and a champion that kept walking was never hit (D-89, finding M-1 of the S3 audit). A caster or a siege minion still never hits a champion that keeps walking, because it drops the champion during its windup (2.3, O-53). Damage is collected in steps 5 and 6 into an accumulator that is not part of the state, and applied in step 7. A projectile follows its target and lands when it is within one step of the target's centre, so S2 and S3 need no swept hit test.
 
-Two facts cross from one tick to the next, and both are fields of the champion. When a champion begins a windup on the enemy champion in step 5, its `help_until` is set, and the minions read it in step 3 of the following ticks (the call for help, 2.3). When a champion's missile damages the enemy champion in step 7, its `hit_champion` flag is set for one tick, and the towers read it in step 3 of the next tick (D-82).
+Two facts cross from one tick to the next, and both are fields of the champion. When a champion begins a windup on the enemy champion in step 5, its `help_until` is set, and the minions read it in step 3 of the following ticks (the call for help, 2.3). When a champion's missile damages the enemy champion in step 7, the time is kept in the victim's `champion_hit_at`. The towers read it in step 3 of the next tick only (D-82, D-131), and step 8 reads it for up to 15 s to decide who is paid for a kill.
 
 #### Kill credit on one tick
 
@@ -284,8 +284,8 @@ classDiagram
         help_until
         regen_carry
         alive, level, order, action
-        hit_champion
-        reserved
+        champion_hit_at
+        kills
         mana (proposed)
         cooldowns (proposed)
         items (proposed)

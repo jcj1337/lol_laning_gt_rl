@@ -56,6 +56,8 @@ SCORES = {
     "gold_share": lambda row: None if row["empty_episodes"] is None else 1.0 - row["empty_episodes"],
     "creep_score": lambda row: row["creep_score"],
     "gold": lambda row: row["gold"],
+    # The lower end of the 95% interval of the earned-gold lead: above 0, the lead excludes zero (criterion C1).
+    "lead_low": lambda row: None if row["gold_lead_per_10_min_se"] is None else row["gold_lead_per_10_min"] - 1.96 * row["gold_lead_per_10_min_se"],
 }
 
 
@@ -111,12 +113,16 @@ class Played:
     gold_steps: np.ndarray  # (games, 2): the environment steps in which the seat's own gold changed
     steps: int  # environment steps per game
 
+    def of_games(self, chosen: np.ndarray) -> "Played":
+        return Played(self.final[chosen], self.ends[chosen], self.gold_steps[chosen], self.steps)
 
-def play(env: lanesim.VecEnv, player, episode_ticks: int, controller: str, timed: bool) -> Played:
-    """One whole episode of every game, seat 0 played by `player` and seat 1 by a controller."""
+
+def play(env: lanesim.VecEnv, player, episode_ticks: int, controller: str | list[str], timed: bool) -> Played:
+    """One whole episode of every game, seat 0 played by `player` and seat 1 by a controller, or by the one that a list names for each game."""
     games = env.games
-    for game in range(games):
-        env.set_opponent(game, lanesim.BotKind[controller], timed=timed)
+    by_game = [controller] * games if isinstance(controller, str) else controller
+    for game, name in enumerate(by_game):
+        env.set_opponent(game, lanesim.BotKind[name], timed=timed)
     env.reset()
     steps = math.ceil(episode_ticks / env.decision_interval)
     actions = np.zeros((games, lanesim.SEATS, 4), dtype=np.int32)

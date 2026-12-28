@@ -4,7 +4,7 @@
 //
 // These values may change only together with MECHANICS_VERSION or the standard ruleset, and
 // that change needs an entry in docs/v2/decisions.md. They were last pinned for mechanics
-// version 3 (decision D-75).
+// version 4 (decision D-131).
 #include <array>
 
 #include <doctest/doctest.h>
@@ -14,7 +14,7 @@
 using namespace lanesim;
 
 TEST_CASE("the standard ruleset has its pinned hash") {
-    CHECK(to_hex(support::standard_rules().hash()) == "ce6e01bb5f4a8638fb607e0e5a752c50a38a36c37b563b4795b909cc96b3b1dc");
+    CHECK(to_hex(support::standard_rules().hash()) == "766bc6df72555f7e22f79b2d2ffe00b011430586c13c056f6443e74d8058e5d9");
 }
 
 TEST_CASE("the scripted scene reaches its pinned digests") {
@@ -42,10 +42,10 @@ TEST_CASE("the scripted scene reaches its pinned digests") {
             ticks_with_missiles += 1;
         }
         if (game.state().tick == 3000) {
-            CHECK(to_hex(game.digest()) == "1b19ac8ff45424ee382ff94ecee86c56d57abf222ac9be9539fa2e0b484be2f2");
+            CHECK(to_hex(game.digest()) == "318856516fd395dacc9eab8aba543bd40c69459f9a7a4401235c6a17129e4f12");
         }
     }
-    CHECK(to_hex(game.digest()) == "a65eba16d9600a94625d1f3a3b248c0639db210be9cab4bae002ca1798acc629");
+    CHECK(to_hex(game.digest()) == "39b04dde67060569195c2b16da97372d964c1ecd27b33c0785ed362e8bb07803");
     // The scene covers what the digests are meant to guard: every command, and fights.
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::PlaceMinion)] > 100);
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::RemoveMinion)] > 50);

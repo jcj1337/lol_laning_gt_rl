@@ -103,7 +103,7 @@ inline constexpr std::size_t MASK_SIZE = VERBS + UNIT_CHOICES;
 // diagnosis. None of it is shown to a policy and none of it is rewarded. The names are in
 // the order of the values. Every index below is looked up in this one table, and Python
 // reads the same table.
-inline constexpr std::array<std::string_view, 15> INFO_FIELDS{
+inline constexpr std::array<std::string_view, 16> INFO_FIELDS{
     "gold",           // earned this episode
     "creep_score",    // minions it was credited with this episode
     "xp",             // all the champion has ever gained
@@ -124,6 +124,7 @@ inline constexpr std::array<std::string_view, 15> INFO_FIELDS{
     "views_with_dropped_minions",
     "views_with_dropped_projectiles",
     "start_index",  // which entry of the start book this episode began from, 0 without a book
+    "kills",        // champion kills it was credited with this episode
 };
 inline constexpr std::size_t INFO_SIZE = INFO_FIELDS.size();
 
@@ -152,11 +153,12 @@ inline constexpr std::size_t INFO_ENEMY_MINION_DEATHS_IN_RANGE = info_index("ene
 inline constexpr std::size_t INFO_VIEWS_WITH_DROPPED_MINIONS = info_index("views_with_dropped_minions");
 inline constexpr std::size_t INFO_VIEWS_WITH_DROPPED_PROJECTILES = info_index("views_with_dropped_projectiles");
 inline constexpr std::size_t INFO_START_INDEX = info_index("start_index");
+inline constexpr std::size_t INFO_KILLS = info_index("kills");
 
 // A misspelled name above gives INFO_SIZE, which no field has.
 static_assert(INFO_GOLD < INFO_SIZE && INFO_CREEP_SCORE < INFO_SIZE && INFO_XP < INFO_SIZE && INFO_LEVEL < INFO_SIZE && INFO_HP_SHARE < INFO_SIZE &&
               INFO_DEATHS < INFO_SIZE && INFO_MASKED_ORDERS < INFO_SIZE && INFO_STALE_ORDERS < INFO_SIZE && INFO_TICKS < INFO_SIZE &&
               INFO_ORDERS_ACCEPTED < INFO_SIZE && INFO_ENEMY_MINION_DEATHS < INFO_SIZE && INFO_ENEMY_MINION_DEATHS_IN_RANGE < INFO_SIZE &&
-              INFO_VIEWS_WITH_DROPPED_MINIONS < INFO_SIZE && INFO_VIEWS_WITH_DROPPED_PROJECTILES < INFO_SIZE && INFO_START_INDEX < INFO_SIZE);
+              INFO_VIEWS_WITH_DROPPED_MINIONS < INFO_SIZE && INFO_VIEWS_WITH_DROPPED_PROJECTILES < INFO_SIZE && INFO_START_INDEX < INFO_SIZE && INFO_KILLS < INFO_SIZE);
 
 }  // namespace lanesim::env

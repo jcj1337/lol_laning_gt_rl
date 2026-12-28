@@ -79,7 +79,7 @@ def read(path: str | Path, device: str | torch.device) -> dict:
 def saved_config(path: str | Path) -> Config:
     """The configuration of the run a checkpoint was saved from."""
     saved = read(path, "cpu")["config"]
-    return Config(**{**saved, "controllers": tuple(saved["controllers"])})
+    return Config(**{**saved, "controllers": tuple(saved["controllers"]), "eval_controllers": tuple(saved["eval_controllers"])})
 
 
 def load(path: str | Path, rules: lanesim.Ruleset, device: str | torch.device = "cpu") -> dict:

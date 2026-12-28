@@ -166,7 +166,7 @@ std::string_view projectiles_error(const State& state, const RulesetValues& v) {
 std::string_view champions_error(const State& state, const RulesetValues& v) {
     for (std::size_t team = 0; team < TEAMS; ++team) {
         const Champion& c = state.champions[team];
-        if (c.alive > 1 || c.level < 1 || c.level > CHAMPION_MAX_LEVEL || c.hit_champion > 1 || c.reserved != std::array<std::uint8_t, 3>{}) {
+        if (c.alive > 1 || c.level < 1 || c.level > CHAMPION_MAX_LEVEL) {
             return "a champion has an invalid flag or level";
         }
         const ChampionStats stats = champion_level_stats(v, c.level);
@@ -178,7 +178,7 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
         }
         if (c.attack_ready_at > LATEST_TIME || c.windup_began_at > c.windup_ends_at || c.windup_ends_at > LATEST_TIME ||
             c.respawn_at > LATEST_TIME || c.recall_ends_at > LATEST_TIME || c.fountain_heal_at > LATEST_TIME || c.help_until > LATEST_TIME ||
-            c.regen_carry >= 5 * TICKS_PER_SECOND) {
+            c.champion_hit_at > now_subticks(state) || c.regen_carry >= 5 * TICKS_PER_SECOND) {
             return "a champion's timers are invalid";
         }
         if (!is_valid_ref(c.target, true)) {
@@ -198,7 +198,7 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
             return "a champion's attack state is invalid";
         }
         if (c.alive == 0 && (c.order != Order::None || winding || c.respawn_at == 0 || c.fountain_heal_at != 0 || c.help_until != 0 ||
-                             c.hit_champion != 0 || c.regen_carry != 0)) {
+                             c.champion_hit_at != 0 || c.regen_carry != 0)) {
             return "a dead champion still acts";
         }
         if (c.alive == 1 && c.respawn_at != 0) {

@@ -33,7 +33,7 @@ struct SavedGame {
     std::uint8_t opponent_timed;
     std::array<std::uint8_t, 6> reserved;  // always 0
 };
-static_assert(sizeof(SavedGame) == 104 && std::has_unique_object_representations_v<SavedGame>);
+static_assert(sizeof(SavedGame) == 112 && std::has_unique_object_representations_v<SavedGame>);
 
 constexpr std::uint8_t NO_OPPONENT = 255;
 
@@ -96,6 +96,7 @@ void LaneEnv::start_episode(std::uint64_t number) {
     for (Team seat = 0; seat < SEATS; ++seat) {
         episode_.start_gold[seat] = start.champions[seat].gold;
         episode_.start_creep_score[seat] = start.champions[seat].creep_score;
+        episode_.start_kills[seat] = start.champions[seat].kills;
     }
     std::fill(history_.begin(), history_.end(), start);
     draw_phases();
@@ -184,6 +185,7 @@ void LaneEnv::write_view(std::span<float, SEATS * OBS_SIZE> obs, std::span<float
         const std::span<float> row = info.subspan(std::size_t{seat} * INFO_SIZE, INFO_SIZE);
         row[INFO_GOLD] = static_cast<float>(c.gold - episode_.start_gold[seat]) / static_cast<float>(HP_SCALE);
         row[INFO_CREEP_SCORE] = static_cast<float>(c.creep_score - episode_.start_creep_score[seat]);
+        row[INFO_KILLS] = static_cast<float>(c.kills - episode_.start_kills[seat]);
         row[INFO_XP] = static_cast<float>(c.xp) / static_cast<float>(HP_SCALE);
         row[INFO_LEVEL] = static_cast<float>(c.level);
         row[INFO_HP_SHARE] = static_cast<float>(c.hp) / static_cast<float>(tuning_.champion[c.level].max_hp);

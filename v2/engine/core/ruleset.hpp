@@ -313,6 +313,34 @@ struct RulesetValues {
     std::int32_t champion_respawn_level_16_ms;
     std::int32_t champion_respawn_level_17_ms;
     std::int32_t champion_respawn_level_18_ms;
+
+    // Kill economics. A credit time of zero pays nobody for a kill, and an experience range of
+    // zero leaves only the champion with the credit.
+    std::int32_t champion_kill_gold;
+    std::int32_t champion_kill_gold_per_level;
+    std::int32_t champion_kill_gold_flat_levels;
+    std::int32_t champion_kill_credit_ms;
+    std::int32_t champion_kill_xp_level_1;
+    std::int32_t champion_kill_xp_level_2;
+    std::int32_t champion_kill_xp_level_3;
+    std::int32_t champion_kill_xp_level_4;
+    std::int32_t champion_kill_xp_level_5;
+    std::int32_t champion_kill_xp_level_6;
+    std::int32_t champion_kill_xp_level_7;
+    std::int32_t champion_kill_xp_level_8;
+    std::int32_t champion_kill_xp_level_9;
+    std::int32_t champion_kill_xp_level_10;
+    std::int32_t champion_kill_xp_level_11;
+    std::int32_t champion_kill_xp_level_12;
+    std::int32_t champion_kill_xp_level_13;
+    std::int32_t champion_kill_xp_level_14;
+    std::int32_t champion_kill_xp_level_15;
+    std::int32_t champion_kill_xp_level_16;
+    std::int32_t champion_kill_xp_level_17;
+    std::int32_t champion_kill_xp_level_18;
+    std::int32_t champion_kill_xp_range;
+    std::int32_t champion_kill_xp_level_share;
+    std::int32_t champion_kill_xp_least_share;
 };
 
 struct RulesetField {
@@ -327,7 +355,7 @@ inline constexpr std::int32_t MAX_DURATION_MS = 3'600'000;
 // The latest time a timer can hold is the last tick plus one longest duration. It must fit in 32 bits.
 static_assert(std::uint64_t{MAX_TICK} * SUBTICKS_PER_TICK + std::uint64_t{MAX_DURATION_MS} * SUBTICKS_PER_MS < (std::uint64_t{1} << 32));
 
-inline constexpr std::array<RulesetField, 169> RULESET_FIELDS{{
+inline constexpr std::array<RulesetField, 194> RULESET_FIELDS{{
     {"lane.half_width", &RulesetValues::lane_half_width, 1, 100'000},
     {"lane.outer_tower_x", &RulesetValues::lane_outer_tower_x, 1, 1'000'000},
     {"lane.outer_tower_y", &RulesetValues::lane_outer_tower_y, 0, 100'000},
@@ -497,6 +525,31 @@ inline constexpr std::array<RulesetField, 169> RULESET_FIELDS{{
     {"champion.respawn_level_16_ms", &RulesetValues::champion_respawn_level_16_ms, 1, MAX_DURATION_MS},
     {"champion.respawn_level_17_ms", &RulesetValues::champion_respawn_level_17_ms, 1, MAX_DURATION_MS},
     {"champion.respawn_level_18_ms", &RulesetValues::champion_respawn_level_18_ms, 1, MAX_DURATION_MS},
+    {"champion.kill_gold", &RulesetValues::champion_kill_gold, 0, 100'000'000},
+    {"champion.kill_gold_per_level", &RulesetValues::champion_kill_gold_per_level, 0, 1'000'000},
+    {"champion.kill_gold_flat_levels", &RulesetValues::champion_kill_gold_flat_levels, 1, CHAMPION_MAX_LEVEL},
+    {"champion.kill_credit_ms", &RulesetValues::champion_kill_credit_ms, 0, MAX_DURATION_MS},
+    {"champion.kill_xp_level_1", &RulesetValues::champion_kill_xp_level_1, 0, 100'000'000},
+    {"champion.kill_xp_level_2", &RulesetValues::champion_kill_xp_level_2, 0, 100'000'000},
+    {"champion.kill_xp_level_3", &RulesetValues::champion_kill_xp_level_3, 0, 100'000'000},
+    {"champion.kill_xp_level_4", &RulesetValues::champion_kill_xp_level_4, 0, 100'000'000},
+    {"champion.kill_xp_level_5", &RulesetValues::champion_kill_xp_level_5, 0, 100'000'000},
+    {"champion.kill_xp_level_6", &RulesetValues::champion_kill_xp_level_6, 0, 100'000'000},
+    {"champion.kill_xp_level_7", &RulesetValues::champion_kill_xp_level_7, 0, 100'000'000},
+    {"champion.kill_xp_level_8", &RulesetValues::champion_kill_xp_level_8, 0, 100'000'000},
+    {"champion.kill_xp_level_9", &RulesetValues::champion_kill_xp_level_9, 0, 100'000'000},
+    {"champion.kill_xp_level_10", &RulesetValues::champion_kill_xp_level_10, 0, 100'000'000},
+    {"champion.kill_xp_level_11", &RulesetValues::champion_kill_xp_level_11, 0, 100'000'000},
+    {"champion.kill_xp_level_12", &RulesetValues::champion_kill_xp_level_12, 0, 100'000'000},
+    {"champion.kill_xp_level_13", &RulesetValues::champion_kill_xp_level_13, 0, 100'000'000},
+    {"champion.kill_xp_level_14", &RulesetValues::champion_kill_xp_level_14, 0, 100'000'000},
+    {"champion.kill_xp_level_15", &RulesetValues::champion_kill_xp_level_15, 0, 100'000'000},
+    {"champion.kill_xp_level_16", &RulesetValues::champion_kill_xp_level_16, 0, 100'000'000},
+    {"champion.kill_xp_level_17", &RulesetValues::champion_kill_xp_level_17, 0, 100'000'000},
+    {"champion.kill_xp_level_18", &RulesetValues::champion_kill_xp_level_18, 0, 100'000'000},
+    {"champion.kill_xp_range", &RulesetValues::champion_kill_xp_range, 0, 100'000},
+    {"champion.kill_xp_level_share", &RulesetValues::champion_kill_xp_level_share, 0, 10'000},
+    {"champion.kill_xp_least_share", &RulesetValues::champion_kill_xp_least_share, 0, 10'000},
 }};
 
 // The values of one minion kind, so that code can treat the three kinds alike.
@@ -547,6 +600,11 @@ struct ChampionStats {
     std::uint32_t respawn;        // sub-ticks from death to respawn
 };
 ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level);
+// What the champion credited with a kill is paid, by the level of the champion that died. Hundredths.
+std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level);
+// The experience a champion's death gives the enemy champion. Hundredths. The levels are exact:
+// 30000 is level 3 and nothing more, 35000 is halfway from level 3 to level 4.
+std::int32_t kill_xp(const RulesetValues& v, std::int32_t victim_exact_level, std::int32_t killer_exact_level);
 
 // A tower's attack damage against champions at a time in sub-ticks. Hundredths.
 std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time);

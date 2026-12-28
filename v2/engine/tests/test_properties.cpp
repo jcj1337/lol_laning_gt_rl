@@ -201,7 +201,7 @@ TEST_CASE("random rulesets and random commands keep every invariant, and a capac
     int ran_through = 0;
     int towers_fell = 0;
     std::uint64_t departed = 0;
-    for (int trial = 0; trial < 48; ++trial) {
+    for (int trial = 0; trial < 64; ++trial) {
         const RulesetValues values = random_values(rng);
         CAPTURE(trial);
         Game game(support::rules_from(values));

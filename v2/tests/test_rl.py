@@ -465,13 +465,14 @@ def test_the_plateau_reading():
     assert not train.plateau([(250, 0.40), (500, 0.51), (550, 0.52)], budget_transitions, 0.95), "still improving"
     assert not train.plateau([(400, 0.50), (550, 0.50)], budget_transitions, 0.95), "no evaluation a quarter of the budget before"
     assert not train.plateau(flat, budget_transitions, 0.0), "no pass line, no reading"
+    assert not train.plateau(flat, budget_transitions, 0.95, least_gain=0.01), "0.02 is above the gain asked for"
 
 
 def test_the_learning_curve_is_written_and_does_not_change_the_run(tmp_path, rules):
     held_out = write_book(tmp_path / "held_out.book", rules, (2400, 3000, 3600), split="held_out_stopping")
     plain = train.Trainer(tiny(tmp_path / "a", iterations=4))
     plain_lines = train.run(plain, tmp_path / "a", **QUIET)
-    watched = train.Trainer(tiny(tmp_path / "b", iterations=4, eval_every=2, eval_book=held_out, eval_controller="STILL"))
+    watched = train.Trainer(tiny(tmp_path / "b", iterations=4, eval_every=2, eval_book=held_out, eval_controllers=("STILL",)))
     watched_lines = train.run(watched, tmp_path / "b", **QUIET)
 
     assert same(parameters(plain), parameters(watched))
@@ -483,6 +484,18 @@ def test_the_learning_curve_is_written_and_does_not_change_the_run(tmp_path, rul
         assert point["sampled"]["games"] == point["greedy"]["games"] == 3
         assert point["score_name"] == "gold_share" and point["score"] == 1.0 - point["greedy"]["empty_episodes"]
         assert point["stopped"] is None and point["plateau"] is False
+
+
+def test_the_learning_curve_against_several_controllers_scores_the_lowest(tmp_path, rules):
+    held_out = write_book(tmp_path / "held_out.book", rules, (2400, 3000), split="held_out_stopping")
+    controllers = ("STILL", "LAST_HITTER")
+    trainer = train.Trainer(tiny(tmp_path / "run", eval_every=2, eval_book=held_out, eval_controllers=controllers, pass_score="lead_low"))
+    point = train.LearningCurve(trainer).line()
+    rows = [point["by_controller"][name]["greedy"] for name in controllers]
+    assert [row["games"] for row in rows] == [2, 2] and point["greedy"]["games"] == 4
+    assert point["score"] == min(row["gold_lead_per_10_min"] - 1.96 * row["gold_lead_per_10_min_se"] for row in rows)
+    one = train.Trainer(tiny(tmp_path / "one", eval_every=2, eval_book=held_out, eval_controllers=("LAST_HITTER",)))
+    assert train.planned_evaluation_transitions(trainer.cfg) == 2 * train.planned_evaluation_transitions(one.cfg)
 
 
 def test_a_run_that_stops_improving_runs_to_its_budget_and_says_so(tmp_path):
@@ -543,6 +556,23 @@ def test_a_new_run_refuses_a_folder_that_holds_an_earlier_run(tmp_path, capsys):
     assert train.main(["--out", str(tmp_path / "run"), *small]) == 2
     assert "--resume" in capsys.readouterr().err
     assert {name: (tmp_path / "run" / name).read_bytes() for name in train.RUN_FILES} == before
+
+
+def test_a_run_can_begin_from_a_saved_actor_and_teach_the_critic_first(tmp_path):
+    saved = policy.Actor(16)
+    torch.save(saved.state_dict(), tmp_path / "actor.pt")
+    out = tmp_path / "run"
+    trainer = train.Trainer(tiny(out, iterations=1, init_actor=str(tmp_path / "actor.pt"), critic_warmup=1))
+    critic = [p.detach().clone() for p in trainer.critic.parameters()]
+    train.run(trainer, out, **QUIET)
+    assert same(list(trainer.actor.parameters()), list(saved.parameters()))
+    assert not same(list(trainer.critic.parameters()), critic)
+    # A resumed run has its own actor and does not read the file again.
+    (tmp_path / "actor.pt").unlink()
+    resumed = train.Trainer.resume(out / "checkpoint.pt")
+    resumed.cfg.iterations = 2
+    train.run(resumed, out, **QUIET)
+    assert not same(list(resumed.actor.parameters()), list(saved.parameters()))
 
 
 def test_a_run_resumed_from_an_older_checkpoint_writes_no_iteration_twice(tmp_path):

@@ -252,7 +252,7 @@ The turret records in CD-tur, `CharacterRecords/SR_Outer`, `SR_Inner` and `SR_In
 | Ramp on champions | Tur: "The damage dealt by turrets increases by 50% each time they hit a champion, up to 150% bonus damage." "This effect resets 5 seconds after the last shot hits a champion, but it does not reset when switching targets." | Tur | verbatim-wiki |
 | Target priority | Tur: "If several targets are in range, the turret chooses its new target by following this priority list": pets, then "Siege Minion or Super Minion", "Melee Minion", "Caster Minion", "Champion". Inside a tier "they will attack the closest and most prioritized enemy". The raw `towerTargetingPriorityBoost` values (super 6, siege 5, melee 2, caster 1) give the same order. Superseded: "siege, then melee, then caster, then champions" (wiki), which lacked pets and super minions. | Tur, CD-min | verbatim-wiki, verbatim-raw for the boosts |
 | Keeping a target | Tur: a turret will "continue attacking that unit until it dies, leaves the attack range of the turret, or stops being targetable." | Tur | verbatim-wiki |
-| Switch rule | Tur: it switches to a champion "once an enemy champion deals damage to an allied champion who is within 1400 range of a turret." | Tur | verbatim-wiki |
+| Switch rule | Tur: it switches to a champion "once an enemy champion deals damage to an allied champion who is within 1400 range of a turret." The page says nothing about an attacker that has left the range by then, or about a turret that remembers one (read again on 2026-12-28). | Tur | verbatim-wiki |
 | Reinforced Armor | Tur: "Reduces incoming damage by 80%, including true damage, when no enemy minions or Summoned Rift Herald are nearby." | Tur | verbatim-wiki |
 | A patch 26.1 change to all turrets | PN, quoted as returned: "Turret plates take 17% less damage from minions and ranged champions ⇒ Turrets take 20% more damage from melee champions". | PN | verbatim-wiki |
 | How turret range is measured | Not found. | | not found |
@@ -316,7 +316,10 @@ The owner's stopwatch check of the first meeting is still open.
 |---|---|---|---|
 | Minion XP range | 1500 on the wiki and in the barracks configuration (`ExpRadius 1500.0`). Each minion's record has `experienceRadius 1400`. A conflict. | XP, CD-map, CD-min | wiki, verbatim-raw for both raw values |
 | XP to the next level | 280 for level 2, then 100 more per level, up to 1880 for level 18 | XP | wiki |
-| Champion kill XP | 42 to 990 by victim level, with level-difference adjustments | XP | range wiki, table unknown |
+| Champion kill XP | 42 to 990 by victim level. Level 1 gives 42 and level 2 gives 114 (Dot Esports, patch 13.4). Read again on 2026-12-28: the wiki page has no table by level, so V2's values for levels 3 to 17 are recalled. | XP | range wiki, levels 3 to 17 recollection |
+| Level difference | 20% less or more per full decimal level beyond the first, "from 0% at 1.0 level of difference". At most 60% less. No cap is stated for more. | XP | wiki |
+| Who gets it | Enemy champions within 1600 of the death, executions included. "Scoring a kill or assist on the champion guarantees earning the experience share regardless of range or death status." A champion that died in the last 10 s also counts, which V2 leaves out. | XP | wiki |
+| Kill credit | A champion that damaged the victim within the last 15 s. An older revision said 13 s. | W`Kill` | wiki |
 | Minion catch-up XP | A champion more than one level below the minion level gains bonus minion XP, up to +240% at six levels below. Active once enemy minions are level 6. | XP | wiki |
 | Starting gold | 500 | Gold | wiki |
 | Passive gold | 20.4 per 10 s from 1:05 | Gold, PN | wiki |
