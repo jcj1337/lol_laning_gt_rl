@@ -239,7 +239,7 @@ The controllers' own scores are needed because each stage brings new controllers
 
 | Stage or variant | Behaviour | Strategic decision quality | Compute cost | Learning, transitions | Learning, wall-clock | Transfer |
 |---|---|---|---|---|---|---|
-| F0 | not measured | not measured | Dedicated profile: engine 425,000 to 451,000 ticks/s on one core, self-play training 133,200 agent transitions/s (131,800 to 134,500) at 1,024 games and width 128, 1.5 GB of GPU memory. Everyday, contended: 94,300 (67,400 to 118,200). Limiter: the parts run in turn, inference first | not measured | not measured | does not apply |
+| F0 | not measured | not measured | Dedicated profile: engine 425,000 to 451,000 ticks/s on one core, self-play training 133,200 agent transitions/s (131,800 to 134,500) at 1,024 games and width 128, 1.5 GB of GPU memory. Everyday, contended: 94,300 (67,400 to 118,200). Limiter: the parts run in turn, inference first | not measured. Pilot P1a, one seed, reached 0.81 of a pass line of 0.95 at 262,000 agent transitions and then fell to zero, with a known cause (f0_pilots.md §10.9). P1b and P1c have not run. | not measured. P1a used 2.8 minutes, and its diagnosis 1.8. | does not apply |
 | F0 with kill gold and experience | not measured | not measured | not measured | not measured | not measured | not measured |
 | F1 | not measured | not measured | not measured | not measured | not measured | not measured |
 | F1 with mana free | not measured | not measured | not measured | not measured | not measured | not measured |

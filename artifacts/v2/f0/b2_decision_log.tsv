@@ -1,0 +1,7 @@
+ts	phase	decision	why	evidence	result
+2026-12-28	frame	added a wall-clock limit and a pause at the first plateau before any run	the budgets are in minutes and a plateau must be read before more is spent	v2/tests/test_rl.py, D-126	tested
+2026-12-28	P1a	ran with the approved settings, seed 0	authorized	artifacts/v2/f0/b2_pilots/p1a	missed: 0.81 greedy at 262,000 transitions, then 0.00; paused at 1.57 million
+2026-12-28	P1a	read reward rate, entropy, explained variance and the saved actors before going on	the owner's rule for plateaus	artifacts/v2/f0/b2_pilots/p1a_behaviour.txt	reward found and then given up; critic near perfect while gold fell to zero
+2026-12-28	P1a	tested the value at the cut in two arms, inside the remaining 2.2 minutes	one change that separates the suspected cause from every other	artifacts/v2/f0/b2_pilots/p1a_cut_value.txt	confirmed: 0.00 as it ran, 1.00 with a cut that pays nothing
+2026-12-28	gate	did not count the second arm as a pass and did not start P1b	its target differs from the authorized one, and a failed pilot stops for review	D-125, D-127, O-74	waits for the owner
+2026-12-28	scope	no final book was read	the owner's rule	the run read only the training and stopping books	kept

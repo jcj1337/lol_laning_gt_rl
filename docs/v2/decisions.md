@@ -228,6 +228,16 @@ The owner approved Checkpoint A.1 for progression on 2026-12-28, set the rules o
 | D-123 | **Recommended from B1.** Pilots P1b and P1c and self-play train with 1,024 games, a rollout of 128 and width 128. P1a uses 256 games. The choice of width is a default and not a finding: width 64 trains 1.3 times as fast, and width 256 as fast as 128. The trainer is not optimized now, because every pilot fits inside its ceiling at the measured speed. | "Measurements", Checkpoint B1. Both profiles agree on the batch. |
 | D-124 | **Recommended, waiting for the owner.** Three minimal experiments, P1a, P1b and P1c, with one seed each and ceilings of 5, 30 and 60 minutes, evaluations included. f0_pilots.md §10.8 has their pass lines, evaluation intervals and stopping rules. Exploratory runs never read a final book. If P1b or P1c misses with flat scores and no defect, the next step is a scripted last-hit executor and not a longer run. | D-120. The ceilings are guesses sized by what the machine can do, because nothing measured says how much training is needed. |
 
+## Decided by the owner on 2026-12-28, and made at F0 Checkpoint B2
+
+The owner approved Checkpoint B1 and authorized pilots P1a, P1b and P1c in sequence. D-125 is the owner's. The others are agents' choices, and each is the working assumption until the owner's review of B2.
+
+| Id | Decision | Reason in brief |
+|---|---|---|
+| D-125 | **Agreed, the owner's direction of 2026-12-28.** P1a, P1b and P1c run with the pass lines of f0_pilots.md §10.8, one seed each, for at most 5, 30 and 60 minutes, and each only after the one before it showed competency at two evaluations in a row. P1b is read against the timed last-hitter and the timed `Pusher`. The policy of P1b is evaluated on P1c before any training of P1c. If a pilot fails or is materially ambiguous, we investigate briefly and stop for review before spending more or changing the method. This settles O-70 and O-73. | The owner's instruction. |
+| D-126 | The trainer has two guards. `--max-minutes` ends a run inside a wall-clock limit that counts its evaluations. `--pause-on-plateau` saves and stops at the first evaluation that reads as a plateau, and `--resume` goes on without a second pause. Each evaluation keeps its actor. | The budgets are in minutes, and the trainer could bound only iterations. A plateau has to be looked at before more is spent, and D-119 showed that it must not end a run by itself. |
+| D-127 | **P1a missed, and P1b and P1c did not start.** The cause is that a 5 s task meets the truncation rule of D-22. The value credited at the cut makes waiting as good as attacking, and nothing corrects it. The diagnosis used the rest of P1a's own 5 minutes. Its second arm, in which the cut pays nothing, met the pass line, and we do not count it as a pass. | f0_pilots.md §10.9. Its target differs from the authorized one, and the gate of D-125 is the owner's. |
+
 ## Provisional values
 
 | Id | Value | Tested at |
@@ -319,10 +329,11 @@ P-02 (the observation delay) became decision D-37.
 | O-65 | Is the set of decisions in research_framework.md §3.1 right, and is each stage's most expected change (§2.2) the right one? | Both are an agent's first draft and need the owner's knowledge of the lane. | Owner, before F0 Checkpoint D |
 | O-66 | Can 3 training seeds resolve a margin of 20 gold? Below that margin, the pay of one melee minion, a decision value is too small to call. | Unknown. To read "unchanged", the standard deviation between seeds must be about 8 gold or less. If it is larger, the owner raises the margin or approves more seeds. | Evidence, F0 Checkpoint D |
 | O-67 | How and when are decision values compared with real play? PQ-7 tests only whether the method agrees with itself. | Not planned yet. It has to happen before anyone acts on a post-game analysis. | Owner |
-| O-70 | Which scripted last-hitter is the pass line of criterion B3, the untimed or the timed one (D-117)? | The timed one, with the untimed score always printed beside it. f0_pilots.md §9. | Owner, before pilot P1c |
+| O-70 | Which scripted last-hitter is the pass line of criterion B3, the untimed or the timed one (D-117)? | **Answered on 2026-12-28 (D-125): the timed one,** with the untimed score printed beside it. | Closed |
 | O-71 | Do H-11 to H-14 replace H-8 to H-10 as written? | Yes. f0_pilots.md §3 to §6. | Owner, before F0 Checkpoint C |
 | O-72 | Are the thresholds marked `assumed` in f0_pilots.md right? They include the pass line of P1a, the smallest exposure for which a rate is reported, the rule for early stopping and the budgets. | As written. Each may change before the run that uses it, and not after. | Owner, before each run |
-| O-73 | Does the creep score of the timed last-hitter stay the pass line of pilot P1b? Over 12 seeds of the phases the timed `Pusher`, which attacks without pause, is within 0.28 ± 0.24 to 0.73 ± 0.22 minions of it, and on the stopping book within 0.39 ± 0.26 (f0_pilots.md §10.3). | Kept as written, with the agent's score and capture always compared with `Pusher`'s as well. No other line has been chosen. | Owner, before P1b runs |
+| O-73 | Does the creep score of the timed last-hitter stay the pass line of pilot P1b? Over 12 seeds of the phases the timed `Pusher`, which attacks without pause, is within 0.28 ± 0.24 to 0.73 ± 0.22 minions of it, and on the stopping book within 0.39 ± 0.26 (f0_pilots.md §10.3). | **Answered on 2026-12-28 (D-125): yes,** with the timed `Pusher` as a second comparison. | Closed |
+| O-74 | Is P1a repeated with the value at a cut set to zero, for that pilot only? The alternatives are to count the diagnosis as a pass, to lengthen the episode, or to shorten the half-life. | Yes, with a ceiling of 5 minutes. The other two change what P1a tests or what every pilot optimizes. D-22 stands for every longer task. | Owner, before P1b |
 
 ## Research hypotheses
 
@@ -847,6 +858,8 @@ Training rows are agent transitions per second. The profiles differ in threads a
 
 **Choice.** Truncation with a bootstrap. Keep the random cut time to vary the data, extend a share of games to 25 minutes, and check critic calibration by game-clock bucket. Report minute 14 with a continuation readout.
 
+**A limit found on 2026-12-28 (D-127).** The bootstrap is sound only where the critic is corrected by play beyond views like those at the cut. Pilot P1a has episodes of 5 s and a half-life of 60 s, and nothing after its cut is ever played. Its critic's value at the cut grew until the policy stopped taking gold.
+
 **Evidence.** Pardo et al. (arXiv 1712.00378). V1 has trained this way since the decision of 2026-10-17. V1's lane-exit study found that raw gold at the checkpoint misled in about two thirds of states, which is why the continuation readout is kept. V1's critic reached an explained variance of only 0.40 to 0.47, which is why the calibration check is added.
 
 ### D-23: discounting in seconds
@@ -878,3 +891,4 @@ Training rows are agent transitions per second. The profiles differ in threads a
 | 2026-12-28 | The owner set the research priority: D-102 added as agreed. F0 Checkpoint A.1 built: D-103 to D-107, D-110 to D-118, O-64 to O-67, O-70 to O-72 and H-11 to H-14 added. O-63 answered by D-115. The six questions of D-91 replaced by D-103. H-8 withdrawn, H-9 and H-10 replaced. O-14, O-28, P-11 and P-13 annotated. Smoke measurements recorded. |
 | 2026-12-28 | After the independent review of Checkpoint A.1: D-119 and O-73 added. The start books of P1a (two minions) and P1b rebuilt, the P1a smoke run repeated, and the baselines of P1b measured over 12 seeds. |
 | 2026-12-28 | The owner approved A.1 for progression, set the rules of minimum necessary compute and authorized B1: D-120 added as agreed, D-121 to D-124 added, D-105 and D-107 annotated, O-64 revised. Both profiles of benchmark P0 measured, and criteria B1 and B2 passed. |
+| 2026-12-28 | The owner approved B1 and authorized the pilots of B2: D-125 added as agreed, D-126 and D-127 added, O-70 and O-73 answered, O-74 added, a limit recorded at D-22. P1a missed, and P1b and P1c did not run. |

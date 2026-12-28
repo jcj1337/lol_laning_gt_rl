@@ -1,6 +1,6 @@
 # The learning interface and the F0 plan
 
-Status: F0 Checkpoint B1, 2026-12-28, with the benchmark measured in both profiles. The interface, a small trainer and a benchmark program were built at Checkpoint A on 2026-12-27. Checkpoint A.1 added start books, saved games, named diagnostics, controllers held to an agent's timing, and a complete benchmark suite. That suite ran in both profiles at Checkpoint B1 (§10). No training has run beyond two smoke runs of 57,344 agent transitions each. Everything marked provisional waits for the owner's review.
+Status: F0 Checkpoint B1, 2026-12-28, with the benchmark measured in both profiles. The interface, a small trainer and a benchmark program were built at Checkpoint A on 2026-12-27. Checkpoint A.1 added start books, saved games, named diagnostics, controllers held to an agent's timing, and a complete benchmark suite. That suite ran in both profiles at Checkpoint B1 (§10). The first learning pilot, P1a, ran at Checkpoint B2 and missed its line (f0_pilots.md §10.9). Everything marked provisional waits for the owner's review.
 
 This page says how a learning agent meets the S3 engine, why each choice was made, how we will measure cost, and what F0 must show. [design.md](design.md) §12 to §14 hold the earlier plan this page builds on. Where the two differ, this page says so. [f0_pilots.md](f0_pilots.md) holds the learning pilots, the behaviour metrics and the diagnostics. Decisions are in [decisions.md](decisions.md) under D-90 to D-101 and D-110 to D-119.
 
@@ -298,7 +298,7 @@ Checkpoint A.1, built on 2026-12-28. It holds what had to come before any long r
 |---|---|---|
 | B1 | End-to-end training speed, measured by the protocol of §9 | At least 30,000 agent transitions per second in the overnight profile, the bar gate G0a used. Between 10,000 and 30,000 we continue with smaller batches and say so. Below 10,000 we stop and review. |
 | B2 | Cost of the interface | Building observations and masks costs less than the tick itself (the roadmap's R0 target): the ratio that `interface` reports is below 1. |
-| B3 | Farming alone: seat 1 stands still | Creep score per ten minutes at least that of the scripted last-hitter in the same setting, within the ceiling of pilot P1c and never above two hours per seed. One seed answers whether it is feasible. A claim needs 3 of 3 seeds, and they run only once the first has justified them. The owner decides whether that is the timed or the untimed last-hitter (O-70). We recommend the timed one, with the untimed score printed beside it. |
+| B3 | Farming alone: seat 1 stands still | Creep score per ten minutes at least that of the scripted last-hitter in the same setting, within the ceiling of pilot P1c and never above two hours per seed. One seed answers whether it is feasible. A claim needs 3 of 3 seeds, and they run only once the first has justified them. The last-hitter is the timed one, by the owner's answer to O-70, with the untimed score printed beside it. |
 | B4 | The floor and the ceiling are known | The random policy's creep score, the scripted last-hitter's in both timings, and the count of minions that died within reach, all reported beside B3. That count is not a true ceiling (f0_pilots.md §7). |
 
 ### 8.3 Checkpoint C: self-play on the basic-attack lane
@@ -422,7 +422,7 @@ Later stages raise the cost in three known ways: more entities per tick, a wider
 | Python class | `lanesim.VecEnv` in `v2/bindings/python/module.cpp` | Built |
 | Start books as files | `v2/python/lanesim/start_book.py` | Built |
 | C++ tests | `v2/engine/tests/test_env.cpp`, `test_vec_env.cpp` | 32 test cases. The 8 of the batch run natively only, the others in every preset. |
-| Policy and critic, PPO, collector, diagnostics, checkpoints, training and evaluation commands | `v2/python/lanesim/rl/` | Built. 38 tests at tiny sizes, two of them on the GPU. The longest run has 14 iterations: the smoke test of pilot P1a, run twice with one seed, which learned the one-minion task (f0_pilots.md §10.2). |
+| Policy and critic, PPO, collector, diagnostics, checkpoints, training and evaluation commands | `v2/python/lanesim/rl/` | Built. 40 tests at tiny sizes, two of them on the GPU. The longest run has 96 iterations: pilot P1a, which missed its line (f0_pilots.md §10.9). |
 | Python tests of the batch | `v2/tests/test_vec_env.py` | 20 tests |
 | Start books of the pilots, and the checks behind the pilot plan | `v2/studies/f0_pilots/` | Built. 18 books, written to `runs/v2/f0_pilots/books`, outside git. |
 | Benchmark program | `v2/bench/`, with the native part in `v2/apps/env_bench.cpp` | Built, with 9 tests in `v2/tests/test_bench.py`. Both profiles have run at full size. |
@@ -442,6 +442,7 @@ Not built, on purpose: the viewer's display of an agent's view, the antisymmetri
 - **Greedy evaluation from 0:00 has few distinct games.** The game is deterministic, so against a scripted controller a greedy policy plays at most four different games, one per phase. Its standard error understates the uncertainty. A held-out start book gives one game per start. Checkpoint C needs a book for the whole lane, which is not built yet.
 - **The `contended` flag reads the desktop as GPU load.** The idle card reports about 27% utilization at 20 W, above the flag's limit of 10%, so nearly every dedicated measurement is flagged. A limit on power or on the clock would tell the two apart. It is not changed, because the data that suggest it are the data it would judge.
 - **A GRU step's cost on the GPU does not follow its width.** Width 128 costs more per step than 64 and 256 (`v2/bench/width_check.py`). Measure a width before choosing it for speed.
+- **A short episode does not fit the rule for cuts.** The trainer credits the critic's value at a cut. In pilot P1a, with episodes of 5 s and a half-life of 60 s, that value grew without correction and the policy stopped taking gold (f0_pilots.md §10.9, O-74).
 - **The machine reader is tested on this machine only.** `psutil` is not installed, so the benchmark program reads the CPU's load and clock from the Windows performance counters. The `psutil` path and the paths for other systems have not run. A test raises the thermal flag from made-up readings, and no real run has raised it.
 - **One optimizer serves both networks**, and the entropy bonus is constant. Design.md §14.1 plans an annealed entropy. Both are trainer settings to revisit at pilot P1c.
 - **GPU determinism is tested at one size only** (§6.2).

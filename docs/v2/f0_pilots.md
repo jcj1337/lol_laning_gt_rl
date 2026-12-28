@@ -1,6 +1,6 @@
 # F0 pilots: metrics, diagnostics and the learning ladder
 
-Status: proposed on 2026-12-28, at F0 Checkpoint A.1. The budgets and stopping rules of section 10 were revised the same day at Checkpoint B1, for the owner's rules of minimum necessary compute (D-120), and section 10.8 recommends the first three experiments. The start books, the saved games, the counters and the timed controllers named here were built at the same checkpoint. Two smoke runs of P1a with one seed exist (section 10.2). No other agent has been trained.
+Status: proposed on 2026-12-28, at F0 Checkpoint A.1. The budgets and stopping rules of section 10 were revised the same day at Checkpoint B1, for the owner's rules of minimum necessary compute (D-120), and section 10.8 recommends the first three experiments. The start books, the saved games, the counters and the timed controllers named here were built at the same checkpoint. Two smoke runs of P1a with one seed exist (section 10.2). At Checkpoint B2 the same day P1a ran and missed, with a known cause, and P1b and P1c did not start (section 10.9).
 
 This page does two jobs. It repairs the behaviour metrics that were on record as H-8 to H-10, and it plans the first learning runs so that a failure tells us what broke. [learning_interface.md](learning_interface.md) defines the interface and the criteria B1 to C4. [research_framework.md](research_framework.md) holds the questions we ask at every stage and the rules for stopping a stage.
 
@@ -34,7 +34,7 @@ Range is measured between edges, so a reach between centres adds both radii. A l
 | Call for help | Lasts 2.5 s (75 ticks) from the start of the windup | `ruleset.toml`, `champion_attacks` |
 | Search range of a melee, caster and siege minion | 500, 700, 500 | `ruleset.toml` |
 
-Six scripts in `v2/studies/f0_pilots` reproduce the script checks that later sections cite. Each runs in under half a minute:
+Eight scripts in `v2/studies/f0_pilots` reproduce the script checks that later sections cite. Each runs in under half a minute unless the table says otherwise. `learning_curves.py` draws the figure of a run.
 
 | Script | What it checks | Cited in |
 |---|---|---|
@@ -44,6 +44,8 @@ Six scripts in `v2/studies/f0_pilots` reproduce the script checks that later sec
 | `pilot_floors.py` | The random policy from 0:00, the windups it completes, and when a lone minion can be won | 8.4, 10.2, 10.4 |
 | `p1b_baselines.py` | The scripted controllers on the books of P1b, over 12 seeds of the phases | 10.3 |
 | `p1c_baselines.py` | The scripted controllers alone on the lane for ten minutes from 0:00 | 10.4 |
+| `p1a_cut_value.py` | Why P1a unlearned its task: two arms that differ in the value at a cut. It trains for about two minutes on the GPU. | 10.9 |
+| `p1a_behaviour.py` | What the saved agents of P1a did | 10.9 |
 
 ## 3. Spacing: why H-8 is withdrawn, and what replaces it
 
@@ -332,7 +334,7 @@ The timed mode, `set_opponent(game, kind, timed=True)`, takes that advantage awa
 
 **The rule (D-112).** Every comparison with a scripted controller reports both. The untimed one is an upper reference with the advantages above. The timed one matches the agent in decision interval and delay, not in information.
 
-**Criterion B3 has to say which one it means.** We recommend the timed last-hitter as the pass line, with the untimed score always printed beside it. B3 asks whether an agent can learn to farm through this interface. A controller without the interface's delay measures something else. The timed bar may be lower, and then the report says so. This is the owner's call (O-70), and it has to be made before pilot P1c runs.
+**Criterion B3 means the timed last-hitter,** by the owner's answer to O-70 on 2026-12-28 (D-125), with the untimed score always printed beside it. B3 asks whether an agent can learn to farm through this interface. A controller without the interface's delay measures something else. The timed bar may be lower, and then the report says so.
 
 A controller can sit only at seat 1. For the baseline of B3, seat 0 plays Continue throughout, which is what `Still` does, and the last-hitter farms from seat 1. From 0:00 the lane is an exact mirror, so the setting is the same. **A saved start is not symmetric.** On a start book the controller has to play the mirrored book, in which the two teams have changed places. `build_books.py` writes `<name>_mirror.book` beside every book and checks that seat 1 is shown there what seat 0 is shown in the book itself. `lanesim.rl.evaluate --mirror-book` reads it. Without it, an evaluation on a book prints no score for the controller.
 
@@ -420,7 +422,7 @@ The champion is placed at a random point, from 700 units behind the leading alli
 
 Timing now matters, because allied minions do most of the damage. The baselines are the random policy, `Pusher` (which attacks the nearest minion without pause) and the last-hitter, the last two in both timings. Two counts put the scores in context, all enemy minion deaths and those in range. Both come from the agent's own games.
 
-**The pass line of this rung is weak, and whether it stands is the owner's decision (O-73).** A timed controller decides on the tick of its phase, and the phases come from the batch's seed. One seed is therefore one draw, and the single-seed numbers that stood here before, 3.35 for the timed last-hitter against 3.88 for the timed `Pusher`, had the order of the two wrong. `p1b_baselines.py` plays every start under 12 seeds. The table gives minions taken per episode. The unit of each standard error is the saved moment, because the three placements of a moment share its wave.
+**The pass line of this rung is weak. The owner kept it on 2026-12-28 (D-125), with the timed `Pusher` as a second comparison.** A timed controller decides on the tick of its phase, and the phases come from the batch's seed. One seed is therefore one draw, and the single-seed numbers that stood here before, 3.35 for the timed last-hitter against 3.88 for the timed `Pusher`, had the order of the two wrong. `p1b_baselines.py` plays every start under 12 seeds. The table gives minions taken per episode. The unit of each standard error is the saved moment, because the three placements of a moment share its wave.
 
 | Book | Last-hitter, untimed | Last-hitter, timed | `Pusher`, untimed | `Pusher`, timed | Timed last-hitter minus timed `Pusher`, paired |
 |---|---|---|---|---|---|
@@ -428,7 +430,7 @@ Timing now matters, because allied minions do most of the damage. The baselines 
 | Stopping, 18 moments | 5.69 ± 0.27 | 4.45 ± 0.26 | 3.46 ± 0.27 | 4.06 ± 0.25 | +0.39 ± 0.26 |
 | Final, 18 moments | 5.63 ± 0.33 | 4.26 ± 0.27 | 3.94 ± 0.21 | 3.53 ± 0.23 | +0.73 ± 0.22 |
 
-The uniform random policy took 0.05 ± 0.01 on each book. The timed last-hitter is ahead of the timed `Pusher` on all three books, by 0.3 to 0.7 of about 4 minions. Only on the final book is the difference clear of zero. On the stopping book, which decides when a run stops, an agent that attacks without pause would miss the line by 0.39 ± 0.26 minions, and that is within the noise of meeting it. **The pass line therefore does not yet separate timing a last hit from attacking without pause.** We have not chosen another line. Until the owner decides, the report compares the agent's score and its capture with `Pusher`'s as well. The delay costs the last-hitter 1.2 to 1.4 minions on every book.
+The uniform random policy took 0.05 ± 0.01 on each book. The timed last-hitter is ahead of the timed `Pusher` on all three books, by 0.3 to 0.7 of about 4 minions. Only on the final book is the difference clear of zero. On the stopping book, which decides when a run stops, an agent that attacks without pause would miss the line by 0.39 ± 0.26 minions, and that is within the noise of meeting it. **The pass line therefore does not yet separate timing a last hit from attacking without pause.** The report therefore compares the agent's score and its capture with `Pusher`'s as well. The delay costs the last-hitter 1.2 to 1.4 minions on every book.
 
 | Symptom | Likely cause | Check |
 |---|---|---|
@@ -448,7 +450,7 @@ This is criterion B3. Every game starts at 0:00 at the fountain. The champion ha
 | No gold for the first tenth of the budget | It never reaches the wave | `xp` stays at 0, which means that no enemy minion died within 1,500 units of it. Then a share of P1b starts. |
 | It farms well for some minutes and then stops | Low HP without recalling, or deaths | HP and creep score by minute, recall counts |
 | Creep score falls while the return rises | The critic drifts | Explained variance by game minute |
-| It beats the timed last-hitter and not the untimed one | The interface has a cost | Report both. This passes B3 if the owner accepts O-70. |
+| It beats the timed last-hitter and not the untimed one | The interface has a cost | Report both. This passes B3 (D-125). |
 | Results differ between seeds | An unstable optimum | Finish P1d before reading any single seed |
 
 P1d repeats P1c on two more seeds. It runs only after the first seed has shown learning.
@@ -521,7 +523,7 @@ Without this step, F1 would add an ability and a new reason to fight at the same
 
 ### 10.8 The minimal experiments, recommended at Checkpoint B1
 
-Status: recommended, and waiting for the owner. None has run. Every ceiling, interval and threshold is `assumed`. One seed each, in this order, and each starts only after the one before it has been read.
+Status: approved by the owner on 2026-12-28 with these pass lines and limits (D-125). P1a has run and missed (section 10.9). P1b and P1c have not run. Every ceiling, interval and threshold is `assumed`. One seed each, in this order, and each starts only after the one before it has been read.
 
 | | P1a | P1b | P1c |
 |---|---|---|---|
@@ -564,6 +566,77 @@ The time limits are set for a machine in everyday use, so the pilots do not need
 
 **What the final books are for.** No exploratory run reads `p1a_two_held_out_final` or `p1b_held_out_final`. The smoke runs did read the final books of P1a, so formal validation of P1a needs new ones. No agent has read the final book of P1b.
 
+### 10.9 Checkpoint B2: P1a missed, and why
+
+**P1a did not pass, so P1b and P1c did not run.** The owner authorized the three in sequence on 2026-12-28, each on the condition that the one before it showed competency. The cause is known. It lies in how the pilot meets the trainer's rule for episode cuts, and the repair changes the method, so it waits for the owner (O-74).
+
+![P1a, greedy and sampled score against agent transitions and against wall-clock time](../../artifacts/v2/f0/b2_pilots/p1a_learning_curve.svg)
+
+One seed, the settings of section 10.8, the stopping book of 112 starts.
+
+| Agent transitions | Minutes | Greedy | Sampled | What the greedy agent did |
+|---|---|---|---|---|
+| 131,000 | 0.2 | 0.00 | 0.72 | Always Continue |
+| 262,000 | 0.5 | **0.81** | 0.78 | Always Attack. 0.73 with the damaged minion in row 0, 0.89 in row 1 |
+| 393,000 | 0.7 | 0.00 | 0.37 | 99% Move, 1% Attack |
+| 524,000 | 0.9 | 0.00 | 0.02 | Always Move |
+| 655,000 to 1,573,000 | 1.1 to 2.7 | 0.00 | 0.00 | Always Move, until the run paused itself at the plateau |
+
+| Baseline on the same starts | Share that took the gold |
+|---|---|
+| Uniform random | 0.045 |
+| Always attacking one row | 0.50 for either row, by construction |
+| One Attack order on the damaged minion | 1.00, by construction |
+
+**What the diagnostics said.** The share of transitions with a reward rose from 0.1% to 2.2% by update 12 and fell to zero by update 40, so the reward was found and then given up. That is no failure of exploration. The critic's explained variance went from 0.11 at update 8 to 0.82 at update 15 and 0.97 at update 32. It rose while the gold fell. The entropy of the verb went to 0.01, on Move.
+
+**The cause.** An episode lasts 5 s, and a reward loses half its weight in 60 s. At a cut the trainer credits the critic's value of the view there, because the game goes on (D-22). A minion left alive at the cut is therefore credited with the gold it still promises, and waiting 5 s costs only about 6% of it. Nothing after the cut is ever played, so no reward ever corrects that value. The critic learned it, and the advantage of attacking vanished.
+
+**The test.** `p1a_cut_value.py` repeats the run from the same seed in two arms. The only difference is the value credited at a cut.
+
+| Arm | Critic's value at the cut with the minion alive, at updates 10 / 20 / 30 | Greedy score at updates 15 / 20 / 25 / 30 |
+|---|---|---|
+| As it ran | 28 / 54 / 77 gold | 0.81 / 0.86 / 0.00 / 0.00 |
+| The cut pays nothing | not used in the target | 0.81 / **0.99 / 0.98 / 1.00** |
+
+In the first arm the critic also promised 54 gold at update 30 after the agent had taken the damaged minion, when only a healthy one was left. An episode in which the agent takes the gold pays about 29 on average.
+
+**Reading.**
+
+- **Which cause of research_framework.md §1.1.** A defect, in the pilot's design. The trainer computes what D-22 asks for. A task of 5 s that ends at its cut does not fit that rule. It is neither an exploration failure nor a lack of compute, and more training made it worse.
+- **The trainer can learn the task.** In the second arm the agent met the line at three evaluations in a row, the first after 328,000 agent transitions. It took the gold in every start of a book that a fixed row wins half of, so the unit head reads its rows. This is a diagnosis on one seed. It does not count as a pass, because its target differs from the one that was authorized.
+- **The smoke run did not see this.** It stopped after 14 updates, before the critic had learned to value the cut.
+- **P1b should be less exposed, which is inferred and not tested.** A last hit that is missed there is gone, because the allied minions kill the minion, so waiting has a price. The views at its cut also resemble views that occur earlier in other episodes, where rewards do correct the critic. But its episodes last 40 s, so a cut still carries 63% of its weight back to the first step. **P1c and self-play should hardly notice** except near the cut: over ten minutes the weight is 0.1%.
+
+**Compute spent.**
+
+| | Authorized | Spent |
+|---|---|---|
+| P1a, the run | 5 minutes | 2.8 minutes, 1.57 million agent transitions of training. Paused at its first plateau. |
+| P1a, the diagnosis | the same 5 minutes | 1.8 minutes, 0.98 million |
+| P1b | 30 minutes | 0 |
+| P1c | 60 minutes | 0 |
+
+The run trained at about 10,000 agent transitions per second. Benchmark P0 gave 15,000 on a busy machine with a rollout twice as long.
+
+**What we recommend.** Repeat P1a with one change: the value at a cut is zero, for this pilot only. The rule of D-22 stays for P1b, P1c and self-play. The ceiling is 5 minutes again, and we expect about one minute from the arm above. If it passes, P1b and P1c go on as authorized. For P1b we would print the critic's value at the cut beside each evaluation and stop if it grows while the gold does not.
+
+### 10.10 A minimal self-play experiment for Checkpoint C, provisional
+
+Nothing below has evidence from training behind it, because P1b and P1c have not run. It is a draft for planning, and it is to be rewritten after them.
+
+| | Proposal, all `assumed` |
+|---|---|
+| Before it starts | P1c has passed, or the owner has chosen a scripted last-hit executor |
+| Question | Does one shared policy in both seats become competent at the basic-attack lane? |
+| Run | One seed, 1,024 games, rollout 128, width 128, half-life 60 s. A quarter of the games against the last-hitter and `Pusher`, as the trainer does now. |
+| Starts | 0:00 in half of the entries, varied and contested starts in the other half. A held-out stopping book of its own. **Not built.** |
+| Success | Criterion C1 at two evaluations in a row: a positive earned-gold lead against each of the four controllers, with intervals that exclude zero. Then C2, with a fresh attacker on a tenth of the budget, and C3, the exploit list. |
+| Ceiling | 60 minutes of training, which is 340 million agent transitions at the everyday speed and 480 million at the dedicated one. About 90 minutes with evaluations, and the attacker's 6 minutes on top. |
+| Evaluation | Every 30 million agent transitions, greedy against the four timed controllers: about 70 s each, estimated from the measured speeds. The trainer evaluates against one controller today and has to learn four. |
+
+**Mechanical issues to settle or to state in the report** ([s3_closeout.md](s3_closeout.md) §6): how minions drop a champion that walks away (O-53), because it prices every trade. The towers' targeting rule (O-56 and O-51), because dives are free as it stands. Kill gold and kill experience (O-58), because a death is now a fast recall. The recorder of the true state per tick, which H-11 to H-14 need, is not built.
+
 ## 11. What we expect from the GPU
 
 | Part | Expectation | Basis |
@@ -595,9 +668,7 @@ The project's rule is that no strategy enters a reward or an action. We checked 
 
 ## 13. Waiting on the owner
 
-- **The three experiments of section 10.8,** with their pass lines, intervals and ceilings, and the flag for each run.
-- **O-70.** Which scripted last-hitter is the pass line of B3. We recommend the timed one, with the untimed score beside it.
+- **O-74.** Whether P1a is repeated with a cut that pays nothing, for that pilot only (section 10.9). We recommend it, with a ceiling of 5 minutes. P1b and P1c wait for it.
 - **O-71.** Whether H-8 to H-10 are replaced by H-11 to H-14 as written.
-- **O-72.** The thresholds marked `assumed`.
-- **O-73.** Whether the creep score of the timed last-hitter stays the pass line of P1b. We recommend that it does for exploratory feasibility, with `Pusher` printed beside it, and that a claim about timing needs a paired lead over `Pusher` as well. The timed `Pusher` is within 0.3 to 0.7 minions of it (section 10.3).
+- **O-72.** The thresholds marked `assumed`, other than those of section 10.8, which the owner approved.
 - **O-58.** Kill gold and kill experience at the boundary to F1, with the variant of section 10.7 as the first comparison.

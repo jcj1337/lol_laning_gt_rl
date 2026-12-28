@@ -2,19 +2,18 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-28, at F0 Checkpoint B1.
+Last updated: 2026-12-28, at F0 Checkpoint B2.
 
 ## Where we are
 
-- **F0 is at Checkpoint B1, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not start a learning pilot, change a mechanic, add an ability or merge into `main`.**
-- **The owner's rules of minimum necessary compute are in force (D-120).** Budgets are ceilings, competency is written before training, runs stop early, and exploratory work starts with one seed. Anything above two hours per seed needs a written justification and the owner's approval. [research_framework.md](research_framework.md) §1.1 has the rules and our definitions.
-- **Benchmark P0 is measured in both profiles, and criteria B1 and B2 pass.** Self-play trains at about 133,000 agent transitions per second on a free machine and 94,000 on a busy one, with 1,024 games and width 128. P1b and P1c reach 75,800 and 96,600 with 1,024 games on a free machine, and P1a 17,700 with 256. [decisions.md](decisions.md), "Measurements", has the tables, and `artifacts/v2/f0/b1_benchmark/` the records.
-- Pilots use 1,024 games (P1a 256) and width 128. The width is a default and not a finding (D-123).
-- Continuous integration passed on commit `6413aca4`: V1 and V2, each on Linux and Windows.
-- Three minimal pilots are recommended in [f0_pilots.md](f0_pilots.md) §10.8, with ceilings of 5, 30 and 60 minutes. None has run.
+- **F0 is at Checkpoint B2, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not start a pilot, begin self-play, change a mechanic, add an ability or merge into `main`.**
+- **Pilot P1a missed its line, so P1b and P1c did not run (D-127).** It reached 0.81 of its starts at 262,000 agent transitions and then fell to zero. The cause was tested: a 5 s episode does not fit the rule that a cut is credited with the critic's value (D-22). With that value at zero the same seed passed three evaluations in a row, in a diagnosis that does not count as a pass. [f0_pilots.md](f0_pilots.md) §10.9 has everything.
+- **Nothing is known yet about learning to farm a wave.** P1b is the first task that asks it.
+- The owner approved the pass lines and ceilings of f0_pilots.md §10.8 (D-125): 5, 30 and 60 minutes, one seed each, in sequence. P1a's 5 minutes are used up (4.6 spent). P1b's 30 and P1c's 60 are untouched.
+- The rules of minimum necessary compute are in force (D-120, research_framework.md §1.1). The trainer has a wall-clock limit and a pause at the first plateau (D-126).
+- Benchmark P0 is measured in both profiles, and criteria B1 and B2 pass. Self-play trains at about 133,000 agent transitions per second on a free machine and 94,000 on a busy one, with 1,024 games and width 128.
 - S0 to S3 are committed on `main`. Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
-- The only learning evidence is a smoke run of P1a on one seed. Nothing is known about learning the lane.
-- B1 changed the benchmark program, two study scripts and documents. The engine and the interface are as at A.1, so `accept_f0.sh` was not rerun.
+- B2 changed the trainer, study scripts and documents. The engine and the interface are as at A.1.
 
 ## What V2 is, in four sentences
 
@@ -32,17 +31,18 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The owner's review of B1.** Then the pilots of f0_pilots.md §10.8, one at a time, each with the owner's flag.
-2. Before P1c: build its mixed training book and its stopping book.
-3. Before Checkpoint C: a recorder of the true state per tick for evaluation games, which H-11 to H-14 need.
-4. Review H3 in the viewer and the decisions of s3_closeout.md §6 can proceed in parallel. O-53 and O-56 should be settled before any self-play result is read.
+1. **The owner's answer to O-74.** If yes: add the option to the trainer, off by default, and repeat P1a with it, at most 5 minutes. The run's command is in `artifacts/v2/f0/b2_pilots/README.md`.
+2. If P1a passes: P1b, at most 30 minutes, with the critic's value at the cut printed beside each evaluation. Then a reading of attack timing against the timed `Pusher` and last-hitter. `VecEnv.snapshot()` holds the state of the last 6 ticks, so a call per environment step gives every tick.
+3. Before P1c: build its mixed training book and its stopping book, and evaluate the agent of P1b on the latter.
+4. Rewrite the draft for Checkpoint C (f0_pilots.md §10.10) from what P1b and P1c show. It needs a recorder of the true state per tick, varied start books, and evaluation against four controllers.
+5. Review H3 in the viewer and the decisions of s3_closeout.md §6 can proceed in parallel. O-53 and O-56 should be settled before any self-play result is read.
 
 ## Waiting on the owner
 
-- **The review of B1:** D-121 to D-124, and the three pilots with their pass lines, intervals and ceilings.
-- **Which scripted last-hitter is the pass line** of B3 (O-70, we recommend the timed one) and of P1b (O-73).
+- **O-74: whether P1a is repeated with a cut that pays nothing.** P1b and P1c wait for it.
+- **The review of B2:** D-126 and D-127.
 - **The research framework:** the thresholds (O-64), the decision set of Checkpoint D (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
-- **The pilots' design:** the replacement hypotheses (O-71) and the `assumed` thresholds (O-72).
+- **The pilots' design:** the replacement hypotheses (O-71) and the remaining `assumed` thresholds (O-72).
 - **Kill gold and kill experience** at the boundary to F1 (O-58).
 - **Older items:** D-73 to D-119, open questions O-35 to O-62, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
@@ -79,3 +79,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-27 | The owner changed the direction to progressive fidelity. S3 closed out with three investigations. F0 Checkpoint A built on `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, revised roadmap. No benchmark and no training run. |
 | 2026-12-28 | The owner set the research priority. F0 Checkpoint A.1 built: research framework, pilot design, start books, saved games in checkpoints, diagnostics, benchmark suite P0, the F0 walkthrough. Reviewed independently and fixed. No benchmark and no training beyond smoke size. |
 | 2026-12-28 | A.1 approved for progression. Checkpoint B1: the rules of minimum necessary compute, corrections to the benchmark program, the everyday profile, three minimal pilots recommended. The dedicated profile followed the same day. |
+| 2026-12-28 | B1 approved. Checkpoint B2: P1a missed, its cause found and tested inside its budget. P1b and P1c not started, by the owner's rule. |
