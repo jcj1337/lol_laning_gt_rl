@@ -108,3 +108,28 @@ def test_each_result_is_on_disk_before_the_next_measurement(tmp_path, monkeypatc
     f0_bench.keep(doc, {"median": 2.0})
     on_disk = json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))
     assert [r["median"] for r in on_disk["results"]] == [1.0, 2.0] and on_disk["complete"] is False
+
+
+def test_a_results_file_that_another_program_holds_does_not_end_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(f0_bench, "OUT", tmp_path)
+    monkeypatch.setattr(f0_bench, "print_result", lambda result: None)
+    monkeypatch.setattr(f0_bench.time, "sleep", lambda seconds: None)
+    replace, refusals = Path.replace, [2]
+
+    def held_for_a_moment(self, target):
+        if refusals[0] > 0:
+            refusals[0] -= 1
+            raise PermissionError("held")
+        return replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", held_for_a_moment)
+    doc = {"file": "run.json", "results": []}
+    f0_bench.keep(doc, {"median": 1.0})
+    assert len(json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))["results"]) == 1
+
+    def held_for_good(doc, patience_s=0.0):
+        raise PermissionError("held")
+
+    monkeypatch.setattr(f0_bench, "save", held_for_good)
+    f0_bench.keep(doc, {"median": 2.0})
+    assert len(doc["results"]) == 2, "the result stays in memory for the next save"

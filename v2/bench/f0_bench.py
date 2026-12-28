@@ -1122,21 +1122,33 @@ def versions() -> dict:
     return out
 
 
-def save(doc: dict) -> Path:
+def save(doc: dict, patience_s: float = 10.0) -> Path:
+    """Writes the results file. A sync client or a virus scanner can hold it for a moment, so a refusal is retried for `patience_s`."""
     path = OUT / doc["file"]
     OUT.mkdir(exist_ok=True)
     partial = path.with_suffix(".partial")
-    partial.write_text(json.dumps(doc, indent=1), encoding="utf-8")
-    partial.replace(path)
-    return path
+    give_up = time.monotonic() + patience_s
+    while True:
+        try:
+            partial.write_text(json.dumps(doc, indent=1), encoding="utf-8")
+            partial.replace(path)
+            return path
+        except PermissionError:
+            if time.monotonic() > give_up:
+                raise
+            time.sleep(0.2)
 
 
 def keep(doc: dict, result: dict) -> None:
-    """Prints a result and saves the file at once, so that a run that breaks off keeps what it measured."""
+    """Prints a result and saves the file at once, so that a run that breaks off keeps what it measured.
+    A save that fails here ends nothing: the next one writes every result again."""
     doc["results"].append(result)
     print_result(result)
     sys.stdout.flush()
-    save(doc)
+    try:
+        save(doc)
+    except OSError as refusal:
+        print(f"    not saved yet: {refusal}", file=sys.stderr)
 
 
 def git_commit() -> str | None:
