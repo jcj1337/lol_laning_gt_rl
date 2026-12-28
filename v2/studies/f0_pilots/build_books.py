@@ -1,4 +1,4 @@
-"""Builds the start books of pilots P1a and P1b (docs/v2/f0_pilots.md sections 10.2 and 10.3).
+"""Builds the start books of pilots P1a, P1b and P1c (docs/v2/f0_pilots.md sections 10.2 to 10.4).
 
     "$LANESIM_PY" v2/studies/f0_pilots/build_books.py                 # into runs/v2/f0_pilots/books
     "$LANESIM_PY" v2/studies/f0_pilots/build_books.py --smoke --out DIR
@@ -28,6 +28,11 @@ several moments after contact, with the champion then placed at a random point n
 front. The placement is random so that the book does not choose a good spot for the agent.
 Every book draws from the same waves, so the splits do not differ by game time. They
 differ by the moment after contact and by the placement.
+
+P1c, `p1c_*`: ten minutes of the whole lane. Half of the training entries are the standard
+start at 0:00 and the other half are the training starts of P1b. The held-out books save
+the empty lane at moments before the first waves meet, with the champion at a random point
+of its own half, so neither holds a start that was trained on.
 """
 
 import argparse
@@ -45,6 +50,7 @@ from common import FIELD, KIND_NAMES, REPOSITORY, RULES, RULESET_PATH, VALUES, r
 
 P1A_EPISODE_TICKS = 150
 P1B_EPISODE_TICKS = 1200
+P1C_EPISODE_TICKS = 18000
 VERIFY_MARGIN_TICKS = 12
 KINDS = (MinionKind.MELEE, MinionKind.CASTER, MinionKind.SIEGE)
 # A level-1 champion's attack takes 54 HP from a minion without armor: up to 54 is one attack, up to 108 two.
@@ -72,6 +78,11 @@ P1B_PLANS = {
     "training": {"ticks_after_contact": (60, 180, 300, 420), "placements": 3, "seed": 101},
     "held_out_stopping": {"ticks_after_contact": (120, 360), "placements": 3, "seed": 102},
     "held_out_final": {"ticks_after_contact": (150, 390), "placements": 3, "seed": 103},
+}
+# The held-out books of P1c: the ticks of the game at which the lane is saved, all before the first waves meet.
+P1C_PLANS = {
+    "held_out_stopping": {"ticks": (150, 600, 1050, 1500), "placements": 8, "seed": 202},
+    "held_out_final": {"ticks": (375, 825, 1275, 1425), "placements": 8, "seed": 203},
 }
 
 
@@ -245,6 +256,38 @@ def p1b_book(split: str, plan: dict, waves: tuple[int, ...]) -> tuple[start_book
     return book, mirror_of(book, mirrored)
 
 
+def p1c_training_book(fights: tuple[start_book.StartBook, start_book.StartBook]) -> tuple[start_book.StartBook, start_book.StartBook]:
+    """The standard start, once for every start of P1b's training book, and that book's starts."""
+    book, mirror = fights
+    standard = lanesim.Game(RULES).snapshot()
+    rows = [{"from": "0:00", "tick": 0}] * len(book) + [{"from": book.name, **row} for row in book.table]
+    about = {"pilot": "P1c", "episode_ticks": P1C_EPISODE_TICKS, "share_from_the_standard_start": 0.5}
+    mixed = start_book.StartBook("p1c_training", "training", rows, [standard] * len(book) + book.snapshots, about)
+    return mixed, mirror_of(mixed, [standard] * len(book) + mirror.snapshots)
+
+
+def p1c_held_out_book(split: str, plan: dict) -> tuple[start_book.StartBook, start_book.StartBook]:
+    rng = np.random.default_rng(plan["seed"])
+    snapshots, mirrored, rows = [], [], []
+    lane = lanesim.Game(RULES)
+    for tick in plan["ticks"]:
+        lane.step(ticks=tick - lane.tick)
+        minions = lane.minions()
+        if (minions["hp"] < minions["max_hp"]).any():
+            raise RuntimeError(f"the waves have already met at tick {tick}")
+        for _ in range(plan["placements"]):
+            x, y = float(rng.uniform(-6000.0, 0.0)), float(rng.uniform(-450.0, 450.0))
+            game = lanesim.Game(RULES)
+            for into, command in ((snapshots, lanesim.place_champion(0, x, y)), (mirrored, lanesim.place_champion(1, -x, -y))):
+                game.restore(lane.snapshot())
+                game.step([command], 1)
+                into.append(game.snapshot())
+            rows.append({"saved_tick": tick, "tick": game.tick, "champion_x": round(x, 1), "champion_y": round(y, 1)})
+    about = {"pilot": "P1c", "episode_ticks": P1C_EPISODE_TICKS, "placement": "uniform over the champion's own half, up to 6,000 from the middle, 450 to each side"}
+    book = start_book.StartBook(f"p1c_{split}", split, rows, snapshots, about)
+    return book, mirror_of(book, mirrored)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", default=str(REPOSITORY / "runs" / "v2" / "f0_pilots" / "books"))
@@ -260,7 +303,12 @@ def main() -> int:
     for split, plan in P1B_PLANS.items():
         if args.smoke:
             plan = {"ticks_after_contact": plan["ticks_after_contact"][:1], "placements": 2, "seed": plan["seed"]}
-        books += [(book, 0) for book in p1b_book(split, plan, P1B_WAVES[:1] if args.smoke else P1B_WAVES)]
+        pair = p1b_book(split, plan, P1B_WAVES[:1] if args.smoke else P1B_WAVES)
+        books += [(book, 0) for book in pair]
+        if split == "training":
+            books += [(book, 0) for book in p1c_training_book(pair)]
+    for split, plan in P1C_PLANS.items():
+        books += [(book, 0) for book in p1c_held_out_book(split, {**plan, "placements": 1} if args.smoke else plan)]
 
     for book, dropped in books:
         start_book.write(out / f"{book.name}.book", book, RULES)
@@ -271,6 +319,10 @@ def main() -> int:
         starts = [snapshot for book, _ in books if book.name.startswith(pilot) for snapshot in book.snapshots]
         if len(set(starts)) != len(starts):
             raise RuntimeError(f"two books of {pilot} share a start")
+    of_p1c = {book.name: set(book.snapshots) for book, _ in books if book.name.startswith("p1c_")}
+    for name, starts in of_p1c.items():
+        if any(starts & others for other, others in of_p1c.items() if other != name and "held_out" in name + other and "mirror" not in name + other):
+            raise RuntimeError(f"{name} shares a start with another book of P1c")
     print(f"written to {out}")
     return 0
 

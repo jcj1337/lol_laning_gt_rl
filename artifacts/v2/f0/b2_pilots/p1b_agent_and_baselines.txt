@@ -1,0 +1,11 @@
+p1b_held_out_stopping: 54 starts at 18 saved moments, 12 phase seeds, episodes of 40 s. Creep score per episode, mean and standard error over saved moments.
+  LAST_HITTER untimed  5.69 +- 0.27
+  LAST_HITTER timed    4.45 +- 0.26
+  PUSHER      untimed  3.46 +- 0.27
+  PUSHER      timed    4.06 +- 0.25
+  uniform random       0.05 +- 0.01
+  LAST_HITTER minus PUSHER, timed, paired by saved moment: 0.39 +- 0.26
+  LAST_HITTER minus PUSHER, untimed, paired by saved moment: 2.22 +- 0.42
+  LAST_HITTER, untimed minus timed, paired by saved moment: 1.24 +- 0.33
+  agent, greedy: 5.38 +- 0.31. Minus LAST_HITTER, timed, paired: 0.94 +- 0.27. Minus PUSHER, timed: 1.33 +- 0.35
+  agent, sampled: 4.98 +- 0.26. Minus LAST_HITTER, timed, paired: 0.53 +- 0.22. Minus PUSHER, timed: 0.92 +- 0.28

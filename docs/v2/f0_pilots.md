@@ -1,6 +1,6 @@
 # F0 pilots: metrics, diagnostics and the learning ladder
 
-Status: proposed on 2026-12-28, at F0 Checkpoint A.1. The budgets and stopping rules of section 10 were revised the same day at Checkpoint B1, for the owner's rules of minimum necessary compute (D-120), and section 10.8 recommends the first three experiments. The start books, the saved games, the counters and the timed controllers named here were built at the same checkpoint. Two smoke runs of P1a with one seed exist (section 10.2). At Checkpoint B2 the same day P1a ran and missed, with a known cause, and P1b and P1c did not start (section 10.9).
+Status: proposed on 2026-12-28, at F0 Checkpoint A.1. The budgets and stopping rules of section 10 were revised the same day at Checkpoint B1, for the owner's rules of minimum necessary compute (D-120), and section 10.8 recommends the first three experiments. The start books, the saved games, the counters and the timed controllers named here were built at the same checkpoint. Two smoke runs of P1a with one seed exist (section 10.2). At Checkpoint B2 the same day P1a missed with a known cause (section 10.9). After the owner approved the repair, P1a and P1b passed, and the agent of P1b met the line of P1c without further training (section 10.10).
 
 This page does two jobs. It repairs the behaviour metrics that were on record as H-8 to H-10, and it plans the first learning runs so that a failure tells us what broke. [learning_interface.md](learning_interface.md) defines the interface and the criteria B1 to C4. [research_framework.md](research_framework.md) holds the questions we ask at every stage and the rules for stopping a stage.
 
@@ -34,7 +34,7 @@ Range is measured between edges, so a reach between centres adds both radii. A l
 | Call for help | Lasts 2.5 s (75 ticks) from the start of the windup | `ruleset.toml`, `champion_attacks` |
 | Search range of a melee, caster and siege minion | 500, 700, 500 | `ruleset.toml` |
 
-Eight scripts in `v2/studies/f0_pilots` reproduce the script checks that later sections cite. Each runs in under half a minute unless the table says otherwise. `learning_curves.py` draws the figure of a run.
+Ten scripts in `v2/studies/f0_pilots` reproduce the script checks that later sections cite. Each runs in under half a minute unless the table says otherwise. `learning_curves.py` draws the figure of a run.
 
 | Script | What it checks | Cited in |
 |---|---|---|
@@ -42,10 +42,12 @@ Eight scripts in `v2/studies/f0_pilots` reproduce the script checks that later s
 | `spent_attack_branches.py` | The test with two branches, on the last-hitter and on a script that tethers | 3.4 |
 | `call_for_help.py` | How many of the minions that a call reaches turn on the attacker | 5 |
 | `pilot_floors.py` | The random policy from 0:00, the windups it completes, and when a lone minion can be won | 8.4, 10.2, 10.4 |
-| `p1b_baselines.py` | The scripted controllers on the books of P1b, over 12 seeds of the phases | 10.3 |
+| `p1b_baselines.py` | The scripted controllers on the books of P1b, over 12 seeds of the phases, and with `--pilot p1c` on those of P1c | 10.3, 10.10 |
 | `p1c_baselines.py` | The scripted controllers alone on the lane for ten minutes from 0:00 | 10.4 |
 | `p1a_cut_value.py` | Why P1a unlearned its task: two arms that differ in the value at a cut. It trains for about two minutes on the GPU. | 10.9 |
-| `p1a_behaviour.py` | What the saved agents of P1a did | 10.9 |
+| `p1a_behaviour.py` | What the saved agents of P1a did | 10.9, 10.10 |
+| `attack_timing.py` | Whether an agent times its attacks: every attack of the agent of P1b and of the scripts, followed from launch to landing. About a minute with `--history`. | 10.10 |
+| `p1c_transfer.py` | The agent of P1b on the whole lane beside the scripts, paired over 8 seeds of the phases. About a minute. | 10.10 |
 
 ## 3. Spacing: why H-8 is withdrawn, and what replaces it
 
@@ -443,7 +445,7 @@ The uniform random policy took 0.05 ± 0.01 on each book. The timed last-hitter 
 
 This is criterion B3. Every game starts at 0:00 at the fountain. The champion has to walk to the lane, farm for ten minutes, and handle its own HP.
 
-**Expect exploration to be the obstacle.** In a script check, a uniform random policy played 48 games from this start at each k. At k = 4 it was paid in 8 of 216,000 agent transitions, and at k = 2 and k = 1 never. The first step is therefore the one learning_interface.md §6.1 names. A share of the training games starts beside the wave, and the reward stays as it is. Those starts are the book of P1b. The trainer reads one book for all episodes, so the share is the share of the book's entries that are not the 0:00 state. That mixed book is not built yet. Evaluation still begins at 0:00, and the report gives the share.
+**Expect exploration to be the obstacle.** In a script check, a uniform random policy played 48 games from this start at each k. At k = 4 it was paid in 8 of 216,000 agent transitions, and at k = 2 and k = 1 never. The first step is therefore the one learning_interface.md §6.1 names. A share of the training games starts beside the wave, and the reward stays as it is. Those starts are the book of P1b. The trainer reads one book for all episodes, so the share is the share of the book's entries that are not the 0:00 state. `build_books.py` builds that mixed book as `p1c_training`. No run has used it yet (section 10.10).
 
 | Symptom | Likely cause | Check |
 |---|---|---|
@@ -523,15 +525,15 @@ Without this step, F1 would add an ability and a new reason to fight at the same
 
 ### 10.8 The minimal experiments, recommended at Checkpoint B1
 
-Status: approved by the owner on 2026-12-28 with these pass lines and limits (D-125). P1a has run and missed (section 10.9). P1b and P1c have not run. Every ceiling, interval and threshold is `assumed`. One seed each, in this order, and each starts only after the one before it has been read.
+Status: approved by the owner on 2026-12-28 with these pass lines and limits (D-125). P1a missed at first (section 10.9). On the second round P1a and P1b passed, and P1c needed no training (section 10.10). Every ceiling, interval and threshold is `assumed`. One seed each, in this order, and each starts only after the one before it has been read.
 
 | | P1a | P1b | P1c |
 |---|---|---|---|
 | Question | Does the trainer work, and does the unit head read its rows? | Can last hits be learned among other damage? | Can one agent farm the lane for ten minutes? |
-| Training starts | `p1a_two_training` | `p1b_training` | 0:00 in half of the entries, `p1b_training` in the other half. **This book has to be built.** |
-| Validation starts | `p1a_two_held_out_stopping`, 112 starts | `p1b_held_out_stopping`, 54 starts | A new stopping book: from 0:00 to first contact, the champion at varied points of its own half. **It has to be built.** |
-| Competency, greedy, twice in a row | Takes the gold in 95% of the starts. Always attacking one row gives 50%. | Creep score of 4.45 per 40 s, the timed last-hitter's on this book | Creep score of the timed last-hitter on the new book. From 0:00 alone it is 50.8. |
-| Printed beside it | The random policy, 4% to 5% | Timed `Pusher` 4.06, untimed last-hitter 5.69, and capture against both | Timed `Pusher` 43.0 and untimed last-hitter 56, from 0:00 alone |
+| Training starts | `p1a_two_training` | `p1b_training` | `p1c_training`: 0:00 in half of the entries, `p1b_training` in the other half |
+| Validation starts | `p1a_two_held_out_stopping`, 112 starts | `p1b_held_out_stopping`, 54 starts | `p1c_held_out_stopping`, 32 starts: 0:05, 0:20, 0:35 and 0:50, all before first contact, with the champion at 8 random points of its own half for each |
+| Competency, greedy, twice in a row | Takes the gold in 95% of the starts. Always attacking one row gives 50%. | Creep score of 4.45 per 40 s, the timed last-hitter's on this book | Creep score of 52.45 per ten minutes, the timed last-hitter's on this book over 8 seeds of the phases. From 0:00 alone it is 50.8. |
+| Printed beside it | The random policy, 4% to 5% | Timed `Pusher` 4.06, untimed last-hitter 5.69, and capture against both | Timed `Pusher` 44.5 and untimed last-hitter 60.3 |
 | Batch | 256 games, rollout 64, width 128 | 1,024 games, rollout 128, width 128 | 1,024 games, rollout 128, width 128 |
 | Measured training speed, everyday | 15,000 per second (11,500 to 16,900), at rollout 128 | 70,500 per second (67,000 to 71,800) | 58,800 per second (57,200 to 65,600) |
 | Measured training speed, dedicated | 17,700 per second (17,100 to 18,200), at rollout 128 | 75,800 per second (74,600 to 77,200) | 96,600 per second (92,300 to 97,400) |
@@ -564,9 +566,11 @@ The time limits are set for a machine in everyday use, so the pilots do not need
 | P1c still improves at its ceiling | Estimate the remaining transitions from the slope and ask the owner. |
 | The run is slower than the measured speed by more than a third | Read the wall-time split before anything else. This is a question about cost and not about learning. |
 
-**What the final books are for.** No exploratory run reads `p1a_two_held_out_final` or `p1b_held_out_final`. The smoke runs did read the final books of P1a, so formal validation of P1a needs new ones. No agent has read the final book of P1b.
+**What the final books are for.** No exploratory run reads `p1a_two_held_out_final`, `p1b_held_out_final` or `p1c_held_out_final`. The smoke runs did read the final books of P1a, so formal validation of P1a needs new ones. No agent has read the final books of P1b and P1c.
 
-### 10.9 Checkpoint B2: P1a missed, and why
+### 10.9 Checkpoint B2, first round: P1a missed, and why
+
+This section stands as it was written after the first round. The owner accepted its recommendation the same day, and section 10.10 has what followed.
 
 **P1a did not pass, so P1b and P1c did not run.** The owner authorized the three in sequence on 2026-12-28, each on the condition that the one before it showed competency. The cause is known. It lies in how the pilot meets the trainer's rule for episode cuts, and the repair changes the method, so it waits for the owner (O-74).
 
@@ -621,21 +625,117 @@ The run trained at about 10,000 agent transitions per second. Benchmark P0 gave 
 
 **What we recommend.** Repeat P1a with one change: the value at a cut is zero, for this pilot only. The rule of D-22 stays for P1b, P1c and self-play. The ceiling is 5 minutes again, and we expect about one minute from the arm above. If it passes, P1b and P1c go on as authorized. For P1b we would print the critic's value at the cut beside each evaluation and stop if it grows while the gold does not.
 
-### 10.10 A minimal self-play experiment for Checkpoint C, provisional
+### 10.10 Checkpoint B2, second round: P1a and P1b passed, and P1c needed no training
 
-Nothing below has evidence from training behind it, because P1b and P1c have not run. It is a draft for planning, and it is to be rewritten after them.
+The owner approved the repair of section 10.9 on 2026-12-28 (O-74, D-128). The trainer now tells two kinds of time limit apart. By default a time limit is a truncation and is credited with the critic's value. With `--time-limit-is-terminal` it is a real end and is credited with nothing. Only P1a uses the option.
 
-| | Proposal, all `assumed` |
+| | P1a, repeated | P1b | P1c |
+|---|---|---|---|
+| Result | **Passed** | **Passed** | **Met by the agent of P1b, with no training** |
+| Greedy score | 0.98, then 1.00 of the starts | 4.74, then 5.52 creep score per 40 s | 52.9 ± 0.7 creep score per ten minutes |
+| Pass line | 0.95 | 4.45 | 52.45 |
+| First evaluation at the line | 393,000 agent transitions, 0.8 minutes | 32.4 million, 12.5 minutes | 0 |
+| Stopped at | 524,000 agent transitions, 1.2 minutes | 34.9 million, 13.4 minutes | 0 |
+| Ceiling | 5 minutes | 30 minutes | 60 minutes |
+
+One seed each. **These results show that the tasks can be learned. They support no claim about how reliably,** which would take more seeds.
+
+**P1a.** The first two evaluations match those of the first round, 0.00 and 0.81. Then the first round fell to zero and this one rose to 0.98 and 1.00. The critic's value at the end of an episode stayed between −2 and 2 gold, where it had reached 77.
+
+![P1a repeated, greedy and sampled score](../../artifacts/v2/f0/b2_pilots/p1a_terminal_learning_curve.svg)
+
+**P1b.** The curve is not smooth.
+
+![P1b, greedy and sampled score against agent transitions and against wall-clock time](../../artifacts/v2/f0/b2_pilots/p1b_learning_curve.svg)
+
+- **The greedy score moves by up to 1.7 minions between neighbouring evaluations,** with a standard error of about 0.24 each. It also met the line once at update 171 and fell back below it. Two passes in a row could therefore still be a lucky draw. They were not, for this agent: under the 12 phase seeds of section 10.3 it takes 5.38 ± 0.31, and it was above the line in each of them. Paired by saved moment, that is 0.94 ± 0.27 more than the timed last-hitter and 1.33 ± 0.35 more than the timed `Pusher`. Another training seed could still stop at a weaker agent.
+- **Sampled play is behind greedy play at the end,** 4.98 against 5.52. The policy is still fairly random, and the entropy bonus is constant.
+- **It trained at 45,600 agent transitions per second,** 35% below the 70,500 measured in everyday use. Environment, inference and update all slowed together. Other programs were running, and for part of the time so were our own measurements.
+
+**The critic's end value in P1b.** It rose from 12 to 44 gold while the greedy score fell from 3.37 to 1.06, so it looked like P1a again. It was not. A policy that earns 50 gold per episode, for ever, is worth 108 gold at this discount, and one that earns 100 is worth 217. The critic stayed below that value at every evaluation and climbed towards it. The gold of sampled play rose too, and from update 133 the end value stayed between 108 and 117 while the gold went on rising. In P1a the value had no income behind it. A rising end value alone is therefore no alarm. It has to be read beside the income.
+
+**Does the agent time its attacks?** `attack_timing.py` follows each attack on a minion from its launch to its landing, in the 54 starts of the stopping book. HP is given in attacks of the champion, so a minion at 1.0 or less dies to one attack.
+
+| Player | Creep score | Capture | Attacks landed | Of which last hits | Median HP at launch | Holds fire, nothing killable in reach | Holds fire, something killable in reach |
+|---|---|---|---|---|---|---|---|
+| Agent at update 19, greedy | 3.33 | 30% | 22.0 | 15% | 3.99 | 30% | 57% |
+| Agent at update 95, greedy | 2.63 | 43% | 6.6 | 40% | 1.25 | 53% | 11% |
+| **Agent at the end, greedy** | **5.46** | **57%** | **10.4** | **53%** | **1.31** | **81%** | **45%** |
+| Agent at the end, sampled | 5.00 | 56% | 9.4 | 53% | 1.05 | 83% | 42% |
+| Last-hitter, timed | 4.61 | 52% | 6.3 | 72% | 0.50 | 100% | 42% |
+| `Pusher`, timed | 3.96 | 35% | 24.2 | 16% | 3.85 | 13% | 11% |
+
+"Holds fire" is the share of ticks in which the attack is ready, an enemy minion is in reach, and the champion does not begin an attack.
+
+- **Yes, it learned timing, and it began without it.** At update 19 it played like `Pusher`: 22 attacks, 15% of them last hits. After that it attacked less and closer to the kill. This is the strongest evidence that the task teaches timing, because the pass line lies close to what attacking without pause gives (section 10.3).
+- **It often attacks before one attack would kill.** Only 32% of its launches are at a killable minion, and still 53% become last hits. In at least a fifth of its attacks something else therefore did the rest while the missile was on its way, most likely the allied minions. We infer that the agent has learned to expect their damage. The scripted last-hitter takes no such chances.
+- **It also misjudges.** About half of its attacks are not last hits, against 28% for the script.
+
+One start as an example, a wave 4 s after contact. The last-hitter took 6 minions with 6 attacks, all below one attack from death. The agent took 5 minions with 9 attacks. Three of those five were launched at 1.3, 1.4 and 2.0 attacks from death and still killed. Three others, at 1.1 to 1.5 attacks from death, came too early, and one went into a minion at 54% HP. The record has the full list, with `Pusher` beside it.
+
+**P1c, without training.** The pass line was fixed first, from 8 seeds of the phases. The first two evaluations of the agent gave 53.7 and 52.3, one on each side of the line. We then set the rule before looking further: the agent plays under the same 8 seeds as the line, and it is competent if its mean reaches the line.
+
+| Player, ten minutes from the stopping book | Creep score | Range by seed | Gold | Capture | Games with a death |
+|---|---|---|---|---|---|
+| **Agent of P1b, greedy** | **52.9 ± 0.7** | 51.5 to 53.9 | 1,004 | 52% | 23% |
+| Agent of P1b, sampled | 45.5 ± 0.4 | 43.7 to 46.9 | 868 | 47% | 54% |
+| Last-hitter, timed | 52.5 ± 0.6 | 50.8 to 53.9 | 1,019 | 47% | 0% |
+| `Pusher`, timed | 44.5 ± 0.4 | 43.9 to 46.1 | 779 | 42% | 100% |
+| Agent of P1b, greedy, from 0:00 at the fountain | 53.3 | 52.4 to 54.1 | 1,027 | 54% | 0% |
+
+Paired by start, the agent is 0.5 ± 0.9 minions ahead of the timed last-hitter and 8.4 ± 0.7 ahead of `Pusher`. **It is level with the last-hitter, not better.** The untimed last-hitter takes 60.3, so a gap to what the lane offers remains. It keeps its rate up to the tenth minute, although its training episodes last 40 s.
+
+**The deaths have one cause.** They come from the starts saved at 0:05, before any minion exists. In 7 of those 8 the agent walks forward looking for a wave, passes the middle and dies to the enemy tower. In a check of three seeds no other start led to a death in the first minute. P1b never showed it an empty lane. This is a gap in what it practised, and the start book of the next experiment has to close it.
+
+**Compute spent in the second round.**
+
+| | Authorized | Spent on training |
+|---|---|---|
+| P1a | 5 minutes | 1.2 minutes, 0.52 million agent transitions |
+| P1b | 30 minutes | 13.4 minutes, 34.9 million |
+| P1c | 60 minutes | 0. The evaluations took about 3 minutes. |
+
+Both rounds together trained for 19.2 minutes, the diagnosis of section 10.9 included.
+
+**Is learned mechanical execution still worth it for the macro objective?** Yes, at F0.
+
+- **It is cheap here.** 13 minutes on a busy machine gave last-hitting at the level of the scripted controller. The limit is two hours per seed.
+- **It carried over.** Practice on 40 s of one wave was enough for ten minutes of lane, without training on it. The macro experiments can start from short, dense episodes.
+- **The scripted last-hit executor is not needed now.** It stays the fallback of research_framework.md §7.4.
+- **What this does not show.** No opponent was present, so farming under threat is untested. There is one seed. Nothing has been learned yet about a macro decision, which is what the project is for. Abilities will make execution dearer, and the question returns at F1.
+
+### 10.11 A minimal self-play experiment for Checkpoint C, recommended
+
+Status: waits for the owner (O-75). Nothing here has run. Every number is `assumed` unless it says measured.
+
+| | Proposal |
 |---|---|
-| Before it starts | P1c has passed, or the owner has chosen a scripted last-hit executor |
-| Question | Does one shared policy in both seats become competent at the basic-attack lane? |
-| Run | One seed, 1,024 games, rollout 128, width 128, half-life 60 s. A quarter of the games against the last-hitter and `Pusher`, as the trainer does now. |
-| Starts | 0:00 in half of the entries, varied and contested starts in the other half. A held-out stopping book of its own. **Not built.** |
-| Success | Criterion C1 at two evaluations in a row: a positive earned-gold lead against each of the four controllers, with intervals that exclude zero. Then C2, with a fresh attacker on a tenth of the budget, and C3, the exploit list. |
-| Ceiling | 60 minutes of training, which is 340 million agent transitions at the everyday speed and 480 million at the dedicated one. About 90 minutes with evaluations, and the attacker's 6 minutes on top. |
-| Evaluation | Every 30 million agent transitions, greedy against the four timed controllers: about 70 s each, estimated from the measured speeds. The trainer evaluates against one controller today and has to learn four. |
+| Question | Does one shared policy in both seats become competent at the basic-attack lane against an opponent that acts? |
+| Step 0, no training | The agent of P1b plays the four timed controllers on the new stopping book. It takes about a minute and says what farming alone is worth against an opponent. |
+| Run | One seed, from scratch, 1,024 games, rollout 128, width 128, half-life 60 s, time limits as truncations. A quarter of the games against the last-hitter and `Pusher`, as the trainer does by default. |
+| Training starts | A third at 0:00, a third from the empty lane before first contact, a third at a fighting wave with both champions near it. **Not built.** |
+| Stopping starts | 32 to 48 starts with uneven waves, levels and HP, half in favour of each side (section 10.5), and a final book that stays unread. **Not built.** |
+| Success | C1 at two evaluations in a row: a positive earned-gold lead against each of the four timed controllers, with intervals that exclude zero. Beside it, the creep score of both seats, so that mutual avoidance is seen. |
+| After success | C2, a fresh attacker on a tenth of the budget, and C3, the exploit list |
+| Ceiling | **30 minutes of training:** 170 million agent transitions at the measured everyday speed of 94,000 per second, and 240 million on a free machine. That is about five times what P1b needed. With evaluations 40 minutes, and 4 more for the attacker. |
+| Evaluation | Every 20 million agent transitions, greedy, all four controllers. We estimate 30 to 45 s each from today's evaluations of ten-minute games. |
+| Stop | At success, at the first plateau past half of the ceiling for a diagnosis, or at the ceiling. No extension without the owner. |
 
-**Mechanical issues to settle or to state in the report** ([s3_closeout.md](s3_closeout.md) §6): how minions drop a champion that walks away (O-53), because it prices every trade. The towers' targeting rule (O-56 and O-51), because dives are free as it stands. Kill gold and kill experience (O-58), because a death is now a fast recall. The recorder of the true state per tick, which H-11 to H-14 need, is not built.
+**Why from scratch and not from the agent of P1b.** P1b's 35 million agent transitions are about 6 minutes at the speed of self-play. A warm start would save little, needs new code in the trainer, and would leave open whether a behaviour came from self-play or from farming alone.
+
+**To build first.**
+
+1. The two start books.
+2. Evaluation against four controllers in one run. The trainer evaluates against one today.
+3. The recorder of the true state per tick, for H-11 to H-14. `attack_timing.py` already rebuilds every tick from `VecEnv.snapshot()`, and it can be the basis.
+
+**Mechanical issues to settle or to state in the report** ([s3_closeout.md](s3_closeout.md) §6).
+
+| Issue | Why it matters for self-play | Recommendation |
+|---|---|---|
+| O-53, how minions drop a champion that walks away | It sets the price of every trade | Settle it before C is read |
+| O-56 and O-51, the towers' targeting rule | Dives are free as it stands | Settle it before C is read, or report dives as an artifact under C3 |
+| O-58, kill gold and kill experience | A death is now a fast recall, so agents may seek it | Keep the rule for C, state it, and compare at the boundary to F1 (section 10.7) |
 
 ## 11. What we expect from the GPU
 
@@ -668,7 +768,7 @@ The project's rule is that no strategy enters a reward or an action. We checked 
 
 ## 13. Waiting on the owner
 
-- **O-74.** Whether P1a is repeated with a cut that pays nothing, for that pilot only (section 10.9). We recommend it, with a ceiling of 5 minutes. P1b and P1c wait for it.
+- **O-75.** The self-play experiment of section 10.11: its budget, its starts and its pass lines.
 - **O-71.** Whether H-8 to H-10 are replaced by H-11 to H-14 as written.
 - **O-72.** The thresholds marked `assumed`, other than those of section 10.8, which the owner approved.
 - **O-58.** Kill gold and kill experience at the boundary to F1, with the variant of section 10.7 as the first comparison.

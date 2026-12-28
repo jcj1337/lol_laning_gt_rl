@@ -14,7 +14,7 @@ from pathlib import Path
 from lanesim.rl.evaluate import SCORES
 
 INK, MUTED, GRID, GREEDY, SAMPLED = "#191919", "#666666", "#e6e6e6", "#257de0", "#f47230"
-WIDTH, HEIGHT, LEFT, TOP, PLOT_W, PLOT_H, GAP = 960, 400, 60, 84, 380, 240, 70
+WIDTH, HEIGHT, LEFT, TOP, PLOT_W, PLOT_H, GAP = 960, 420, 60, 104, 370, 240, 80
 
 
 def ticks(largest: float) -> list[float]:
@@ -40,7 +40,7 @@ def panel(at: int, xs: list[float], curves: list[tuple[str, list[float]]], top: 
     out.append(f'<text x="{left + PLOT_W / 2}" y="{TOP + PLOT_H + 40}" text-anchor="middle" fill="{INK}">{unit}</text>')
     for name, value in lines:
         out.append(f'<line x1="{left}" x2="{left + PLOT_W}" y1="{y(value):.1f}" y2="{y(value):.1f}" stroke="{MUTED}" stroke-dasharray="4 4"/>')
-        out.append(f'<text x="{left + PLOT_W}" y="{y(value) - 5:.1f}" text-anchor="end" fill="{MUTED}">{name} {value:g}</text>')
+        out.append(f'<text x="{left + PLOT_W + 8}" y="{y(value) + 4:.1f}" fill="{MUTED}">{value:g}</text>')
     for color, values in curves:
         points = " ".join(f"{x(a):.1f},{y(b):.1f}" for a, b in zip(xs, values))
         out.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round"/>')
@@ -64,7 +64,9 @@ def main() -> int:
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" font-family="sans-serif" font-size="12">',
            f'<rect width="{WIDTH}" height="{HEIGHT}" fill="white"/>',
            f'<text x="{LEFT}" y="26" font-size="16" fill="{INK}">{args.title}</text>',
-           f'<text x="{LEFT}" y="{TOP - 14}" fill="{MUTED}">{args.label}</text>']
+           f'<text x="{LEFT}" y="70" fill="{MUTED}">{args.label}</text>']
+    if lines:
+        out.append(f'<text x="{LEFT}" y="88" fill="{MUTED}">dashed lines: {", ".join(f"{name} {value:g}" for name, value in lines)}</text>')
     for index, (color, name) in enumerate(((GREEDY, "greedy play"), (SAMPLED, "sampled play"))):
         out.append(f'<circle cx="{LEFT + 5 + index * 110}" cy="46" r="4" fill="{color}"/><text x="{LEFT + 15 + index * 110}" y="50" fill="{INK}">{name}</text>')
     out += panel(0, [point["agent_transitions"] / 1e6 for point in points], curves, top, "agent transitions of training, millions", lines)

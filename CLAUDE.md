@@ -10,13 +10,13 @@ through self-play on an economic objective. It has two generations.
 - **V1** (research complete): a turn-based abstract lane game. The `lanegame` library, the `experiments` studies, the
   web demo in `web/`. Results are in `docs/findings.md`. The owner still has a few open V1 items, listed in
   `docs/agent_guide_v1.md`.
-- **V2** (stages S0 to S3 committed, stage F0 at Checkpoint B2, 2026-12-28: pilot P1a missed with a
-  known cause, and P1b and P1c may not start before the owner answers O-74): a real-time 2D
+- **V2** (stages S0 to S3 committed, stage F0 at Checkpoint B2, 2026-12-28: one agent farms the
+  lane alone at the scripted last-hitter's level, and self-play may not start before the owner answers O-75): a real-time 2D
   simulator with individually simulated minions and champions. Its engine is C++20 in `v2/engine/`, with Python
   bindings, a WebAssembly build and a viewer. Minion waves fight each other and the towers, and two champions move,
   attack, farm, die and recall under human, scripted or learned control. `v2/engine/env` is the learning interface,
   `lanesim.rl` a first PPO trainer, and `v2/bench` the benchmark program. There are no abilities or items yet, only
-  the first small learning pilot has run, and nothing has been compared with real play. The plan is
+  the first small learning pilots have run, against an idle opponent, and nothing has been compared with real play. The plan is
   progressive fidelity: stages F0 to F5 each add mechanics and then learn on them (decision D-90). The primary
   objective is macro decision evaluation, and micro is kept only while its cost is proportionate (D-102).
   `v2/spikes/` holds the throwaway S0 feasibility code. The plan is in `docs/v2/`.

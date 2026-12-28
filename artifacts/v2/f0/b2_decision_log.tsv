@@ -5,3 +5,11 @@ ts	phase	decision	why	evidence	result
 2026-12-28	P1a	tested the value at the cut in two arms, inside the remaining 2.2 minutes	one change that separates the suspected cause from every other	artifacts/v2/f0/b2_pilots/p1a_cut_value.txt	confirmed: 0.00 as it ran, 1.00 with a cut that pays nothing
 2026-12-28	gate	did not count the second arm as a pass and did not start P1b	its target differs from the authorized one, and a failed pilot stops for review	D-125, D-127, O-74	waits for the owner
 2026-12-28	scope	no final book was read	the owner's rule	the run read only the training and stopping books	kept
+2026-12-28	P1a	repeated with its time limit as a real end, fresh ceiling of 5 minutes	the owner approved O-74	artifacts/v2/f0/b2_pilots/p1a_terminal	passed: 0.98 and 1.00 greedy, 524,000 transitions, 1.2 minutes
+2026-12-28	P1b	ran with the approved settings, seed 0, time limits as truncations	authorized once P1a passed	artifacts/v2/f0/b2_pilots/p1b	passed: 4.74 and 5.52 against 4.45, 34.9 million transitions, 13.4 minutes
+2026-12-28	P1b	let the run go on while the critic's end value rose and the greedy score fell	the value stayed below what the policy's income is worth for ever, unlike in P1a	artifacts/v2/f0/b2_pilots/p1b/metrics.jsonl	the score recovered and passed
+2026-12-28	P1b	threw away the first attack-timing table	it read the HP of the allied minion with the same serial, which showed last hits on minions at full HP	artifacts/v2/f0/b2_pilots/p1b_attack_timing.txt	fixed and rerun
+2026-12-28	P1c	set the pass line from 8 phase seeds of the timed last-hitter	fixed before the agent was evaluated	artifacts/v2/f0/b2_pilots/p1c_baselines.txt	52.45
+2026-12-28	P1c	after two evaluations on either side of the line (53.7 and 52.3), set the rule: the mean over the line's own 8 seeds	the same draw for the agent and the line; set before the other results were seen	artifacts/v2/f0/b2_pilots/p1c_transfer.txt	52.9, competent
+2026-12-28	P1c	did not train	the owner's rule: no training if the agent of P1b is competent	D-129	60 minutes unspent
+2026-12-28	scope	no final book was read, and no self-play started	the owner's rule	the runs read only training and stopping books	kept
