@@ -17,7 +17,6 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import lanesim
 from lanesim import start_book
 from lanesim.rl import evaluate, policy
 from lanesim.rl.ppo import Config
