@@ -746,6 +746,19 @@ flowchart TD
     POL --> JUDGE
 ```
 
+**Choosing a plan by playing it out** uses the same scenes and no network (`belief.py`, `foresight.py`). Status: implemented on 2026-12-29 as a study. Explained in [mc1_mc2_more.md](mc1_mc2_more.md) §6.
+
+```mermaid
+flowchart LR
+    TRUE["The true snapshot"] --> VIEW["What one team sees<br/>and saw last"]
+    VIEW --> DRAW["16 snapshots that look the same<br/>other hidden enemies, another style,<br/>new dice"]
+    LIB["Other scripted games"] --> DRAW
+    DRAW --> ROLL["Every plan in every snapshot"]
+    ROLL --> PICK["The plan with the best mean,<br/>pulled towards its usual worth"]
+    PICK --> CHECK["Its value in the true game,<br/>in displacements nobody used"]
+    TRUE --> CHECK
+```
+
 The line between the two boxes marked "learned" and "scripted" is the line between what these experiments can show and what they cannot. A policy that names "push the mid lane" at the right moment shows timing. How a wave is pushed was written by us.
 
 ## 4. Research method

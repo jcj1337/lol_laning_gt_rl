@@ -19,7 +19,7 @@ through self-play on an economic objective. It has two generations.
   world beside the lane: ten champions, three lanes, jungle, objectives, sight and a Nexus. Both share the text of the
   tick's phases as templates (D-147), and the lane's digests do not depend on it. It is at its own
   mechanics version 3, with 36 items. Scripts play it, and single champions among scripts learned to name jobs in MC1 and
-  MC2 (120 training minutes at most, `docs/v2/mc1_mc2.md`). On the lane there is one ability (mechanics
+  MC2 (174 training minutes in all, `docs/v2/mc1_mc2.md`, `docs/v2/mc1_mc2_more.md`). On the lane there is one ability (mechanics
   version 5) and there are eight items (version 6). Every learning run used one seed, and nothing has been compared with
   real play. Mechanical fidelity (F levels) and the strategic environment (E levels) advance independently (D-90, D-138). The primary
   objective is macro decision evaluation, and micro is kept only while its cost is proportionate (D-102).
@@ -48,6 +48,7 @@ through self-play on an economic objective. It has two generations.
 | Rewards, potentials, team spirit, horizons | `docs/v2/rewards.md` |
 | The macro curriculum MC0 to MC7 and the first learning experiments | `docs/v2/macro_curriculum.md` |
 | Values of the first macro decisions | `docs/v2/macro_results.md` |
+| MC1 and MC2 trained further, plans chosen by playing them out, why branches need new dice | `docs/v2/mc1_mc2_more.md` |
 | MC1 and MC2 with learners: the report, what a dragon is worth, what is scripted and what is learned | `docs/v2/mc1_mc2.md`, `docs/v2/learning_architecture.md`, code in `docs/v2/walkthroughs/mc1_mc2.md` |
 | How fast the full map is and what learning on it would cost | `docs/v2/rift_benchmark.md` |
 | Rules of the S3 engine that a learning agent could exploit, and open owner decisions | `docs/v2/s3_closeout.md` |

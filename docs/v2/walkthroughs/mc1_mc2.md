@@ -1,6 +1,6 @@
 # MC1 and MC2: items as data, and learning from decisions that last
 
-This page explains the new C++ of mechanics version 3 and the learner of the first macro experiments. It assumes [e5_full_map.md](e5_full_map.md) for the map and [f0.md](f0.md) for PPO. What was measured is in [mc1_mc2.md](../mc1_mc2.md), and the decisions are D-158 to D-172.
+This page explains the new C++ of mechanics version 3 and the learner of the first macro experiments. It assumes [e5_full_map.md](e5_full_map.md) for the map and [f0.md](f0.md) for PPO. What was measured is in [mc1_mc2.md](../mc1_mc2.md) and [mc1_mc2_more.md](../mc1_mc2_more.md), and the decisions are D-158 to D-176.
 
 ## 1. Items that are only data
 
@@ -155,7 +155,35 @@ for k in range(times):
 
 Each scene is played four times. We choose the plan on three of them and read its value on the fourth, and do so for each in turn. The luck that helped a plan to be chosen does not help it on the fourth. This is **cross-fitting**. For the dice it gives 3.5, which is right. When plans really differ it is a little too low, because the choice is sometimes wrong.
 
-## 8. Check yourself
+## 8. What a branch must not know
+
+Section 7 picks a plan by playing it. There is a second trap, and we fell into it.
+
+**A snapshot holds the whole game, and its future too.** The state has a field `seed`. The scripts take their moods from it: `mood_of` hashes the seed with the stretch of time, the team and the seat. No random number is stored, because a hash can be computed at any time. This is what makes a game repeatable, and what makes a branch replay the *same* future. Play twelve plans from one snapshot, and in all twelve the enemy jungler decides at 8:45 to go for the dragon. The best of the twelve is the one that fits this.
+
+Think of poker. You want to know whether a call was right. You may deal the hidden cards again a hundred times and count. If you always leave the *next* card where it lay, you find out what was right for that one card.
+
+So a hidden state is drawn in two parts:
+
+```python
+seed = int(rng.integers(2**63))
+if builds_of(seed) == builds:
+    return state[:at] + seed.to_bytes(8, "little") + state[at + 8 :]
+```
+
+The snapshot is a row of bytes, and the seed is 8 of them, at the place `at`. `to_bytes(8, "little")` writes the number as the processor stores it, lowest byte first. The item builds follow from the seed as well, and a player can see items. So a seed that changes a build is thrown away and another one is drawn. *Change what is hidden, and keep what was seen.*
+
+**How do you find the place of a field in a snapshot?** `dice_at` starts a game with the seed `0x1122334455667788` and looks for these eight bytes. They occur once, and an `assert` says so. That is safer than counting the fields of the struct by hand, because the count goes wrong as soon as somebody adds one.
+
+**A test for a leak** needs no knowledge of the code. Take two games that look the same to one team and differ in everything hidden. Draw hidden states for both. If any draw differs, something hidden has gone in. `test_rift_learning.py` does this, and one of the two games has another seed.
+
+**The pull.** 16 games per plan leave a lot of luck in a mean. If the leads of a plan differ between scenes with variance $s^2$, and between games of one scene with $g^2$, the best guess from $n$ games is
+
+$$m + \frac{s^2}{s^2 + g^2/n}\,(\bar x - m),$$
+
+where $m$ is what the plan is worth in general. In MC2 $s = 326$, $g = 1697$ and $n = 16$. The factor is 0.37. So we believe about a third of what 16 games say, and the rest of the time we believe the rule. In statistics this is called **shrinkage**.
+
+## 9. Check yourself
 
 1. A build lists an item that is made of a later one in the file. When do we find out? *(When the rules are loaded. `goods_error` names it, and no game starts.)*
 2. Two teammates hit a monster at different moments of the same tick. Does luck decide? *(No. The moment comes first in the tuple.)*
@@ -163,9 +191,12 @@ Each scene is played four times. We choose the plan on three of them and read it
 4. The bonus for entropy is $c = 0.1$, and two jobs differ by 0.2 spreads. What are the odds at the end? *($e^{0.2/0.1} = e^2$, about 7 to 1. The worse job is still tried in one of eight decisions.)*
 5. An input is 0 for most scenes and 40 for some. What happens to the others in the same layer, and what do you do? *(Units with a weight on it saturate when it is 40, and the others are lost there. Cap it, then scale it.)*
 6. Why does a plan that was chosen by its highest value do worse when it is played again? *(It was chosen partly for its luck.)*
+7. A post-game tool branches the recorded game with its own seed and says "you should have gone home here". What is wrong? *(It knows what the others were going to do. It has to average over seeds.)*
+8. $s = 300$, $g = 1200$, 16 games. How much of a plan's lead do we believe? *($300^2 / (300^2 + 300^2)$, one half.)*
 
-## 9. Exercises
+## 10. Exercises
 
 1. Set `game.gear = 0` and play the same scripted game with and without it. Compare the gold in the purses at 30 minutes.
 2. In `test_rift_learning.py`, change the length of the decision in the GAE example and compute the new advantage by hand before you run it.
 3. In `control.py`, make the made-up pay depend on the gold in the purse in place of the health. Does the learner find that rule too? It takes about a minute for each size of the effect.
+4. In `belief.py`, `particles` calls `with_new_dice` for every drawn state. Leave the call out and run `test_rift_learning.py`. Which test fails, and why does it know?

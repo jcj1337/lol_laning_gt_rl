@@ -2,17 +2,19 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-29, when MC1 and MC2 were finished and stopped for the owner's review.
+Last updated: 2026-12-29, when the second round of MC1 and MC2 was finished and stopped for the owner's review.
 
 ## Where we are
 
-- **The assignment of 2026-12-29 is done up to its stop.** The learning architecture, mechanics version 3 of the full map, MC1 and MC2. The report with its fourteen parts is [mc1_mc2.md](mc1_mc2.md). Everything is on the branch `v2/mc1-mc2`, pushed and not merged. Training used 119.9 of 120 minutes, so **no training of any kind is authorized now.**
-- **All three pass lines were missed.** MC1a loses 11.4% against the best order (line: 5%). MC1b is 87 ±78 gold behind the script. MC2 is 29 ±176 ahead of the rule chosen on the validation scenes and 81 ±182 behind another registered one, which is level.
-- **MC2's learner has a part of conditional timing.** Its first choice moves with the dragon's clock, the wave, its health and a little with the enemies it sees. Our jungler is open. It does not allow for the length of its way or its purse (`closer.py probes`, D-172). MC1b's learner goes by which camps are there and hardly by anything else.
-- **Playing a moment out finds what nothing else found:** 393 ±84 and 543 ±180 gold over the best single plan. It also knows what no player knows, and how much that is worth is not measured. The advisor should branch, and a policy is the one who plays on.
-- **The learner had faults for the first 83 minutes** (mc1_mc2.md §8). A learning experiment now begins with a positive control (D-170, `studies/rift_learning/control.py`). Networks from before the repair load only with commit 0817bee.
-- **A dragon counts 1,298 gold** (`assumed`, D-167). At no lasting value the best plan is farming.
-- **The full map is at mechanics version 3** (D-159 to D-164): a jungler close to published clear times, 36 items and ten builds as data, four styles of script. The macro study was played again under it: 43 of 56 best answers stayed, and no sure one turned into another sure one ([macro_results.md](macro_results.md) §5.1). The lane is untouched. `main` still has version 2 and the tag `milestone/full-map`.
+- **Both assignments of 2026-12-29 are done up to their stops.** The first built the learning architecture, mechanics version 3 of the full map, MC1 and MC2 ([mc1_mc2.md](mc1_mc2.md)). The second gave 60 more minutes and asked for plans chosen by playing them out ([mc1_mc2_more.md](mc1_mc2_more.md)). Everything is on the branch `v2/mc1-mc2`, pushed and not merged. Training used 53.8 of the 60 minutes, and that budget is closed. **No training of any kind is authorized now.**
+- **All three pass lines were missed again.** MC1a loses 5.7% on its registered starts (line: 5%) and 8.3% on 512. MC1b is 65 ±85 gold behind the script and 79 ±75 ahead of its predecessor. MC2 is 87 ±193 behind the rule and 125 ±170 ahead of its predecessor.
+- **The learner's bookkeeping is right,** and what one round teaches is nearly all luck. Its training starts always had the same dice, and MC2's learner learned a part of them by heart (143 ±124 of 230 gold).
+- **MC1b's learner found something new:** it takes the enemy's camps when its own are gone. MC2's learner uses a wave that is ahead and does not make one.
+- **Playing plans out from what the player could know gains 34 ±95 (MC1b) and 112 ±148 (MC2) gold.** By the registered line that is not viable. Hindsight gains 555 and 721. The difference is the scripts' dice, and hardly the hidden enemies.
+- **The last report's 393 and 543 gold for "the best plan of each scene" knew those dice.** A branch for one moment now always gets new dice (D-176).
+- **There is little to gain in these scenes.** Choosing by the scene is worth at most about 100 and 250 gold, against 800 and 1,700 of luck in one game. We advise against more training on them (D-174).
+- **A dragon counts 1,298 gold** (`assumed`, D-167). Between 0 and 2,553 the price changes the chosen plan in 21% to 79% of the scenes.
+- **The full map is at mechanics version 3** (D-159 to D-164). The lane is untouched. `main` still has version 2 and the tag `milestone/full-map`.
 - Nothing was compared with real games. The final evaluation books of the lane are unread.
 
 ## What V2 is
@@ -31,22 +33,22 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-**The owner reviews [mc1_mc2.md](mc1_mc2.md).** Do not begin MC3, a new training run or a merge before that.
+**The owner reviews [mc1_mc2_more.md](mc1_mc2_more.md).** Do not begin MC3, a new training run or a merge before that.
 
-What we propose afterwards, in this order (mc1_mc2.md §15):
+What we propose afterwards, in this order (mc1_mc2_more.md §9). None of it trains.
 
-1. *No training:* how much of a gain could the player have known? Play every plan from states that look the same to the team and differ in what is hidden.
-2. *No training:* value MC2's plans once more with MC2's learner playing on in the middle lane.
-3. 25 minutes: jobs against orders on MC1a (`mc1a.py --orders` is ready), and MC1a with the repaired learner.
-4. MC3, roaming, with one seat and two seeds.
+1. A check of the room before any learner: play the plans of a new problem with new dice, and measure how much a plan's lead differs between scenes (O-91). About ten minutes for each problem.
+2. That check on several kinds of moment (O-92).
+3. What a dragon is worth in wins, from several thousand scripted games (O-88).
+4. New dice in every training episode, before the next training run.
 
 ## Waiting on the owner
 
-- **The review of the report** and the decisions in its §16: the price of a dragon (O-88), what comes first (O-89), a new training budget (O-90).
+- **The review of both reports,** and the decisions in them: the price of a dragon (O-88), the check before a learner (O-91), the next moments (O-92).
 - **The merge of `v2/mc1-mc2` into `main`.**
 - **The answers to O-81, O-85 and O-87**: one kit for ten, the observation delay, how much a laner loses at a camp.
 - **The values of the full map** (`v2/data/rift/rules.toml`): 11 tables are `assumed`. rift_reference.md lists the sources of the rest.
-- **The review of D-126 to D-172,** and of D-73 to D-119.
+- **The review of D-126 to D-176,** and of D-73 to D-119.
 - **The item values** were read through a summarizing tool. They need a check by eye, with the rest of review H0.
 - **The research framework:** the thresholds (O-64), the decision set (O-65), the margin (O-66), how decision values are checked against real play (O-67).
 - **Older items:** O-35 to O-62, O-72, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
@@ -55,6 +57,9 @@ What we propose afterwards, in this order (mc1_mc2.md §15):
 
 - **On learning with jobs** (`v2/studies/rift_learning`):
   - Every run goes through `ledger.training`, which refuses what does not fit. The ledger is full.
+  - A snapshot holds the seed, and the scripts take their moods from it for up to 75 s ahead. `belief.with_new_dice` gives a state another future. Use it in every branch that values one moment.
+  - `belief.py` draws hidden states that look the same to a team, and `foresight.py` chooses plans from them. A decision takes 10 to 12 s. `--play` can be stopped and goes on.
+  - `torch.load` needs `weights_only=False` for checkpoints that hold the critic's memory.
   - `values.py`, then `control.py`, then the training program, then its `--judge`, once. A final book that was read is used up. Books are added in `crossroads.py` and `objective.py`.
   - `RiftVecEnv` begins episode e of game g from start (g + e) modulo their number. With one env for a whole run, neighbours are played for hours and most starts never. `learner.rounds` deals them, and each round has its own env (0.03 s).
   - A camp that is gone has a return time of 25 minutes in the observation. Cap and scale inputs.
@@ -120,3 +125,4 @@ What we propose afterwards, in this order (mc1_mc2.md §15):
 | 2026-12-29 | The owner accepted the full map for exploratory progression and assigned the learning architecture, targeted corrections, MC1 and MC2. The session ended before any of it began. |
 | 2026-12-29 | The milestone `full-map`: F0 to F1.5 and the full map merged into `main` and tagged. Only documents changed. |
 | 2026-12-29 | The assignment on `v2/mc1-mc2`: learning architecture with OpenAI Five, mechanics version 3, MC1a, MC1b and MC2 with learners. A review found faults in the learner after 83 minutes. MC1b and MC2 were run again with a repaired one. Three misses, a part of conditional timing in MC2. The report was reviewed against its records and corrected. D-158 to D-172, O-87 to O-90. Stopped for review. |
+| 2026-12-29 | 60 more minutes for MC1 and MC2, 53.8 used, and plans chosen by playing them out. Three misses again, the planner not shown to gain, the last report's best plans found to know the dice. D-173 to D-176, O-91, O-92. Stopped for review. |

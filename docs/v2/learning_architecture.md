@@ -1,6 +1,6 @@
 # What is learned and what is scripted on the full map
 
-Status: written 2026-12-29 for MC1 and MC2. The parts about our own experiments point to [mc1_mc2.md](mc1_mc2.md). The classification in section 3 is provisional and belongs to the owner.
+Status: written 2026-12-29 for MC1 and MC2. The parts about our own experiments point to [mc1_mc2.md](mc1_mc2.md) and to its continuation, [mc1_mc2_more.md](mc1_mc2_more.md). The classification in section 3 is provisional and belongs to the owner.
 
 The project's first purpose is to value macro decisions, so that a game that was played can be looked at afterwards: what else could have been done here, and what would it have been worth? This page asks which parts of play a learner has to find for that purpose, which parts may stay in scripts, and which arrangement of the two we should build on.
 

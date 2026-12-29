@@ -269,3 +269,21 @@ def test_a_better_plan_is_found_only_as_far_as_the_luck_allows():
     assert 20 < few < 45 and many > 49
     # A planner that is shown nothing but luck keeps the fixed plan.
     assert foresight.gains(true, foresight.choose_by(foresight.Prior(np.array([0.0, -20.0]), np.array([1.0, 1.0]), prior.luck), games(2), 0), 0).mean() == 0.0
+
+
+def test_the_worth_of_more_draws_is_found_where_it_is_known():
+    """Made-up plans whose worth differs between scenes by 300, with 800 of luck in each game. The estimate sees 16 games of each scene."""
+    rng = np.random.default_rng(1)
+    usual = np.array([0.0, -100.0, -100.0, -200.0])
+    apart = np.array([0.0, 300.0, 300.0, 300.0])
+
+    def worth(count):
+        return usual[:, None] + apart[:, None] * rng.normal(size=(4, count))
+
+    here = worth(1500)
+    points = here[:, :, None] + np.array([0.0, 800.0, 800.0, 800.0])[:, None, None] * rng.normal(size=(4, 1500, 16))
+    found = foresight.with_more_draws(foresight.prior_of(points, 0), points, 0, (4, 16, np.inf))
+    assert found["no end"] == pytest.approx(worth(200_000).max(0).mean(), abs=20)
+    # With 16 games, the estimate agrees with choosing by 16 games and looking at what is true.
+    assert found["16"] == pytest.approx(foresight.gains(here, foresight.choose_by(foresight.prior_of(points, 0), points, 0), 0).mean(), abs=20)
+    assert 0.0 <= found["4"] < found["16"] < found["no end"]

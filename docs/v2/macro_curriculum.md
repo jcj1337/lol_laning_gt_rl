@@ -1,6 +1,6 @@
 # The macro curriculum
 
-Status: written 2026-12-29, brought up to date the same day after MC1 and MC2. MC0 is built. **MC1 and MC2 were run with learners and missed their pass lines** ([mc1_mc2.md](mc1_mc2.md)). MC3, MC4 and MC6 have first scripted values ([macro_results.md](macro_results.md)). MC5 and MC7 are plans.
+Status: written 2026-12-29, brought up to date the same day after MC1 and MC2. MC0 is built. **MC1 and MC2 were run with learners and missed their pass lines** ([mc1_mc2.md](mc1_mc2.md)), and missed them again after 54 more minutes ([mc1_mc2_more.md](mc1_mc2_more.md)). MC3, MC4 and MC6 have first scripted values ([macro_results.md](macro_results.md)). MC5 and MC7 are plans.
 
 This page orders the macro questions from the simplest to the whole game. Each level is a **kind of situation that we evaluate, and never an action or a reward.** An agent is not told that it is "roaming" or "preparing an objective". It moves, attacks and spends time, and we look at what that earned.
 
@@ -73,7 +73,7 @@ It learns by PPO with a small network, is paid the difference in gold and XP, an
 
 ## The first learning experiments we proposed
 
-**Experiments 1 and 2 were run on 2026-12-29,** with one seat each and other pass lines than this table names. The report is [mc1_mc2.md](mc1_mc2.md), and its section 15 has the proposals that now come first. A program for experiment 4 exists and was not run. The table stays as it was written before. Times are projections for one seed, from the 70,000 to 145,000 ticks a second that [rift_benchmark.md](rift_benchmark.md) measured for scripted games on all threads. How many games a learner needs is a guess, scaled up from the pilot. The rule of minimum necessary compute holds (D-120): a run stops when it passes.
+**Experiments 1 and 2 were run on 2026-12-29,** with one seat each and other pass lines than this table names. The report is [mc1_mc2.md](mc1_mc2.md), and its section 15 has proposals. The ones that now come first are in [mc1_mc2_more.md](mc1_mc2_more.md) §9. A program for experiment 4 exists and was not run. The table stays as it was written before. Times are projections for one seed, from the 70,000 to 145,000 ticks a second that [rift_benchmark.md](rift_benchmark.md) measured for scripted games on all threads. How many games a learner needs is a guess, scaled up from the pilot. The rule of minimum necessary compute holds (D-120): a run stops when it passes.
 
 | Order | Experiment | Learner | Reward | Pass line, to be fixed before | Size |
 |---|---|---|---|---|---|
@@ -88,6 +88,6 @@ It learns by PPO with a small network, is paid the difference in gold and XP, an
 
 - MC4 needs starts in which only the hidden enemy differs, so that the value of knowing can be computed as the gain of the best answer with sight over the best without.
 - MC5 needs at least two learners on a team and a measure of who does what.
-- Every level needs to know how much of a gain a player could have known. Playing a branch uses what nobody could see ([mc1_mc2.md](mc1_mc2.md) §14).
+- Every level needs to know how much of a gain a player could have known. For MC1 and MC2 this is measured, and it is little: 34 ±95 and 112 ±148 gold for one decision ([mc1_mc2_more.md](mc1_mc2_more.md) §6). We propose this check before any learner trains on a new level (O-91).
 - Vision items, a control ward and a sweeper are not in the rules.
 - Four styles of script exist since D-162. A macro value still holds only for the scripts that played it.

@@ -2,6 +2,8 @@
 
 Status: finished on 2026-12-29 and waiting for the owner's review. This page is the report of the assignment of that day. Every pass line was committed before its run. Training used 119.9 of 120 minutes. It supports no research claim, all partners and opponents are scripts that we wrote, and nothing was compared with real games.
 
+**Continued and corrected in [mc1_mc2_more.md](mc1_mc2_more.md), written later the same day.** 54 more minutes of training changed no verdict. *And one number of this page means less than it seems:* the best plan of each scene was 393 and 543 gold ahead because every plan was played with the same dice, so it knew what the scripts were about to do. With dice that nobody knows, 34 ±95 and 112 ±148 are left. The text below is as it was.
+
 **The answer in short.**
 
 | | Question | Pass line | Result | |
