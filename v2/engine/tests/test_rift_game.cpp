@@ -13,7 +13,7 @@ namespace {
 std::size_t living(const RiftState& s, Team team, std::uint8_t lane) {
     std::size_t count = 0;
     for (const Minion& m : s.minions[team]) {
-        count += m.alive == 1 && m.lane == lane ? 1 : 0;
+        count += m.alive == 1 && m.lane == lane ? 1U : 0U;
     }
     return count;
 }

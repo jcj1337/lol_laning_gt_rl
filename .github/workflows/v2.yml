@@ -60,7 +60,7 @@ jobs:
           version: ${{ env.EMSDK_VERSION }}
 
       - name: GCC, optimized
-        run: cmake --preset gcc-release && cmake --build --preset gcc-release && ctest --preset gcc-release
+        run: cmake --preset gcc-release && cmake --build --preset gcc-release -- -k 0 && ctest --preset gcc-release
       - name: GCC, AddressSanitizer and UndefinedBehaviorSanitizer
         run: cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
       - name: GCC, ThreadSanitizer

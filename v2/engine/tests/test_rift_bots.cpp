@@ -39,7 +39,7 @@ TEST_CASE("the scripted players play by the rules, and do not look at what is hi
                 bots::play(with_other_secrets(s, team), setup->tuning(), team, blind);
                 REQUIRE(same({orders.begin() + static_cast<std::ptrdiff_t>(before), orders.end()}, blind));
                 for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
-                    hidden += s.champions[enemy_of(team)][i].alive == 1 && !sees_champion(s, team, i) ? 1 : 0;
+                    hidden += s.champions[enemy_of(team)][i].alive == 1 && !sees_champion(s, team, i) ? 1U : 0U;
                 }
             }
             REQUIRE(game.commands_error(orders) == "");

@@ -156,7 +156,7 @@ EntityRef mirrored_ref(EntityRef ref) {
         ref.slot = static_cast<std::uint8_t>(mirrored_structure(ref.slot));
     } else if (ref.kind == RefKind::Monster) {
         const std::size_t camp = camp_of_slot(ref.slot);
-        const std::size_t slot = CAMP_SLOTS[mirrored_camp(camp)] + ref.slot - CAMP_SLOTS[camp];
+        const auto slot = static_cast<std::size_t>(CAMP_SLOTS[mirrored_camp(camp)] + ref.slot - CAMP_SLOTS[camp]);
         ref.serial = ref.serial - ref.slot + static_cast<std::uint32_t>(slot);
         ref.slot = static_cast<std::uint8_t>(slot);
     }

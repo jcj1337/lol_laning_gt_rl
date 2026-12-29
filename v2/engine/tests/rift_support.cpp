@@ -64,7 +64,7 @@ RiftState with_other_secrets(const RiftState& s, Team team) {
         }
     }
     for (Camp& camp : out.camps) {
-        camp.spawns_at += camp.spawns_at == 0 ? 0 : 12'345;
+        camp.spawns_at += camp.spawns_at == 0 ? 0U : 12'345U;
     }
     for (Ward& ward : out.wards[enemy]) {
         ward = Ward{};

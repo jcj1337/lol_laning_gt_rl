@@ -509,7 +509,7 @@ void give_minion_xp(RiftState& s, const RiftTuning& t, Team team, const Minion& 
     for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
         const Champion& c = s.champions[team][i];
         near[i] = c.alive == 1 && distance_squared(c.pos, m.pos) <= t.xp_range * t.xp_range;
-        count += near[i] ? 1 : 0;
+        count += near[i] ? 1U : 0U;
     }
     if (count == 0) {
         return;

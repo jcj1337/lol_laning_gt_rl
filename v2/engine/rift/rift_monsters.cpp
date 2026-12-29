@@ -191,7 +191,7 @@ void pay_for_monster(RiftState& s, const RiftTuning& t, Team team, std::size_t k
     Fighter& f = s.fighters[team][killer];
     f.ledger.monsters += 1;
     f.ledger.large_monsters += static_cast<std::uint32_t>(values.large);
-    f.ledger.epic_monsters += is_epic(m.kind) ? 1 : 0;
+    f.ledger.epic_monsters += is_epic(m.kind) ? 1U : 0U;
     if (role_of(s, t, team, killer).pet == 1 && values.large == 1) {
         give_xp(s, team, killer, t.rift.pet.large_xp + (f.ledger.large_monsters == 1 ? t.rift.pet.first_xp : 0));
     }

@@ -788,7 +788,7 @@ Jobs plan(const RiftState& s, const RiftTuning& t, Team team) {
         for (const LaneName lane : {LaneName::Mid, LaneName::Top, LaneName::Bot}) {
             std::size_t gone = 0;
             for (std::size_t tier = 0; tier < 3; ++tier) {
-                gone += s.towers[l.enemy][lane_tower(lane_of(lane), tier)].alive == 0 ? 1 : 0;
+                gone += s.towers[l.enemy][lane_tower(lane_of(lane), tier)].alive == 0 ? 1U : 0U;
             }
             if (gone > fallen) {
                 fallen = gone;

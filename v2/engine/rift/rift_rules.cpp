@@ -92,7 +92,7 @@ bool read_values(const toml::table& root, ValueArray& out, std::string& error) {
             } else if (const toml::array* list = node.as_array(); list != nullptr) {
                 found += list->size();
             } else {
-                found += node.is_integer() ? 1 : 0;
+                found += node.is_integer() ? 1U : 0U;
             }
         }
     }
