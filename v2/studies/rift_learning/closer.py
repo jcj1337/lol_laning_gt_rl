@@ -6,6 +6,7 @@ Written after both runs were judged. So this is description, and none of it belo
     "$LANESIM_PY" studies/rift_learning/closer.py both_books  # MC2's learner against the rule, on the validation book as well
     "$LANESIM_PY" studies/rift_learning/closer.py probes      # MC2's probes once more on new scenes, with intervals and with the rule beside the learner
     "$LANESIM_PY" studies/rift_learning/closer.py probes --network mc2_more    # the same for a later network, on the same scenes
+    "$LANESIM_PY" studies/rift_learning/closer.py by_game     # the judgements after more training with intervals by saved game, and pushing first against farming first
     "$LANESIM_PY" studies/rift_learning/closer.py play_on     # do the values of MC2's plans depend on the scripts that play on after the two minutes?
 """
 
@@ -17,10 +18,11 @@ import crossroads
 import numpy as np
 import objective
 from decide import load, value_on, write
+from foresight import scenes_of
 from learner import REST, SECTION, Chooser, agent, clear, farm, place, push
 from mc2 import CHANGES, HELPED, REFERENCE
 from scenes import CELLS, KEPT, MEASURES, V2, WINDOW, Problem, base_states, book_of, build_all, draw_book, measure, play_on
-from values import interval, price_of, read, score
+from values import interval, interval_by, price_of, read, score
 
 from lanesim import rift
 from lanesim.rift import DRAGON, MID, Style
@@ -106,6 +108,21 @@ def probes(setup: rift.RiftSetup, network: str = "mc2_again") -> dict:
     return {"scenes": SCENES} | out
 
 
+def by_game(setup: rift.RiftSetup) -> dict:
+    """288 scenes begin from 48 saved games, so they are not independent. Beside each interval by scene stands the one by saved game."""
+    out: dict = {}
+    pairs = {"crossroads": (("after more training", "script"), ("after more training", "paid for the team"), ("paid for the team", "best pay per second")),
+             "objective": (("after more training", REFERENCE), ("after more training", "the dragon at its price"), ("after more training", "script"), ("push 45 s, dragon", "farm 45 s, dragon"), ("push 20 s, dragon", "farm 20 s, dragon"))}
+    for problem in (crossroads.PROBLEM, objective.PROBLEM):
+        game = np.array([s.base for s in scenes_of(problem, "more", problem.books["more"][0])])
+        kept, price = np.load(KEPT / f"more_{problem.name}.npz"), price_of(problem)
+        points = {n: score(kept[n], price).mean(1) for pair in pairs[problem.name] for n in pair}
+        out[problem.name] = {f"{a} ahead of {b}": {"by scene": [round(x, 1) for x in interval(points[a] - points[b])], "by saved game": [round(x, 1) for x in interval_by(points[a] - points[b], game)]} for a, b in pairs[problem.name]}
+        for name, row in out[problem.name].items():
+            print(f"{name:70s}{row}")
+    return out
+
+
 LATER = {"quiet": (Style.QUIET, Style.QUIET), "aggressive": (Style.AGGRESSIVE, Style.AGGRESSIVE)}
 PLANS = ("script", "farm", "farm 45 s, dragon", "push 45 s, dragon", "dragon at once")
 
@@ -133,7 +150,7 @@ def who_plays_on(setup: rift.RiftSetup) -> dict:
 
 
 def main() -> None:
-    parts = {"chance": chance, "both_books": both_books, "probes": probes, "play_on": who_plays_on}
+    parts = {"chance": chance, "both_books": both_books, "probes": probes, "by_game": by_game, "play_on": who_plays_on}
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("part", choices=tuple(parts))
     parser.add_argument("--network", default="mc2_again")

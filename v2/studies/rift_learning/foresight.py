@@ -31,7 +31,10 @@ Written on 2026-12-29, before a game was played on the fresh book:
 
 Added after MC1b was read and before MC2 was, as description: `spread`, which says what the lead of a plan depends on, and each choice
 valued in the 8 games without fog, whose dice nobody had. That is more exact than the true game, which is one throw of the dice.
-Added after both were read: `with_more_draws`, an estimate of what more computing would bring.
+Added after both were read: `with_more_draws`, an estimate of what more computing would bring, and `made_up`, which says how good it is.
+After a review of the report: both planners with 8 games, and intervals by saved game, because the scenes come from 48 of them.
+Changed after the registration and before any planner's gain was read (commit c6e3df7): how much the two planners without fog trust their
+games. The planner itself did not change.
 
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --try          # a few scenes of the validation book: does the belief fit, how long does it take?
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --play         # the fresh scenes, some minutes for each plan. It can be stopped and goes on
@@ -53,7 +56,7 @@ from belief import Particles, dice_at, library, particles, views, who_goes, with
 from decide import load, value_on, write
 from learner import Chooser, agent
 from scenes import CELLS, DRAGONS, KEPT, MEASURES, RESULTS, V2, Built, Problem, base_states, book_of, build_all, draw_book, measure, shaken
-from values import PROBLEMS, interval, price_of, read, score, tested_best
+from values import PROBLEMS, interval, interval_by, price_of, read, score, tested_best
 
 from lanesim import rift
 from lanesim.rift import Style
@@ -64,7 +67,7 @@ EACH = {"crossroads": 32, "objective": 48}
 """Scenes of each cell, from the first of the book on."""
 VIEWED, HINDSIGHT = 90, 100
 """The displacement that the planner looks at, and the first that the planners without fog play. The true values are those of 0 and 1."""
-BOOK = "more"
+BOOK, GAMES = "more", 48
 
 
 @dataclass(frozen=True)
@@ -79,13 +82,15 @@ class Study:
     """The same with new dice."""
 
 
-def prepare(setup: rift.RiftSetup, problem: Problem, book: str, each: int, drawn: int, again: int) -> Study:
+def scenes_of(problem: Problem, book: str, each: int) -> list[Any]:
+    """The first scenes of each cell of a book. They begin from 48 saved games."""
     count, _, first = problem.books[book]
-    bases = base_states(setup, first, 48, problem.minutes)
-    scenes, enemy = [], []
-    for n, cell in enumerate(CELLS):
-        scenes += draw_book(problem, cell.held, count, first + 10_000 * n, len(bases))[:each]
-        enemy += [cell.enemy] * each
+    return [s for n, cell in enumerate(CELLS) for s in draw_book(problem, cell.held, count, first + 10_000 * n, GAMES)[:each]]
+
+
+def prepare(setup: rift.RiftSetup, problem: Problem, book: str, each: int, drawn: int, again: int) -> Study:
+    bases = base_states(setup, problem.books[book][2], GAMES, problem.minutes)
+    scenes, enemy = scenes_of(problem, book, each), [cell.enemy for cell in CELLS for _ in range(each)]
     view = views(setup, problem, build_all(setup, problem, [replace(s, shake=VIEWED) for s in scenes], bases).states)
     goes = who_goes(setup) if problem.name == "objective" else None
     true = [replace(s, shake=HINDSIGHT + s.shake) for s in shaken(scenes, again)]
@@ -205,22 +210,49 @@ def spread(points: np.ndarray, fixed: int) -> dict[str, float]:
     return {"between scenes": round(scene**0.5), "within a scene": round(within**0.5)}
 
 
-def with_more_draws(prior: Prior, points: np.ndarray, fixed: int, counts: Sequence[float], scenes: int = 40_000) -> dict[str, float]:
-    """What the planner would gain with other numbers of drawn states, if its belief were true and all leads were normal. An estimate from the spreads, no result.
+def root(covariance: np.ndarray) -> np.ndarray:
+    """A matrix that turns independent normal numbers into ones with this covariance. An estimate can have directions below zero, and they count as none."""
+    size, axes = np.linalg.eigh(covariance)
+    return axes * np.sqrt(np.maximum(size, 0.0))
 
-    The spreads come from the draws, shape (candidates, scenes, games). The gain is counted in the mean over the belief, not in one true game."""
-    lead, rng = points - points[fixed], np.random.default_rng(5)
+
+def spreads(lead: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How the leads of all candidates vary together between scenes, and between the games of one scene. Shape of `lead` is (candidates, scenes, games)."""
     apart = lead - lead.mean(2, keepdims=True)
     luck = np.einsum("asg,bsg->ab", apart, apart) / (lead.shape[1] * (lead.shape[2] - 1))
-    size, axes = np.linalg.eigh(np.cov(lead.mean(2)) - luck / lead.shape[2])
-    worth = lead.mean((1, 2)) + rng.standard_normal((scenes, len(lead))) @ (axes * np.sqrt(np.maximum(size, 0.0))).T
-    size, axes = np.linalg.eigh(luck)
-    noise = rng.standard_normal((scenes, len(lead))) @ (axes * np.sqrt(np.maximum(size, 0.0))).T
+    return np.cov(lead.mean(2)) - luck / lead.shape[2], luck
+
+
+def with_more_draws(prior: Prior, points: np.ndarray, fixed: int, counts: Sequence[float], scenes: int = 40_000) -> dict[str, float]:
+    """What the planner would gain with other numbers of games, if its belief were true and all leads were normal. An estimate from the spreads, no result.
+
+    The spreads come from the planner's own games, shape (candidates, scenes, games). The gain is counted in the mean over the belief, not in one true game."""
+    lead, rng = points - points[fixed], np.random.default_rng(5)
+    between, luck = spreads(lead)
+    worth = lead.mean((1, 2)) + rng.standard_normal((scenes, len(lead))) @ root(between).T
+    noise = rng.standard_normal((scenes, len(lead))) @ root(luck).T
     out = {}
     for count in counts:
         seen = worth + noise / np.sqrt(count)
         chosen = (prior.mean + prior.scene / (prior.scene + prior.luck / count) * (seen - prior.mean)).argmax(1)
         out["no end" if np.isinf(count) else str(int(count))] = round(float((worth[np.arange(scenes), chosen] - worth[:, fixed]).mean()), 1)
+    return out
+
+
+def made_up(prior: Prior, points: np.ndarray, fixed: int, counts: Sequence[float], times: int = 30) -> dict[str, dict]:
+    """How far `with_more_draws` can be trusted: books of the same size whose answer is known. In one the scenes differ as they seem to, in the other a plan is worth the same in every scene."""
+    lead, out = points - points[fixed], {}
+    between, luck = spreads(lead)
+    usual, games = lead.mean((1, 2)), lead.shape[2]
+    for name, scene in (("scenes differ as found", root(between)), ("scenes do not differ", np.zeros_like(between))):
+        many = usual + np.random.default_rng(6).standard_normal((40_000, len(lead))) @ scene.T
+        found = []
+        for k in range(times):
+            rng = np.random.default_rng([7, k])
+            worth = usual + rng.standard_normal((lead.shape[1], len(lead))) @ scene.T
+            book = (worth[:, None] + rng.standard_normal((lead.shape[1], games, len(lead))) @ root(luck).T).transpose(2, 0, 1)
+            found.append(list(with_more_draws(prior_of_games(prior, book, fixed), book, fixed, counts, 8_000).values()))
+        out[name] = {"no end, true": round(float((many.max(1) - many[:, fixed]).mean()), 1), "no end, found": round(float(np.mean(found, 0)[-1]), 1), "spread of what is found": round(float(np.std(found, 0)[-1]), 1)}
     return out
 
 
@@ -236,6 +268,7 @@ def results(setup: rift.RiftSetup, problem: Problem, network: str) -> dict:
     plans = list(range(len(read(setup, problem, "validation"))))
     everything = list(range(len(names)))
     raw = {"validation": np.stack([validation[n] for n in names]), "drawn": np.stack([played[f"drawn/{n}"] for n in names]), "true": np.stack([judged["after more training" if n == "network" else n][rows] for n in names])}
+    game = np.array([s.base for s in scenes_of(problem, BOOK, each)])
     raw |= {world: np.stack([played[f"{world}/{names[n]}"] for n in plans]) for world in ("no fog", "hindsight")}
 
     def planners(price: float, allowed: list[int]) -> tuple[int, dict[str, np.ndarray], np.ndarray, dict[str, Prior], dict[str, np.ndarray]]:
@@ -255,16 +288,20 @@ def results(setup: rift.RiftSetup, problem: Problem, network: str) -> dict:
         expected = priors["drawn"].pull(points["drawn"] - points["drawn"][fixed]).max(0)
         halves = [gains(points["drawn"][:, :, 1 - first :: 2].mean(2), choose_by(priors["drawn"], points["drawn"][:, :, first::2], fixed), fixed) for first in (0, 1)]
         lead, there = truth - truth[fixed], points["no fog"]
+        equal = by_games(priors["drawn"], points["drawn"], truth, fixed, [there.shape[2]])[there.shape[2]]
         turns = [gains(there[:, :, 1 - first :: 2].mean(2), choose_by(priors["no fog"], there[:, :, first::2], fixed), fixed) for first in (0, 1)]
         order = expected.argsort()[::-1]
         third = len(order) // 3
         out[label] = {
             "fixed": names[fixed], "gain": {w: rounded(g) for w, g in gain.items()} | {"plain mean of the draws": rounded(gains(truth, points["drawn"].mean(2).argmax(0), fixed)), "best of each scene, tested": rounded(tested_best(points["true"]) - truth[fixed])},
             "share of hindsight": share_of(gain["drawn"], gain["hindsight"]), "share of no fog": share_of(gain["drawn"], gain["no fog"]), "behind no fog": rounded(gain["no fog"] - gain["drawn"]), "what the dice add": rounded(gain["hindsight"] - gain["no fog"]),
+            "behind no fog, both with 8 games": rounded(gain["no fog"] - equal), "gain, counted by saved game": {w: [round(v, 1) for v in interval_by(g, game)] for w, g in gain.items()},
+            "over the script in the drawn states": {names[k]: rounded((points["drawn"][k] - points["drawn"][names.index("script")]).mean(1)) for k in allowed},
             "by games": {w: {str(c): rounded(g) for c, g in by_games(priors[w], points[w], truth, fixed, [c for c in COUNTS if c <= points[w].shape[2]]).items()} for w in priors},
             "what the planner expected": round(float(expected.mean()), 1), "gain in drawn states that it did not choose by": rounded(np.mean(halves, axis=0)),
             "valued over new dice": {"no fog, by half of the games": rounded(np.mean(turns, axis=0)), "hindsight": rounded(gains(there.mean(2), chosen["hindsight"], fixed))} | ({"drawn": rounded(gains(there.mean(2), chosen["drawn"], fixed))} if label == "plans" else {}),
-            "with more draws, estimated": with_more_draws(priors["drawn"], points["drawn"], fixed, (4, 16, 64, 256, np.inf)),
+            "with more draws, estimated": with_more_draws(priors["drawn"], points["drawn"], fixed, (4, 16, 64, 256, np.inf)), "how good that estimate is": made_up(priors["drawn"], points["drawn"], fixed, (16, np.inf)),
+            **({"without fog, with more games, estimated": with_more_draws(priors["no fog"], points["no fog"], fixed, (4, 16, 64, 256, np.inf))} if label == "plans" else {}),
             "what a lead depends on": {w: spread(points[w][: len(plans)], fixed) for w in ("drawn", "no fog", "hindsight")},
             "by its own expectation": {k: {"expected": round(float(expected[part].mean()), 1), "came": rounded(gain["drawn"][part])} for k, part in (("highest third", order[:third]), ("middle third", order[third:-third]), ("lowest third", order[-third:]))},
             "keeps the fixed plan": round(float((chosen["drawn"] == fixed).mean()), 3), "agrees with no fog": round(float((chosen["drawn"] == chosen["no fog"]).mean()), 3), "chosen": {names[k]: int((chosen["drawn"] == k).sum()) for k in np.unique(chosen["drawn"])},

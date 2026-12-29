@@ -53,6 +53,13 @@ def interval(difference: np.ndarray) -> tuple[float, float]:
     return float(difference.mean()), float(1.98 * difference.std(ddof=1) / np.sqrt(len(difference)))
 
 
+def interval_by(difference: np.ndarray, group: np.ndarray) -> tuple[float, float]:
+    """The same when scenes of one group are not independent, such as those that begin from one saved game and share its seed."""
+    apart = difference - difference.mean()
+    sums = np.array([apart[group == g].sum() for g in np.unique(group)])
+    return float(difference.mean()), float(1.98 * np.sqrt((sums**2).sum() * len(sums) / (len(sums) - 1)) / len(difference))
+
+
 def read(setup: rift.RiftSetup, problem: Problem, book: str) -> dict[str, np.ndarray]:
     """For each plan its values over the scenes of all cells, shape (scenes, displacements, measures)."""
     kept = np.load(KEPT / f"values_{problem.name}_{book}.npz")

@@ -8,12 +8,12 @@ Last updated: 2026-12-29, when the second round of MC1 and MC2 was finished and 
 
 - **Both assignments of 2026-12-29 are done up to their stops.** The first built the learning architecture, mechanics version 3 of the full map, MC1 and MC2 ([mc1_mc2.md](mc1_mc2.md)). The second gave 60 more minutes and asked for plans chosen by playing them out ([mc1_mc2_more.md](mc1_mc2_more.md)). Everything is on the branch `v2/mc1-mc2`, pushed and not merged. Training used 53.8 of the 60 minutes, and that budget is closed. **No training of any kind is authorized now.**
 - **All three pass lines were missed again.** MC1a loses 5.7% on its registered starts (line: 5%) and 8.3% on 512. MC1b is 65 ±85 gold behind the script and 79 ±75 ahead of its predecessor. MC2 is 87 ±193 behind the rule and 125 ±170 ahead of its predecessor.
-- **The learner's bookkeeping is right,** and what one round teaches is nearly all luck. Its training starts always had the same dice, and MC2's learner learned a part of them by heart (143 ±124 of 230 gold).
+- **The learner's bookkeeping is right,** and what one round teaches is nearly all luck. Its training starts always had the same dice, and MC2's learner learned a part of them by heart (132 ±93 of 282 gold, `dice.py`). With new dice the extra training still gained 155 ±94 gold in MC2 and 39 ±40 in MC1b on starts of the training kind.
 - **MC1b's learner found something new:** it takes the enemy's camps when its own are gone. MC2's learner uses a wave that is ahead and does not make one.
-- **Playing plans out from what the player could know gains 34 ±95 (MC1b) and 112 ±148 (MC2) gold.** By the registered line that is not viable. Hindsight gains 555 and 721. The difference is the scripts' dice, and hardly the hidden enemies.
+- **Playing plans out from what the player could know gains 34 ±95 (MC1b) and 112 ±148 (MC2) gold.** By the registered line that is not viable. Hindsight gains 555 and 721. Most of the difference is the scripts' dice. What the hidden enemies cost is too small to measure so far.
 - **The last report's 393 and 543 gold for "the best plan of each scene" knew those dice.** A branch for one moment now always gets new dice (D-176).
-- **There is little to gain in these scenes.** Choosing by the scene is worth at most about 100 and 250 gold, against 800 and 1,700 of luck in one game. We advise against more training on them (D-174).
-- **A dragon counts 1,298 gold** (`assumed`, D-167). Between 0 and 2,553 the price changes the chosen plan in 21% to 79% of the scenes.
+- **There may be little to choose in these scenes.** Choosing once among our plans is worth about 100 to 180 and 250 to 390 gold by an estimate, against 800 and 1,700 of luck in one game. We advise against more training in the way it was done (D-174).
+- **A dragon counts 1,298 gold** (`assumed`, D-167). Another price names another plan in 21% to 79% of the scenes, and that costs at most 65 gold.
 - **The full map is at mechanics version 3** (D-159 to D-164). The lane is untouched. `main` still has version 2 and the tag `milestone/full-map`.
 - Nothing was compared with real games. The final evaluation books of the lane are unread.
 
@@ -39,12 +39,13 @@ What we propose afterwards, in this order (mc1_mc2_more.md §9). None of it trai
 
 1. A check of the room before any learner: play the plans of a new problem with new dice, and measure how much a plan's lead differs between scenes (O-91). About ten minutes for each problem.
 2. That check on several kinds of moment (O-92).
-3. What a dragon is worth in wins, from several thousand scripted games (O-88).
-4. New dice in every training episode, before the next training run.
+3. How much of the scripts' dice a player could know (O-93).
+4. What a dragon is worth in wins, from several thousand scripted games (O-88).
+5. If a learner trains again: new dice in every episode, and at least 1,500 scenes with new dice for its judgement. The cheapest test is MC2 once more, 15 minutes, which needs a new budget.
 
 ## Waiting on the owner
 
-- **The review of both reports,** and the decisions in them: the price of a dragon (O-88), the check before a learner (O-91), the next moments (O-92).
+- **The review of both reports,** and the decisions in them: the price of a dragon (O-88), the check before a learner (O-91), the next moments (O-92), what a player knows of the dice (O-93).
 - **The merge of `v2/mc1-mc2` into `main`.**
 - **The answers to O-81, O-85 and O-87**: one kit for ten, the observation delay, how much a laner loses at a camp.
 - **The values of the full map** (`v2/data/rift/rules.toml`): 11 tables are `assumed`. rift_reference.md lists the sources of the rest.
@@ -125,4 +126,4 @@ What we propose afterwards, in this order (mc1_mc2_more.md §9). None of it trai
 | 2026-12-29 | The owner accepted the full map for exploratory progression and assigned the learning architecture, targeted corrections, MC1 and MC2. The session ended before any of it began. |
 | 2026-12-29 | The milestone `full-map`: F0 to F1.5 and the full map merged into `main` and tagged. Only documents changed. |
 | 2026-12-29 | The assignment on `v2/mc1-mc2`: learning architecture with OpenAI Five, mechanics version 3, MC1a, MC1b and MC2 with learners. A review found faults in the learner after 83 minutes. MC1b and MC2 were run again with a repaired one. Three misses, a part of conditional timing in MC2. The report was reviewed against its records and corrected. D-158 to D-172, O-87 to O-90. Stopped for review. |
-| 2026-12-29 | 60 more minutes for MC1 and MC2, 53.8 used, and plans chosen by playing them out. Three misses again, the planner not shown to gain, the last report's best plans found to know the dice. D-173 to D-176, O-91, O-92. Stopped for review. |
+| 2026-12-29 | 60 more minutes for MC1 and MC2, 53.8 used, and plans chosen by playing them out. Three misses again, the planner not shown to gain, the last report's best plans found to know the dice. D-173 to D-176, O-91 to O-93. Two reviews. Stopped for review. |

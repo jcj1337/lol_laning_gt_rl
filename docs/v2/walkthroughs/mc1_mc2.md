@@ -171,7 +171,7 @@ if builds_of(seed) == builds:
     return state[:at] + seed.to_bytes(8, "little") + state[at + 8 :]
 ```
 
-The snapshot is a row of bytes, and the seed is 8 of them, at the place `at`. `to_bytes(8, "little")` writes the number as the processor stores it, lowest byte first. The item builds follow from the seed as well, and a player can see items. So a seed that changes a build is thrown away and another one is drawn. *Change what is hidden, and keep what was seen.*
+The snapshot is a row of bytes, and the seed is 8 of them, at the place `at`. `to_bytes(8, "little")` writes the number as the processor stores it, lowest byte first. The item builds follow from the seed as well, and a player can see items. So a seed that changes a build is thrown away and another one is drawn. *Change what is hidden, and keep what was seen.* Our cut is too deep in one place. A mood lasts up to 75 s, and the new seed also changes the one that has begun, although it may already show in how somebody moves (O-93).
 
 **How do you find the place of a field in a snapshot?** `dice_at` starts a game with the seed `0x1122334455667788` and looks for these eight bytes. They occur once, and an `assert` says so. That is safer than counting the fields of the struct by hand, because the count goes wrong as soon as somebody adds one.
 
