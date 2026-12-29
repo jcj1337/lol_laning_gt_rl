@@ -18,6 +18,17 @@ A review found that the first version of this file drew no new dice, before anyt
 
 No scene that the network trained on is used, and the choices of this file were made on the validation book (`--try`).
 
+Written on 2026-12-29, before a game was played on the fresh book:
+
+  Measure    what the planner gains over the fixed plan in the true game, choosing among the fixed plans alone, over 96 scenes of MC1b and
+             144 of MC2, two displacements each. It counts as viable for a problem if the 95% interval leaves out zero.
+  Beside it  the same against the script, each rule and the network. The share of what the two planners without fog gain. What 1, 2, 4, 8 and 16
+             drawn states are worth. In MC2 all of it at five prices of a dragon. These are description.
+  Expected   MC1b: hindsight 330, no fog 290, the planner 200, so it is viable at 85%. Little of the best plan depends on hidden enemies there.
+             MC2: hindsight 430, no fog 300, the planner 150, viable at 55%. Who goes for the dragon is hidden, and a scene is noisier.
+             What the planner expects to gain is more than what comes, because its belief is too simple and it picks the highest of 12 to 14 values.
+             At a price of nothing for the dragon it farms, as in the values of the plans.
+
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --try          # a few scenes of the validation book: does the belief fit, how long does it take?
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --play         # the fresh scenes, some minutes for each plan. It can be stopped and goes on
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --read         # the results, seconds
