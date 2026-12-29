@@ -98,6 +98,8 @@ def main() -> None:
         a_, b_, c_ = fit(gold[pick], dragons[pick], soul[pick], won[pick])
         again.append((b_ / a_ * 1000, c_ / a_ * 1000))
     low, high = np.percentile(np.array(again), [2.5, 97.5], axis=0)
+    record = json.loads(RECORD.read_text(encoding="utf-8")) | {"gold_per_dragon": round(b / a * 1000), "gold_per_dragon_95": [round(low[0]), round(high[0])], "gold_of_the_soul": round(c / a * 1000), "gold_of_the_soul_95": [round(low[1]), round(high[1])]}
+    RECORD.write_text(json.dumps(record, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(f"one dragon's bonus does as much as {b / a * 1000:.0f} gold for the team [{low[0]:.0f}, {high[0]:.0f}], the soul another {c / a * 1000:.0f} [{low[1]:.0f}, {high[1]:.0f}]")
 
 

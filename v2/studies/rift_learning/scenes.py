@@ -19,7 +19,7 @@ import numpy as np
 from learner import SECONDS, Chooser, Played, Work, play
 
 from lanesim import rift
-from lanesim.rift import RiftCommand, RiftGame, RiftTag, Style
+from lanesim.rift import RiftCommand, RiftGame, RiftRecorder, RiftTag, Style
 from lanesim.rift.rewards import CHAMPION, TEAM, XP_IN_GOLD
 
 V2 = Path(__file__).resolve().parents[2]
@@ -40,7 +40,8 @@ class Problem:
     """The scripted games are stopped between these minutes."""
     draw: Callable[[int, int], Any]
     """A scene from a seed and the number of base games. It has the fields `base` and `shake`."""
-    build: Callable[[rift.RiftSetup, Any, bytes], bytes]
+    arrange: Callable[[RiftGame | RiftRecorder, rift.RiftSetup, Any], None]
+    """Sets the circumstances of a scene in a game that stands at its moment."""
     combination: Callable[[Any], tuple]
     """What a scene looks like in words. A fifth of the combinations never occur in training."""
     plans: Callable[[rift.RiftSetup, Sequence[Any]], dict[str, Callable[[], Chooser]]]
@@ -66,14 +67,19 @@ BASE_STYLES = ((Style.REACTIVE, Style.QUIET), (Style.REACTIVE, Style.REACTIVE), 
 def base_states(setup: rift.RiftSetup, first: int, count: int, minutes: tuple[float, float], threads: int = 8) -> list[bytes]:
     """Moments of scripted games. Game n is played with its own seed and pair of styles to its own time, and on until everybody lives."""
     def one(n: int) -> bytes:
-        rng = np.random.default_rng([2026_12_29, 42, first + n])
-        game, styles = RiftGame(setup, 700_000 + first + n), BASE_STYLES[int(rng.integers(len(BASE_STYLES)))]
-        game.play(int(rng.uniform(*minutes) * 1800), styles=styles)
-        while not (game.champions()[:, CHAMPION["alive"]] > 0).all():
-            game.play(30, styles=styles)
+        game = RiftGame(setup, 700_000 + first + n)
+        play_to_the_moment(game, first + n, minutes)
         return game.snapshot()
     with ThreadPoolExecutor(threads) as pool:
         return list(pool.map(one, range(count)))
+
+
+def play_to_the_moment(game: RiftGame | RiftRecorder, number: int, minutes: tuple[float, float]) -> None:
+    rng = np.random.default_rng([2026_12_29, 42, number])
+    styles = BASE_STYLES[int(rng.integers(len(BASE_STYLES)))]
+    game.play(int(rng.uniform(*minutes) * 1800), styles=styles)
+    while not (game.champions()[:, CHAMPION["alive"]] > 0).all():
+        game.play(30, styles=styles)
 
 
 def along(setup: rift.RiftSetup, lane: int, units: float) -> tuple[float, float]:
@@ -130,8 +136,13 @@ def shaken(scenes: Sequence[Any], times: int) -> list[Any]:
 
 
 def build_all(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], bases: Sequence[bytes]) -> list[bytes]:
+    def one(scene: Any) -> bytes:
+        game = RiftGame(setup, 1)
+        game.restore(bases[scene.base])
+        problem.arrange(game, setup, scene)
+        return game.snapshot()
     with ThreadPoolExecutor(8) as pool:
-        return list(pool.map(lambda s: problem.build(setup, s, bases[s.base]), scenes))
+        return list(pool.map(one, scenes))
 
 
 def book_of(setup: rift.RiftSetup, problem: Problem, name: str) -> dict[str, tuple[list[Any], list[bytes]]]:

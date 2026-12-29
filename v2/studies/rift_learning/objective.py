@@ -17,7 +17,7 @@ from learner import REST, SCRIPT, SECTION, Chooser, Work, clear, farm, health, h
 from scenes import NEVER, V2, WINDOW, Problem, along, extra_wave, put, set_camps
 
 from lanesim import rift
-from lanesim.rift import BOT, DRAGON, MID, PIT, TOP, RiftCommand, RiftGame, RiftTag
+from lanesim.rift import BOT, DRAGON, MID, PIT, TOP, RiftCommand, RiftGame, RiftRecorder, RiftTag
 from lanesim.rift.rewards import CHAMPION
 
 MIDDLE, OUR_JUNGLER, THEIR_FOUR = 2, 1, (6, 7, 8, 9)
@@ -56,9 +56,8 @@ def draw(seed: int, bases: int) -> Scene:
         raptors=int(rng.choice([0, 40, NEVER])))
 
 
-def build(setup: rift.RiftSetup, scene: Scene, base: bytes) -> bytes:
-    game = RiftGame(setup, 1)
-    game.restore(base)
+def arrange(game: RiftGame | RiftRecorder, setup: rift.RiftSetup, scene: Scene) -> None:
+    """Sets the scene's circumstances in a game that stands at its moment."""
     rng = np.random.default_rng([2026_12_29, 61, scene.shake])
     most, home = game.champions()[:, CHAMPION["max_hp"]], setup.fountains[0]
     out = [put(setup, rng, MIDDLE, home if scene.stands == "home" else along(setup, MID, SPOTS[scene.stands])), RiftCommand(RiftTag.SET_HP, 0, MIDDLE, amount=int(most[MIDDLE] * scene.health * 100))]
@@ -70,7 +69,6 @@ def build(setup: rift.RiftSetup, scene: Scene, base: bytes) -> bytes:
         out += [put(setup, rng, seat, spot) for seat in THEIR_FOUR]
     game.step(out + extra_wave(setup, MID, scene.wave))
     set_camps(game, {DRAGON: scene.dragon, CAMP["raptors"]: scene.raptors})
-    return game.snapshot()
 
 
 def combination(s: Scene) -> tuple:
@@ -149,4 +147,4 @@ def simple_rules(setup: rift.RiftSetup) -> dict[str, Chooser]:
     return {"the dragon when it is time": in_time, "the same, home when hurt": healthy_and_in_time}
 
 
-PROBLEM = Problem("objective", WORK, (7.0, 14.0), draw, build, combination, plans)
+PROBLEM = Problem("objective", WORK, (7.0, 14.0), draw, arrange, combination, plans)
