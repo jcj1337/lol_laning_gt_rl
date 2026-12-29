@@ -49,6 +49,9 @@ test "$(wc -l < "$smoke/train/evaluation.jsonl")" = 2 || { echo "FAILED: the tra
 # The resumed run must be the unbroken run: the same games at the same age, and the same parameters.
 "$LANESIM_PY" tools/same_run.py "$smoke/train" "$smoke/unbroken"
 
+step "decision experiment: a branch repeats, forcing a champion changes nothing by itself, scripts play the mirror image alike"
+"$LANESIM_PY" studies/f0_decisions/rollout.py --check
+
 step "evaluation: the checkpoint and the baselines on a held-out book, timed and untimed controllers"
 "$LANESIM_PY" -m lanesim.rl.evaluate --checkpoint "$smoke/train/checkpoint.pt" --ruleset data/ruleset.toml \
   --book "$smoke/books/p1b_held_out_final.book" --mirror-book "$smoke/books/p1b_held_out_final_mirror.book" \

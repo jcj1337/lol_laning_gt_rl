@@ -19,6 +19,11 @@ MARGIN = 20.0  # gold, the pay of one melee minion
 PRIMARY = tuple(name for name in PLAYERS if not name.endswith("sampled"))
 HORIZONS = {"recall": (120, 180, 240, 300)}  # seconds from the decision, after both recalls
 OTHERS = (60, 120, 180, 240, 300)
+SHARES = ("level", "hp_share", "own_hp", "in_reach", "deaths", "kills", "creep_score")
+KEEP = 2  # every second reading goes into the file
+# What one condition does to a value: the first situation of a pair against the second.
+CONDITIONS = (("recall_low_crash", "recall_low_even"), ("recall_low_even", "recall_half_even"), ("wave_ahead", "wave_even"), ("wave_behind", "wave_even"),
+              ("contest_hurt", "contest_healthy"), ("trade_outnumbered", "trade_ahead"))
 Q = {name: index for index, name in enumerate(QUANTITIES)}
 
 
@@ -54,6 +59,29 @@ def reading(calls: list[str]) -> str:
     return f"stable: {side}" if all(c == side for c in calls) else f"conditional: {side} in {sum(c == side for c in calls)} of {len(calls)}"
 
 
+def across(data: dict[str, np.ndarray]) -> None:
+    """Comparisons between situations and between policies, chosen after the values were read."""
+    place = {situation.name: index for index, situation in enumerate(SITUATIONS)}
+    print("\nWhat a condition does to the value of A over B, gold at 300 s (chosen after the values were read)")
+    for first, second in CONDITIONS:
+        parts = []
+        for name, readings in data.items():
+            (a, x), (b, y) = (difference(readings, "A", "B", place[which], "gold") for which in (first, second))
+            parts.append(f"{name} {a[-1] - b[-1]:5.0f}±{np.hypot(x[-1], y[-1]):<3.0f}")
+        print(f"  {first} against {second}: " + "  ".join(parts))
+    print("\nThe spread of a value between the three greedy agents, and its mean half interval")
+    learned = [name for name in PRIMARY if name != "last-hitter"]
+    for quantity in ("gold", "discounted"):
+        cells = np.array([[[v[-1] for v in difference(data[name], "A", "B", index, quantity)] for name in learned] for index in range(len(SITUATIONS))])
+        print(f"  {quantity}: standard deviation " + " ".join(f"{v:.0f}" for v in cells[..., 0].std(1, ddof=1)) + f", mean {cells[..., 0].std(1, ddof=1).mean():.0f}. Half interval {cells[..., 1].mean():.0f}")
+    halves = [[difference(readings[:, :, :, part], "A", "B", index, "gold")[0][-1] for part in (slice(0, 64), slice(64, 128))]
+              for readings in data.values() for index in range(len(SITUATIONS))]
+    first, second = np.array(halves).T
+    large = (np.abs(first) >= MARGIN) & (np.abs(second) >= MARGIN)
+    print(f"\nThe same value from each half of the variants: correlation {np.corrcoef(first, second)[0, 1]:.2f}, "
+          f"opposite signs in {int((np.sign(first) != np.sign(second))[large].sum())} of the {int(large.sum())} pairs in which both reach the margin")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("runs")
@@ -70,10 +98,10 @@ def main() -> int:
             for pair in (("A", "B"), ("own", "A"), ("own", "B")):
                 for quantity in QUANTITIES if pair == ("A", "B") else ("gold", "discounted"):
                     mean, half = difference(readings, *pair, index, quantity)
-                    values[f"{pair[0]}-{pair[1]} {quantity}"] = (np.round(mean, 3).tolist(), np.round(half, 3).tolist())
-            levels = {f"{branch} {quantity}": np.round(np.nanmean(readings[i, :, index, ..., Q[quantity]], axis=(1, 2)), 3).tolist()
-                      for i, branch in enumerate(BRANCHES) for quantity in ("gold", "own_hp", "xp", "deaths", "kills")}
-            rows.append({"situation": situation.name, "policy": name, "seconds": list(range(0, EVERY * readings.shape[1], EVERY)), "value": values, "branch_mean": levels})
+                    values[f"{pair[0]}-{pair[1]} {quantity}"] = (mean, half)
+            kept = {key: [[round(float(v), 2 if key.split()[1] in SHARES else 0) for v in part[::KEEP]] for part in value]
+                    for key, value in values.items() if key.split()[1] not in ("our_minions", "their_minions")}
+            rows.append({"situation": situation.name, "policy": name, "seconds": list(range(0, EVERY * readings.shape[1], EVERY * KEEP)), "value": kept})
             for quantity in ("gold", "discounted"):
                 mean, half = values[f"A-B {quantity}"]
                 calls[name, quantity] = [(mean[h // EVERY], half[h // EVERY]) for h in horizons(situation.decision)]
@@ -84,6 +112,7 @@ def main() -> int:
                   + " | disc " + " ".join(f"{m:5.0f}±{h:<3.0f}{call(m, h):<6}" for m, h in calls[name, "discounted"][-1:]) + f" | {extra} | {own}")
         for label, names in (("primary policies", PRIMARY), ("every policy", PLAYERS)):
             print(f"  {label}: {reading([call(*cell) for name in names for quantity in ('gold', 'discounted') for cell in calls[name, quantity]])}")
+    across(data)
     if args.out:
         Path(args.out).mkdir(parents=True, exist_ok=True)
         (Path(args.out) / "values.json").write_text(json.dumps(rows, separators=(",", ":")).replace('{"situation"', '\n{"situation"') + "\n", encoding="utf-8", newline="\n")

@@ -21,7 +21,7 @@ flowchart TD
     PY["Python bindings, pybind11<br/>one game, and VecEnv for batches"]
     WASM["WebAssembly bindings, Emscripten<br/>one game"]
     TRAIN["Trainer, lanesim.rl<br/>PPO self-play, PyTorch on the GPU"]
-    EVAL["Evaluation<br/>built: against scripted controllers<br/>proposed: detectors, counterfactuals, attackers"]
+    EVAL["Evaluation<br/>built: against scripted controllers,<br/>counterfactual branches<br/>proposed: detectors, attackers"]
     VIEW["Viewer and sandbox<br/>TypeScript, canvas"]
     REC["Replays, start books, checkpoints<br/>runs/v2 and artifacts/v2"]
 
@@ -601,7 +601,7 @@ At a truncation the sum stops, and V(s_{t+1}) is the critic's value of the state
 
 ### 3.4 Evaluation by counterfactual branch
 
-Status: proposed. V1 implements the same design on its own engine. Two of its parts exist: the snapshot of a game, and since F0 Checkpoint A.1 the snapshot of a batch with its delay histories (D-115). Nothing branches a game together with an agent's memory yet. The first small use is planned for F0 Checkpoint D (D-106, [research_framework.md](research_framework.md) §3). Explained in design.md §15.1.
+Status: built as a study at F0 Checkpoint D (`v2/studies/f0_decisions/`, [f0_decisions.md](f0_decisions.md)), from constructed situations. V1 implements the same design on its own engine. Branches start from one state with the same phases, delay buffer, memory and random draws. Branching at a moment inside a game between trained agents, as drawn below, has the parts it needs (D-115) and is not built as a tool. Explained in design.md §15.1.
 
 ```mermaid
 flowchart LR

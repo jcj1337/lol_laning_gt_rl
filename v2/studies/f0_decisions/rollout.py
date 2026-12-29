@@ -22,7 +22,7 @@ from lanesim.rl import evaluate, policy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f0_pilots"))
 from common import FIELD, REPOSITORY, RULES  # noqa: E402
-from scripts import ALTERNATIVES, STEPS_PER_SECOND, FarmPlayer, View  # noqa: E402
+from scripts import ALTERNATIVES, STEPS_PER_SECOND, FarmPlayer, LastHit, View  # noqa: E402
 from situations import SITUATIONS, Situation, states  # noqa: E402
 
 SECONDS, EVERY = 300, 10  # the horizon from the decision, and the time between readings
@@ -41,9 +41,13 @@ def player(name: str, games: int, device: str, seed: int):
     if name == "last-hitter":
         return FarmPlayer()
     which, how = name.split()
-    weights = torch.load(ACTORS[which], map_location=device, weights_only=True)
-    actor = policy.Actor(weights["encoder.weight"].shape[0]).to(device)
-    actor.load_state_dict(weights)
+    if which == "untrained":  # for the checks, which must run without the trained actors
+        torch.manual_seed(seed)
+        actor = policy.Actor(128).to(device)
+    else:
+        weights = torch.load(ACTORS[which], map_location=device, weights_only=True)
+        actor = policy.Actor(weights["encoder.weight"].shape[0]).to(device)
+        actor.load_state_dict(weights)
     return evaluate.ActorPlayer(actor, 2 * games, torch.device(device), how == "greedy", seed)
 
 
@@ -131,7 +135,7 @@ def check(device: str) -> None:
     """The checks of section 5. They read no decision value."""
     starts = build(SITUATIONS, 2)
     games, per = len(starts), 4
-    for name in ("last-hitter", "60M sampled"):
+    for name in ("last-hitter", "untrained sampled"):
         first, own = rollout(starts, player(name, games, device, 7), [], 60, record=300)
         again, _ = rollout(starts, player(name, games, device, 7), [], 60)
         forced, _ = rollout(starts, player(name, games, device, 7), [(slice(0, games), Forced(own), 300)], 60)
@@ -148,12 +152,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--out")
+    parser.add_argument("--head-to-head", action="store_true", help="the last-hitting script against each policy from wave_even, for the whole horizon")
     parser.add_argument("--players", nargs="+", default=list(PLAYERS), choices=PLAYERS)
     parser.add_argument("--variants", type=int, default=128, help="states per situation. Each is played from both seats.")
     parser.add_argument("--device", default="cpu")
     args = parser.parse_args()
     if args.check:
         check(args.device)
+        return 0
+    if args.head_to_head:
+        starts = states(next(s for s in SITUATIONS if s.name == "wave_even"), args.variants)
+        for name in args.players:
+            end = rollout(starts, player(name, len(starts), args.device, 43), [(slice(0, len(starts)), LastHit(len(starts)), 10**6)])[0][-1].reshape(args.variants, 2, -1).mean(1)
+            print(name + ": " + ", ".join(f"{q} {end[:, i].mean():.2f} ± {1.96 * end[:, i].std(ddof=1) / len(end)**0.5:.2f}"
+                                          for i, q in enumerate(QUANTITIES) if q in ("gold", "xp", "creep_score", "deaths", "own_hp")), flush=True)
         return 0
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

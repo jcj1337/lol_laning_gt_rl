@@ -2,17 +2,18 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-28, at F0 Checkpoint C.
+Last updated: 2026-12-28, at F0 Checkpoint D.
 
 ## Where we are
 
-- **F0 has finished Checkpoint C, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not begin Checkpoint D or F1, add an ability, train further or merge into `main`.**
-- **Self-play met criterion C1 on one seed** ([f0_selfplay.md](f0_selfplay.md)). The agent leads all four timed controllers, by a thin margin over the last-hitter and the pusher. It began from the farming agent of B2 (D-133) and needed 11.9 minutes of training.
-- **From scratch it failed.** After 41 million agent transitions it survived and took no last hits.
-- **Behaviour:** it farms better than the agent it came from. We saw no denial, no trading on last hits, no wave control and no recall. There is a first sign for H-14. The policy went through a phase of fighting that no saved policy holds.
-- **No exploit carries the result.** Free hits under the tower are rare. Kills on the pusher come from a weakness of that script.
-- **The game changed: mechanics version 4.** A champion kill pays gold and experience (D-131). Towers keep no memory and minions drop a champion that leaves, both on the owner's decision. Older checkpoints and start books are refused, and saved actors still load.
-- 19.3 of the 30 authorized minutes of training are spent. The final evaluation book is unread.
+- **F0 has finished Checkpoint D, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not begin F1, add an ability, train further or merge into `main`.**
+- The owner accepted Checkpoint C for exploratory feasibility ([f0_selfplay.md](f0_selfplay.md)).
+- **Checkpoint D valued ten decisions by branching games, without training** ([f0_decisions.md](f0_decisions.md)). The method was committed first, as `15ba50de`.
+- **The machinery works. The weak part is the policy that plays on.** No value changed its sign over time, and none was stable across the seven ways to play on.
+- **HP is hardly punished and gold buys nothing,** which distorts recalls and waves most.
+- **A simple last-hitting script farms as well as the trained agent.**
+- **F0 closes with the outcome continue** (D-136), and with a weaker case for learned micro.
+- Mechanics version 4, unchanged. The final evaluation book is unread.
 - The rules of minimum necessary compute are in force (D-120, research_framework.md §1.1).
 - S0 to S3 are committed on `main`. Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
 
@@ -32,15 +33,15 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The owner's review of Checkpoint C and the answer to O-76.** We recommend no more F0 training, then a small Checkpoint D, then F1.
-2. Checkpoint D trains nothing. It values a few decisions on saved states (research_framework.md §3), with the P1b agent, the agents at 40 and 60 million transitions and the last-hitter as different ways to play on.
-3. Before the next self-play run: save the policy every 20 iterations, and count deaths and kills per iteration (D-134).
+1. **The owner's review of Checkpoint D and the answer to O-77.** We recommend the minimal F1 of f0_decisions.md §14: Orb, mana and a cooldown.
+2. If approved: propose the ability's values with their sources, since they change the ruleset. Then build it, then value the ten situations with scripts, ability on and off. **Train only if the gate of §14.2 passes.**
+3. Before any self-play run: save the policy every 20 iterations, and count deaths and kills per iteration (D-134).
 
 ## Waiting on the owner
 
-- **O-76: Checkpoint D, and F1 after it.**
-- **The review of B2 and C:** D-126 to D-134.
-- **The research framework:** the thresholds (O-64), the decision set of Checkpoint D (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
+- **O-77: the minimal F1, and whether the economy comes before skillshots if its gate fails (O-59).**
+- **The review of B2, C and D:** D-126 to D-137.
+- **The research framework:** the thresholds (O-64), the decision set (O-65), the 20-gold margin (O-66, now with a measured sampling error), how decision values are checked against real play (O-67).
 - **The remaining `assumed` thresholds of the pilots** (O-72).
 - **Older items:** D-73 to D-119, open questions O-35 to O-62, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
@@ -65,6 +66,8 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 - Do not run `pip install ./v2` while a training run uses the package.
 - The deaths and kills in a training line belong to games that lasted 35 iterations. They can describe a policy that no longer exists.
 - A run that begins from a saved actor uses `--init-actor` and `--critic-warmup`.
+- `v2/studies/f0_decisions/situations.py` builds any start with engine commands alone, HP included, so its branches can be saved as replays. The older books edit bytes for HP.
+- The rollouts of Checkpoint D took 14 minutes on a busy machine, about 5 minutes per policy. `--variants 32` is enough to try something.
 - Greedy evaluation from 0:00 against a controller has at most four distinct games. Evaluate on a held-out start book.
 - A step is refused when it holds an order and a placement for one champion. Scripts and tests place first and order on the next tick.
 - Mirror symmetry is exact and fragile: any loop over both teams must add in an order that maps through the mirror. The observation's mirror test will catch a slip.
@@ -85,3 +88,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-28 | B1 approved. Checkpoint B2: P1a missed, its cause found and tested inside its budget. P1b and P1c not started, by the owner's rule. |
 | 2026-12-28 | O-74 approved. P1a repeated and passed, P1b passed, P1c met without training. Self-play experiment recommended (O-75). |
 | 2026-12-28 | Checkpoint C. The owner settled the mechanical questions, and kill gold and experience were built. Self-play from scratch failed and was paused. A second run from the B2 agent met C1. |
+| 2026-12-28 | Checkpoint C accepted. Checkpoint D: ten decisions valued under seven ways to play on, F0 closed out, a minimal F1 proposed (O-77). No training. Old build folders and temporary browser profiles of this project removed. |

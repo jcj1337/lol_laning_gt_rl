@@ -10,8 +10,8 @@ through self-play on an economic objective. It has two generations.
 - **V1** (research complete): a turn-based abstract lane game. The `lanegame` library, the `experiments` studies, the
   web demo in `web/`. Results are in `docs/findings.md`. The owner still has a few open V1 items, listed in
   `docs/agent_guide_v1.md`.
-- **V2** (stages S0 to S3 committed, stage F0 at Checkpoint C, 2026-12-28: self-play from an
-  agent that farms beats the four scripted controllers on one seed, and F1 may not start before the owner answers O-76): a real-time 2D
+- **V2** (stages S0 to S3 committed, stage F0 finished through Checkpoint D, 2026-12-28: one seed of
+  self-play and a first decision evaluation, and F1 may not start before the owner answers O-77): a real-time 2D
   simulator with individually simulated minions and champions. Its engine is C++20 in `v2/engine/`, with Python
   bindings, a WebAssembly build and a viewer. Minion waves fight each other and the towers, and two champions move,
   attack, farm, die and recall under human, scripted or learned control. `v2/engine/env` is the learning interface,
@@ -37,6 +37,7 @@ through self-play on an economic objective. It has two generations.
 | The questions every stage answers, comparisons, when to continue, simplify or abandon a stage | `docs/v2/research_framework.md` |
 | The F0 learning pilots, behaviour metrics and diagnostics | `docs/v2/f0_pilots.md` |
 | The self-play runs of Checkpoint C, the kill rules, behaviours and exploits | `docs/v2/f0_selfplay.md` |
+| How decisions are valued by branching a game, the F0 closeout, the proposed F1 | `docs/v2/f0_decisions.md` |
 | Rules of the S3 engine that a learning agent could exploit, and open owner decisions | `docs/v2/s3_closeout.md` |
 | What is uncertain about minion targeting | `docs/v2/targeting_review.md` |
 | How the learning interface, the trainer and the mathematics behind it work | `docs/v2/walkthroughs/f0.md` |
