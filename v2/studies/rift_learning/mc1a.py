@@ -64,12 +64,24 @@ Written under the second budget (60 minutes), before any training with it:
                Expected: 4 to 7% lost, a pass at 40%. Above 9% the pipeline still has a fault or the network a limit, and
                MC1b and MC2 wait until we know which. "From their side" stays the worst group, because no training start is there.
 
+THE REPAIRED RUN MISSED with 5.7% on its book and 8.3% over all books, 1.8 +-1.3 points behind the script. It stood still from minute 5 on.
+It is behind the script on the starts that it trained on as well (mc1a_books.py --memory), so it is not short of starts. MC1b and MC2
+gained nothing certain from 15 more minutes each, and 12.6 of the 60 are left. In MC1b and MC2 a run of that length could only show
+an effect of 60 to 140 gold. Here nothing is left to luck, and 2,048 starts show half a point. Written after that and before the run:
+
+  --open       the repaired run again with the bonus for open options at 0.05 in place of 0.01, the same seed, 12 minutes at most. The third run
+               asked the same with the faulty learner and 128 starts. It is compared on 2,048 new starts like training ("fresh") with
+               the check of the repaired run after as many minutes. It stops at minute 6 if it is not at least 1 point of the script's
+               earnings ahead there. Becoming certain too early counts as a cause of the plateau if it is 1 point or more ahead at its last
+               check, with an interval that leaves out zero. We give that 30%. It has no pass line.
+
     "$LANESIM_PY" studies/rift_learning/sequence.py; "$LANESIM_PY" studies/rift_learning/sequence.py --validation    # first
     "$LANESIM_PY" studies/rift_learning/mc1a.py            # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --again    # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --third    # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --orders   # at most 15 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --repaired # at most 15 minutes of training
+    "$LANESIM_PY" studies/rift_learning/mc1a.py --open     # at most 12 minutes of training
 """
 
 import argparse
@@ -80,9 +92,9 @@ from pathlib import Path
 import numpy as np
 import orders
 import torch
-from learner import EXTRAS, OBS, CampActor, Settings, agent, layers, play, train
+from learner import EXTRAS, OBS, CampActor, Chooser, Settings, agent, layers, play, train
 from ledger import training
-from sequence import ALONE, BOOKS, GROUPS, RESULTS, V2, WORK, build, draw, held_out, worth
+from sequence import ALONE, BOOKS, GROUPS, RESULTS, V2, WORK, build, draw, held_out, rules, worth
 
 from lanesim import rift
 
@@ -107,14 +119,57 @@ def lost(best: np.ndarray, got: np.ndarray) -> float:
     return float((best - got).sum() / best.sum())
 
 
+def open_options(setup: rift.RiftSetup) -> None:
+    """The run with the larger bonus, beside the repaired one after as many minutes."""
+    with ThreadPoolExecutor(8) as pool:
+        drawn, fresh = ([draw(setup, "like training", first + n) for n in range(TRAINING_STARTS)] for first in (100_000, 300_000))
+        states, fresh_states = (list(pool.map(lambda s: build(setup, s), some)) for some in (drawn, fresh))
+    deadlines = [s.seconds for s in fresh]
+
+    def value(choose: Chooser) -> np.ndarray:
+        played = play(setup, WORK, fresh_states, deadlines, choose, threads=8)
+        return worth(played.at(deadlines)) - worth(played.champions[0])
+
+    def at_check(n: int) -> np.ndarray:
+        net = CampActor(WORK)
+        net.load_state_dict(torch.load(KEPT / f"mc1a_repaired_check{n}.pt"))
+        return value(agent(WORK, net))
+
+    script = value(rules(setup, fresh[:1])["script"])
+    before, checks = {n: at_check(n) for n in (2, 4, 6, 8)}, []
+
+    def share(lead: np.ndarray) -> list[float]:
+        return [round(float(x) / float(script.mean()), 4) for x in (lead.mean(), 1.96 * lead.std(ddof=1) / np.sqrt(len(lead)))]
+
+    def stop(actor: torch.nn.Module, iteration: int) -> bool:
+        n = 2 * (len(checks) + 1)
+        got = value(agent(WORK, actor))
+        checks.append({"minutes": round(clock.minutes(), 2), "iteration": iteration, "ahead of the repaired run": share(got - before[n]), "ahead of the script": share(got - script), "repaired run, ahead of the script": share(before[n] - script)})
+        print(checks[-1], flush=True)
+        torch.save(actor.state_dict(), KEPT / f"mc1a_open_check{n}.pt")
+        return n >= 8 or (n >= 4 and checks[-1]["ahead of the repaired run"][0] < 0.01)
+
+    torch.manual_seed(0)
+    with training("mc1a_open", 12.5) as clock:
+        train(setup, WORK, states, [s.seconds for s in drawn], [(rift.Style.FIRST, rift.Style.FIRST)], pay, clock, Settings(entropy=0.05), CampActor(WORK), stop, check_every=3.0)
+    lead, half = checks[-1]["ahead of the repaired run"]
+    out = {"ruleset": setup.hash.hex(), "seed": 0, "minutes": round(clock.minutes(), 2), **clock.notes, "starts": len(fresh), "a cause": lead >= 0.01 and lead > half, "checks": checks}
+    print(out["a cause"], out["minutes"])
+    (RESULTS / "mc1a_open.json").write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--orders", action="store_true")
     parser.add_argument("--again", action="store_true")
     parser.add_argument("--third", action="store_true")
     parser.add_argument("--repaired", action="store_true")
+    parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data", ALONE)
+    if args.open:
+        open_options(setup)
+        return
     with ThreadPoolExecutor(8) as pool:
         check_starts, check_states, check_rows = book("validation", setup, pool)
         final_starts, final_states, final_rows = book("repaired" if args.repaired else "third" if args.third else "again" if args.again or args.orders else "final", setup, pool)

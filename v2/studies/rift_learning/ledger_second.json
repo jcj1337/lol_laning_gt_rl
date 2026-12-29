@@ -1,5 +1,6 @@
 [
 {"run": "mc1a_repaired", "began": "2026-12-29 13:26", "limit": 15.0, "minutes": 15.01, "episodes": 48896, "decisions": 247046, "game_hours": 1387.5},
 {"run": "mc1a_taught_again", "began": "2026-12-29 13:46", "limit": 5.0, "minutes": 2.33, "decisions": 2475, "alternatives": 12929},
-{"run": "mc1b_more", "began": "2026-12-29 13:51", "limit": 15.0, "minutes": 15.09, "episodes": 20800, "decisions": 131879, "game_hours": 1040.0}
+{"run": "mc1b_more", "began": "2026-12-29 13:51", "limit": 15.0, "minutes": 15.09, "episodes": 20800, "decisions": 131879, "game_hours": 1040.0},
+{"run": "mc2_more", "began": "2026-12-29 14:15", "limit": 15.0, "minutes": 15.01, "episodes": 20928, "decisions": 205615, "game_hours": 1046.4}
 ]

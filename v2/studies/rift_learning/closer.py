@@ -5,6 +5,7 @@ Written after both runs were judged. So this is description, and none of it belo
     "$LANESIM_PY" studies/rift_learning/closer.py chance      # what a policy is worth that names jobs by lot, on the final books
     "$LANESIM_PY" studies/rift_learning/closer.py both_books  # MC2's learner against the rule, on the validation book as well
     "$LANESIM_PY" studies/rift_learning/closer.py probes      # MC2's probes once more on new scenes, with intervals and with the rule beside the learner
+    "$LANESIM_PY" studies/rift_learning/closer.py probes --network mc2_more    # the same for a later network, on the same scenes
     "$LANESIM_PY" studies/rift_learning/closer.py play_on     # do the values of MC2's plans depend on the scripts that play on after the two minutes?
 """
 
@@ -82,26 +83,26 @@ def looked_at(setup: rift.RiftSetup, choose: Chooser, scenes: list, bases: list[
     names, dragon = played.jobs[:12], played.jobs == clear(DRAGON)
     taken = (dragons := played.teams[..., TEAM["dragons"]].sum(-1)) > dragons[0]
     seat = played.champions[:, :, objective.MIDDLE]
-    return {"dragon": (names == clear(DRAGON)).mean(0), "home": (names == REST).mean(0), "the middle": np.isin(names, (farm(MID), push(MID))).mean(0),
+    return {"dragon": (names == clear(DRAGON)).mean(0), "home": (names == REST).mean(0), "the middle": np.isin(names, (farm(MID), push(MID))).mean(0), "push": (names == push(MID)).mean(0),
             "leaves at": np.where(dragon.any(0), dragon.argmax(0) * 5.0, WINDOW), "at once": dragon[0].astype(float), "units away": way[0], "known": np.max(known, axis=0),
             "dragon dead at": np.where(taken.any(0), taken.argmax(0) * 5.0, WINDOW), "dies": (seat[-1, :, CHAMPION["deaths"]] - seat[0, :, CHAMPION["deaths"]]).astype(float)}
 
 
-def probes(setup: rift.RiftSetup) -> dict:
+def probes(setup: rift.RiftSetup, network: str = "mc2_again") -> dict:
     problem = objective.PROBLEM
     bases = base_states(setup, FIRST, 32, problem.minutes)
     scenes = draw_book(problem, False, SCENES // 2, FIRST, len(bases)) + draw_book(problem, True, SCENES // 2, FIRST, len(bases))
     out: dict = {}
-    for who, choose in (("learner", agent(problem.work, load(problem, "mc2_again"))), ("rule", objective.simple_rules(setup)[REFERENCE])):
+    for who, choose in (("learner", agent(problem.work, load(problem, network))), ("rule", objective.simple_rules(setup)[REFERENCE])):
         out[who] = {}
         for what, values in (CHANGES | TRAVEL).items():
             seen = {name: looked_at(setup, choose, [replace(s, **change) for s in scenes], bases) for name, change in values.items()}
             base = next(iter(seen.values()))
-            out[who][what] = {name: {k: round(float(v.mean()), 3) for k, v in row.items()} | {f"{k}, change": [round(x, 3) for x in interval(row[k] - base[k])] for k in ("dragon", "home", "at once", "leaves at", "dragon dead at", "dies", "known")} for name, row in seen.items()}
+            out[who][what] = {name: {k: round(float(v.mean()), 3) for k, v in row.items()} | {f"{k}, change": [round(x, 3) for x in interval(row[k] - base[k])] for k in ("dragon", "home", "push", "at once", "leaves at", "dragon dead at", "dies", "known")} for name, row in seen.items()}
             print(f"\n{who}: {what}")
             for name, row in out[who][what].items():
                 d, h, o, t = (row[f"{k}, change"] for k in ("dragon", "home", "at once", "leaves at"))
-                print(f"  {name:24s} dragon {row['dragon']:4.0%} ({d[0] * 100:+3.0f} ±{d[1] * 100:2.0f})  home {row['home']:4.0%} ({h[0] * 100:+3.0f} ±{h[1] * 100:2.0f})  the middle {row['the middle']:4.0%}  at once {row['at once']:4.0%} ({o[0] * 100:+3.0f} ±{o[1] * 100:2.0f})  leaves at {row['leaves at']:4.0f} s ({t[0]:+4.0f} ±{t[1]:2.0f})  {row['units away']:5.0f} units away, the dragon dead at {row['dragon dead at']:3.0f} s, dies {row['dies']:.2f}, knows {row['known']:.1f} enemies there", flush=True)
+                print(f"  {name:24s} dragon {row['dragon']:4.0%} ({d[0] * 100:+3.0f} ±{d[1] * 100:2.0f})  home {row['home']:4.0%} ({h[0] * 100:+3.0f} ±{h[1] * 100:2.0f})  the middle {row['the middle']:4.0%}, pushing {row['push']:4.0%}  at once {row['at once']:4.0%} ({o[0] * 100:+3.0f} ±{o[1] * 100:2.0f})  leaves at {row['leaves at']:4.0f} s ({t[0]:+4.0f} ±{t[1]:2.0f})  {row['units away']:5.0f} units away, the dragon dead at {row['dragon dead at']:3.0f} s, dies {row['dies']:.2f}, knows {row['known']:.1f} enemies there", flush=True)
     return {"scenes": SCENES} | out
 
 
@@ -135,9 +136,11 @@ def main() -> None:
     parts = {"chance": chance, "both_books": both_books, "probes": probes, "play_on": who_plays_on}
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("part", choices=tuple(parts))
+    parser.add_argument("--network", default="mc2_again")
     args = parser.parse_args()
     setup, began = rift.load_setup(V2 / "data"), time.perf_counter()
-    write(f"closer_{args.part}", {"ruleset": setup.hash.hex()} | parts[args.part](setup))
+    later = args.part == "probes" and args.network != "mc2_again"
+    write(f"closer_{args.part}" + (f"_{args.network}" if later else ""), {"ruleset": setup.hash.hex()} | (probes(setup, args.network) if later else parts[args.part](setup)))
     print(f"{time.perf_counter() - began:.0f} s")
 
 
