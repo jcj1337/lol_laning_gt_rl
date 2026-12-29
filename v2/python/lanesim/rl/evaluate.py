@@ -253,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--episode-ticks", type=int, help="the length of an episode in simulation ticks, when not the checkpoint's")
     parser.add_argument("--decision-interval", type=int, help="when not the checkpoint's")
     parser.add_argument("--observation-delay", type=int, help="when not the checkpoint's")
-    parser.add_argument("--controllers", nargs="+", default=list(CONTROLLERS), choices=CONTROLLERS)
+    parser.add_argument("--controllers", nargs="+", default=list(CONTROLLERS), choices=list(lanesim.BotKind.__members__))
     parser.add_argument("--timing", choices=("both", "untimed", "timed"), default="both")
     parser.add_argument("--baselines", action=argparse.BooleanOptionalAction, default=True, help="also play the random and the idle agent")
     parser.add_argument("--any-book", action="store_true",

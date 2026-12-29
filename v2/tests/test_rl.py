@@ -12,7 +12,7 @@ from conftest import RULESET_PATH, with_value  # noqa: E402
 import numpy as np  # noqa: E402
 
 from lanesim import start_book  # noqa: E402
-from lanesim.rl import budget, checkpoint, diagnostics, evaluate, policy, ppo, train  # noqa: E402
+from lanesim.rl import budget, checkpoint, diagnostics, evaluate, policy, ppo, train, widen  # noqa: E402
 from lanesim.rl.ppo import Config  # noqa: E402
 
 torch.set_num_threads(1)
@@ -778,3 +778,23 @@ def test_on_this_gpu_a_resumed_run_continues_exactly_as_the_unbroken_one(tmp_pat
     resumed.cfg.iterations = 2
     train.run(resumed, tmp_path / "b", **QUIET)
     assert same(parameters(unbroken), parameters(resumed))
+
+
+def test_a_widened_actor_plays_as_before_and_can_choose_the_new_verbs():
+    sections, verbs = widen.LAYOUTS["f0"]
+    generator = torch.Generator().manual_seed(3)
+    inputs, choices = sum(rows * width for rows, width in sections.values()), verbs + DIRECTIONS + DISTANCES + UNITS
+    actor = policy.Actor(8)
+    old = {name: value.clone() for name, value in actor.state_dict().items()}
+    old |= {"encoder.weight": torch.randn(8, inputs, generator=generator), "heads.weight": torch.randn(choices, 8, generator=generator),
+            "heads.bias": torch.randn(choices, generator=generator)}
+    actor.load_state_dict(widen.widen(old, "f0", -3.0))
+
+    obs = torch.rand(1, 1, lanesim.OBS_SIZE, generator=generator)
+    logits, _ = actor(obs, torch.zeros(1, 8), torch.zeros(1, 1))
+    seen = obs[..., widen.places_of(sections)]
+    hidden = actor.gru(torch.relu(seen @ old["encoder.weight"].T + old["encoder.bias"]), torch.zeros(1, 1, 8))[0]
+    expected = hidden @ old["heads.weight"].T + old["heads.bias"]
+    kept = [*range(verbs), *range(VERBS, logits.shape[-1])]
+    assert torch.allclose(logits[..., kept], expected, atol=1e-5)
+    assert (logits[..., verbs:VERBS] == -3.0).all()

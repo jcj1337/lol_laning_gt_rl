@@ -59,3 +59,13 @@ If the gate is not passed, the Orb stays in the simulator, scripts cast it, and 
 3. The Orb at the wave narrows the gap between pushing and last-hitting: both players clear faster.
 4. Casting at the champion beats not casting by more than casting at the wave does.
 5. At least two situations move.
+
+## 7. The learning pilot, written before it ran
+
+The gate passed (section 8), so one pilot runs. **The question is feasibility:** can self-play learn to use the Orb within the budget?
+
+- **It starts from the 60M agent of F0.** `lanesim.rl.widen` copies its weights into the wider interface. New inputs start with weight zero, and the two casting verbs start at logit 0 in every state, which gives about 5 casts a minute when they are sampled.
+- **Before training,** over 40 held-out starts and 10 minutes: the F0 agent without casts leads the timed last-hitter by 87 ± 43 gold and the pusher by 192 ± 69. **It loses to the timed `Harasser` by 1,888 ± 65,** with 4.2 deaths. That script last-hits and casts at the champion whenever it can.
+- **Training** is the self-play of Checkpoint C: 1,024 games, a quarter of them against the last-hitter or the pusher. **The `Harasser` is not in the training,** so it tests what self-play found by itself.
+- **The pass line.** The lower end of the 95% interval of the earned-gold lead is above 0 against each of the last-hitter, the pusher and the `Harasser`, all timed, at two evaluations in a row.
+- **It ends** at the pass, at a plateau, or after 28 minutes. One seed.
