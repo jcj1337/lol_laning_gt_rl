@@ -49,6 +49,7 @@ RiftState with_other_secrets(const RiftState& s, Team team) {
             c.hp = 1 + c.hp / 3;
             c.gold += 100'000;
             c.items = {};
+            out.fighters[enemy][i].gear = {};
         }
     }
     for (Minion& m : out.minions[enemy]) {

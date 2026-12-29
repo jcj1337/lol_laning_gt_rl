@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "rift_shop.hpp"
 #include "ruleset.hpp"
 
 namespace lanesim::env {
@@ -33,11 +34,14 @@ std::string_view rift_config_error(const RiftEnvConfig& config) {
     return {};
 }
 
-RiftVecEnv::RiftVecEnv(std::shared_ptr<const RiftSetup> setup, std::size_t games, const RiftEnvConfig& config, std::size_t threads, std::vector<RiftState> starts)
+RiftVecEnv::RiftVecEnv(std::shared_ptr<const RiftSetup> setup, std::size_t games, const RiftEnvConfig& config, std::size_t threads, std::vector<RiftState> starts,
+                       std::vector<std::uint32_t> lengths)
     : setup_(std::move(setup)),
       config_(config),
       starts_(std::move(starts)),
+      lengths_(std::move(lengths)),
       control_(games * RIFT_SEATS, Control::Orders),
+      styles_(games * TEAMS, bots::Style::First),
       obs_(games * RIFT_SEATS * RIFT_OBS_SIZE),
       mask_(games * RIFT_SEATS * RIFT_MASK_SIZE),
       champions_(games * RIFT_SEATS * CHAMPION_FIELD_COUNT),
@@ -50,7 +54,7 @@ RiftVecEnv::RiftVecEnv(std::shared_ptr<const RiftSetup> setup, std::size_t games
       pool_(std::min(threads, games)) {
     games_.reserve(games);
     for (std::size_t g = 0; g < games; ++g) {
-        games_.push_back({.game = RiftGame(setup_, 0), .episode = 0, .start_tick = 0, .units = {}, .commands = {}});
+        games_.push_back({.game = RiftGame(setup_, 0), .episode = 0, .start_tick = 0, .length = 0, .units = {}, .commands = {}});
         games_.back().commands.reserve(RIFT_SEATS * 4);
     }
     reset();
@@ -76,10 +80,13 @@ std::string_view RiftVecEnv::action_error(std::span<const std::int32_t> actions)
 void RiftVecEnv::begin(std::size_t g, std::uint64_t episode) {
     Running& run = games_[g];
     run.episode = episode;
+    run.length = config_.episode_ticks;
     if (starts_.empty()) {
         run.game.reset(mix(mix(config_.seed ^ mix(g)) + episode));
     } else {
-        const RiftState& start = starts_[(g + episode) % starts_.size()];
+        const std::size_t entry = (g + episode) % starts_.size();
+        const RiftState& start = starts_[entry];
+        run.length = lengths_.empty() ? run.length : lengths_[entry];
         // The caller has checked every start, so the engine takes it.
         static_cast<void>(run.game.restore(std::as_bytes(std::span(&start, 1))));
     }
@@ -154,10 +161,12 @@ void RiftVecEnv::step_game(std::size_t g, std::span<const std::int32_t> actions)
         const RiftState& s = run.game.state();
         if (s.tick % bots::DECIDE_EVERY == 0) {
             for (std::size_t team = 0; team < TEAMS; ++team) {
-                const bots::Jobs plan = scripted[team] ? bots::plan(s, t, static_cast<Team>(team)) : bots::Jobs{};
+                const bots::Jobs plan = scripted[team] ? bots::plan(s, t, static_cast<Team>(team), styles_[g * TEAMS + team]) : bots::Jobs{};
                 for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
                     const std::size_t seat = team * TEAM_SIZE + i;
-                    if (control_[first_seat + seat] != Control::Orders) {
+                    if (control_[first_seat + seat] == Control::Orders) {
+                        bots::shop(s, t, static_cast<Team>(team), i, run.commands);
+                    } else {
                         bots::act(s, t, static_cast<Team>(team), i, jobs[seat].value_or(plan[i]), run.commands);
                     }
                 }
@@ -172,7 +181,7 @@ void RiftVecEnv::step_game(std::size_t g, std::span<const std::int32_t> actions)
 
     const RiftState& s = run.game.state();
     const bool failed = result == RiftStep::Failed || result == RiftStep::InvalidCommand;
-    const bool cut = s.tick - run.start_tick >= config_.episode_ticks || s.tick >= MAX_TICK;
+    const bool cut = s.tick - run.start_tick >= run.length || s.tick >= MAX_TICK;
     ended_[g] = failed ? RiftEnd::Failed : s.winner != 0 ? RiftEnd::Won : cut ? RiftEnd::Truncated : RiftEnd::None;
     if (ended_[g] != RiftEnd::None) {
         write_records(g, final_champions_, final_teams_);

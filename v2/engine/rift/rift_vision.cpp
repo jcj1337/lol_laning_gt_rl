@@ -111,6 +111,7 @@ bool sees_a_monster_of(const RiftState& s, std::size_t camp, std::size_t team) {
 
 // What a team that looks at a camp's place learns, and what it expects when it knew the time. A
 // place where it sees no monster is empty to it, also while somebody holds the monsters elsewhere.
+// The two pits are different: every death there is announced, so without one the monster lives.
 void update_camp_knowledge(RiftState& s, const RiftTuning& t, const std::array<Eyes, TEAMS>& eyes) {
     const std::uint32_t now = now_subticks(s);
     for (std::size_t camp = 0; camp < CAMPS; ++camp) {
@@ -123,7 +124,8 @@ void update_camp_knowledge(RiftState& s, const RiftTuning& t, const std::array<E
             if (sees_a_monster_of(s, camp, team)) {
                 c.believed_alive[team] = 1;
                 c.known_spawn_at[team] = 0;
-            } else if (t.rift.game.fog == 0 || any_eye_sees(t, eyes[team], eyes[team].champions_and_wards, t.camps[camp], t.map->brush_at(t.camps[camp]))) {
+            } else if (camp < DRAGON_CAMP &&
+                       (t.rift.game.fog == 0 || any_eye_sees(t, eyes[team], eyes[team].champions_and_wards, t.camps[camp], t.map->brush_at(t.camps[camp])))) {
                 c.believed_alive[team] = 0;
             }
         }

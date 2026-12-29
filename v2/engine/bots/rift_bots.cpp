@@ -1,4 +1,5 @@
 #include "rift_bots.hpp"
+#include "rift_shop.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -247,51 +248,6 @@ private:
     bool cast_ = false;
 };
 
-// Shopping. The items are the lane game's eight, so every role buys the same mage's things.
-constexpr std::size_t RUBY = 2;
-constexpr std::size_t BOOTS = 3;
-constexpr std::size_t DORANS_RING = 4;
-constexpr std::size_t ROD = 6;
-constexpr std::size_t LUDENS_ECHO = 7;
-
-std::optional<std::size_t> affordable_part(const RulesetValues& v, const ItemCounts& owned, std::int64_t gold, std::size_t item) {
-    const Purchase whole = purchase(v, owned, item);
-    if (whole.fits && whole.price <= gold) {
-        return item;
-    }
-    for (const std::int32_t part : {v.items[item].component_1, v.items[item].component_2}) {
-        if (part != 0 && owned[static_cast<std::size_t>(part - 1)] == 0) {
-            if (const std::optional<std::size_t> found = affordable_part(v, owned, gold, static_cast<std::size_t>(part - 1))) {
-                return found;
-            }
-        }
-    }
-    return std::nullopt;
-}
-
-std::optional<std::size_t> wanted_item(const ItemCounts& owned, Role role) {
-    if (owned[DORANS_RING] == 0) {
-        return DORANS_RING;
-    }
-    if (owned[BOOTS] == 0) {
-        return BOOTS;
-    }
-    if (owned[LUDENS_ECHO] == 0) {
-        return LUDENS_ECHO;
-    }
-    // Three places are left.
-    const bool sturdy = role == Role::Top || role == Role::Support;
-    if (owned[ROD] + owned[RUBY] < 3) {
-        return sturdy ? RUBY : ROD;
-    }
-    return std::nullopt;
-}
-
-std::optional<std::size_t> next_purchase(const Look& l, std::size_t i) {
-    const std::optional<std::size_t> item = wanted_item(l.own(i).items, l.fighter(i).role);
-    return item ? affordable_part(l.t.values, l.own(i).items, spendable_gold(l.s, l.t.values, l.team, i), *item) : std::nullopt;
-}
-
 bool in_fountain(const Look& l, Vec2 p) { return distance(p, l.t.fountains[l.team]) <= l.t.fountain_radius; }
 
 // Smite: always for the last part of an epic monster, and for a large camp monster when both charges are there.
@@ -482,7 +438,7 @@ void work_lane(const Look& l, std::size_t i, std::size_t lane, bool push, Hand& 
     hand.walk(spot);
 }
 
-void work_camp(const Look& l, std::size_t i, std::size_t camp, Hand& hand) {
+void work_camp(const Look& l, std::size_t i, std::size_t camp, std::uint8_t party, Hand& hand) {
     const Champion& me = l.own(i);
     const Vec2 middle = l.t.camps[camp];
     const Monster* best = nullptr;
@@ -509,7 +465,7 @@ void work_camp(const Look& l, std::size_t i, std::size_t camp, Hand& hand) {
         for (std::size_t j = 0; j < TEAM_SIZE; ++j) {
             const float d = l.own(j).alive == 1 && l.own(j).order != Order::Recall ? distance(l.own(j).pos, middle) : FAR;
             here += d < 1500.0f ? 1 : 0;
-            coming += d >= 1500.0f && d < 6000.0f ? 1 : 0;
+            coming += d >= 1500.0f && d < 6000.0f && has_bit(party, j) ? 1 : 0;
         }
         if (here < 4 && coming > 0) {
             const float side = side_of(l.team);
@@ -536,11 +492,7 @@ void act(const RiftState& s, const RiftTuning& t, Team team, std::size_t i, cons
     }
     Hand hand(l, i, out);
     if (me.alive == 0 || in_fountain(l, me.pos)) {
-        if (const std::optional<std::size_t> item = next_purchase(l, i)) {
-            RiftCommand c = command(RiftTag::BuyItem, team, i);
-            c.amount = static_cast<std::int32_t>(*item);
-            out.push_back(c);
-        }
+        shop(s, t, team, i, out);
         if (me.alive == 0) {
             return;
         }
@@ -601,7 +553,7 @@ void act(const RiftState& s, const RiftTuning& t, Team team, std::size_t i, cons
             work_lane(l, i, job.which, true, hand);
             break;
         case Task::Clear:
-            work_camp(l, i, job.which, hand);
+            work_camp(l, i, job.which, job.party, hand);
             break;
         case Task::Guard:
             hand.walk(job.place);
@@ -644,9 +596,9 @@ bool needs_rest(const Look& l, std::size_t i) {
         return true;
     }
     // Enough gold for something that matters, and nobody near.
-    const std::optional<std::size_t> item = wanted_item(c.items, l.fighter(i).role);
     const std::int64_t gold = spendable_gold(l.s, l.t.values, l.team, i);
-    return item && gold >= 130'000 && purchase(l.t.values, c.items, *item).price <= gold && hp < 75;
+    const std::int32_t price = missing_price(l.s, l.t, l.team, i);
+    return price > 0 && gold >= 130'000 && price <= gold && hp < 75;
 }
 
 // Whether a camp is there, as far as the team knows, or will be within a few seconds.
@@ -694,20 +646,23 @@ float damage_per_second(const Look& l, std::size_t i, const MonsterStats& monste
     return attacks + orbs;
 }
 
-// Whether the team should be at the objective in `camp` now. It adds up what the champions who could
-// go do in a second and how much they can take, and compares that with the monster.
-bool take_objective(const Look& l, std::size_t camp) {
-    if (!expected(l, camp, seconds(15))) {
-        return false;
-    }
-    const Vec2 middle = l.t.camps[camp];
+// What a team knows about the objective in `camp`. A team that sees the monsters knows their HP.
+// Otherwise it takes them to be whole and as strong as its own level says.
+struct Objective {
+    MonsterKind kind;
+    MonsterStats stats;
+    float whole;  // HP of all its monsters at the start
+    float hp;     // and now
+    float dps;    // what it does to the jungler in a second
+    bool seen;
+    bool great;   // the Baron or the Elder, for which a team risks more
+};
+Objective look_at_objective(const Look& l, std::size_t camp) {
     const bool soul = l.s.sides[0].soul != Element::None || l.s.sides[1].soul != Element::None;
     const MonsterKind kind = camp == DRAGON_CAMP                  ? (soul ? MonsterKind::Elder : MonsterKind::Dragon)
                              : l.s.pit_stage == PitStage::Grubs  ? MonsterKind::Grub
                              : l.s.pit_stage == PitStage::Herald ? MonsterKind::Herald
                                                                  : MonsterKind::Baron;
-    // A team that sees the monsters knows their HP. Otherwise it takes them to be whole and as
-    // strong as its own level says.
     std::int32_t levels = 0;
     for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
         levels += l.own(i).level;
@@ -720,8 +675,19 @@ bool take_objective(const Look& l, std::size_t camp) {
     for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
         hp += l.sees(l.s.monsters[slot]) ? static_cast<float>(l.s.monsters[slot].hp) : 0.0f;
     }
-    const bool seen = hp > 0.0f;
-    hp = seen ? hp : whole;
+    const float its = static_cast<float>(after_resistance(stats.attack_damage, defences_of(l.s, l.t, l.team, JUNGLE).armor)) * 1000.0f / static_cast<float>(values.attack_period_ms);
+    return {.kind = kind, .stats = stats, .whole = whole, .hp = hp > 0.0f ? hp : whole, .dps = its, .seen = hp > 0.0f, .great = kind == MonsterKind::Baron || kind == MonsterKind::Elder};
+}
+
+// Whether the team should be at the objective in `camp` now. It adds up what the champions who could
+// go do in a second and how much they can take, and compares that with the monster. `eager` lowers
+// the bar of the last question, which is whether the team feels like it.
+bool take_objective(const Look& l, std::size_t camp, float eager = 0.0f) {
+    if (!expected(l, camp, seconds(15))) {
+        return false;
+    }
+    const Vec2 middle = l.t.camps[camp];
+    const Objective o = look_at_objective(l, camp);
     float ours = 0.0f;
     float health = 0.0f;
     int count = 0;
@@ -735,7 +701,7 @@ bool take_objective(const Look& l, std::size_t camp) {
         if (!near && c.hp * 2LL < stats_of(l.s, l.t, l.team, i).max_hp) {
             continue;
         }
-        ours += damage_per_second(l, i, stats);
+        ours += damage_per_second(l, i, o.stats);
         health += static_cast<float>(c.hp);
         count += 1;
         there += near ? 1 : 0;
@@ -743,26 +709,106 @@ bool take_objective(const Look& l, std::size_t camp) {
     if (count < 3) {
         return false;
     }
-    const float its = static_cast<float>(after_resistance(stats.attack_damage, defences_of(l.s, l.t, l.team, JUNGLE).armor)) * 1000.0f / static_cast<float>(values.attack_period_ms);
-    const float time = hp / ours;
-    // For the Baron and the Elder a team risks more.
-    const bool great = kind == MonsterKind::Baron || kind == MonsterKind::Elder;
-    const bool safe = time * its < (great ? 1.1f : 0.7f) * health && time < 120.0f;
+    const float time = o.hp / ours;
+    const bool safe = time * o.dps < (o.great ? 1.1f : 0.7f) * health && time < 120.0f;
     const int foes = alive_enemies(l);
     // Begun and still at it: that is not the moment to leave.
-    if (seen && there >= 2 && hp < 0.97f * whole) {
-        return time * its < 1.2f * health;
+    if (o.seen && there >= 2 && o.hp < 0.97f * o.whole) {
+        return time * o.dps < 1.2f * health;
     }
     // Not at every moment: two teams that always want it would stand there for the whole game. Each
     // team makes up its mind anew every 75 seconds, and goes when more enemies are dead.
-    const float will = mood_of(l, camp, 75) - 0.15f * static_cast<float>(count - foes);
-    return safe && count >= foes - (great ? 1 : 2) && will < 0.5f;
+    const float will = mood_of(l, camp, 75) - 0.15f * static_cast<float>(count - foes) - eager;
+    return safe && count >= foes - (o.great ? 1 : 2) && will < 0.5f;
 }
 
-}  // namespace
+// How far the team is ahead by what the game shows everybody: kills, towers and dragons.
+int public_lead(const Look& l) {
+    const Side& own = l.s.sides[l.team];
+    const Side& other = l.s.sides[l.enemy];
+    int lead = static_cast<int>(own.kills) - static_cast<int>(other.kills) + 2 * (static_cast<int>(own.towers_taken) - static_cast<int>(other.towers_taken));
+    for (std::size_t e = 0; e < own.dragons.size(); ++e) {
+        lead += 2 * (static_cast<int>(own.dragons[e]) - static_cast<int>(other.dragons[e]));
+    }
+    return lead;
+}
 
-Jobs plan(const RiftState& s, const RiftTuning& t, Team team) {
-    const Look l{s, t, team, enemy_of(team), now_subticks(s)};
+// Whether the enemies who play in a lane are away from it: dead, or seen elsewhere a moment ago.
+bool lane_is_free(const Look& l, std::uint8_t lane) {
+    for (std::size_t foe = 0; foe < TEAM_SIZE; ++foe) {
+        const bool plays_there = lane == static_cast<std::uint8_t>(LaneName::Top) ? foe == TOP : lane == static_cast<std::uint8_t>(LaneName::Mid) ? foe == MID : foe >= CARRY;
+        if (!plays_there || l.s.champions[l.enemy][foe].alive == 0) {
+            continue;
+        }
+        const Sighting& last = l.s.sides[l.team].enemies[foe];
+        const bool elsewhere = last.at != 0 && l.now - last.at < seconds(15) && place_in_lane(l.t, l.team, lane, last.pos).distance > 3000.0f;
+        if (!elsewhere) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Who goes to an objective, as bits. `needed` are the fewest who kill it quickly and without much
+// risk: the jungler first, then whoever is nearest. They wait for each other. `going` are the same,
+// and with enemies near or at a great objective also everybody else who can and is not far away.
+struct Party {
+    std::uint8_t needed = 0;
+    std::uint8_t going = 0;
+};
+Party party_for(const Look& l, std::size_t camp) {
+    const Vec2 middle = l.t.camps[camp];
+    const Objective o = look_at_objective(l, camp);
+    bool contested = o.great;
+    for (std::size_t foe = 0; foe < TEAM_SIZE; ++foe) {
+        contested = contested || (l.sees(foe) && distance(l.s.champions[l.enemy][foe].pos, middle) < 3500.0f);
+    }
+    Party party;
+    float damage = 0.0f;
+    float health = 0.0f;
+    bool enough = false;
+    while (!enough || contested) {
+        std::optional<std::size_t> next;
+        float nearest = FAR;
+        for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+            const Champion& c = l.own(i);
+            const float d = i == JUNGLE ? 0.0f : distance(c.pos, middle);
+            const bool can_go = c.alive == 1 && c.order != Order::Recall && c.hp * 2LL >= stats_of(l.s, l.t, l.team, i).max_hp && !(i == TOP && camp == DRAGON_CAMP);
+            if (can_go && !has_bit(party.going, i) && d < nearest && (!enough || o.great || d < 5000.0f)) {
+                next = i;
+                nearest = d;
+            }
+        }
+        if (!next) {
+            break;
+        }
+        party.going = with_bit(party.going, *next, true);
+        party.needed = enough ? party.needed : party.going;
+        damage += damage_per_second(l, *next, o.stats);
+        health += static_cast<float>(l.own(*next).hp);
+        enough = o.hp / damage < 35.0f && o.hp / damage * o.dps < 0.5f * health;
+    }
+    return party;
+}
+
+// How the plan of a style differs from the first one.
+struct Leaning {
+    std::uint32_t gather_from = 32;  // minutes: four go together from then on
+    bool uses_a_lead = false;        // it gathers and wants objectives when it is ahead
+    bool minds_the_cost = false;     // it farms with care, pushes a lane whose enemies are away, and sends few to an objective
+};
+Leaning leaning_of(Style style) {
+    return style == Style::Aggressive ? Leaning{.gather_from = 22, .uses_a_lead = true, .minds_the_cost = true}
+           : style == Style::Reactive ? Leaning{.gather_from = 28, .uses_a_lead = true, .minds_the_cost = true}
+                                      : Leaning{};
+}
+
+Jobs plan_of(const Look& l, Style style) {
+    const RiftState& s = l.s;
+    const RiftTuning& t = l.t;
+    const Team team = l.team;
+    const Leaning leaning = leaning_of(style);
+    const int lead = leaning.uses_a_lead ? public_lead(l) : 0;
     Jobs jobs{};
     const std::uint32_t minute = l.now / seconds(60);
     const auto lane_of = [](LaneName lane) { return static_cast<std::uint8_t>(lane); };
@@ -775,12 +821,16 @@ Jobs plan(const RiftState& s, const RiftTuning& t, Team team) {
         ahead += l.own(i).alive;
         strengthened = strengthened || l.fighter(i).baron_until > l.now;
     }
-    const bool together = minute >= 32 || (minute >= 10 && ahead >= 2) || strengthened;
-    const Task early = minute < 6 ? Task::Farm : Task::Push;
-    jobs[TOP] = {early, lane_of(LaneName::Top), {}};
-    jobs[MID] = {early, lane_of(LaneName::Mid), {}};
-    jobs[CARRY] = {early, lane_of(LaneName::Bot), {}};
-    jobs[SUPPORT] = {early, lane_of(LaneName::Bot), {}};
+    const bool together = minute >= leaning.gather_from || (minute >= 10 && ahead >= 2) || strengthened || (minute >= 14 && lead >= 5 && ahead >= 0);
+    const float eager = leaning.uses_a_lead && (lead >= 4 || ahead >= 1) ? 0.35f : 0.0f;
+    const auto in_lane = [&](LaneName lane) {
+        const bool push = leaning.minds_the_cost ? minute >= 6 && (lead >= 6 || lane_is_free(l, lane_of(lane))) : minute >= 6;
+        return Job{push ? Task::Push : Task::Farm, lane_of(lane), {}};
+    };
+    jobs[TOP] = in_lane(LaneName::Top);
+    jobs[MID] = in_lane(LaneName::Mid);
+    jobs[CARRY] = in_lane(LaneName::Bot);
+    jobs[SUPPORT] = in_lane(LaneName::Bot);
     if (together) {
         // The four go where the enemy's line is nearest to its Nexus, and the middle on a tie.
         std::uint8_t group = lane_of(LaneName::Mid);
@@ -829,21 +879,19 @@ Jobs plan(const RiftState& s, const RiftTuning& t, Team team) {
     }
 
     // Objectives. The dragon is nearer to the bottom lane, the pit to the top lane.
-    if (take_objective(l, DRAGON_CAMP)) {
-        const Job kill{Task::Clear, static_cast<std::uint8_t>(DRAGON_CAMP), {}};
-        jobs[JUNGLE] = kill;
-        jobs[MID] = kill;
-        jobs[CARRY] = kill;
-        jobs[SUPPORT] = kill;
-    } else if (take_objective(l, PIT_CAMP)) {
-        const Job kill{Task::Clear, static_cast<std::uint8_t>(PIT_CAMP), {}};
-        jobs[TOP] = kill;
-        jobs[JUNGLE] = kill;
-        jobs[MID] = kill;
-        if (s.pit_stage == PitStage::Baron) {
-            jobs[CARRY] = kill;
-            jobs[SUPPORT] = kill;
+    const auto send = [&](std::size_t camp, std::array<bool, TEAM_SIZE> usual) {
+        const Party party = leaning.minds_the_cost ? party_for(l, camp) : Party{.needed = WHOLE_TEAM};
+        for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+            if (leaning.minds_the_cost ? has_bit(party.going, i) : usual[i]) {
+                jobs[i] = {Task::Clear, static_cast<std::uint8_t>(camp), {}, party.needed};
+            }
         }
+    };
+    if (take_objective(l, DRAGON_CAMP, eager)) {
+        send(DRAGON_CAMP, {false, true, true, true, true});
+    } else if (take_objective(l, PIT_CAMP, eager)) {
+        const bool baron = s.pit_stage == PitStage::Baron;
+        send(PIT_CAMP, {true, true, true, baron, baron});
     }
 
     // An inhibitor tower or what lies behind it under attack calls home whoever is alive and near enough.
@@ -866,8 +914,237 @@ Jobs plan(const RiftState& s, const RiftTuning& t, Team team) {
     return jobs;
 }
 
-void play(const RiftState& s, const RiftTuning& t, Team team, std::vector<RiftCommand>& out) {
-    const Jobs jobs = plan(s, t, team);
+// The first plan without its objectives, groups and help in lanes.
+void keep_to_the_own_place(const Look& l, Jobs& jobs) {
+    constexpr std::array<LaneName, TEAM_SIZE> HOME{LaneName::Top, LaneName::Mid, LaneName::Mid, LaneName::Bot, LaneName::Bot};
+    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+        const std::optional<std::size_t> camp = i == JUNGLE ? next_camp(l, i) : std::nullopt;
+        if (jobs[i].task != Task::Rest) {
+            jobs[i] = camp ? Job{Task::Clear, static_cast<std::uint8_t>(*camp), {}} : Job{Task::Farm, static_cast<std::uint8_t>(HOME[i]), {}};
+        }
+    }
+}
+
+// What the reactions below add up: who is near a place, and how strong they are together. A group
+// counts by its size as well, as in odds_near.
+struct Force {
+    float strength = 0.0f;
+    float count = 0.0f;
+    float total() const { return strength * std::max(count, 1.0f); }
+};
+Force our_force(const Look& l, Vec2 place, float range) {
+    Force f;
+    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+        if (l.own(i).alive == 1 && l.own(i).order != Order::Recall && distance(l.own(i).pos, place) <= range) {
+            f.strength += strength(l, l.team, i);
+            f.count += 1.0f;
+        }
+    }
+    return f;
+}
+Force their_force(const Look& l, Vec2 place, float range) {
+    Force f;
+    for (std::size_t j = 0; j < TEAM_SIZE; ++j) {
+        if (l.sees(j) && distance(l.s.champions[l.enemy][j].pos, place) <= range) {
+            f.strength += strength(l, l.enemy, j);
+            f.count += 1.0f;
+        }
+    }
+    return f;
+}
+std::optional<std::size_t> nearest_foe(const Look& l, Vec2 place, float range) {
+    std::optional<std::size_t> best;
+    for (std::size_t j = 0; j < TEAM_SIZE; ++j) {
+        const float d = l.sees(j) ? distance(l.s.champions[l.enemy][j].pos, place) : FAR;
+        if (d <= range) {
+            best = j;
+            range = d;
+        }
+    }
+    return best;
+}
+bool fit_to_fight(const Look& l, std::size_t i, const Jobs& jobs) {
+    return l.own(i).alive == 1 && jobs[i].task != Task::Rest && l.own(i).order != Order::Recall && l.own(i).hp * 100LL >= stats_of(l.s, l.t, l.team, i).max_hp * 45LL;
+}
+bool in_combat(const Look& l, std::size_t i) { return l.fighter(i).combat_at != 0 && l.now - l.fighter(i).combat_at < seconds(3); }
+
+// A group at an objective that sees enemies beside it turns on them when it is not weaker, and goes
+// away when it is much weaker. A monster that is nearly dead is finished first.
+void answer_at_objectives(const Look& l, Jobs& jobs) {
+    for (const std::size_t camp : {DRAGON_CAMP, PIT_CAMP}) {
+        const Vec2 pit = l.t.camps[camp];
+        const std::optional<std::size_t> foe = nearest_foe(l, pit, 1900.0f);
+        if (!foe) {
+            continue;
+        }
+        float left = 0.0f;
+        float whole = 0.0f;
+        for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
+            left += l.sees(l.s.monsters[slot]) ? static_cast<float>(l.s.monsters[slot].hp) : 0.0f;
+            whole += l.sees(l.s.monsters[slot]) ? static_cast<float>(l.s.monsters[slot].max_hp) : 0.0f;
+        }
+        const bool nearly_dead = whole > 0.0f && left < 0.2f * whole;
+        const float ours = our_force(l, pit, 1700.0f).total();
+        const float theirs = their_force(l, pit, 1900.0f).total();
+        for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+            if (jobs[i].task != Task::Clear || jobs[i].which != camp || distance(l.own(i).pos, pit) > 1700.0f || nearly_dead) {
+                continue;
+            }
+            if (ours >= 0.8f * theirs) {
+                jobs[i] = {Task::Hunt, static_cast<std::uint8_t>(*foe), {}};
+            } else if (ours < 0.5f * theirs) {
+                jobs[i] = {Task::Guard, 0, champion_spawn(l.t, l.team, i)};
+            }
+        }
+    }
+}
+
+// The jungler and the nearest free teammate go after an enemy at an own camp, when the two are enough.
+void defend_the_jungle(const Look& l, Jobs& jobs) {
+    const std::size_t first = l.team == 0 ? 0 : JUNGLE_CAMPS;
+    for (std::size_t camp = first; camp < first + JUNGLE_CAMPS; ++camp) {
+        const Vec2 place = l.t.camps[camp];
+        const std::optional<std::size_t> foe = nearest_foe(l, place, 900.0f);
+        if (!foe) {
+            continue;
+        }
+        std::optional<std::size_t> helper;
+        float nearest = 5000.0f;
+        for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+            const float d = distance(l.own(i).pos, place);
+            if (i != JUNGLE && fit_to_fight(l, i, jobs) && d < nearest) {
+                helper = i;
+                nearest = d;
+            }
+        }
+        const bool jungler = fit_to_fight(l, JUNGLE, jobs) && distance(l.own(JUNGLE).pos, place) < 7000.0f;
+        Force ours;
+        for (const std::optional<std::size_t> i : {jungler ? std::optional(JUNGLE) : std::nullopt, helper}) {
+            if (i) {
+                ours.strength += strength(l, l.team, *i);
+                ours.count += 1.0f;
+            }
+        }
+        if (ours.count > 0.0f && ours.total() > 1.1f * their_force(l, place, 1600.0f).total()) {
+            const Job chase{Task::Hunt, static_cast<std::uint8_t>(*foe), {}};
+            if (jungler) {
+                jobs[JUNGLE] = chase;
+            }
+            if (helper) {
+                jobs[*helper] = chase;
+            }
+        }
+        return;
+    }
+}
+
+// Whether a champion has begun with its camp. Its monsters heal as soon as it leaves them.
+bool at_work(const Look& l, std::size_t i, const Jobs& jobs) {
+    return jobs[i].task == Task::Clear && l.s.camps[jobs[i].which].believed_alive[l.team] == 1 && distance(l.own(i).pos, l.t.camps[jobs[i].which]) < 900.0f;
+}
+
+// Up to two teammates join a fight near them when they make it a good one. A trade of a few hits is
+// none: somebody in it has lost a good part of the HP.
+void join_fights(const Look& l, Jobs& jobs) {
+    for (std::size_t a = 0; a < TEAM_SIZE; ++a) {
+        if (l.own(a).alive == 0 || !in_combat(l, a)) {
+            continue;
+        }
+        const Vec2 place = l.own(a).pos;
+        const std::optional<std::size_t> foe = nearest_foe(l, place, 900.0f);
+        if (!foe || tower_over(l, l.s.champions[l.enemy][*foe].pos)) {
+            continue;
+        }
+        const bool serious = l.own(a).hp * 100LL < stats_of(l.s, l.t, l.team, a).max_hp * 55LL || l.s.champions[l.enemy][*foe].hp * 100LL < stats_of(l.s, l.t, l.enemy, *foe).max_hp * 55LL;
+        if (!serious) {
+            continue;
+        }
+        const float theirs = their_force(l, place, 1600.0f).total();
+        Force ours = our_force(l, place, 1200.0f);
+        for (int joined = 0; joined < 2; ++joined) {
+            std::optional<std::size_t> next;
+            float nearest = 3500.0f;
+            for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+                const float d = distance(l.own(i).pos, place);
+                const bool chases = jobs[i].task == Task::Hunt && jobs[i].which == *foe;
+                if (d > 1200.0f && d < nearest && fit_to_fight(l, i, jobs) && !chases && !at_work(l, i, jobs)) {
+                    next = i;
+                    nearest = d;
+                }
+            }
+            if (!next) {
+                break;
+            }
+            ours.strength += strength(l, l.team, *next);
+            ours.count += 1.0f;
+            if (ours.total() < 0.9f * theirs) {
+                break;
+            }
+            jobs[*next] = {Task::Hunt, static_cast<std::uint8_t>(*foe), {}};
+        }
+    }
+}
+
+// What only the aggressive style does: it hunts weak enemies in its lanes, and its jungler takes the
+// enemy's camps while theirs was just seen elsewhere or is dead.
+void press(const Look& l, Jobs& jobs) {
+    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+        if (!fit_to_fight(l, i, jobs) || (jobs[i].task != Task::Farm && jobs[i].task != Task::Push)) {
+            continue;
+        }
+        const std::optional<std::size_t> foe = nearest_foe(l, l.own(i).pos, 1600.0f);
+        if (!foe) {
+            continue;
+        }
+        const Champion& weak = l.s.champions[l.enemy][*foe];
+        const bool hurt = weak.hp * 100LL < stats_of(l.s, l.t, l.enemy, *foe).max_hp * 50LL;
+        if (hurt && !tower_over(l, weak.pos) && our_force(l, weak.pos, 1600.0f).total() > 1.2f * their_force(l, weak.pos, 1600.0f).total()) {
+            jobs[i] = {Task::Hunt, static_cast<std::uint8_t>(*foe), {}};
+        }
+    }
+    const Champion& theirs = l.s.champions[l.enemy][JUNGLE];
+    const Sighting& last = l.s.sides[l.team].enemies[JUNGLE];
+    const bool own_work = jobs[JUNGLE].task == Task::Clear && distance(l.own(JUNGLE).pos, l.t.camps[jobs[JUNGLE].which]) < 4500.0f;
+    if (!fit_to_fight(l, JUNGLE, jobs) || own_work || (jobs[JUNGLE].task != Task::Clear && jobs[JUNGLE].task != Task::Push)) {
+        return;
+    }
+    const std::size_t first = l.team == 0 ? JUNGLE_CAMPS : 0;
+    std::optional<std::size_t> best;
+    float cost = 6000.0f;
+    for (std::size_t camp = first; camp < first + JUNGLE_CAMPS; ++camp) {
+        const bool away = theirs.alive == 0 || (last.at != 0 && l.now - last.at < seconds(12) && distance(last.pos, l.t.camps[camp]) > 5000.0f);
+        const float way = l.t.map->walking_distance(l.own(JUNGLE).pos, l.t.camps[camp]);
+        if (away && expected(l, camp, 0) && way < cost) {
+            best = camp;
+            cost = way;
+        }
+    }
+    if (best) {
+        jobs[JUNGLE] = {Task::Clear, static_cast<std::uint8_t>(*best), {}};
+    }
+}
+
+}  // namespace
+
+Jobs plan(const RiftState& s, const RiftTuning& t, Team team, Style style) {
+    const Look l{s, t, team, enemy_of(team), now_subticks(s)};
+    Jobs jobs = plan_of(l, style);
+    if (style == Style::Quiet) {
+        keep_to_the_own_place(l, jobs);
+    }
+    if (style == Style::Aggressive) {
+        press(l, jobs);
+    }
+    if (style == Style::Reactive || style == Style::Aggressive) {
+        join_fights(l, jobs);
+        defend_the_jungle(l, jobs);
+        answer_at_objectives(l, jobs);
+    }
+    return jobs;
+}
+
+void play(const RiftState& s, const RiftTuning& t, Team team, std::vector<RiftCommand>& out, Style style) {
+    const Jobs jobs = plan(s, t, team, style);
     for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
         act(s, t, team, i, jobs[i], out);
     }

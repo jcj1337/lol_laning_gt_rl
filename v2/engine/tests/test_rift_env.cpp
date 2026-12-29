@@ -95,7 +95,7 @@ TEST_CASE("the two teams see the same picture of a turned game") {
             const View there = view_of(turned, *setup, (seat + TEAM_SIZE) % RIFT_SEATS);
             for (std::size_t i = 0; i < RIFT_OBS_SIZE; ++i) {
                 const bool which_team = i == 1;
-                const bool pits = i >= rift_section_at(5) + DRAGON_CAMP * RIFT_SECTIONS[5].width && i < rift_section_at(6);  // not images of each other
+                const bool pits = i >= rift_section_at(6) + DRAGON_CAMP * RIFT_SECTIONS[6].width && i < rift_section_at(7);  // not images of each other
                 if (!which_team && !pits && std::abs(here.obs[i] - there.obs[i]) > 1e-5f) {
                     CAPTURE(section_of(i));
                     CAPTURE(seat);
@@ -210,5 +210,46 @@ TEST_CASE("a batch refuses numbers that are not choices, and tells an end from a
     CHECK(won);
     CHECK(batch.final_teams()[1] == 1.0);  // team 0 won
     CHECK(batch.teams()[1] == 0.0);        // and the next episode has begun
+}
+
+TEST_CASE("each start of a batch has its own length, each team its style, and a seat under orders shops by itself") {
+    const auto setup = rift_setup();
+    RiftGame game(setup, 2);
+    run_ticks(game, 300);
+    const RiftState early = game.state();
+    run_ticks(game, 300);
+    const RiftState late = game.state();
+    // Both episodes end at tick 900.
+    RiftVecEnv batch(setup, 2, {.decision_interval = 30, .episode_ticks = 9000, .seed = 0}, 1, {early, late}, {600, 300});
+    const std::vector<std::int32_t> nothing(2 * RIFT_SEATS * ACTION_HEADS, 0);
+    for (int step = 1; step <= 20; ++step) {
+        batch.step(nothing);
+        CHECK((batch.ended()[0] == RiftEnd::Truncated) == (step == 20));
+        CHECK((batch.ended()[1] == RiftEnd::Truncated) == (step == 10));
+    }
+    CHECK(batch.final_teams()[0] == 30.0);
+
+    // A seat that does nothing stands in its fountain and buys what its build says.
+    RiftVecEnv idle(setup, 1, {.decision_interval = 30, .episode_ticks = 9000, .seed = 0}, 1);
+    const std::vector<std::int32_t> none(RIFT_SEATS * ACTION_HEADS, 0);
+    idle.step(none);
+    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+        CHECK(idle.game(0).state().champions[0][i].items[4] == 1);  // Doran's Ring
+    }
+
+    // The style changes what the script does.
+    std::array<Digest, 2> digests{};
+    for (const std::size_t n : {std::size_t{0}, std::size_t{1}}) {
+        RiftVecEnv scripted(setup, 1, {.decision_interval = 300, .episode_ticks = 27000, .seed = 3}, 1);
+        for (std::size_t seat = 0; seat < RIFT_SEATS; ++seat) {
+            scripted.set_control(0, seat, Control::Script);
+        }
+        scripted.set_style(0, 0, n == 0 ? bots::Style::First : bots::Style::Aggressive);
+        for (int step = 0; step < 60; ++step) {
+            scripted.step(none);
+        }
+        digests[n] = scripted.game(0).digest();
+    }
+    CHECK(digests[0] != digests[1]);
 }
 #endif

@@ -16,6 +16,7 @@
 #include <string_view>
 
 #include "layout.hpp"
+#include "rift_items.hpp"
 #include "rift_types.hpp"
 
 namespace lanesim::env {
@@ -34,10 +35,11 @@ struct RiftSection {
     std::size_t rows;
     std::size_t width;
 };
-inline constexpr std::array<RiftSection, 14> RIFT_SECTIONS{{
+inline constexpr std::array<RiftSection, 15> RIFT_SECTIONS{{
     {"clock", 1, 2},           // game time in units of 30 minutes, which team
     {"self", 1, 37},           // the champion, its timers, buffs, order and role
-    {"items", 1, ITEMS},       // how many of each it owns
+    {"items", 1, GOODS},       // how many of each it owns
+    {"shop", 1, 2},            // what the next item of its build still costs, and the gold that is missing for it
     {"champions", 10, 13},     // the own five by role, then the enemy's five by role
     {"structures", 30, 5},     // the own fifteen, then the enemy's
     {"camps", CAMPS, 5},       // the own jungle, the enemy's, the two scuttlers, the dragon, the pit
@@ -81,9 +83,9 @@ enum class RiftVerb : std::uint8_t {
     Ward = 7,         // direction and distance, at most a ward's range
     Smite = 8,        // reads unit
     CallHerald = 9,
-    BuyFirst = 10,  // and one verb for each further item
 };
-inline constexpr std::size_t RIFT_VERBS = static_cast<std::size_t>(RiftVerb::BuyFirst) + ITEMS;
+// There is no verb for buying. Every seat follows its build whenever it can shop (bots/rift_shop.hpp).
+inline constexpr std::size_t RIFT_VERBS = 10;
 inline constexpr std::array<float, 4> RIFT_DISTANCES{150.0f, 500.0f, 1500.0f, 4000.0f};
 // The rows of "units", then the enemy champions by role, then the nearest enemy structure that can be attacked.
 inline constexpr std::size_t RIFT_UNIT_CHAMPIONS = UNIT_ROWS;

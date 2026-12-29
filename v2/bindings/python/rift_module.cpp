@@ -1,5 +1,6 @@
 // The full map in Python: its rules, one game, a recorded game and many games stepped together.
 // The two rules at the top of module.cpp hold here too.
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -94,7 +95,7 @@ std::uint32_t step_rift(Guarded<Stepper>& self, const std::vector<RiftCommand>& 
 
 // The same with the scripted players at work. The scripts look at the game every DECIDE_EVERY ticks.
 template <typename Stepper>
-std::uint32_t play_rift(Guarded<Stepper>& self, std::uint32_t ticks, const JobList& jobs, const std::array<bool, TEAMS>& teams) {
+std::uint32_t play_rift(Guarded<Stepper>& self, std::uint32_t ticks, const JobList& jobs, const std::array<bool, TEAMS>& teams, const std::array<bots::Style, TEAMS>& styles, bool gather) {
     const InUse in_use(self.in_use);
     if (!jobs.empty() && jobs.size() != env::RIFT_SEATS) {
         throw py::value_error("jobs are a list of ten, one for each seat, or an empty list");
@@ -107,7 +108,7 @@ std::uint32_t play_rift(Guarded<Stepper>& self, std::uint32_t ticks, const JobLi
             if (which >= choices) {
                 throw py::value_error("a job names a lane, a camp or an enemy that does not exist");
             }
-            given[seat] = {.task = task, .which = which, .place = {x, y}};
+            given[seat] = {.task = task, .which = which, .place = {x, y}, .party = gather ? bots::WHOLE_TEAM : std::uint8_t{0}};
         }
     }
     std::uint32_t done = 0;
@@ -124,7 +125,7 @@ std::uint32_t play_rift(Guarded<Stepper>& self, std::uint32_t ticks, const JobLi
                     if (!teams[team]) {
                         continue;
                     }
-                    const bots::Jobs plan = bots::plan(s, game.tuning(), static_cast<Team>(team));
+                    const bots::Jobs plan = bots::plan(s, game.tuning(), static_cast<Team>(team), styles[team]);
                     for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
                         bots::act(s, game.tuning(), static_cast<Team>(team), i, given[team * TEAM_SIZE + i].value_or(plan[i]), orders);
                     }
@@ -223,8 +224,10 @@ void add_game(py::class_<Guarded<T>>& cls) {
     };
     cls.def("step", &step_rift<T>, "commands"_a = std::vector<RiftCommand>{}, "ticks"_a = 1,
             "Steps the game, with `commands` in the first tick. Returns the number of ticks done, fewer when a Nexus fell.")
-        .def("play", &play_rift<T>, "ticks"_a, "jobs"_a = JobList{}, "teams"_a = std::array<bool, TEAMS>{true, true},
-             "Steps the game with scripted players. `jobs` is a list of ten with (Task, which, x, y) or None for each seat.")
+        .def("play", &play_rift<T>, "ticks"_a, "jobs"_a = JobList{}, "teams"_a = std::array<bool, TEAMS>{true, true}, "styles"_a = std::array<bots::Style, TEAMS>{}, "gather"_a = true,
+             "Steps the game with scripted players. `jobs` is a list of ten with (Task, which, x, y) or None for each seat, and "
+             "`styles` says how each team is led where no job is given. With `gather`, a champion sent to the dragon or the pit "
+             "by `jobs` waits in front of it for teammates near by, as the script does. Control.JOB of a batch never waits.")
         .def("digest", read([](const RiftGame& g) { return to_bytes(g.digest()); }))
         .def("snapshot", read([](const RiftGame& g) {
                  const RiftSnapshot bytes = g.snapshot();
@@ -235,18 +238,18 @@ void add_game(py::class_<Guarded<T>>& cls) {
         .def("camps", read(&camp_rows), "An array (16, 3): monsters alive, their HP, seconds until the camp appears.")
         .def("minions", read(&minion_rows), "An array (living minions, 6): team, lane, kind, x, y, HP.")
         .def("monsters", read(&monster_rows), "An array (living monsters, 5): serial, camp, x, y, HP.")
-        .def("plan", [](Guarded<T>& self, std::uint8_t team) {
+        .def("plan", [](Guarded<T>& self, std::uint8_t team, bots::Style style) {
                  const InUse in_use(self.in_use);
                  if (team >= TEAMS) {
                      throw py::index_error("a team is 0 or 1");
                  }
                  const RiftGame& game = game_of(self.value);
                  JobList out;
-                 for (const bots::Job& job : bots::plan(game.state(), game.tuning(), team)) {
+                 for (const bots::Job& job : bots::plan(game.state(), game.tuning(), team, style)) {
                      out.emplace_back(std::tuple(job.task, job.which, job.place.x, job.place.y));
                  }
                  return out;
-             }, "team"_a, "The jobs that the script gives to the five champions of a team now.")
+             }, "team"_a, "style"_a = bots::Style::First, "The jobs that the script gives to the five champions of a team now.")
         .def_property_readonly("tick", read([](const RiftGame& g) { return g.state().tick; }))
         .def_property_readonly("winner", read([](const RiftGame& g) -> std::optional<int> {
                  return g.state().winner == 0 ? std::nullopt : std::optional<int>(g.state().winner - 1);
@@ -257,8 +260,8 @@ void add_game(py::class_<Guarded<T>>& cls) {
 
 // Built in place, because a batch owns threads and cannot be moved into a Guarded.
 struct Batch {
-    Batch(const Setup& setup, std::size_t games, const env::RiftEnvConfig& config, std::size_t threads, std::vector<RiftState> starts)
-        : value(setup, games, config, threads, std::move(starts)) {}
+    Batch(const Setup& setup, std::size_t games, const env::RiftEnvConfig& config, std::size_t threads, std::vector<RiftState> starts, std::vector<std::uint32_t> lengths)
+        : value(setup, games, config, threads, std::move(starts), std::move(lengths)) {}
     env::RiftVecEnv value;
     std::atomic_flag in_use;
 };
@@ -296,7 +299,7 @@ void add_batch(py::module_& m) {
                       "Many games on the full map stepped together. The arrays are read-only views that change at every step. "
                       "There is no reward: compute one from `champions` and `teams` with lanesim.rift.rewards.")
         .def(py::init([](const Setup& setup, std::size_t games, std::uint32_t decision_interval, std::uint32_t episode_ticks, std::uint64_t seed, std::size_t threads,
-                         const std::vector<std::string>& starts) {
+                         const std::vector<std::string>& starts, const std::vector<std::uint32_t>& lengths) {
                  const env::RiftEnvConfig config{.decision_interval = decision_interval, .episode_ticks = episode_ticks, .seed = seed};
                  if (const std::string_view error = env::rift_config_error(config); !error.empty()) {
                      throw py::value_error(std::string(error));
@@ -304,9 +307,13 @@ void add_batch(py::module_& m) {
                  if (games < 1 || games > 4096 || threads < 1 || threads > 64) {
                      throw py::value_error("a batch holds from 1 to 4096 games and runs on 1 to 64 threads");
                  }
-                 return std::make_unique<Batch>(setup, games, config, threads, rift_starts(starts, setup));
+                 if (!lengths.empty() && (lengths.size() != starts.size() || *std::min_element(lengths.begin(), lengths.end()) < decision_interval)) {
+                     throw py::value_error("`lengths` holds one episode length for each start, at least one step long");
+                 }
+                 return std::make_unique<Batch>(setup, games, config, threads, rift_starts(starts, setup), lengths);
              }),
-             "setup"_a, "games"_a, py::kw_only(), "decision_interval"_a = 8, "episode_ticks"_a = 81'000, "seed"_a = 0, "threads"_a = 1, "starts"_a = std::vector<std::string>{})
+             "setup"_a, "games"_a, py::kw_only(), "decision_interval"_a = 8, "episode_ticks"_a = 81'000, "seed"_a = 0, "threads"_a = 1, "starts"_a = std::vector<std::string>{},
+             "lengths"_a = std::vector<std::uint32_t>{})
         .def("reset", [](Batch& self) {
                  const InUse in_use(self.in_use);
                  const py::gil_scoped_release release;
@@ -328,6 +335,13 @@ void add_batch(py::module_& m) {
                  }
                  self.value.set_control(game, seat, control);
              }, "game"_a, "seat"_a, "control"_a)
+        .def("set_style", [](Batch& self, std::size_t game, std::size_t team, bots::Style style) {
+                 const InUse in_use(self.in_use);
+                 if (game >= self.value.games() || team >= TEAMS) {
+                     throw py::index_error("no such game or team");
+                 }
+                 self.value.set_style(game, team, style);
+             }, "game"_a, "team"_a, "style"_a, "How the script leads this team where it gives the jobs, from the next step on.")
         .def("snapshot", [](Batch& self, std::size_t game) {
                  const InUse in_use(self.in_use);
                  if (game >= self.value.games()) {
@@ -382,11 +396,14 @@ void add_rift(py::module_& m) {
         .value("BUY_ITEM", RiftTag::BuyItem).value("PLACE_WARD", RiftTag::PlaceWard).value("SMITE", RiftTag::Smite).value("CALL_HERALD", RiftTag::CallHerald)
         .value("SET_HP", RiftTag::SetHp).value("GIVE_GOLD", RiftTag::GiveGold).value("PLACE_MINION", RiftTag::PlaceMinion)
         .value("REMOVE_STRUCTURE", RiftTag::RemoveStructure).value("SPAWN_CAMP", RiftTag::SpawnCamp).value("CLEAR_CAMP", RiftTag::ClearCamp)
-        .value("SET_SPAWN_TIMES", RiftTag::SetSpawnTimes)
+        .value("SET_SPAWN_TIMES", RiftTag::SetSpawnTimes).value("GIVE_DRAGON", RiftTag::GiveDragon)
         .finalize();
     py::native_enum<bots::Task>(m, "Task", "enum.IntEnum")
         .value("REST", bots::Task::Rest).value("FARM", bots::Task::Farm).value("PUSH", bots::Task::Push)
         .value("CLEAR", bots::Task::Clear).value("GUARD", bots::Task::Guard).value("HUNT", bots::Task::Hunt)
+        .finalize();
+    py::native_enum<bots::Style>(m, "Style", "enum.IntEnum")
+        .value("FIRST", bots::Style::First).value("REACTIVE", bots::Style::Reactive).value("AGGRESSIVE", bots::Style::Aggressive).value("QUIET", bots::Style::Quiet)
         .finalize();
     py::native_enum<env::Control>(m, "Control", "enum.IntEnum")
         .value("ORDERS", env::Control::Orders).value("JOB", env::Control::Job).value("SCRIPT", env::Control::Script)

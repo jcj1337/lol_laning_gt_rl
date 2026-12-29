@@ -91,7 +91,7 @@ std::size_t collect_champions(const RiftState& s, const RiftTuning& t, RiftChamp
                     .epic_monsters = ledger.epic_monsters,
                     .wards_placed = ledger.wards,
                     .structures = ledger.structures,
-                    .items = c.items,
+                    .goods = goods_of(s, team, i),
                     .team = team,
                     .slot = static_cast<std::uint8_t>(i),
                     .role = static_cast<std::uint8_t>(f.role),

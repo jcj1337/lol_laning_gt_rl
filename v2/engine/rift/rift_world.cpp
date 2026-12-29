@@ -177,7 +177,38 @@ static std::int32_t growing(std::int32_t low, std::int32_t high, std::int32_t fr
     return low + static_cast<std::int32_t>((high - low) * part / (until - from));
 }
 
-ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::size_t i) {
+namespace {
+
+// The sum of what a champion's gear gives. Armor and magic resistance are in defences_of.
+GearValues gear_of(const RiftTuning& t, const Fighter& f) {
+    GearValues sum{};
+    for (std::size_t n = 0; n < GEAR; ++n) {
+        const std::int32_t count = f.gear[n];
+        if (count == 0) {
+            continue;
+        }
+        const GearValues& gives = t.rift.gear[n];
+        sum.hp += count * gives.hp;
+        sum.ability_power += count * gives.ability_power;
+        sum.attack_damage += count * gives.attack_damage;
+        sum.attack_speed += count * gives.attack_speed;
+        sum.haste += count * gives.haste;
+        sum.move_speed += count * gives.move_speed;
+        sum.crit_share += count * gives.crit_share;
+        sum.power_share += count * gives.power_share;
+    }
+    return sum;
+}
+
+// A time between attacks that gets shorter by `share`, in ten-thousandths, of the attack speed whose
+// time is `base`. Speeds add up: 1 / result = 1 / time + share / base.
+std::uint32_t hastened(std::uint32_t time, std::uint32_t base, std::int32_t share) {
+    const std::uint64_t scaled = std::uint64_t{base} * SHARE_SCALE;
+    return static_cast<std::uint32_t>(std::uint64_t{time} * scaled / (scaled + std::uint64_t{time} * static_cast<std::uint32_t>(share)));
+}
+
+// `crits` is off for an attack on a structure, which takes no critical hits.
+ChampionStats stats_with(const RiftState& s, const RiftTuning& t, Team team, std::size_t i, bool crits) {
     const Champion& c = s.champions[team][i];
     const Fighter& f = s.fighters[team][i];
     const Side& side = s.sides[team];
@@ -186,8 +217,20 @@ ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::
     const auto slain = [&side](Element e) { return static_cast<std::int32_t>(side.dragons[static_cast<std::size_t>(e)]); };
 
     ChampionStats stats = champion_stats(t, c);
-    stats.max_hp = share_of(stats.max_hp, role.hp_share);
-    stats.attack_damage = share_of(stats.attack_damage, role.ad_share);
+    const GearValues gear = gear_of(t, f);
+    stats.max_hp = share_of(stats.max_hp, role.hp_share) + gear.hp;
+    stats.attack_damage = share_of(stats.attack_damage, role.ad_share) + gear.attack_damage;
+    stats.move_speed += gear.move_speed;
+    if (gear.attack_speed > 0) {
+        const std::uint32_t period = hastened(stats.attack_period, t.champion[1].attack_period, gear.attack_speed);
+        stats.attack_windup = static_cast<std::uint32_t>(std::uint64_t{stats.attack_windup} * period / stats.attack_period);
+        stats.attack_period = period;
+    }
+    const std::int32_t lane_power = stats.ability_power;
+    stats.ability_power = share_of(stats.ability_power + gear.ability_power, SHARE_SCALE + gear.power_share);
+    if (stats.orb_rank > 0) {
+        stats.orb_damage += share_of(stats.ability_power - lane_power, t.values.orb_ability_power_share);
+    }
     if (f.baron_until > now) {
         const PitValues& pit = t.rift.pit;
         stats.attack_damage += growing(pit.baron_ad, pit.baron_ad_max, pit.baron_from_ms, pit.baron_until_ms, now);
@@ -198,6 +241,9 @@ ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::
     }
     const std::int32_t might = SHARE_SCALE + t.rift.dragon.infernal_share * slain(Element::Infernal);
     stats.attack_damage = share_of(stats.attack_damage, might);
+    if (crits) {
+        stats.attack_damage = share_of(stats.attack_damage, SHARE_SCALE + gear.crit_share);
+    }
     stats.orb_damage = share_of(share_of(stats.orb_damage, role.orb_share), might);
     const Defences guard = defences_of(s, t, team, i);
     stats.armor = guard.armor;
@@ -210,8 +256,8 @@ ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::
         stats.attack_period = static_cast<std::uint32_t>(std::uint64_t{stats.attack_period} * SHARE_SCALE / faster);
         stats.attack_windup = static_cast<std::uint32_t>(std::uint64_t{stats.attack_windup} * SHARE_SCALE / faster);
     }
-    if (hextech > 0 || blue) {
-        std::int32_t haste = t.rift.dragon.hextech_haste * hextech + (blue ? t.rift.camps.blue_haste : 0);
+    if (hextech > 0 || blue || gear.haste > 0) {
+        std::int32_t haste = t.rift.dragon.hextech_haste * hextech + (blue ? t.rift.camps.blue_haste : 0) + gear.haste;
         for (std::size_t item = 0; item < ITEMS; ++item) {
             haste += c.items[item] * t.values.items[item].haste;
         }
@@ -239,6 +285,10 @@ ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::
     return stats;
 }
 
+}  // namespace
+
+ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::size_t i) { return stats_with(s, t, team, i, true); }
+
 std::int32_t structure_max_hp(const RiftTuning& t, std::size_t slot) {
     const StructuresValues& v = t.rift.structures;
     if (slot < LANE_TOWERS) {
@@ -249,8 +299,9 @@ std::int32_t structure_max_hp(const RiftTuning& t, std::size_t slot) {
 }
 
 ChampionStats attacks_of(const RiftState& s, const RiftTuning& t, Team team, std::size_t i) {
-    ChampionStats stats = stats_of(s, t, team, i);
-    if (s.champions[team][i].target.kind == RefKind::Tower && s.sides[team].grubs > 0) {
+    const bool on_structure = s.champions[team][i].target.kind == RefKind::Tower;
+    ChampionStats stats = stats_with(s, t, team, i, !on_structure);
+    if (on_structure && s.sides[team].grubs > 0) {
         // The burn of the grubs' buff ticks every half second for four seconds, and the next attack
         // starts it anew. So an attack brings what burns until the next one.
         const PitValues& pit = t.rift.pit;
@@ -548,6 +599,16 @@ std::uint32_t draw(std::uint64_t seed, Draw what, std::uint32_t count) {
     x = (x ^ (x >> 27U)) * 0x94D049BB133111EBU;
     return static_cast<std::uint32_t>((x ^ (x >> 31U)) >> 32U);
 }
+
+static std::array<std::uint32_t, TEAM_SIZE> turns(std::uint64_t seed, Draw what, std::uint32_t serial) {
+    std::array<std::uint32_t, TEAM_SIZE> out{};
+    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+        out[i] = draw(seed, what, serial * std::uint32_t{TEAM_SIZE} + static_cast<std::uint32_t>(i));
+    }
+    return out;
+}
+std::array<std::uint32_t, TEAM_SIZE> turns_at(const RiftState& s, const Minion& m) { return turns(s.seed, Draw::MinionTurn, m.serial); }
+std::array<std::uint32_t, TEAM_SIZE> turns_at(const RiftState& s, const Monster& m) { return turns(s.seed, Draw::MonsterTurn, m.serial); }
 
 LanePlace place_in_lane(const RiftTuning& t, Team team, std::uint8_t lane, Vec2 p) {
     LanePlace best{.lane = lane, .leg = 0, .distance = std::numeric_limits<float>::infinity()};

@@ -471,7 +471,7 @@ function readChampion(r: Reader): Champion {
     epicMonsters: r.u32(),
     wardsPlaced: r.u32(),
     structures: r.u32(),
-    items: r.many(8, () => r.u8()),
+    items: r.many(36, () => r.u8()),
   };
   const [team, slot, role, present, alive, level] = [r.team(), r.u8(), r.u8(), r.flag(), r.flag(), r.u8()];
   const order = ORDERS[r.u8()];

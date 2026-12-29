@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "rift_items.hpp"
 #include "ruleset_toml.hpp"
 
 #define TOML_EXCEPTIONS 0
@@ -30,6 +31,9 @@ bool ends_with_any(std::string_view key, std::initializer_list<std::string_view>
 bool in_range(std::string_view key, std::int32_t value) {
     if (key.starts_with("game.") || ends_with_any(key, {".smite", ".pet", ".large"})) {
         return value == 0 || value == 1;
+    }
+    if (key.starts_with("gear.") || key.starts_with("build.")) {
+        return value >= 0 && value <= 10'000'000;
     }
     if (ends_with_any(key, {"_period_ms", "_windup_ms", ".hp", "_hp", "radius", ".decay_ms", ".step_ms", "_full_ms"})) {
         return value >= 1 && value <= 100'000'000;
@@ -217,6 +221,10 @@ std::optional<RiftRules> RiftRules::parse(const RiftSources& sources, std::strin
     // What grows in a straight line is divided by the time that it takes.
     if (values.pit.baron_from_ms >= values.pit.baron_until_ms || values.dragon.elder_burn_from_ms >= values.dragon.elder_burn_until_ms) {
         error = "a value that grows between two times needs the second to be later";
+        return std::nullopt;
+    }
+    if (const std::string_view reason = goods_error(base->values(), values); !reason.empty()) {
+        error = std::string(reason);
         return std::nullopt;
     }
     MapPlaces places{};

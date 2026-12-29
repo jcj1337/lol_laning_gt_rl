@@ -29,6 +29,7 @@ from lanesim._core import (
     RiftSetup,
     RiftTag,
     RiftVecEnv,
+    Style,
     Task,
     verify_rift_replay,
 )
@@ -79,6 +80,7 @@ __all__ = [
     "RiftSetup",
     "RiftTag",
     "RiftVecEnv",
+    "Style",
     "Task",
     "load_setup",
     "verify_rift_replay",

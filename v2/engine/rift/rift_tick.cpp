@@ -5,6 +5,7 @@
 #include <array>
 #include <limits>
 
+#include "rift_items.hpp"
 #include "rift_world.hpp"
 
 namespace lanesim {
@@ -70,13 +71,13 @@ std::string_view player_order_error(const RiftCommand& c, const RiftRules& rules
             return distance_squared(own.pos, c.pos) > t.orb_range * t.orb_range ? "a champion casts at a point out of range" : "";
         }
         case RiftTag::BuyItem: {
-            if (c.amount < 0 || c.amount >= static_cast<std::int32_t>(ITEMS)) {
-                return "a champion buys an item that does not exist";
+            if (c.amount < 0 || !on_sale(t, static_cast<std::size_t>(c.amount))) {
+                return "a champion buys an item that is not on sale";
             }
             if (!at_shop(s, t, c.team, c.champion)) {
                 return "a champion buys away from its fountain";
             }
-            const Purchase bought = purchase(t.values, own.items, static_cast<std::size_t>(c.amount));
+            const RiftPurchase bought = purchase_of(t, goods_of(s, c.team, c.champion), static_cast<std::size_t>(c.amount));
             if (!bought.fits) {
                 return "a champion has no room for the item";
             }
@@ -122,6 +123,8 @@ std::string_view sandbox_error(const RiftCommand& c, const RiftState& s, const R
         case RiftTag::SetHp:
         case RiftTag::GiveGold:
             return c.amount < 1 ? "a command sets HP or gives gold of less than one hundredth" : "";
+        case RiftTag::GiveDragon:
+            return c.amount < 1 || c.amount > static_cast<std::int32_t>(ELEMENTS) ? "a command names a dragon that does not exist" : "";
         case RiftTag::PlaceMinion: {
             const bool known = c.amount >= 0 && c.amount / 8 < static_cast<std::int32_t>(LANE_COUNT) && c.amount % 8 < static_cast<std::int32_t>(MINION_KIND_SLOTS);
             return !known ? "a placement names a lane or a minion kind that does not exist" : t.map->is_wall(c.pos) ? "a command places a minion in a wall" : "";
@@ -569,6 +572,9 @@ bool apply_player_order(RiftState& s, const RiftTuning& t, const RiftCommand& c,
             return true;
         case RiftTag::CallHerald:
             return call_herald(s, t, c.team, c.champion);
+        case RiftTag::BuyItem:
+            buy_good(s, t, c.team, c.champion, static_cast<std::size_t>(c.amount));
+            return true;
         default: {
             const EntityRef target = c.tag == RiftTag::Attack ? named_target(s, c) : EntityRef{};
             const Vec2 pos = c.tag == RiftTag::Move ? t.map->nearest_open(c.pos, side_of(c.team)) : c.pos;
@@ -596,6 +602,9 @@ bool apply_sandbox_tool(RiftState& s, const RiftTuning& t, const RiftCommand& c)
         case RiftTag::GiveGold:
             give_gold(s, c.team, c.champion, c.amount, GoldSource::Income);
             return true;
+        case RiftTag::GiveDragon:
+            give_dragon(s, t, c.team, static_cast<Element>(c.amount));
+            return true;
         case RiftTag::PlaceMinion:
             return place_minion(s, t, c.team, static_cast<std::uint8_t>(c.amount / 8), static_cast<MinionKind>(c.amount % 8), c.pos, upgrades_at(t, now_subticks(s)));
         case RiftTag::RemoveStructure:
@@ -604,9 +613,14 @@ bool apply_sandbox_tool(RiftState& s, const RiftTuning& t, const RiftCommand& c)
         case RiftTag::SpawnCamp:
             spawn_camp(s, t, c.serial);
             return true;
-        case RiftTag::ClearCamp:
+        case RiftTag::ClearCamp: {
+            // Both teams know it, as if they had watched. A scene must not begin with a false belief.
             clear_camp(s, t, c.serial);
+            Camp& camp = s.camps[c.serial];
+            camp.believed_alive = {0, 0};
+            camp.known_spawn_at = {camp.spawns_at, camp.spawns_at};
             return true;
+        }
         case RiftTag::SetSpawnTimes:
             s.camps[c.serial].spawns_at = subticks(c.amount);
             s.camps[c.serial].known_spawn_at = {subticks(c.amount), subticks(c.amount)};
@@ -705,7 +719,7 @@ std::string_view rift_command_error(const RiftCommand& c, const RiftRules& rules
     }
     const auto tag = static_cast<std::uint8_t>(c.tag);
     const bool known = (tag >= static_cast<std::uint8_t>(RiftTag::Move) && tag <= static_cast<std::uint8_t>(RiftTag::CallHerald)) ||
-                       (tag >= static_cast<std::uint8_t>(RiftTag::SetHp) && tag <= static_cast<std::uint8_t>(RiftTag::SetSpawnTimes));
+                       (tag >= static_cast<std::uint8_t>(RiftTag::SetHp) && tag <= static_cast<std::uint8_t>(RiftTag::GiveDragon));
     if (!known) {
         return "unknown command";
     }
@@ -713,7 +727,7 @@ std::string_view rift_command_error(const RiftCommand& c, const RiftRules& rules
     const bool has_target = c.tag == RiftTag::Attack || c.tag == RiftTag::Smite;
     const bool has_serial = has_target || (tag >= static_cast<std::uint8_t>(RiftTag::RemoveStructure) && tag <= static_cast<std::uint8_t>(RiftTag::SetSpawnTimes));
     const bool has_amount = c.tag == RiftTag::SetChampionLevel || c.tag == RiftTag::BuyItem || c.tag == RiftTag::SetHp || c.tag == RiftTag::GiveGold ||
-                            c.tag == RiftTag::PlaceMinion || c.tag == RiftTag::SetSpawnTimes;
+                            c.tag == RiftTag::PlaceMinion || c.tag == RiftTag::SetSpawnTimes || c.tag == RiftTag::GiveDragon;
     if ((!has_pos && (c.pos.x != 0.0f || c.pos.y != 0.0f)) || (!has_target && c.target_kind != RefKind::None) || (!has_serial && c.serial != 0) ||
         (!has_amount && c.amount != 0)) {
         return "a command carries fields it does not use";

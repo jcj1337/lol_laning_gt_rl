@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "rift_items.hpp"
 #include "rift_state.hpp"
 #include "rift_world.hpp"
 
@@ -73,7 +74,7 @@ struct RiftChampionView {
     std::uint32_t epic_monsters;
     std::uint32_t wards_placed;
     std::uint32_t structures;  // destroyed with this champion near
-    std::array<std::uint8_t, ITEMS> items;
+    GoodCounts goods;  // how many of each item it owns, the lane's eight first
     std::uint8_t team;
     std::uint8_t slot;
     std::uint8_t role;
@@ -91,7 +92,7 @@ struct RiftChampionView {
     std::uint8_t seen_by;
     std::uint8_t reserved;
 };
-static_assert(sizeof(RiftChampionView) == 260);
+static_assert(sizeof(RiftChampionView) == 288);
 
 struct RiftMinionView {
     float x;

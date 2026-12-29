@@ -399,7 +399,7 @@ void apply_damage(S& s, const T& t, const Damage<S>& damage) {
                 m.dies_at = now + t.grace_delay;
             } else {
                 if (from_champions > 0 && total >= m.hp) {
-                    const std::uint8_t killer = who_gets_the_kill(damage, RefKind::Minion, own, i, m.hp);
+                    const std::uint8_t killer = who_gets_the_kill(damage, RefKind::Minion, own, i, m.hp, turns_at(s, m));
                     if (killer != NO_CHAMPION) {
                         pay_for_minion(s, t, enemy_of(own), killer, m);
                     }

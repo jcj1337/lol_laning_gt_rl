@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <string_view>
+#include <tuple>
 #include <type_traits>
 
 #include "digest.hpp"
@@ -46,6 +47,9 @@ struct Way {
     Vec2 goal;    // where it was going when that turn was chosen
 };
 
+// How many items only the full map sells (rift_items.hpp).
+inline constexpr std::size_t GEAR = std::tuple_size_v<decltype(RiftValues::gear)>;
+
 // What the full map adds to a champion.
 struct Fighter {
     Way way;  // used while `on_way` is 1, otherwise 0
@@ -70,7 +74,8 @@ struct Fighter {
     std::uint8_t smites;    // charges
     std::uint8_t wards;     // charges
     std::uint8_t on_way;    // 1 while `way.corner` is where it is going
-    std::uint8_t reserved;  // always 0
+    std::array<std::uint8_t, GEAR> gear;  // how many of each of these items it owns. The lane's eight are in Champion::items.
+    std::array<std::uint8_t, 5> reserved;  // always 0. They fill the struct up to a multiple of eight bytes.
     Ledger ledger;
 };
 
@@ -180,12 +185,12 @@ struct RiftState {
 };
 
 static_assert(sizeof(Ledger) == 104 && alignof(Ledger) == 8);
-static_assert(sizeof(Fighter) == 200 && alignof(Fighter) == 8);
+static_assert(sizeof(Fighter) == 232 && alignof(Fighter) == 8);
 static_assert(sizeof(Monster) == 56);
 static_assert(sizeof(Camp) == 16);
 static_assert(sizeof(Ward) == 16);
 static_assert(sizeof(Side) == 100);
-static_assert(sizeof(RiftState) == 72 + 24 + 10 * (108 + 200 + 24) + 30 * 28 + 2 * 100 + 16 * 16 + 34 * 16 + 34 * 56 + 256 * (48 + 28));
+static_assert(sizeof(RiftState) == 72 + 24 + 10 * (108 + 232 + 24) + 30 * 28 + 2 * 100 + 16 * 16 + 34 * 16 + 34 * 56 + 256 * (48 + 28));
 static_assert(sizeof(RiftState) % 8 == 0 && alignof(RiftState) == 8);
 static_assert(std::is_trivially_copyable_v<RiftState> && std::is_standard_layout_v<RiftState>);
 

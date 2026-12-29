@@ -40,9 +40,11 @@ struct Hit {
 template <class S>
 struct Damage {
     // Each minion lands at most one melee hit in a tick, each projectile lands at most once, and
-    // each champion has one marked area, which hits a unit at most once, and one Smite.
+    // each champion has one marked area, which hits a unit at most once, and one Smite. On the full
+    // map a jungler's attack on a monster brings one hit on each other monster too. An attack takes
+    // longer than its projectile flies, so no more than one of them lands in a tick.
     static constexpr std::size_t MAX_HITS =
-        TEAMS * (S::MINIONS + S::PROJECTILES + S::CHAMPIONS * (S::MINIONS + S::MONSTERS + 1));
+        TEAMS * (S::MINIONS + S::PROJECTILES + S::CHAMPIONS * (S::MINIONS + 2 * S::MONSTERS + 1));
 
     // Hundredths, by [team hit][slot]. Minion hits are kept apart from tower shots because
     // the last-hit grace applies to minion damage only. The sums are 64 bits wide: one hit
@@ -70,8 +72,10 @@ void note_hit(Damage<S>& damage, const Hit& hit) {
 // tower goes before a champion's that began at the same time (docs/v2/design.md section 5.4),
 // and all hits of one champion count as one, made when the first of them began. The kill is
 // a champion's when the hits before its own leave the unit alive and its own does not.
+// Of two champions whose hits began together, the one with the smaller number in `turns` was first.
 template <class S>
-std::uint8_t who_gets_the_kill(const Damage<S>& damage, RefKind kind, Team team, std::size_t slot, std::int64_t hp) {
+std::uint8_t who_gets_the_kill(const Damage<S>& damage, RefKind kind, Team team, std::size_t slot, std::int64_t hp, const std::array<std::uint32_t, S::CHAMPIONS>& turns) {
+    const auto first_of_two = [&turns](std::size_t a, std::size_t b) { return turns[a] < turns[b] || (turns[a] == turns[b] && a < b); };
     std::array<std::int64_t, S::CHAMPIONS> amount{};
     std::array<std::uint32_t, S::CHAMPIONS> began{};
     for (std::size_t h = 0; h < damage.hit_count; ++h) {
@@ -93,7 +97,7 @@ std::uint8_t who_gets_the_kill(const Damage<S>& damage, RefKind kind, Team team,
             }
         }
         for (std::size_t j = 0; j < S::CHAMPIONS; ++j) {
-            if (amount[j] != 0 && (began[j] < began[i] || (began[j] == began[i] && j < i))) {
+            if (amount[j] != 0 && (began[j] < began[i] || (began[j] == began[i] && first_of_two(j, i)))) {
                 earlier += amount[j];
             }
         }

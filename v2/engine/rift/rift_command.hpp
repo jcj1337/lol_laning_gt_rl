@@ -33,8 +33,9 @@ enum class RiftTag : std::uint8_t {
     PlaceMinion = 22,    // `amount` is lane * 8 + kind, at `pos`
     RemoveStructure = 23,  // structure `serial` of the team falls, without a reward
     SpawnCamp = 24,      // camp `serial` appears now
-    ClearCamp = 25,      // camp `serial` is cleared now, without a reward. It returns after its usual time.
+    ClearCamp = 25,      // camp `serial` is cleared now, without a reward. It returns after its usual time, and both teams know when.
     SetSpawnTimes = 26,  // camp `serial` appears at `amount` milliseconds of game time
+    GiveDragon = 27,     // the team has slain a dragon of element `amount`: its lasting bonus alone, without gold or experience
 };
 
 struct RiftCommand {

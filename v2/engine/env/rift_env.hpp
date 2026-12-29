@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+#include "rift_bots.hpp"
 #include "rift_game.hpp"
 #include "rift_layout.hpp"
 #include "rift_observation.hpp"
@@ -49,7 +50,10 @@ class RiftVecEnv {
 public:
     // `starts` are states to begin episodes from, each accepted by RiftGame::restore under these
     // rules, or none for games from tick 0. Episode e of game g begins from entry (g + e) modulo their number.
-    RiftVecEnv(std::shared_ptr<const RiftSetup> setup, std::size_t games, const RiftEnvConfig& config, std::size_t threads, std::vector<RiftState> starts = {});
+    // `lengths` gives each start its own episode length in ticks, or is empty for the length of the
+    // config. A study with a deadline sets it to the deadline minus the start's own time.
+    RiftVecEnv(std::shared_ptr<const RiftSetup> setup, std::size_t games, const RiftEnvConfig& config, std::size_t threads, std::vector<RiftState> starts = {},
+               std::vector<std::uint32_t> lengths = {});
 
     std::size_t games() const { return games_.size(); }
     const RiftEnvConfig& config() const { return config_; }
@@ -57,6 +61,8 @@ public:
 
     // How a seat is played from the next step on. Every seat starts under Control::Orders.
     void set_control(std::size_t game, std::size_t seat, Control control);
+    // How the script leads a team whose seats, or some of them, it plays. Every team starts under Style::First.
+    void set_style(std::size_t game, std::size_t team, bots::Style style) { styles_[game * TEAMS + team] = style; }
 
     // Why an action array cannot be used, or an empty text. It holds games * RIFT_SEATS * ACTION_HEADS numbers.
     std::string_view action_error(std::span<const std::int32_t> actions) const;
@@ -83,6 +89,7 @@ private:
         RiftGame game;
         std::uint64_t episode = 0;
         std::uint32_t start_tick = 0;
+        std::uint32_t length = 0;
         std::array<RiftUnitRefs, RIFT_SEATS> units{};
         std::vector<RiftCommand> commands;
     };
@@ -95,8 +102,10 @@ private:
     std::shared_ptr<const RiftSetup> setup_;
     RiftEnvConfig config_;
     std::vector<RiftState> starts_;
+    std::vector<std::uint32_t> lengths_;
     std::vector<Running> games_;
-    std::vector<Control> control_;  // games * RIFT_SEATS
+    std::vector<Control> control_;    // games * RIFT_SEATS
+    std::vector<bots::Style> styles_;  // games * TEAMS
     std::vector<float> obs_;
     std::vector<std::uint8_t> mask_;
     std::vector<double> champions_;

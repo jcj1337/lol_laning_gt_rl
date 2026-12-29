@@ -5,6 +5,7 @@
 // walks home, takes no notice of anybody on the way, and heals (docs/v2/full_map.md section 5).
 #include <cmath>
 #include <limits>
+#include <tuple>
 
 #include "rift_world.hpp"
 
@@ -128,18 +129,10 @@ void pay_epic(RiftState& s, const RiftTuning& t, Team team, std::size_t killer, 
         }
     };
     switch (m.kind) {
-        case MonsterKind::Dragon: {
-            side.dragons[static_cast<std::size_t>(m.element)] += 1;
+        case MonsterKind::Dragon:
             s.dragons_slain += 1;
-            std::int32_t slain = 0;
-            for (const std::uint8_t count : side.dragons) {
-                slain += count;
-            }
-            if (slain >= t.rift.dragon.to_soul && side.soul == Element::None) {
-                side.soul = s.rift_element == Element::None ? m.element : s.rift_element;
-            }
+            give_dragon(s, t, team, m.element);
             break;
-        }
         case MonsterKind::Elder:
             side.elders += 1;
             for_the_living([now, &t](Fighter& f) { f.elder_until = now + subticks(t.rift.dragon.elder_buff_ms); });
@@ -206,10 +199,12 @@ void pay_for_monster(RiftState& s, const RiftTuning& t, Team team, std::size_t k
         const std::int64_t missing = (max_hp - c.hp) * SHARE_SCALE / max_hp;
         heal(s, t, team, killer, full * std::min<std::int64_t>(missing * 5 / 4, SHARE_SCALE) / SHARE_SCALE);
     }
+    // One that falls in this tick takes no buff, so its killer finds none.
+    const bool stands = s.champions[team][killer].alive == 1 && s.champions[team][killer].hp > 0;
     if (m.kind == MonsterKind::Blue) {
-        f.blue_until = now + subticks(t.rift.camps.buff_ms);
+        f.blue_until = stands ? now + subticks(t.rift.camps.buff_ms) : f.blue_until;
     } else if (m.kind == MonsterKind::Red) {
-        f.red_until = now + subticks(t.rift.camps.buff_ms);
+        f.red_until = stands ? now + subticks(t.rift.camps.buff_ms) : f.red_until;
     } else if (m.kind == MonsterKind::Scuttler) {
         Ward& shrine = s.wards[team][FIRST_SHRINE + (camp - TOP_SCUTTLER)];
         shrine = {.pos = t.camps[camp], .expires_at = now + subticks(t.rift.camps.shrine_ms), .alive = 1, .reserved = {}};
@@ -220,16 +215,20 @@ void pay_for_monster(RiftState& s, const RiftTuning& t, Team team, std::size_t k
 }
 
 // The champion whose hit takes the last of the monster's HP. Both teams may have hit it in this
-// tick. Hits are ordered by when they began. When a hit of each team began at the same moment,
-// chance decides which came first, by a number that depends on the monster alone.
+// tick. Hits are ordered by when they began. When several began at the same moment, chance decides
+// which came first, by numbers that depend on the monster alone: first the team, then the champion.
 bool killer_of(const RiftState& s, const Damage<RiftState>& damage, std::size_t slot, std::int64_t hp, Team& team, std::size_t& champion) {
     struct Share {
         std::int64_t amount;
         std::uint32_t began;
-        std::size_t order;
+        bool second_team;
     };
     std::array<Share, TEAMS * TEAM_SIZE> shares{};
     const std::uint32_t first_team = draw(s.seed, Draw::KillTie, s.monsters[slot].serial) % 2;
+    const std::array<std::uint32_t, TEAM_SIZE> turns = turns_at(s, s.monsters[slot]);
+    const auto sooner = [&shares, &turns](std::size_t a, std::size_t b) {
+        return std::tuple(shares[a].began, shares[a].second_team, turns[a % TEAM_SIZE], a) < std::tuple(shares[b].began, shares[b].second_team, turns[b % TEAM_SIZE], b);
+    };
     for (std::size_t h = 0; h < damage.hit_count; ++h) {
         const Hit& hit = damage.hits[h];
         if (hit.kind != RefKind::Monster || hit.slot != slot) {
@@ -238,14 +237,13 @@ bool killer_of(const RiftState& s, const Damage<RiftState>& damage, std::size_t 
         Share& share = shares[hit.team * TEAM_SIZE + hit.champion];
         share.began = share.amount == 0 ? hit.began : std::min(share.began, hit.began);
         share.amount += hit.amount;
-        share.order = (hit.team == first_team ? 0 : TEAM_SIZE) + hit.champion;
+        share.second_team = hit.team != first_team;
     }
     std::int64_t left = hp;
     for (std::size_t n = 0; n < shares.size(); ++n) {
         std::size_t next = shares.size();
         for (std::size_t i = 0; i < shares.size(); ++i) {
-            if (shares[i].amount != 0 && (next == shares.size() || shares[i].began < shares[next].began ||
-                                          (shares[i].began == shares[next].began && shares[i].order < shares[next].order))) {
+            if (shares[i].amount != 0 && (next == shares.size() || sooner(i, next))) {
                 next = i;
             }
         }
@@ -292,6 +290,22 @@ void go_home(Monster& m) {
 }
 
 }  // namespace
+
+void give_dragon(RiftState& s, const RiftTuning& t, Team team, Element element) {
+    Side& side = s.sides[team];
+    side.dragons[static_cast<std::size_t>(element)] += 1;
+    std::int32_t slain = 0;
+    for (const std::uint8_t count : side.dragons) {
+        slain += count;
+    }
+    if (slain >= t.rift.dragon.to_soul && side.soul == Element::None) {
+        side.soul = s.rift_element == Element::None ? element : s.rift_element;
+        for (Fighter& f : s.fighters[team]) {
+            // The mountain's shield needs a while without a fight, and the time before the soul counts.
+            f.soul_ready_at = side.soul == Element::Mountain && f.combat_at != 0 ? f.combat_at + subticks(t.rift.dragon.soul_mountain_ms) : 0;
+        }
+    }
+}
 
 bool camp_is_alive(const RiftState& s, std::size_t camp) {
     for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
@@ -345,15 +359,25 @@ void land_attack_on_monster(RiftState& s, const RiftTuning& t, Team team, const 
         return;
     }
     std::int32_t amount = against_monster(s, t, team, p.champion, *m, p.attack_damage, true);
+    const Champion& c = s.champions[team][p.champion];
     if (role_of(s, t, team, p.champion).pet == 1) {
-        // The pet works every second while its champion fights monsters. Here each attack brings what
-        // the pet does in the time from one attack to the next.
+        // The pet works every second while its champion fights monsters, on each of those that attack
+        // the champion. Here each attack brings what the pet does in the time from one to the next.
         const PetValues& pet = t.rift.pet;
-        const std::int64_t gained = s.champions[team][p.champion].level - 1;
+        const std::int64_t gained = c.level - 1;
         const std::int64_t time = stats_of(s, t, team, p.champion).attack_period;
         const std::int64_t second = subticks(1000);
-        amount += static_cast<std::int32_t>((pet.damage + gained * pet.damage_per_level) * time / second);
-        if (s.champions[team][p.champion].alive == 1) {
+        const auto bite = static_cast<std::int32_t>((pet.damage + gained * pet.damage_per_level) * time / second);
+        amount += bite;
+        const auto reach = static_cast<float>(pet.reach);
+        for (std::size_t slot = 0; slot < MONSTER_SLOTS; ++slot) {
+            const Monster& other = s.monsters[slot];
+            if (slot != p.target.slot && other.alive == 1 && other.mood == Mood::Fighting && other.target == team * TEAM_SIZE + p.champion &&
+                distance_squared(other.pos, c.pos) <= reach * reach) {
+                hit_monster(s, damage, team, p.champion, slot, p.began_at, bite);
+            }
+        }
+        if (c.alive == 1) {
             heal(s, t, team, p.champion, (pet.heal + gained * pet.heal_per_level) * time / second);
         }
     }

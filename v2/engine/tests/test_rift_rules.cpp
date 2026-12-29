@@ -461,3 +461,73 @@ TEST_CASE("orders for one tick that contradict each other are refused") {
     CHECK(game.commands_error(two_champions) == "");
     CHECK(game.commands_error(std::array{move_to(0, 0, {99'999.0f, 0.0f})}) == "a command names a place outside the map");
 }
+
+TEST_CASE("a jungler has one charge of Smite from the start and the second at 0:48") {
+    RiftGame game(rift_setup("game.lane_top=0\ngame.lane_mid=0\ngame.lane_bot=0\ngame.objectives=0"), 1);
+    CHECK(game.state().fighters[0][1].smites == 1);
+    CHECK(game.state().fighters[0][0].smites == 0);
+    run_ticks(game, seconds(48) - 1);
+    CHECK(game.state().fighters[0][1].smites == 1);
+    run_ticks(game, 2);
+    CHECK(game.state().fighters[0][1].smites == 2);
+    CHECK(game.state().fighters[0][1].smite_ready_at == 0);
+    CHECK(game.state().fighters[0][0].smites == 0);
+}
+
+TEST_CASE("a ruleset with room for one charge starts no timer that would bring a second") {
+    RiftGame game(rift_setup("smite.charges=1\nvision.ward_charges=1"), 1);
+    CHECK(game.state().fighters[0][1].smite_ready_at == 0);
+    CHECK(game.state().fighters[0][1].ward_ready_at == 0);
+    run_ticks(game, seconds(49));
+    CHECK(game.state().fighters[0][1].smites == 1);
+    CHECK(game.state().fighters[0][1].wards == 1);
+}
+
+TEST_CASE("the pet bites every monster that attacks the jungler, and none that attacks somebody else") {
+    RiftGame game(rift_setup("game.lane_top=0\ngame.lane_mid=0\ngame.lane_bot=0\ngame.objectives=0"), 1);
+    const auto raptors = static_cast<std::size_t>(CampKind::Raptors);
+    run_ticks(game, seconds(56));
+    const Vec2 there = game.tuning().camps[raptors];
+    run_ticks(game, 1, {place(0, 1, {there.x + 200.0f, there.y})});
+    run_ticks(game, VISION_EVERY);
+    run_ticks(game, 1, {attack(0, 1, RefKind::Monster, first_monster(game, raptors).serial)});
+    const auto hurt = [&game](std::size_t from) {
+        int count = 0;
+        for (std::size_t slot = CAMP_SLOTS[raptors] + from; slot < CAMP_SLOTS[raptors + 1]; ++slot) {
+            count += game.state().monsters[slot].hp < game.state().monsters[slot].max_hp ? 1 : 0;
+        }
+        return count;
+    };
+    // The first attack wakes the camp, and those that follow bring the pet to all six.
+    run_ticks(game, seconds(5));
+    CHECK(hurt(0) == 6);
+
+    RiftGame laner(rift_setup("game.lane_top=0\ngame.lane_mid=0\ngame.lane_bot=0\ngame.objectives=0"), 1);
+    run_ticks(laner, seconds(56));
+    run_ticks(laner, 1, {place(0, 2, {there.x + 200.0f, there.y})});
+    run_ticks(laner, VISION_EVERY);
+    run_ticks(laner, 1, {attack(0, 2, RefKind::Monster, first_monster(laner, raptors).serial)});
+    run_ticks(laner, seconds(5));
+    int others = 0;
+    for (std::size_t slot = CAMP_SLOTS[raptors] + 1; slot < CAMP_SLOTS[raptors + 1]; ++slot) {
+        others += laner.state().monsters[slot].hp < laner.state().monsters[slot].max_hp ? 1 : 0;
+    }
+    CHECK(others == 0);
+}
+
+TEST_CASE("the sandbox can give a team what a dragon leaves behind, and nothing else") {
+    RiftGame game(rift_setup(), 1);
+    const auto infernal = static_cast<std::int32_t>(Element::Infernal);
+    CHECK(game.commands_error(std::array{tool(RiftTag::GiveDragon, 0, 0, 0, 0)}) != "");
+    const RiftState before = game.state();
+    const std::int32_t damage = stats_of(before, game.tuning(), 0, 2).attack_damage;
+    for (int n = 0; n < 4; ++n) {
+        CHECK(game.state().sides[0].soul == Element::None);
+        run_ticks(game, 1, {tool(RiftTag::GiveDragon, 0, 0, 0, infernal)});
+    }
+    CHECK(game.state().sides[0].soul == Element::Infernal);
+    CHECK(stats_of(game.state(), game.tuning(), 0, 2).attack_damage > damage);
+    CHECK(game.state().champions[0][2].gold == before.champions[0][2].gold);
+    CHECK(game.state().champions[0][2].xp == before.champions[0][2].xp);
+    CHECK(game.state().dragons_slain == 0);
+}

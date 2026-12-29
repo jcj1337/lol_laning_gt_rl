@@ -117,6 +117,9 @@ inline std::int32_t minion_takes_from_champion(const Tuning&, const Minion&, std
 // Whether this attack is the charge of a summoned Herald, which the function then carries out.
 inline bool charges_at_tower(State&, const Tuning&, Team, Minion&, Damage<State>&) { return false; }
 
+// The order in which a team's champions hit a minion when their hits began together. Here a team has one.
+inline std::array<std::uint32_t, 1> turns_at(const State&, const Minion&) { return {0}; }
+
 // Rewards. The champion that kills a minion is paid.
 inline void pay_for_minion(State& s, const Tuning& t, Team team, std::size_t, const Minion& m) {
     Champion& killer = s.champions[team];

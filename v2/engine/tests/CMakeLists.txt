@@ -24,6 +24,7 @@ set(TEST_SOURCES
   test_rift_edges.cpp
   test_rift_env.cpp
   test_rift_game.cpp
+  test_rift_items.cpp
   test_rift_map.cpp
   test_rift_rules.cpp
   test_rift_view.cpp

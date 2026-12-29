@@ -24,6 +24,7 @@ jungle = 1
 objectives = 1
 fog = 1
 wards = 1
+gear = 1
 provenance = "simplification"
 source = "What is switched on. A scenario overrides these to study one part of the map alone (docs/v2/full_map.md)."
 
@@ -184,9 +185,10 @@ recharge_ms = 90000
 first_ms = 48000
 charges = 2
 provenance = "reference"
-source = "Dossier: M1, M2, M3. True damage to a monster or a minion. The second and third size come with large monsters killed."
+source = "Dossier: M1, M2, M3. True damage to a monster or a minion. The second and third size come with large monsters killed. One charge is there from the start, and first_ms brings the second."
 
 [pet]
+reach = 650
 damage = 2000
 damage_per_level = 765
 heal = 600
@@ -202,7 +204,7 @@ large_mana_per_level = 400
 minion_xp_share = 3000
 minion_xp_full_ms = 1200000
 provenance = "reference"
-source = "Dossier: M6 to M9, M11, B10h, E21a. True damage and healing per second while the jungler attacks monsters, what a large monster gives beside its own reward, and the share of minion experience a jungler gets at the start, which rises to all of it."
+source = "Dossier: M6 to M9, M11, B10h, E21a. True damage and healing per second while the jungler attacks monsters, on each monster within `reach` that attacks it, what a large monster gives beside its own reward, and the share of minion experience a jungler gets at the start, which rises to all of it."
 
 [dragon]
 first_ms = 300000
@@ -710,12 +712,12 @@ hp_share = 10500
 ad_share = 10000
 orb_share = 9500
 attack_range = 450
-monster_share = 22000
+monster_share = 20000
 smite = 1
 pet = 1
 income = 0
 provenance = "assumed"
-source = "The jungler alone has Smite and the pet, and deals more to monsters."
+source = "The jungler alone has Smite and the pet, and deals more to monsters. That share stands for abilities that are not modelled. It is the one that fits best the times at which six fast champions kill each camp of a first clear in patch 26.24 (studies/rift_map/first_clear.py, D-159)."
 
 [role.mid]
 hp_share = 10000
@@ -752,3 +754,653 @@ pet = 0
 income = 1300
 provenance = "assumed"
 source = "Weaker in a fight, with the income of the support item line (Dossier E20b, E20g: 13 per 10 s) in place of minion gold."
+
+# The items that only the full map sells. The lane's eight have the numbers 1 to 8, and these go on
+# from there in the order in which they stand. A part must come before the item that is made of it.
+# attack_speed is a share of the attack speed at level 1, crit_share raises every attack on anything
+# but a structure, and power_share raises the champion's whole ability power.
+
+[gear.long_sword]
+cost = 35000
+hp = 0
+ability_power = 0
+attack_damage = 1000
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 0
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1036, read on 2026-12-29."
+
+[gear.pickaxe]
+cost = 87500
+hp = 0
+ability_power = 0
+attack_damage = 2500
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 0
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1037, read on 2026-12-29."
+
+[gear.bf_sword]
+cost = 130000
+hp = 0
+ability_power = 0
+attack_damage = 4000
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 0
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1038, read on 2026-12-29."
+
+[gear.dagger]
+cost = 25000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 1000
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 0
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1042, read on 2026-12-29."
+
+[gear.recurve_bow]
+cost = 70000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 1500
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 12
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1043, read on 2026-12-29. Left out: its damage on hit."
+
+[gear.hearthbound_axe]
+cost = 120000
+hp = 0
+ability_power = 0
+attack_damage = 2000
+attack_speed = 2000
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 9
+component_2 = 9
+component_3 = 12
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3051, read on 2026-12-29."
+
+[gear.cloak_of_agility]
+cost = 60000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 1500
+power_share = 0
+component_1 = 0
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1018, read on 2026-12-29. A critical hit does twice the damage, so a chance of 15% is 15% more on average, which is what every attack gets here."
+
+[gear.phage]
+cost = 110000
+hp = 20000
+ability_power = 0
+attack_damage = 1500
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 3
+component_2 = 9
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3044, read on 2026-12-29."
+
+[gear.kindlegem]
+cost = 80000
+hp = 20000
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 10
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 3
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3067, read on 2026-12-29. Left out: Glowing Mote as a component."
+
+[gear.cloth_armor]
+cost = 30000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 15000
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 0
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1029, read on 2026-12-29."
+
+[gear.wardens_mail]
+cost = 100000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 40000
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 18
+component_2 = 18
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3082, read on 2026-12-29."
+
+[gear.giants_belt]
+cost = 90000
+hp = 35000
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 3
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1011, read on 2026-12-29."
+
+[gear.null_magic_mantle]
+cost = 40000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 20000
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 0
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1033, read on 2026-12-29."
+
+[gear.negatron_cloak]
+cost = 85000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 45000
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 21
+component_2 = 0
+component_3 = 0
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 1057, read on 2026-12-29."
+
+[gear.seekers_armguard]
+cost = 160000
+hp = 0
+ability_power = 4000
+attack_damage = 0
+attack_speed = 0
+armor = 25000
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 1
+component_2 = 1
+component_3 = 18
+most_owned = 0
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 2420, read on 2026-12-29."
+
+[gear.berserkers_greaves]
+cost = 110000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 3000
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 45
+crit_share = 0
+power_share = 0
+component_1 = 4
+component_2 = 12
+component_3 = 12
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3006, read on 2026-12-29."
+
+[gear.rabadons_deathcap]
+cost = 350000
+hp = 0
+ability_power = 13000
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 3000
+component_1 = 7
+component_2 = 7
+component_3 = 0
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3089, read on 2026-12-29. It raises all ability power by 30%."
+
+[gear.zhonyas_hourglass]
+cost = 325000
+hp = 0
+ability_power = 10500
+attack_damage = 0
+attack_speed = 0
+armor = 50000
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 7
+component_2 = 23
+component_3 = 0
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3157, read on 2026-12-29. Left out: the stasis."
+
+[gear.cosmic_drive]
+cost = 300000
+hp = 35000
+ability_power = 7000
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 25
+move_speed = 13
+crit_share = 0
+power_share = 0
+component_1 = 17
+component_2 = 1
+component_3 = 1
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 4629, read on 2026-12-29. 4% move speed is 13 units here. Left out: the speed after a hit. Aether Wisp and Fiendish Codex stand as the Amplifying Tome in each."
+
+[gear.kraken_slayer]
+cost = 300000
+hp = 0
+ability_power = 0
+attack_damage = 4500
+attack_speed = 4000
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 13
+crit_share = 0
+power_share = 0
+component_1 = 14
+component_2 = 13
+component_3 = 9
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 6672, read on 2026-12-29. 4% move speed is 13 units here. Left out: the damage of every third attack. Rectrix stands as the Long Sword in it."
+
+[gear.infinity_edge]
+cost = 350000
+hp = 0
+ability_power = 0
+attack_damage = 7500
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 3250
+power_share = 0
+component_1 = 11
+component_2 = 10
+component_3 = 15
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3031, read on 2026-12-29. Critical chance 25% with critical damage raised by 30%: 32.5% more on average. Left out: what the raised damage does to the chance from other items."
+
+[gear.phantom_dancer]
+cost = 265000
+hp = 0
+ability_power = 0
+attack_damage = 0
+attack_speed = 6500
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 33
+crit_share = 2500
+power_share = 0
+component_1 = 12
+component_2 = 12
+component_3 = 15
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3046, read on 2026-12-29. 10% move speed is 33 units here. Critical chance 25%. Zeal stands as the Cloak of Agility in it."
+
+[gear.bloodthirster]
+cost = 340000
+hp = 0
+ability_power = 0
+attack_damage = 8000
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 11
+component_2 = 10
+component_3 = 9
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3072, read on 2026-12-29. Left out: 15% life steal and its shield. Vampiric Scepter stands as the Long Sword in it."
+
+[gear.black_cleaver]
+cost = 300000
+hp = 40000
+ability_power = 0
+attack_damage = 4500
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 20
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 16
+component_2 = 17
+component_3 = 10
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3071, read on 2026-12-29. Left out: the armor that its hits take away."
+
+[gear.deaths_dance]
+cost = 330000
+hp = 0
+ability_power = 0
+attack_damage = 6000
+attack_speed = 0
+armor = 50000
+magic_resist = 0
+haste = 15
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 10
+component_2 = 18
+component_3 = 9
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 6333, read on 2026-12-29. Left out: the damage that it delays. Steel Sigil and Caulfield's Warhammer stand as a Cloth Armor and a Long Sword."
+
+[gear.randuins_omen]
+cost = 270000
+hp = 35000
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 75000
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 19
+component_2 = 20
+component_3 = 0
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3143, read on 2026-12-29. Left out: less damage from critical hits, and the slow."
+
+[gear.force_of_nature]
+cost = 280000
+hp = 40000
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 55000
+haste = 0
+move_speed = 13
+crit_share = 0
+power_share = 0
+component_1 = 22
+component_2 = 3
+component_3 = 3
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 4401, read on 2026-12-29. 4% move speed is 13 units here. Left out: the magic resistance that hits add. Winged Moonplate stands as the Ruby Crystal in it."
+
+[gear.warmogs_armor]
+cost = 310000
+hp = 100000
+ability_power = 0
+attack_damage = 0
+attack_speed = 0
+armor = 0
+magic_resist = 0
+haste = 0
+move_speed = 0
+crit_share = 0
+power_share = 0
+component_1 = 20
+component_2 = 20
+component_3 = 3
+most_owned = 1
+provenance = "reference"
+source = "Data Dragon 16.24.1, item 3083, read on 2026-12-29. Left out: its regeneration and 12% more HP from items. Crystalline Bracer stands as the Ruby Crystal in it."
+
+# What the scripts and every learning seat buy, in this order. Several builds for one role are drawn by
+# the game's seed. An item that is part of a later one is used up by it.
+
+[build.top_cleaver]
+role = 0
+item_1 = 5
+item_2 = 4
+item_3 = 32
+item_4 = 33
+item_5 = 34
+item_6 = 35
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, boots, black cleaver, deaths dance, randuins omen, force of nature."
+
+[build.top_warmog]
+role = 0
+item_1 = 5
+item_2 = 24
+item_3 = 36
+item_4 = 32
+item_5 = 28
+item_6 = 35
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, berserkers greaves, warmogs armor, black cleaver, kraken slayer, force of nature."
+
+[build.jungle_cleaver]
+role = 1
+item_1 = 5
+item_2 = 4
+item_3 = 32
+item_4 = 33
+item_5 = 31
+item_6 = 35
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, boots, black cleaver, deaths dance, bloodthirster, force of nature."
+
+[build.jungle_kraken]
+role = 1
+item_1 = 5
+item_2 = 24
+item_3 = 28
+item_4 = 32
+item_5 = 33
+item_6 = 34
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, berserkers greaves, kraken slayer, black cleaver, deaths dance, randuins omen."
+
+[build.mid_deathcap]
+role = 2
+item_1 = 5
+item_2 = 4
+item_3 = 8
+item_4 = 25
+item_5 = 26
+item_6 = 27
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, boots, ludens echo, rabadons deathcap, zhonyas hourglass, cosmic drive."
+
+[build.mid_hourglass]
+role = 2
+item_1 = 5
+item_2 = 4
+item_3 = 8
+item_4 = 26
+item_5 = 27
+item_6 = 25
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, boots, ludens echo, zhonyas hourglass, cosmic drive, rabadons deathcap."
+
+[build.carry_kraken]
+role = 3
+item_1 = 5
+item_2 = 24
+item_3 = 28
+item_4 = 29
+item_5 = 30
+item_6 = 31
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, berserkers greaves, kraken slayer, infinity edge, phantom dancer, bloodthirster."
+
+[build.carry_bloodthirster]
+role = 3
+item_1 = 5
+item_2 = 24
+item_3 = 31
+item_4 = 30
+item_5 = 29
+item_6 = 34
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, berserkers greaves, bloodthirster, phantom dancer, infinity edge, randuins omen."
+
+[build.support_omen]
+role = 4
+item_1 = 5
+item_2 = 4
+item_3 = 34
+item_4 = 35
+item_5 = 36
+item_6 = 26
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, boots, randuins omen, force of nature, warmogs armor, zhonyas hourglass."
+
+[build.support_warmog]
+role = 4
+item_1 = 5
+item_2 = 4
+item_3 = 36
+item_4 = 35
+item_5 = 34
+item_6 = 27
+provenance = "assumed"
+source = "Our own choice for this role from what is on sale: dorans ring, boots, warmogs armor, force of nature, randuins omen, cosmic drive."

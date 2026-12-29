@@ -109,6 +109,87 @@ TEST_CASE("when several champions hurt the victim last, chance decides who gets 
     CHECK(killers == std::set<std::size_t>{1, 2, 4});
 }
 
+TEST_CASE("when two teammates hit a minion or a monster together, chance decides who gets it, for both teams alike") {
+    RiftGame game(rift_setup(std::string(QUIET) + "game.jungle=1\n"), 1);
+    run_ticks(game, seconds(120));
+    // Two shots of the champions 2 and 3 that were fired together and arrive now.
+    const auto shoot = [](RiftState& s, Team team, EntityRef target, Vec2 at) {
+        for (std::size_t n = 0; n < 2; ++n) {
+            Projectile& p = s.projectiles[team][n];
+            p = Projectile{};
+            p.pos = at;
+            p.target = target;
+            p.attack_damage = 100'000;
+            p.source = ProjectileSource::Champion;
+            p.champion = static_cast<std::uint8_t>(n + 2);
+            p.began_at = now_subticks(s) - 100;
+            p.alive = 1;
+        }
+    };
+    const auto paid = [](const RiftState& before, const RiftState& after, Team team) {
+        std::size_t who = TEAM_SIZE;
+        for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+            if (after.champions[team][i].gold > before.champions[team][i].gold) {
+                REQUIRE(who == TEAM_SIZE);
+                who = i;
+            }
+        }
+        return who;
+    };
+    std::set<std::size_t> of_minions;
+    std::set<std::size_t> of_monsters;
+    const Vec2 middle{0.0f, 0.0f};
+    for (std::uint32_t serial = 1000; serial < 1040; ++serial) {
+        std::array<std::size_t, TEAMS> killer{};
+        for (std::size_t side = 0; side < TEAMS; ++side) {
+            const Team team = static_cast<Team>(side);
+            const Team other = enemy_of(team);
+            RiftState s = game.state();
+            RiftCommand put = tool(RiftTag::PlaceMinion, other, 0, 0, static_cast<std::int32_t>(LaneName::Mid) * 8);
+            put.pos = middle;
+            s = next(s, game.tuning(), {put});
+            const auto minion = std::find_if(s.minions[other].begin(), s.minions[other].end(), [](const Minion& m) { return m.alive == 1; });
+            REQUIRE(minion != s.minions[other].end());
+            minion->serial = serial;
+            const auto slot = static_cast<std::uint8_t>(minion - s.minions[other].begin());
+            shoot(s, team, {.serial = serial, .kind = RefKind::Minion, .slot = slot, .reserved = 0}, minion->pos);
+            killer[side] = paid(s, next(s, game.tuning()), team);
+        }
+        CHECK(killer[0] == killer[1]);
+        of_minions.insert(killer[0]);
+        RiftState s = game.state();
+        const std::size_t slot = slot_of_gromp(s);
+        s.monsters[slot].serial = serial;
+        s.monsters[slot].hp = 1;
+        shoot(s, 0, {.serial = serial, .kind = RefKind::Monster, .slot = static_cast<std::uint8_t>(slot), .reserved = 0}, s.monsters[slot].pos);
+        of_monsters.insert(paid(s, next(s, game.tuning()), 0));
+    }
+    CHECK(of_minions == std::set<std::size_t>{2, 3});
+    CHECK(of_monsters == std::set<std::size_t>{2, 3});
+}
+
+TEST_CASE("a jungler that falls in the tick in which it takes a buff leaves none to its killer") {
+    RiftGame game(rift_setup(std::string(QUIET) + "game.jungle=1\n"), 1);
+    run_ticks(game, seconds(120));
+    for (const CampKind kind : {CampKind::Blue, CampKind::Red}) {
+        std::size_t camp = 0;
+        while (camp_kind(camp) != kind) {
+            camp += 1;
+        }
+        RiftState s = game.state();
+        Monster& buff = s.monsters[CAMP_SLOTS[camp]];
+        s.champions[0][1].pos = game.tuning().map->nearest_open({buff.pos.x + 200.0f, buff.pos.y}, 1.0f);
+        buff.hp = 1;
+        buff.seen_by = with_bit(buff.seen_by, 0, true);
+        fell(s, 0, 1, {3});
+        const RiftState after = next(s, game.tuning(), {smite(buff)});
+        CHECK(after.fighters[0][1].ledger.monsters == s.fighters[0][1].ledger.monsters + 1);
+        CHECK(after.champions[1][3].kills == 1);
+        CHECK(after.fighters[1][3].blue_until == 0);
+        CHECK(after.fighters[1][3].red_until == 0);
+    }
+}
+
 TEST_CASE("a buff goes to the one who killed its holder and no further in the same tick") {
     RiftGame game(rift_setup(std::string(QUIET)), 1);
     run_ticks(game, 30);
@@ -271,6 +352,49 @@ TEST_CASE("the mountain soul's shield comes back after five seconds without dama
         advance(s, game.tuning(), {});
     }
     CHECK(blocked_ticks(seconds(3), seconds(1)) == 1);
+}
+
+TEST_CASE("the mountain soul does not shield at once a champion that was in a fight when it was won") {
+    RiftGame game(rift_setup(std::string(QUIET) + "game.objectives=1\n"), 1);
+    run_ticks(game, seconds(310));
+    const RiftTuning& t = game.tuning();
+    const std::size_t dragon = CAMP_SLOTS[DRAGON_CAMP];
+    RiftState s = game.state();
+    REQUIRE(s.monsters[dragon].alive == 1);
+    s.sides[0].dragons[static_cast<std::size_t>(Element::Mountain)] = static_cast<std::uint8_t>(t.rift.dragon.to_soul - 1);
+    s.rift_element = Element::Mountain;
+    s.champions[0][1].pos = {s.monsters[dragon].pos.x - 300.0f, s.monsters[dragon].pos.y};
+    s.fighters[0][0].combat_at = now_subticks(s) - subticks(1'000);
+    s.fighters[0][2].combat_at = now_subticks(s) - subticks(60'000);
+    s.monsters[dragon].hp = 1;
+    s.monsters[dragon].seen_by = with_bit(s.monsters[dragon].seen_by, 0, true);
+    const RiftState after = next(s, t, {smite(s.monsters[dragon])});
+    REQUIRE(after.sides[0].soul == Element::Mountain);
+    CHECK(after.fighters[0][0].soul_ready_at == now_subticks(s) + subticks(4'000));
+    CHECK(after.fighters[0][2].soul_ready_at <= now_subticks(after));
+    CHECK(after.fighters[0][3].soul_ready_at == 0);
+}
+
+TEST_CASE("a team that looks into an empty pit goes on believing in the monster until its death is announced") {
+    RiftGame game(rift_setup(std::string(QUIET) + "game.objectives=1\n"), 1);
+    run_ticks(game, seconds(310));
+    const RiftTuning& t = game.tuning();
+    const std::size_t dragon = CAMP_SLOTS[DRAGON_CAMP];
+    RiftState s = game.state();
+    // One team holds the dragon outside of its pit, in the dark for the other, which stands in the pit.
+    s.champions[1][0].pos = t.map->nearest_open(t.camps[DRAGON_CAMP], 1.0f);
+    for (std::uint32_t tick = 0; tick < seconds(2); ++tick) {
+        s.monsters[dragon].pos = t.fountains[0];
+        advance(s, t, {});
+    }
+    REQUIRE(!has_bit(s.monsters[dragon].seen_by, 1));
+    CHECK(s.camps[DRAGON_CAMP].believed_alive[1] == 1);
+    s.champions[0][1].pos = {s.monsters[dragon].pos.x + 300.0f, s.monsters[dragon].pos.y};
+    s.monsters[dragon].hp = 1;
+    s.monsters[dragon].seen_by = with_bit(s.monsters[dragon].seen_by, 0, true);
+    s = next(s, t, {smite(s.monsters[dragon])});
+    CHECK(s.camps[DRAGON_CAMP].believed_alive[1] == 0);
+    CHECK(s.camps[DRAGON_CAMP].known_spawn_at[1] == s.camps[DRAGON_CAMP].spawns_at);
 }
 
 TEST_CASE("the Elder's burn grows from 25:00 to 45:00") {

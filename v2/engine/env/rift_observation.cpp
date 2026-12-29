@@ -1,12 +1,14 @@
 #include "rift_observation.hpp"
 
+#include "rift_shop.hpp"
+
 #include <algorithm>
 #include <cmath>
 
 namespace lanesim::env {
 namespace {
 
-enum Section : std::uint8_t { CLOCK, SELF, OWN_ITEMS, CHAMPION_LIST, STRUCTURE_LIST, CAMP_LIST, PIT, TEAM_LIST, OWN_LANES, ENEMY_LANES, UNITS, ALLY_MINIONS, MARKED, WARD_LIST };
+enum Section : std::uint8_t { CLOCK, SELF, OWN_ITEMS, SHOP, CHAMPION_LIST, STRUCTURE_LIST, CAMP_LIST, PIT, TEAM_LIST, OWN_LANES, ENEMY_LANES, UNITS, ALLY_MINIONS, MARKED, WARD_LIST };
 
 float distance(Vec2 a, Vec2 b) { return std::sqrt(distance_squared(a, b)); }
 
@@ -111,11 +113,6 @@ public:
         allow(RiftVerb::Ward, alive && fighter_.wards > 0);
         allow(RiftVerb::Smite, any_smite);
         allow(RiftVerb::CallHerald, alive && accepted(RiftTag::CallHerald, {}));
-        for (std::size_t item = 0; item < ITEMS; ++item) {
-            RiftCommand c = command(RiftTag::BuyItem);
-            c.amount = static_cast<std::int32_t>(item);
-            mask[static_cast<std::size_t>(RiftVerb::BuyFirst) + item] = rift_command_error(c, rules_, t_, s_).empty() ? 1 : 0;
-        }
     }
 
 private:
@@ -171,10 +168,15 @@ private:
         close(out);
 
         SectionWriter items(obs_, OWN_ITEMS);
-        for (const std::uint8_t count : me_.items) {
+        for (const std::uint8_t count : goods_of(s_, view_.team, i_)) {
             items.put(static_cast<float>(count));
         }
         close(items);
+        SectionWriter shop(obs_, SHOP);
+        const std::int32_t price = bots::missing_price(s_, t_, view_.team, i_);
+        shop.put_hundredths(price, GOLD_SCALE);
+        shop.put_hundredths(static_cast<std::int32_t>(std::max<std::int64_t>(price - spendable_gold(s_, t_.values, view_.team, i_), 0)), GOLD_SCALE);
+        close(shop);
     }
 
     void write_champions() {
@@ -486,15 +488,9 @@ std::optional<RiftCommand> rift_command_of(const RiftState& s, const RiftTuning&
         return Vec2{me.pos.x + way.x * far, me.pos.y + way.y * far};
     };
     const EntityRef unit = units[static_cast<std::size_t>(action[3])];
-    const auto verb = static_cast<std::size_t>(action[0]);
-    if (verb >= static_cast<std::size_t>(RiftVerb::BuyFirst)) {
-        c.tag = RiftTag::BuyItem;
-        c.amount = static_cast<std::int32_t>(verb - static_cast<std::size_t>(RiftVerb::BuyFirst));
-        return c;
-    }
-    switch (static_cast<RiftVerb>(verb)) {
+    const auto verb = static_cast<RiftVerb>(action[0]);
+    switch (verb) {
         case RiftVerb::Continue:
-        case RiftVerb::BuyFirst:
             return std::nullopt;
         case RiftVerb::Stop:
             return c;
@@ -521,7 +517,7 @@ std::optional<RiftCommand> rift_command_of(const RiftState& s, const RiftTuning&
             if (unit.kind == RefKind::None) {
                 return std::nullopt;
             }
-            c.tag = static_cast<RiftVerb>(verb) == RiftVerb::Attack ? RiftTag::Attack : RiftTag::Smite;
+            c.tag = verb == RiftVerb::Attack ? RiftTag::Attack : RiftTag::Smite;
             c.target_kind = unit.kind;
             c.serial = unit.kind == RefKind::Minion || unit.kind == RefKind::Monster ? unit.serial : unit.slot;
             return c;

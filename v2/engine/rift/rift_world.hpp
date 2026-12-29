@@ -75,7 +75,13 @@ struct Defences {
 inline Defences defences_of(const RiftState& s, const RiftTuning& t, Team team, std::size_t i) {
     const ChampionStats& base = t.champion[s.champions[team][i].level];
     const std::int32_t share = SHARE_SCALE + t.rift.dragon.mountain_share * s.sides[team].dragons[static_cast<std::size_t>(Element::Mountain)];
-    return {.armor = share_of(base.armor, share), .magic_resist = share_of(base.magic_resist, share)};
+    Defences sum{.armor = base.armor, .magic_resist = base.magic_resist};
+    const std::array<std::uint8_t, GEAR>& owned = s.fighters[team][i].gear;
+    for (std::size_t n = 0; n < GEAR; ++n) {
+        sum.armor += owned[n] * t.rift.gear[n].armor;
+        sum.magic_resist += owned[n] * t.rift.gear[n].magic_resist;
+    }
+    return {.armor = share_of(sum.armor, share), .magic_resist = share_of(sum.magic_resist, share)};
 }
 inline float attack_range_of(const RiftState& s, const RiftTuning& t, Team team, std::size_t i) {
     return static_cast<float>(role_of(s, t, team, i).attack_range);
@@ -152,8 +158,12 @@ void give_xp(RiftState& s, Team team, std::size_t i, std::int64_t amount);
 void heal(RiftState& s, const RiftTuning& t, Team team, std::size_t i, std::int64_t amount);
 
 // A number that depends only on the seed, on what is drawn and on how often it was drawn before.
-enum class Draw : std::uint8_t { Element = 1, ScuttlerSide = 2, KillTie = 3, LastHitTie = 4 };
+enum class Draw : std::uint8_t { Element = 1, ScuttlerSide = 2, KillTie = 3, LastHitTie = 4, MinionTurn = 5, MonsterTurn = 6, Build = 7 };
 std::uint32_t draw(std::uint64_t seed, Draw what, std::uint32_t count);
+// A number for each champion of a team, for hits on one unit that began together: the smallest was
+// first. The numbers depend on the unit's serial alone, so both teams of a mirrored game draw the same.
+std::array<std::uint32_t, TEAM_SIZE> turns_at(const RiftState& s, const Minion& m);
+std::array<std::uint32_t, TEAM_SIZE> turns_at(const RiftState& s, const Monster& m);
 
 // The lane whose path passes closest to a point, and the piece of the path that does.
 struct LanePlace {
@@ -176,6 +186,8 @@ inline std::size_t camp_of_slot(std::size_t slot) {
     return camp;
 }
 bool camp_is_alive(const RiftState& s, std::size_t camp);
+// What a slain dragon leaves the team for the rest of the game, and the soul when it was the last one needed.
+void give_dragon(RiftState& s, const RiftTuning& t, Team team, Element element);
 const Monster* find_monster(const RiftState& s, EntityRef ref);
 TargetSpot locate_monster(const RiftState& s, const RiftTuning& t, EntityRef ref);
 void land_attack_on_monster(RiftState& s, const RiftTuning& t, Team team, const Projectile& p, Damage<RiftState>& damage);

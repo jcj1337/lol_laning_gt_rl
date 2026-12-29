@@ -5,7 +5,9 @@
 #include <bit>
 #include <cmath>
 #include <limits>
+#include <numeric>
 
+#include "rift_items.hpp"
 #include "rift_world.hpp"
 
 namespace lanesim {
@@ -53,7 +55,7 @@ std::string_view champions_error(const RiftState& s, const RiftTuning& t) {
             const Champion& c = s.champions[team][i];
             const Fighter& f = s.fighters[team][i];
             if (c.alive > 1 || c.level < 1 || c.level > CHAMPION_MAX_LEVEL || static_cast<std::size_t>(f.role) >= TEAM_SIZE || f.present > 1 || f.victim >= TEAM_SIZE ||
-                f.on_way > 1 || f.seen_by > 3 || f.reserved != 0 || f.ledger.reserved != 0 || (f.present == 0 && (c.alive == 1 || c.respawn_at != NEVER))) {
+                f.on_way > 1 || f.seen_by > 3 || f.reserved != decltype(f.reserved){} || f.ledger.reserved != 0 || (f.present == 0 && (c.alive == 1 || c.respawn_at != NEVER))) {
                 return "a champion has an invalid flag, level or role";
             }
             if (!on_map(c.pos) || !on_map(c.destination) || !on_map(f.way.corner) || !on_map(f.way.goal) || (c.alive == 1 && t.map->is_wall(c.pos))) {
@@ -65,6 +67,11 @@ std::string_view champions_error(const RiftState& s, const RiftTuning& t) {
             }
             if (spendable_gold(s, t.values, team, i) < 0) {
                 return "a champion has spent gold it never had";
+            }
+            const GoodCounts goods = goods_of(s, team, i);
+            if (std::accumulate(goods.begin(), goods.end(), std::int32_t{0}) > t.values.economy_item_slots ||
+                (t.rift.game.gear == 0 && std::any_of(f.gear.begin(), f.gear.end(), [](std::uint8_t n) { return n != 0; }))) {
+                return "a champion owns too many items, or one that is not on sale";
             }
             std::int64_t earned = 0;
             for (const std::int32_t gold : f.ledger.gold) {
@@ -196,10 +203,12 @@ RiftState initial_rift_state(const RiftRules& rules, const RiftTuning& t, std::u
                 continue;
             }
             f.present = 1;
-            f.smite_ready_at = role_of(s, t, team, i).smite == 1 ? subticks(t.rift.smite.first_ms) : 0;
+            // One charge of Smite is there from the start, and the timer brings the second.
+            f.smites = role_of(s, t, team, i).smite == 1 ? 1 : 0;
+            f.smite_ready_at = f.smites == 1 && t.rift.smite.charges > 1 ? subticks(t.rift.smite.first_ms) : 0;
             // The first ward is there from the start, the second comes after a recharge.
             f.wards = game.wards == 1 ? 1 : 0;
-            f.ward_ready_at = game.wards == 1 ? subticks(t.rift.vision.ward_recharge_ms) : 0;
+            f.ward_ready_at = game.wards == 1 && t.rift.vision.ward_charges > 1 ? subticks(t.rift.vision.ward_recharge_ms) : 0;
             const ChampionStats stats = stats_of(s, t, team, i);
             c.hp = stats.max_hp;
             c.mana = stats.max_mana;

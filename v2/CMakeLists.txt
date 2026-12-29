@@ -94,6 +94,7 @@ add_library(lanesim_core STATIC
   engine/core/view.cpp
   # The full map. It is a part of the core, because both run the same phases.
   engine/rift/rift_game.cpp
+  engine/rift/rift_items.cpp
   engine/rift/rift_map.cpp
   engine/rift/rift_monsters.cpp
   engine/rift/rift_replay.cpp
@@ -110,7 +111,7 @@ target_link_libraries(lanesim_core PRIVATE lanesim_flags blake3)
 set_target_properties(lanesim_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # The scripted controllers, outside the core (design.md section 5.1).
-add_library(lanesim_bots STATIC engine/bots/bots.cpp engine/bots/rift_bots.cpp)
+add_library(lanesim_bots STATIC engine/bots/bots.cpp engine/bots/rift_bots.cpp engine/bots/rift_shop.cpp)
 target_include_directories(lanesim_bots PUBLIC engine/bots)
 target_link_libraries(lanesim_bots PUBLIC lanesim_core PRIVATE lanesim_flags)
 set_target_properties(lanesim_bots PROPERTIES POSITION_INDEPENDENT_CODE ON)
