@@ -62,10 +62,10 @@ jobs:
       - name: GCC, optimized
         run: cmake --preset gcc-release && cmake --build --preset gcc-release -- -k 0 && ctest --preset gcc-release
       - name: GCC, AddressSanitizer and UndefinedBehaviorSanitizer
-        run: cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
+        run: cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize -- -k 0 && ctest --preset gcc-sanitize
       - name: GCC, ThreadSanitizer
         # setarch -R gives the fixed memory layout that ThreadSanitizer needs.
-        run: cmake --preset gcc-tsan && cmake --build --preset gcc-tsan && setarch "$(uname -m)" -R ctest --preset gcc-tsan
+        run: cmake --preset gcc-tsan && cmake --build --preset gcc-tsan -- -k 0 && setarch "$(uname -m)" -R ctest --preset gcc-tsan
       - name: WebAssembly, optimized
         run: cmake --preset wasm-release && cmake --build --preset wasm-release && ctest --preset wasm-release
       - name: WebAssembly, sanitizers

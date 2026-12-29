@@ -26,7 +26,7 @@ std::uint32_t clear(RiftGame& game, Team team, std::uint8_t champion, std::size_
         if (s.champions[team][champion].order == Order::None) {
             for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
                 if (s.monsters[slot].alive == 1 && has_bit(s.monsters[slot].seen_by, team)) {
-                    orders = {attack(team, champion, RefKind::Monster, s.monsters[slot].serial)};
+                    orders.push_back(attack(team, champion, RefKind::Monster, s.monsters[slot].serial));
                     break;
                 }
             }
