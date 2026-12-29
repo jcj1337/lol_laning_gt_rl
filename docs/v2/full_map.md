@@ -167,4 +167,8 @@ cd v2 && cmake --preset clang-release && cmake --build --preset clang-release
 cd viewer && npm install && npm run sync && npm run dev             # then open /rift.html
 ```
 
+![A scripted game at 10:00, seen without fog](figures/full_map.png)
+
+![The same game at 8:50, as the blue team sees it. A question mark is a camp that the team cannot see now. It believes the monsters there, or does not know when they return.](figures/full_map_fog.png)
+
 The page plays, pauses and jumps, draws the fog of either team, targets, tower ranges and camp timers, and shows any champion's numbers. `lanesim_rift play data SEED MINUTES FILE` records any other game, and `lanesim_rift trace data SEED MINUTES` prints what each champion was told to do.

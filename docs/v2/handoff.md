@@ -8,7 +8,7 @@ Last updated: 2026-12-29, at the end of the unattended session that built the fu
 
 - **The full map runs, on the branch `v2/full-map`. Stop here for the owner's review. Do not start substantial training on it and do not merge into `main`.** The owner accepted F1 and F1.5 for exploratory feasibility and asked for this step (D-146).
 - **What is there:** three lanes, bases with towers, inhibitors and a Nexus, walls, brush, river, the jungle, dragons, grubs, Herald and Baron, sight with wards, gold for structures and objectives, ten champions with roles, and an end ([full_map.md](full_map.md)). Scripts play whole games, and a viewer page shows them.
-- **It is at mechanics version 2.** Two independent reviews, of the engine and of the claims, corrected 13 defects and many sentences (D-157). Every study was run again after that. Only the first four pilot runs are from version 1.
+- **It is at mechanics version 2.** Two independent reviews, of the engine and of the claims, corrected 13 defects and many sentences (D-157). A third read the corrections and found none broken. Every study was run again after that. Only the first four pilot runs are from version 1.
 - **The lane is untouched.** Its ruleset hash, its golden digests and its speed are the same. Both worlds are compiled from one text of the shared rules (D-147, [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md)).
 - **Rewards:** ±W for the win and gold + 0.42 XP as a potential for whole games, the plain difference only for scenarios without a winner ([rewards.md](rewards.md), D-155).
 - **Macro values by script:** 14 situations. Ten best answers are the same for every way of playing on, and three are surely so. Eight of our 14 expectations were wrong. The correction of the rules changed 3 of 56 best answers and none that was sure. Leaving a dragon gave 1,230 gold and XP more and no visible advantage in wins (+2.2 ± 5.0 points) ([macro_results.md](macro_results.md)).
@@ -35,7 +35,7 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 1. **The owner's review.** Watch the replays first (`studies/rift_map/make_replays.py`, then `/rift.html` in the viewer), then read full_map.md §5, rewards.md §1 and macro_results.md.
 2. If approved: **experiment 1 of macro_curriculum.md** (O-80). One learner names jobs among nine scripts, a job is held until it is done, one seed, at most an hour. Write the situations and the pass line before training.
 3. Before it, or beside it: a second script that turns against a poke, defends an invaded jungler and groups after a won fight (O-83, O-84). Macro values and learners both need another opponent.
-4. One measured first clear of the current season, then the jungler's damage to monsters once more (O-86). The range that it was set with is from before patch 26.1.
+4. One measured first clear of the current season, then the jungler's damage to monsters once more (O-86). The range that it was set with is from before patch 26.1. Correct the four small known faults of full_map.md §9 in the same change, then run every study again.
 5. A benchmark in the dedicated profile on a quiet machine.
 
 ## Waiting on the owner
