@@ -73,6 +73,8 @@ class Work:
     """Seconds after which a reward counts half. Infinite when an episode is the whole problem."""
     idle: tuple[int, ...] = ()
     """Seats that stay at home, for a study of one champion alone."""
+    hurt: float = 0.0
+    """Below this share of its HP the learner is asked at every look, so that it can break off what it does."""
 
     @property
     def discount(self) -> float:
@@ -85,11 +87,12 @@ class Holder:
 
     A camp is held until it is gone, also while the champion waits for one that comes within 45 s, for a
     minute at most. Going home lasts until the champion is there and well, for 40 s at most. Work in a
-    lane and a hunt last 10 s. Nobody is asked while the champion is dead.
+    lane and a hunt last 10 s. A champion below `hurt` is asked at every look, unless it is going home.
+    Nobody is asked while the champion is dead.
     """
 
-    def __init__(self, games: int, home: np.ndarray) -> None:
-        self.job, self.held, self.home = np.full(games, REST), np.zeros(games, dtype=int), home
+    def __init__(self, games: int, home: np.ndarray, hurt: float = 0.0) -> None:
+        self.job, self.held, self.home, self.hurt = np.full(games, REST), np.zeros(games, dtype=int), home, hurt
 
     def asks(self, obs: np.ndarray) -> np.ndarray:
         camp = np.clip(self.job - clear(0), 0, 15)
@@ -97,6 +100,7 @@ class Holder:
         is_camp = (self.job >= clear(0)) & (self.job < hunt(0))
         soon = (row[:, 3] > 0) & (row[:, 4] * 60.0 < 45.0)
         goes_on = np.where(is_camp, ((row[:, 2] > 0) | soon) & (self.held < 12), self.held < 2)
+        goes_on &= health(obs) >= self.hurt
         resting = self.job == REST
         well = (np.hypot(*(place(obs) - self.home).T) < 1200.0) & (health(obs) > 0.9)
         goes_on = np.where(resting, ~well & (self.held < 8), goes_on)
@@ -159,7 +163,7 @@ def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Se
     """
     count, longest = len(starts), int(np.ceil((max(seconds) + then) / SECONDS))
     env = batch(setup, work, starts, [(longest + 1) * SECONDS] * count, count, [style], threads)
-    holder, own = Holder(count, home_of(setup)), np.asarray(seconds)
+    holder, own = Holder(count, home_of(setup), work.hurt), np.asarray(seconds)
     actions = no_actions(work, count)
     champions, teams, jobs, asked = [env.champions.astype(np.float32)], [env.teams.astype(np.float32)], [], []
     over = np.zeros(count, dtype=bool)
@@ -184,6 +188,36 @@ def layers(inputs: int, out: int, last: float) -> nn.Sequential:
     net = nn.Sequential(nn.Linear(inputs, 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh(), nn.Linear(128, out))
     nn.init.orthogonal_(net[-1].weight, last)
     return net
+
+
+class CampActor(nn.Module):
+    """Names a job, and scores every camp with the same small network.
+
+    The plain network of `layers` has to learn for each of the camps anew what "near" and "comes soon" mean. Here
+    one network sees a camp's own five numbers, a learned mark for which camp it is, and what the rest of the
+    network made of the whole observation. It says nothing of what is good.
+    """
+
+    def __init__(self, work: Work) -> None:
+        super().__init__()
+        self.trunk = nn.Sequential(nn.Linear(OBS + EXTRAS, 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh())
+        self.jobs = nn.Linear(128, len(work.jobs))
+        self.mark = nn.Parameter(torch.zeros(16, 8))
+        self.score = nn.Sequential(nn.Linear(128 + 5 + 8, 64), nn.Tanh(), nn.Linear(64, 64), nn.Tanh(), nn.Linear(64, 1))
+        camps = [(k, job - clear(0)) for k, job in enumerate(work.jobs) if clear(0) <= job < hunt(0)]
+        self.columns, self.camps = [k for k, _ in camps], [c for _, c in camps]
+        nn.init.orthogonal_(self.jobs.weight, 0.01)
+        nn.init.orthogonal_(self.score[-1].weight, 0.01)
+        nn.init.normal_(self.mark, std=0.5)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        seen = self.trunk(x)
+        # Places are in units of 7,000 and times in minutes. The factor gives both a spread near 1.
+        rows = x[:, SECTION["camps"] : SECTION["camps"] + 80].reshape(-1, 16, 5)[:, self.camps] * torch.tensor([4.0, 4.0, 1.0, 1.0, 1.0])
+        marks = self.mark[self.camps].expand(len(x), -1, -1)
+        each = torch.cat([seen[:, None].expand(-1, len(self.camps), -1), rows, marks], dim=-1)
+        out = self.jobs(seen)
+        return out.index_add(1, torch.tensor(self.columns), self.score(each)[..., 0])
 
 
 def inputs_of(obs: np.ndarray, left: np.ndarray) -> torch.Tensor:
@@ -255,7 +289,7 @@ def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: S
     optimizer = torch.optim.Adam([*actor.parameters(), *critic.parameters()], lr=s.rate)
     normalizer = ReturnNormalizer()
     env = batch(setup, work, starts, [t + tail for t in seconds], s.games, styles, s.threads)
-    holder, jobs_of = Holder(s.games, home_of(setup)), np.array(work.jobs)
+    holder, jobs_of = Holder(s.games, home_of(setup), work.hurt), np.array(work.jobs)
     lengths = np.asarray(seconds)
     start_of = np.arange(s.games) % len(starts)
     left = lengths[start_of].astype(float)

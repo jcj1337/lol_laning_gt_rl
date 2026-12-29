@@ -234,6 +234,10 @@ def rules(setup: rift.RiftSetup, starts: list[Start]) -> dict[str, object]:
     }
 
 
+BOOKS = {"final": (32, 0), "validation": (12, 10_000), "again": (32, 20_000)}
+"""Starts in each group and the first seed. "again" is a second final book, for a second run."""
+
+
 def held_out(setup: rift.RiftSetup, each: int, first: int = 0) -> list[Start]:
     return [draw(setup, group, first + n) for group in GROUPS for n in range(each)]
 
@@ -252,7 +256,8 @@ def main() -> None:
         worse = [a[0] - b[0] for a, b in both]
         print(f"{len(starts)} small starts: the search misses at most {-min(worse):.2f} gold of the best over every order, and plays {sum(a[2] for a, _ in both) / sum(b[2] for _, b in both):.0%} of the pieces")
         sys.exit(0 if min(worse) > -0.5 else 1)
-    name, each, first = ("validation", 12, 10_000) if "--validation" in sys.argv else ("final", 32, 0)
+    name = next((n for n in BOOKS if f"--{n}" in sys.argv), "final")
+    each, first = BOOKS[name]
     starts = held_out(setup, each, first)
     for level in range(3, 8):
         camp_facts(setup, level)

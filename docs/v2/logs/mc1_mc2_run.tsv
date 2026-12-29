@@ -7,3 +7,7 @@ ts	phase	decision	why	evidence	result
 2026-12-29T09:46:57Z	mechanics-3	Owner said to continue through MC2 with commits, pushes and CI on this branch, no merge	Session was paused after the owner asked what was going on	message of 2026-12-29	continue
 2026-12-29T09:46:57Z	mechanics-3	Branch base confirmed	Asked for by the owner	merge-base HEAD origin/v2/full-map = 10f39f1 = its tip	ok
 2026-12-29T09:46:57Z	jungle	Pet and Smite follow the dossier; monster_share 2.2 -> 2.0 by least squares over six published camp times	Two rules contradicted dossier M3 and M6. First-camp-only calibration was tried first and failed its check	v2/studies/rift_map/first_clear.py; Fogbreak champion medians 171-173 s as a second source	full clear 173.9 s
+2026-12-29T10:45:05Z	verify	re-pin the full map's record	an independent agent switched each change off and compared 72 games field by field	test_rift_bots.cpp, D-164	equal with every change off; two mistakes and one unlisted cause found and handled
+2026-12-29T10:45:05Z	baseline	merge origin/v2/full-map into v2/mc1-mc2	the full map was merged into main by the owner, one document commit ahead of our base	fa6d227	two text conflicts resolved, main untouched
+2026-12-29T10:45:06Z	simulator	leave laners weak at camps, move MC1b to the jungler	a mid laner died in half of its camp visits; three abilities instead of one shorten the fight only by 1.2	laner_share.py, D-165	mid-lane values of MC1b thrown away before training
+2026-12-29T10:45:08Z	mc1a	start the first run	registration committed in 5834339, best orders searched	mc1a.py	running

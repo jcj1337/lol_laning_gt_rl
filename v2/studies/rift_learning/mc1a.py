@@ -18,8 +18,23 @@ The problem, the best orders and the simple rules are in sequence.py. Written be
              because it has to learn to walk around walls and to kill a camp before it can learn which.
              If it comes within 10%, jobs are not worth what they give away on this problem.
 
+THE FIRST RUN MISSED. It lost 20.1% on the final starts after 10 minutes, and 20.2% of it on those like
+training. mc1a_why.py found that the network could not even copy a simple rule: 14 to 17% lost, where the rule
+loses 9%. A network that scores every camp with the same weights copied it with 9.5%. Written after that and
+before the second run:
+
+  --again    the same learner, pay, seed, time and pass line. One thing changes, the network of the policy
+             (learner.CampActor). It is judged on 128 final starts that no run has seen ("again" in
+             sequence.py), and stops by the same rule on the same 48 validation starts. We expect 3 to 7% lost,
+             so it may pass or miss. If it misses with less than 10%, MC1b goes on with this network all the
+             same, because the question there is another one. If it loses more than 10%, the learning itself is at fault,
+             and MC1b waits for the cause.
+  --orders   now stops after 6 minutes as well when it still loses more than half. Nothing is gained by using
+             up the 15 minutes then. It keeps the plain network, because its orders name units and not camps.
+
     "$LANESIM_PY" studies/rift_learning/sequence.py; "$LANESIM_PY" studies/rift_learning/sequence.py --validation    # first
     "$LANESIM_PY" studies/rift_learning/mc1a.py            # at most 10 minutes of training
+    "$LANESIM_PY" studies/rift_learning/mc1a.py --again    # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --orders   # at most 15 minutes of training
 """
 
@@ -31,9 +46,9 @@ from pathlib import Path
 import numpy as np
 import orders
 import torch
-from learner import OBS, EXTRAS, Settings, agent, layers, play, train
+from learner import EXTRAS, OBS, CampActor, Settings, agent, layers, play, train
 from ledger import training
-from sequence import ALONE, GROUPS, RESULTS, V2, WORK, build, draw, held_out, worth
+from sequence import ALONE, BOOKS, GROUPS, RESULTS, V2, WORK, build, draw, held_out, worth
 
 from lanesim import rift
 
@@ -46,11 +61,11 @@ def pay(champions: np.ndarray, teams: np.ndarray, champions_after: np.ndarray, t
     return (worth(champions_after) - worth(champions)) / 100.0
 
 
-def book(name: str, setup: rift.RiftSetup, each: int, first: int, pool: ThreadPoolExecutor) -> tuple[list, list[bytes], dict]:
+def book(name: str, setup: rift.RiftSetup, pool: ThreadPoolExecutor) -> tuple[list, list[bytes], dict]:
     record = json.loads((RESULTS / f"sequence_{name}.json").read_text(encoding="utf-8"))
     if record["ruleset"] != setup.hash.hex():
         raise SystemExit("the best orders were searched under other rules")
-    starts = held_out(setup, each, first)
+    starts = held_out(setup, *BOOKS[name])
     return starts, list(pool.map(lambda s: build(setup, s), starts)), record["starts"]
 
 
@@ -61,11 +76,12 @@ def lost(best: np.ndarray, got: np.ndarray) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--orders", action="store_true")
+    parser.add_argument("--again", action="store_true")
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data", ALONE)
     with ThreadPoolExecutor(8) as pool:
-        check_starts, check_states, check_rows = book("validation", setup, 12, 10_000, pool)
-        final_starts, final_states, final_rows = book("final", setup, 32, 0, pool)
+        check_starts, check_states, check_rows = book("validation", setup, pool)
+        final_starts, final_states, final_rows = book("again" if args.again or args.orders else "final", setup, pool)
         drawn = [draw(setup, "like training", 100_000 + n) for n in range(TRAINING_STARTS)]
         states = list(pool.map(lambda s: build(setup, s), drawn))
     seconds = [s.seconds for s in drawn]
@@ -86,15 +102,19 @@ def main() -> None:
         behind = lost(column["best"], value(actor, check_starts, check_states))
         checks.append({"iteration": iteration, "lost": round(behind, 4), "met": behind <= 0.05 and behind < best_rule})
         print(f"  check {len(checks)}: loses {behind:.1%} on the validation starts, the best simple rule {best_rule:.1%}", flush=True)
+        if args.orders and len(checks) >= 2 and behind > 0.5:
+            return True
         return len(checks) >= 2 and checks[-1]["met"] and checks[-2]["met"]
 
-    name = "mc1a_orders" if args.orders else "mc1a_jobs"
-    untrained = lost(np.array([r["best"] for r in final_rows]), value(layers(OBS + EXTRAS, sum(orders.HEADS) if args.orders else len(WORK.jobs), 0.01), final_starts, final_states))
+    name = "mc1a_orders" if args.orders else "mc1a_again" if args.again else "mc1a_jobs"
+    torch.manual_seed(0)
+    first_actor = layers(OBS + EXTRAS, sum(orders.HEADS), 0.01) if args.orders else CampActor(WORK) if args.again else layers(OBS + EXTRAS, len(WORK.jobs), 0.01)
+    untrained = lost(np.array([r["best"] for r in final_rows]), value(first_actor, final_starts, final_states))
     with training(name, 15.0 if args.orders else 10.0) as clock:
         if args.orders:
             actor, log = orders.train(setup, WORK, states, seconds, pay, clock, orders.OrderSettings(), stop)
         else:
-            actor, _, log = train(setup, WORK, states, seconds, [(rift.Style.FIRST, rift.Style.FIRST)], pay, clock, Settings(), stop, check_every=1.5)
+            actor, _, log = train(setup, WORK, states, seconds, [(rift.Style.FIRST, rift.Style.FIRST)], pay, clock, Settings(), stop, check_every=1.5, actor=first_actor if args.again else None)
     KEPT.mkdir(parents=True, exist_ok=True)
     torch.save(actor.state_dict(), KEPT / f"{name}.pt")
     got = value(actor, final_starts, final_states)

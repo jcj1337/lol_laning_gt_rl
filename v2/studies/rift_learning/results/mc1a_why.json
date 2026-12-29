@@ -1,0 +1,1 @@
+{"decisions": 11088, "rule": 0.0901, "the input as it is": {"agrees": 0.876, "lost": 0.168}, "scaled": {"agrees": 0.901, "lost": 0.1368}, "scaled, larger": {"agrees": 0.913, "lost": 0.1386}, "one net for each camp": {"agrees": 0.938, "lost": 0.0951}}
