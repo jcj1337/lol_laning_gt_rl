@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from learner import CampActor, Chooser, Pay, Settings, agent, train
 from ledger import training
-from scenes import BOOKS, CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, RESULTS, TEAM_VALUE, WINDOW, Built, Problem, base_states, book_of, build_all, draw_book, measure, own_worth, play_on, team_lead
+from scenes import CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, RESULTS, TEAM_VALUE, WINDOW, Built, Problem, base_states, book_of, build_all, draw_book, measure, own_worth, play_on, team_lead
 from values import interval, print_table, read, score, tested_best
 
 from lanesim import rift
@@ -57,7 +57,7 @@ def run(setup: rift.RiftSetup, problem: Problem, name: str, limit: float, pay: P
     """Trains one policy. It stops at the second check in a row whose values on the validation book, shape (scenes, displacements, measures), meet `goal`."""
     bases = base_states(setup, 0, TRAINING_GAMES, problem.minutes)
     starts = build_all(setup, problem, draw_book(problem, False, TRAINING_SCENES, 0, len(bases)), bases)
-    book, times = book_of(setup, problem, "validation"), BOOKS["validation"][1]
+    book, times = book_of(setup, problem, "validation"), problem.books["validation"][1]
     checks: list[dict] = []
 
     def stop(actor: torch.nn.Module, iteration: int) -> bool:
@@ -86,7 +86,7 @@ def load(problem: Problem, name: str) -> torch.nn.Module:
 
 def judge(setup: rift.RiftSetup, problem: Problem, choosers: dict[str, Chooser], reference: str, price: float, groups: Callable[[Any], int], names: Sequence[str]) -> dict:
     """Reads the final book: the choosers and all plans on the same states. `reference` was chosen on the validation book."""
-    book, times = book_of(setup, problem, "final"), BOOKS["final"][1]
+    book, times = book_of(setup, problem, "final"), problem.books["final"][1]
     plans = read(setup, problem, "final")
     values = {n: value_on(setup, problem, book, choose, times) for n, choose in choosers.items()} | plans
     print_table(plans, price)
@@ -114,7 +114,7 @@ Label = Callable[[int], str]
 
 def probe(setup: rift.RiftSetup, problem: Problem, choose: Chooser, changes: dict[str, dict[str, dict]], label: Label, enemy: Style = Style.REACTIVE, count: int = 96) -> dict[str, dict[str, dict[str, float]]]:
     """The share of the first 60 s that each kind of job takes, when one circumstance of the same scenes is set to each of its values."""
-    first = BOOKS["final"][2] + 50_000
+    first = problem.books["final"][2] + 50_000
     bases = base_states(setup, first, 24, problem.minutes)
     scenes = draw_book(problem, False, count // 2, first, len(bases)) + draw_book(problem, True, count - count // 2, first, len(bases))
     out: dict[str, dict[str, dict[str, float]]] = {}

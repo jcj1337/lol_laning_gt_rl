@@ -19,7 +19,7 @@ import time
 import crossroads
 import numpy as np
 import objective
-from scenes import BOOKS, CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, TEAM_VALUE, TEAM_XP, V2, Problem, base_states, book_of, build_all, draw_book, measure, shaken
+from scenes import CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, TEAM_VALUE, TEAM_XP, V2, Problem, base_states, book_of, build_all, draw_book, measure, shaken
 
 from lanesim import rift
 from lanesim.rift import Style
@@ -97,11 +97,11 @@ def main() -> None:
         print_table(read(setup, problem, "validation"), price_of(problem))
     else:
         KEPT.mkdir(parents=True, exist_ok=True)
-        for book in BOOKS:
+        for book in problem.books:
             cells = {}
             for name, (scenes, states) in book_of(setup, problem, book).items():
                 enemy = next(c.enemy for c in CELLS if c.name == name)
-                cells[name] = {plan: measure(setup, problem, states, make(), enemy).reshape(-1, BOOKS[book][1], len(MEASURES)) for plan, make in problem.plans(setup, scenes).items()}
+                cells[name] = {plan: measure(setup, problem, states, make(), enemy).reshape(-1, problem.books[book][1], len(MEASURES)) for plan, make in problem.plans(setup, scenes).items()}
                 print(f"{book}, {name}: {len(states)} states, {time.perf_counter() - began:.0f} s", flush=True)
             kept = {plan: np.concatenate([cells[c.name][plan] for c in CELLS]).astype(np.float32) for plan in cells[CELLS[0].name]}
             np.savez_compressed(KEPT / f"values_{problem.name}_{book}.npz", ruleset=setup.hash.hex(), **kept)

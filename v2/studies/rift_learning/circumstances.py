@@ -18,7 +18,7 @@ import sys
 
 import numpy as np
 from decide import write
-from scenes import BOOKS, CELLS, V2, draw_book
+from scenes import CELLS, V2, draw_book
 from values import PROBLEMS, interval, price_of, read, score, tested_best
 
 from lanesim import rift
@@ -44,7 +44,7 @@ def main() -> None:
     setup, price = rift.load_setup(V2 / "data"), price_of(problem)
     scenes, points, tested = [], [], []
     for book in ("validation", "final"):
-        count, _, first = BOOKS[book]
+        count, _, first = problem.books[book]
         values = read(setup, problem, book)
         names = list(values)
         scenes += [s for n, c in enumerate(CELLS) for s in draw_book(problem, c.held, count, first + 10_000 * n, BASES)]

@@ -11,7 +11,7 @@ A value is what our team gains on theirs in gold and XP from the scene on: 120 s
 
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +32,10 @@ NEVER = 1500
 """Seconds until a camp returns that does not return within a scene."""
 
 
+BOOKS = {"validation": (24, 3, 500_000), "final": (48, 4, 800_000)}
+"""Scenes in each cell, displacements of each scene, and the first seed. Base games are numbered from the same seed."""
+
+
 @dataclass(frozen=True)
 class Problem:
     name: str
@@ -47,6 +51,7 @@ class Problem:
     plans: Callable[[rift.RiftSetup, Sequence[Any]], dict[str, Callable[[], Chooser]]]
     sends: Callable[[Any], tuple[int, ...]] = lambda scene: ()
     """The seats that the scene sends to the objective (`learner.send`)."""
+    books: dict[str, tuple[int, int, int]] = field(default_factory=lambda: BOOKS)
 
 
 @dataclass(frozen=True)
@@ -70,8 +75,6 @@ class Cell:
 
 
 CELLS = (Cell("like training", Style.REACTIVE, False), Cell("other scenes", Style.QUIET, True), Cell("other scenes, other enemy", Style.AGGRESSIVE, True))
-BOOKS = {"validation": (24, 3, 500_000), "final": (48, 4, 800_000)}
-"""Scenes in each cell, displacements of each scene, and the first seed. Base games are numbered from the same seed."""
 MEASURES = ("team", "own", "dragons", "deaths", "team at 120 s", "team XP")
 TEAM_VALUE, OWN_VALUE, DRAGONS, DEATHS, TEAM_EARLY, TEAM_XP = range(6)
 BASE_STYLES = ((Style.REACTIVE, Style.QUIET), (Style.REACTIVE, Style.REACTIVE), (Style.QUIET, Style.QUIET), (Style.FIRST, Style.REACTIVE))
@@ -163,7 +166,7 @@ def build_all(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], ba
 
 def book_of(setup: rift.RiftSetup, problem: Problem, name: str) -> dict[str, tuple[list[Any], Built]]:
     """For each cell its scenes with their displacements, and the states."""
-    count, times, first = BOOKS[name]
+    count, times, first = problem.books[name]
     bases = base_states(setup, first, 48, problem.minutes)
     out = {}
     for n, cell in enumerate(CELLS):

@@ -50,7 +50,25 @@ In MC1b and MC2 the learner decides for 120 s, and what happens in the 60 s afte
 
 A dragon pays about 75 gold and 220 XP on the spot and leaves a bonus that lasts for the rest of the game. No score of ours sees the bonus. A learner that is paid gold and XP therefore undervalues dragons, and a study that finds "leave the dragon" may only have found that.
 
-PRICE
+**We asked who wins** (`dragon_price.py`). In 240 scripted games one team got a present at 12:00, and scripts played to the end. Either the five got gold, or the team got the bonus of dragons and not their gold and XP. Without a present each side wins half of the games by symmetry.
+
+| Present at 12:00 | The team wins, of 240 games |
+|---|---:|
+| 300 gold for each of the five | 49.8% ±6.3 |
+| 600 gold for each | 57.1% ±6.1 |
+| The bonus of two dragons | **63.7% ±6.0** |
+| Of three | 61.0% ±6.1 |
+| Of four, with the soul | 64.6% ±6.0 |
+
+**The bonus is worth something**, and more dragons were not visibly worth more. Put together, one dragon does as much as 2,550 gold for the team, but the interval runs from 840 to 16,200. A lead in gold moves these games too little to measure with. We had written down before the run that an interval wider than a factor of ten is not used.
+
+**So we took the price from a shop**, as for a level ([rewards.md](rewards.md) §3): what five champions of level 10 would pay for the same attributes.
+
+| Infernal | Mountain | Ocean | Cloud | Hextech | Mean |
+|---:|---:|---:|---:|---:|---:|
+| 1,687 | 480 | 1,459 | 990 | 1,875 | **1,298** |
+
+We use **1,298 gold for a dragon**. It is `assumed`. Some of its prices are those of the reference game's basic items from general knowledge, and it does not see that a bonus grows with the game. It lies inside the interval that the wins gave, near its lower end. Section 8 shows what other prices would change.
 
 ## 5. MC1a: which camp next?
 

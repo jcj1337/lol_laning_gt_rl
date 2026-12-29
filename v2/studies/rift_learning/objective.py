@@ -80,7 +80,7 @@ def arrange(game: RiftGame | RiftRecorder, setup: rift.RiftSetup, scene: Scene) 
 
 
 def combination(s: Scene) -> tuple:
-    return s.foes, s.place if s.foes else "", s.dragon, int(np.sign(s.wave)), s.health < 0.5
+    return s.foes, s.dragon, int(np.sign(s.wave)), s.health < 0.5
 
 
 def sends(s: Scene) -> tuple[int, ...]:
@@ -169,4 +169,6 @@ def simple_rules(setup: rift.RiftSetup) -> dict[str, Chooser]:
     return {"the dragon when it is time": in_time, "the same, home when hurt": healthy_and_in_time, "the same, with the numbers": with_the_numbers}
 
 
-PROBLEM = Problem("objective", WORK, (7.0, 14.0), draw, arrange, combination, plans, sends)
+BOOKS = {"validation": (36, 2, 500_000), "final": (96, 2, 800_000)}
+"""More scenes and fewer displacements than MC1b has. In the first values nearly all of the noise came from scenes that differ and little from luck within a scene."""
+PROBLEM = Problem("objective", WORK, (7.0, 14.0), draw, arrange, combination, plans, sends, BOOKS)
