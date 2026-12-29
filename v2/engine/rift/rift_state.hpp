@@ -39,10 +39,16 @@ struct Ledger {
     std::uint32_t reserved;        // always 0
 };
 
+// How something that walks around walls remembers its way: it goes on to the corner it chose
+// until it is there. Choosing anew every tick can send it back and forth between two corners.
+struct Way {
+    Vec2 corner;  // the next turn
+    Vec2 goal;    // where it was going when that turn was chosen
+};
+
 // What the full map adds to a champion.
 struct Fighter {
-    Vec2 corner;       // the next turn on its way, used while `on_way` is 1
-    Vec2 corner_goal;  // where it was going when that turn was chosen
+    Way way;  // used while `on_way` is 1, otherwise 0
     std::array<std::uint32_t, TEAM_SIZE> hit_by_at;  // sub-ticks: when each enemy champion last damaged it, 0 for never in this life
     std::uint32_t combat_at;        // sub-ticks: when it last dealt or took damage, 0 for not in this life
     std::uint32_t revealed_until;   // sub-ticks: an attack from the fog shows it for a moment
@@ -63,7 +69,7 @@ struct Fighter {
     std::uint8_t seen_by;   // bit t is 1 while team t sees it
     std::uint8_t smites;    // charges
     std::uint8_t wards;     // charges
-    std::uint8_t on_way;    // 1 while `corner` is where it is going
+    std::uint8_t on_way;    // 1 while `way.corner` is where it is going
     std::uint8_t reserved;  // always 0
     Ledger ledger;
 };
@@ -76,6 +82,7 @@ enum class Mood : std::uint8_t { Idle = 0, Fighting = 1, Leaving = 2 };
 
 struct Monster {
     Vec2 pos;
+    Way way;               // used while `on_way` is 1, otherwise 0
     std::uint32_t serial;  // MONSTER_SERIALS times how often its camp has appeared, plus its slot
     std::int32_t hp;       // hundredths
     std::int32_t max_hp;   // hundredths
@@ -89,7 +96,7 @@ struct Monster {
     std::uint8_t target;    // team * TEAM_SIZE + champion while Fighting, otherwise 0
     std::uint8_t seen_by;   // bit t is 1 while team t sees it
     Element element;        // of a dragon, otherwise None
-    std::uint8_t reserved;  // always 0
+    std::uint8_t on_way;    // 1 while `way.corner` is where it is going
 };
 
 // What stands in the pit next, or stands there now.
@@ -174,11 +181,11 @@ struct RiftState {
 
 static_assert(sizeof(Ledger) == 104 && alignof(Ledger) == 8);
 static_assert(sizeof(Fighter) == 200 && alignof(Fighter) == 8);
-static_assert(sizeof(Monster) == 40);
+static_assert(sizeof(Monster) == 56);
 static_assert(sizeof(Camp) == 16);
 static_assert(sizeof(Ward) == 16);
 static_assert(sizeof(Side) == 100);
-static_assert(sizeof(RiftState) == 72 + 24 + 10 * (108 + 200 + 24) + 30 * 28 + 2 * 100 + 16 * 16 + 34 * 16 + 34 * 40 + 256 * (48 + 28));
+static_assert(sizeof(RiftState) == 72 + 24 + 10 * (108 + 200 + 24) + 30 * 28 + 2 * 100 + 16 * 16 + 34 * 16 + 34 * 56 + 256 * (48 + 28));
 static_assert(sizeof(RiftState) % 8 == 0 && alignof(RiftState) == 8);
 static_assert(std::is_trivially_copyable_v<RiftState> && std::is_standard_layout_v<RiftState>);
 

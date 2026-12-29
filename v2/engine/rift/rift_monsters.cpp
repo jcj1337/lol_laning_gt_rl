@@ -488,16 +488,23 @@ void move_monsters(RiftState& s, const RiftTuning& t) {
         } else {
             speed = step * static_cast<float>(t.rift.camps.return_speed_share) / static_cast<float>(SHARE_SCALE);
         }
-        const float dx = goal.x - m.pos.x;
-        const float dy = goal.y - m.pos.y;
-        const float distance = std::sqrt(dx * dx + dy * dy);
-        if (distance > stop && speed > 0.0f) {
-            const float move = std::min(speed, distance - stop);
-            m.pos = t.map->slide(m.pos, {m.pos.x + dx / distance * move, m.pos.y + dy / distance * move});
+        const float left = std::sqrt(distance_squared(m.pos, goal));
+        if (left > stop && speed > 0.0f) {
+            const Vec2 next = follow_way(*t.map, m.way, m.on_way, m.pos, goal);
+            const float dx = next.x - m.pos.x;
+            const float dy = next.y - m.pos.y;
+            const float distance = std::sqrt(dx * dx + dy * dy);
+            const float move = std::min({speed, distance, left - stop});
+            if (move < distance) {
+                m.pos = t.map->slide(m.pos, {m.pos.x + dx / distance * move, m.pos.y + dy / distance * move});
+            } else {
+                m.pos = next;
+            }
         }
-        if (m.mood == Mood::Leaving && distance <= speed + 1.0f) {
-            m.pos = goal;
+        if (m.mood == Mood::Leaving && m.pos.x == goal.x && m.pos.y == goal.y) {
             m.mood = Mood::Idle;
+            m.way = Way{};
+            m.on_way = 0;
         }
     }
 }

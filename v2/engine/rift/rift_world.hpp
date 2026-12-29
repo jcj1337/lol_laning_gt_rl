@@ -129,7 +129,12 @@ inline bool lanes_meet(const RiftTuning& t, Vec2 p) {
 inline Vec2 keep_minion_inside(const RiftTuning& t, Vec2 from, Vec2 to) { return t.map->slide(from, to); }
 inline Vec2 walk_around_walls(const RiftTuning& t, Vec2 from, Vec2 to) { return t.map->slide(from, to); }
 inline Vec2 keep_champion_inside(const RiftTuning& t, Vec2 from, Vec2 to) { return t.map->slide(from, to); }
-Vec2 way_to(RiftState& s, const RiftTuning& t, Team team, std::size_t i, Vec2 goal);
+// Where something at `pos` walks now to get to `goal`: straight there, or to the next corner.
+Vec2 follow_way(const RiftMap& map, Way& way, std::uint8_t& on_way, Vec2 pos, Vec2 goal);
+inline Vec2 way_to(RiftState& s, const RiftTuning& t, Team team, std::size_t i, Vec2 goal) {
+    Fighter& f = s.fighters[team][i];
+    return follow_way(*t.map, f.way, f.on_way, s.champions[team][i].pos, goal);
+}
 
 std::int32_t minion_attack_damage(const RiftState& s, const RiftTuning& t, Team team, const Minion& m);
 float minion_attack_range(const RiftTuning& t, const Minion& m);

@@ -412,20 +412,17 @@ Vec2 march_direction(const RiftTuning& t, Team team, Minion& m) {
     return way.x * way.x + way.y * way.y < 1.0f ? path.along[leg] : way;
 }
 
-Vec2 way_to(RiftState& s, const RiftTuning& t, Team team, std::size_t i, Vec2 goal) {
-    Fighter& f = s.fighters[team][i];
-    const Vec2 pos = s.champions[team][i].pos;
+Vec2 follow_way(const RiftMap& map, Way& way, std::uint8_t& on_way, Vec2 pos, Vec2 goal) {
     // A goal that moved a little, as a champion that is chased does, is still behind the same corner.
     constexpr float SAME_GOAL = 200.0f;
-    const bool is_corner = f.corner.x != f.corner_goal.x || f.corner.y != f.corner_goal.y;
-    const bool arrived = pos.x == f.corner.x && pos.y == f.corner.y;
-    if (f.on_way == 1 && is_corner && !arrived && distance_squared(goal, f.corner_goal) <= SAME_GOAL * SAME_GOAL) {
-        return f.corner;
+    const bool is_corner = way.corner.x != way.goal.x || way.corner.y != way.goal.y;
+    const bool arrived = pos.x == way.corner.x && pos.y == way.corner.y;
+    if (on_way == 1 && is_corner && !arrived && distance_squared(goal, way.goal) <= SAME_GOAL * SAME_GOAL) {
+        return way.corner;
     }
-    f.corner = t.map->next_corner(pos, goal);
-    f.corner_goal = goal;
-    f.on_way = 1;
-    return f.corner;
+    way = {.corner = map.next_corner(pos, goal), .goal = goal};
+    on_way = 1;
+    return way.corner;
 }
 
 std::int32_t minion_attack_damage(const RiftState&, const RiftTuning& t, Team, const Minion& m) {

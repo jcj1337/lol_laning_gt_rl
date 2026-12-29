@@ -122,6 +122,38 @@ TEST_CASE("a camp that is pulled too far goes home and heals") {
     CHECK(first_monster(game, red).hp == first_monster(game, red).max_hp);
 }
 
+TEST_CASE("a monster finds its way home from everywhere within its leash") {
+    // Walking straight home it could stay behind a wall for the rest of the game.
+    const auto setup = rift_setup(std::string(QUIET) + "game.objectives=1\ngame.jungle=1\n");
+    RiftGame game(setup, 1);
+    run_ticks(game, seconds(16 * 60));
+    REQUIRE(game.state().pit_stage == PitStage::Herald);
+    const RiftTuning& t = setup->tuning();
+    int tried = 0;
+    for (const std::size_t camp : {std::size_t{0}, std::size_t{3}, std::size_t{4}, PIT_CAMP}) {
+        const std::size_t slot = CAMP_SLOTS[camp];
+        for (std::uint32_t n = 0; n < 40; ++n) {
+            const float x = static_cast<float>(draw(7, Draw::Element, 2 * n) % 2000) - 1000.0f;
+            const float y = static_cast<float>(draw(7, Draw::Element, 2 * n + 1) % 2000) - 1000.0f;
+            const Vec2 start = t.map->nearest_open({t.camps[camp].x + x, t.camps[camp].y + y}, 1.0f);
+            RiftState s = game.state();
+            s.monsters[slot].pos = start;
+            s.monsters[slot].mood = Mood::Leaving;
+            std::uint32_t ticks = 0;
+            while (s.monsters[slot].mood == Mood::Leaving && ticks < seconds(30)) {
+                move_monsters(s, t);
+                ticks += 1;
+            }
+            CAPTURE(camp);
+            CAPTURE(start.x);
+            CAPTURE(start.y);
+            CHECK(s.monsters[slot].mood == Mood::Idle);
+            tried += t.map->can_walk_straight(start, t.camps[camp]) ? 0 : 1;
+        }
+    }
+    CHECK(tried > 20);
+}
+
 TEST_CASE("Smite takes its full amount at once, wins the race for a monster, and is not everybody's") {
     RiftGame game(rift_setup("game.lane_top=0\ngame.lane_mid=0\ngame.lane_bot=0"), 1);
     run_ticks(game, seconds(300) + 1);

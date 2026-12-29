@@ -56,7 +56,7 @@ std::string_view champions_error(const RiftState& s, const RiftTuning& t) {
                 f.on_way > 1 || f.seen_by > 3 || f.reserved != 0 || f.ledger.reserved != 0 || (f.present == 0 && (c.alive == 1 || c.respawn_at != NEVER))) {
                 return "a champion has an invalid flag, level or role";
             }
-            if (!on_map(c.pos) || !on_map(c.destination) || !on_map(f.corner) || !on_map(f.corner_goal) || (c.alive == 1 && t.map->is_wall(c.pos))) {
+            if (!on_map(c.pos) || !on_map(c.destination) || !on_map(f.way.corner) || !on_map(f.way.goal) || (c.alive == 1 && t.map->is_wall(c.pos))) {
                 return "a champion is in a wall or off the map";
             }
             const ChampionStats stats = stats_of(s, t, team, i);
@@ -144,7 +144,7 @@ std::string_view units_error(const RiftState& s, const RiftTuning& t) {
             continue;
         }
         if (m.alive != 1 || static_cast<std::size_t>(m.kind) >= MONSTER_KINDS || m.level < 1 || m.level > CHAMPION_MAX_LEVEL || m.mood > Mood::Leaving ||
-            m.target >= TEAMS * TEAM_SIZE || m.serial % MONSTER_SERIALS != slot || m.hp < 1 || m.hp > m.max_hp || m.element > Element::Hextech || !on_map(m.pos)) {
+            m.target >= TEAMS * TEAM_SIZE || m.serial % MONSTER_SERIALS != slot || m.hp < 1 || m.hp > m.max_hp || m.element > Element::Hextech || m.on_way > 1 || !on_map(m.pos) || !on_map(m.way.corner) || !on_map(m.way.goal)) {
             return "a monster is invalid";
         }
     }
@@ -165,6 +165,7 @@ EntityRef mirrored_ref(EntityRef ref) {
 
 // Taken from 0, so that the image of 0 is 0 and not -0, which has other bytes.
 Vec2 turned(Vec2 p) { return {0.0f - p.x, 0.0f - p.y}; }
+Way turned(Way w) { return {.corner = turned(w.corner), .goal = turned(w.goal)}; }
 std::uint8_t swapped_bits(std::uint8_t bits) { return static_cast<std::uint8_t>((bits & ~3U) | ((bits & 1U) << 1U) | ((bits >> 1U) & 1U)); }
 
 }  // namespace
@@ -286,8 +287,7 @@ RiftState mirrored(const RiftState& s) {
         for (Fighter& f : out.fighters[team]) {
             f.seen_by = swapped_bits(f.seen_by);
             if (f.on_way == 1) {
-                f.corner = turned(f.corner);
-                f.corner_goal = turned(f.corner_goal);
+                f.way = turned(f.way);
             }
         }
         for (Area& area : out.areas[team]) {
@@ -327,6 +327,9 @@ RiftState mirrored(const RiftState& s) {
             m = from;
             if (m.alive == 1) {
                 m.pos = turned(m.pos);
+                if (m.on_way == 1) {
+                    m.way = turned(m.way);
+                }
                 m.serial = m.serial - m.serial % MONSTER_SERIALS + static_cast<std::uint32_t>(slot);
                 m.target = m.mood == Mood::Fighting ? static_cast<std::uint8_t>((m.target + TEAM_SIZE) % (TEAMS * TEAM_SIZE)) : m.target;
                 m.seen_by = swapped_bits(m.seen_by);

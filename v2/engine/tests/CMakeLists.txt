@@ -20,6 +20,7 @@ set(TEST_SOURCES
   test_orb.cpp
   test_properties.cpp
   test_replay.cpp
+  test_rift_bots.cpp
   test_rift_game.cpp
   test_rift_map.cpp
   test_rift_rules.cpp

@@ -458,8 +458,7 @@ void fighter_upkeep(RiftState& s, const RiftTuning& t) {
         recharge(f.wards, f.ward_ready_at, t.rift.vision.ward_charges, ward_recharge(t, c.level), now);
         if (c.order != Order::Move && c.order != Order::Attack) {
             f.on_way = 0;
-            f.corner = {0.0f, 0.0f};
-            f.corner_goal = {0.0f, 0.0f};
+            f.way = Way{};
         }
         if (c.alive == 0) {
             continue;
