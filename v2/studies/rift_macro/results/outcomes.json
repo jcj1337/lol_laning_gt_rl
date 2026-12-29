@@ -1,0 +1,120 @@
+{
+ "ruleset": "61e9d76c9f38e1fe9accdd73937e30af96cd2f17433522681d2823e3732d7185",
+ "situations": [
+  {
+   "name": "push_or_go__dragon_in_60_s",
+   "options": [
+    {
+     "option": "push, then go",
+     "won": 0.75,
+     "half_interval": 0.49,
+     "behind_the_best": 0.0,
+     "half_interval_of_that": 0.0,
+     "gold_xp_after_300_s": -826,
+     "dragons_after_300_s": 1.0
+    },
+    {
+     "option": "go at once",
+     "won": 0.75,
+     "half_interval": 0.49,
+     "behind_the_best": 0.0,
+     "half_interval_of_that": 0.0,
+     "gold_xp_after_300_s": -1697,
+     "dragons_after_300_s": 1.0
+    },
+    {
+     "option": "leave it",
+     "won": 0.5,
+     "half_interval": 0.566,
+     "behind_the_best": 0.25,
+     "half_interval_of_that": 0.938,
+     "gold_xp_after_300_s": -163,
+     "dragons_after_300_s": -0.75
+    }
+   ]
+  },
+  {
+   "name": "contest__four_of_us_near",
+   "options": [
+    {
+     "option": "fight for it",
+     "won": 0.75,
+     "half_interval": 0.49,
+     "behind_the_best": 0.0,
+     "half_interval_of_that": 0.0,
+     "gold_xp_after_300_s": 496,
+     "dragons_after_300_s": 1.0
+    },
+    {
+     "option": "take the grubs",
+     "won": 0.25,
+     "half_interval": 0.49,
+     "behind_the_best": 0.5,
+     "half_interval_of_that": 0.566,
+     "gold_xp_after_300_s": -440,
+     "dragons_after_300_s": -1.0
+    },
+    {
+     "option": "push the lanes",
+     "won": 0.25,
+     "half_interval": 0.49,
+     "behind_the_best": 0.5,
+     "half_interval_of_that": 0.566,
+     "gold_xp_after_300_s": -266,
+     "dragons_after_300_s": -1.0
+    },
+    {
+     "option": "farm",
+     "won": 0.25,
+     "half_interval": 0.49,
+     "behind_the_best": 0.5,
+     "half_interval_of_that": 0.98,
+     "gold_xp_after_300_s": 662,
+     "dragons_after_300_s": -1.0
+    }
+   ]
+  }
+ ],
+ "agreement": {
+  "0": {
+   "gold": 0.571,
+   "gold_xp": 0.5,
+   "territory": 0.571,
+   "openai_five": 0.5,
+   "kills": 0.607,
+   "towers": 0.5,
+   "dragons": 0.5,
+   "pit": 0.5
+  },
+  "60": {
+   "gold": 0.449,
+   "gold_xp": 0.418,
+   "territory": 0.408,
+   "openai_five": 0.449,
+   "kills": 0.605,
+   "towers": 0.5,
+   "dragons": 0.724,
+   "pit": 0.48
+  },
+  "300": {
+   "gold": 0.505,
+   "gold_xp": 0.413,
+   "territory": 0.378,
+   "openai_five": 0.449,
+   "kills": 0.671,
+   "towers": 0.5,
+   "dragons": 0.742,
+   "pit": 0.492
+  },
+  "600": {
+   "gold": 0.5,
+   "gold_xp": 0.449,
+   "territory": 0.378,
+   "openai_five": 0.439,
+   "kills": 0.852,
+   "towers": 0.37,
+   "dragons": 0.76,
+   "pit": 0.556
+  }
+ }
+}

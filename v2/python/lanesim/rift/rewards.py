@@ -101,10 +101,15 @@ def reward(spec: RewardSpec, before: tuple[np.ndarray, np.ndarray], after: tuple
     already_over = before[1][..., 0, TEAM["over"]] > 0.5
     seconds = after[1][..., 0, TEAM["seconds"]]
     old, new = score(spec, *before), score(spec, *after)
+    factor = (spec.decay_per_10_min ** (seconds / 600.0))[..., None]
     if spec.potential:
-        new = np.where(over[..., None], 0.0, new) * np.asarray(discount)[..., None]
-        old = np.where(already_over[..., None], 0.0, old)
-    change = (new - old) * (spec.decay_per_10_min ** (seconds / 600.0))[..., None]
+        # Each score is weighted by its own time, so that the factor is a part of the potential.
+        factor_before = (spec.decay_per_10_min ** (before[1][..., 0, TEAM["seconds"]] / 600.0))[..., None]
+        new = np.where(over[..., None], 0.0, new) * factor * np.asarray(discount)[..., None]
+        old = np.where(already_over[..., None], 0.0, old) * factor_before
+        change = new - old
+    else:
+        change = (new - old) * factor
     out = blend(change, spec.team_spirit, spec.zero_sum)
     if spec.win:
         won = np.repeat(after[1][..., TEAM["won"]] - before[1][..., TEAM["won"]], 5, axis=-1)

@@ -1,0 +1,168 @@
+{
+ "games": 85,
+ "won_by_blue": 39,
+ "agreement": {
+  "gold": [
+   0.642,
+   0.634,
+   0.606,
+   0.698,
+   0.706,
+   0.776,
+   0.828,
+   0.839
+  ],
+  "gold_xp": [
+   0.638,
+   0.603,
+   0.559,
+   0.693,
+   0.724,
+   0.784,
+   0.819,
+   0.844
+  ],
+  "territory": [
+   0.635,
+   0.6,
+   0.561,
+   0.66,
+   0.662,
+   0.753,
+   0.815,
+   0.862
+  ],
+  "openai_five": [
+   0.594,
+   0.575,
+   0.499,
+   0.633,
+   0.656,
+   0.777,
+   0.813,
+   0.869
+  ],
+  "combat": [
+   0.673,
+   0.578,
+   0.538,
+   0.664,
+   0.694,
+   0.772,
+   0.815,
+   0.858
+  ]
+ },
+ "team_spirit": [
+  {
+   "reward": "gold_xp",
+   "team_spirit": 0.0,
+   "self": 0.71,
+   "teammates": 0.0,
+   "enemies": 0.29,
+   "spread": 1.0323
+  },
+  {
+   "reward": "gold_xp",
+   "team_spirit": 0.3,
+   "self": 0.571,
+   "teammates": 0.025,
+   "enemies": 0.404,
+   "spread": 0.9165
+  },
+  {
+   "reward": "gold_xp",
+   "team_spirit": 0.6,
+   "self": 0.346,
+   "teammates": 0.131,
+   "enemies": 0.523,
+   "spread": 0.833
+  },
+  {
+   "reward": "gold_xp",
+   "team_spirit": 1.0,
+   "self": 0.055,
+   "teammates": 0.389,
+   "enemies": 0.557,
+   "spread": 0.7893
+  },
+  {
+   "reward": "openai_five",
+   "team_spirit": 0.0,
+   "self": 0.581,
+   "teammates": 0.0,
+   "enemies": 0.419,
+   "spread": 1.2111
+  },
+  {
+   "reward": "openai_five",
+   "team_spirit": 0.3,
+   "self": 0.43,
+   "teammates": 0.032,
+   "enemies": 0.538,
+   "spread": 1.1634
+  },
+  {
+   "reward": "openai_five",
+   "team_spirit": 0.6,
+   "self": 0.233,
+   "teammates": 0.146,
+   "enemies": 0.621,
+   "spread": 1.1314
+  },
+  {
+   "reward": "openai_five",
+   "team_spirit": 1.0,
+   "self": 0.032,
+   "teammates": 0.383,
+   "enemies": 0.584,
+   "spread": 1.1156
+  }
+ ],
+ "by_role_at_20_minutes": {
+  "top": 54.4,
+  "jungle": 63.7,
+  "mid": 56.3,
+  "carry": 40.5,
+  "support": 53.3
+ },
+ "win_model": {
+  "log_loss": 0.587,
+  "coin": 0.693,
+  "calibration": [
+   {
+    "said": 0.1,
+    "won": 0.09,
+    "moments": 2685
+   },
+   {
+    "said": 0.31,
+    "won": 0.33,
+    "moments": 3757
+   },
+   {
+    "said": 0.5,
+    "won": 0.46,
+    "moments": 8665
+   },
+   {
+    "said": 0.69,
+    "won": 0.57,
+    "moments": 3293
+   },
+   {
+    "said": 0.91,
+    "won": 0.87,
+    "moments": 2846
+   }
+  ],
+  "weights": {
+   "gold": 0.169,
+   "xp": 0.101,
+   "towers": 0.19,
+   "inhibitors": 0.815,
+   "dragons": 0.17,
+   "alive": 0.082
+  }
+ }
+}

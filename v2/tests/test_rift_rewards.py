@@ -61,18 +61,20 @@ def test_differences_add_up_to_the_whole_change_at_any_step_length(trajectory):
     assert np.abs(ends).max() > 1.0
 
 
+@pytest.mark.parametrize("decay", [1.0, 0.6])
 @pytest.mark.parametrize("ended", [False, True])
-def test_a_discounted_potential_telescopes(trajectory, ended):
+def test_a_discounted_potential_telescopes(trajectory, ended, decay):
     import dataclasses
 
-    spec = dataclasses.replace(SPECS[2], potential=True, win=0.0)
+    spec = dataclasses.replace(SPECS[2], potential=True, win=0.0, decay_per_10_min=decay)
     champions, teams = with_an_end(trajectory) if ended else trajectory
     g = float(rewards.discount_for(2.0, 60.0))
     shaped = step_rewards(spec, (champions, teams), g)
     total = rewards.returns(shaped, np.full(len(shaped), g))[0]
     first = rewards.blend(rewards.score(spec, champions[0], teams[0]), spec.team_spirit, True)
     last = rewards.blend(rewards.score(spec, champions[-1], teams[-1]), spec.team_spirit, True)
-    expected = -first + (0.0 if ended else g ** len(shaped) * last)
+    last_factor = decay ** (teams[-1, 0, TEAM["seconds"]] / 600.0)
+    expected = -first + (0.0 if ended else g ** len(shaped) * last_factor * last)
     assert np.allclose(total, expected, atol=1e-8)
 
 

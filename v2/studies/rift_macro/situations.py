@@ -297,7 +297,8 @@ def play_quietly(game: RiftGame | rift.RiftRecorder, variant: int) -> None:
     moves = []
     for seat in range(10):
         x, y = setup.nearest_open(*(champions[seat, [CHAMPION["x"], CHAMPION["y"]]] + rng.uniform(-150.0, 150.0, 2)))
-        moves.append(RiftCommand(RiftTag.PLACE_CHAMPION, seat // 5, seat % 5, x=x, y=y))
+        if champions[seat, CHAMPION["alive"]] > 0:
+            moves.append(RiftCommand(RiftTag.PLACE_CHAMPION, seat // 5, seat % 5, x=x, y=y))
     game.step(moves)
     while game.tick < START or not (game.champions()[:, CHAMPION["alive"]] > 0).all():
         game.play(TICKS_PER_SECOND, [*quiet_jobs(game, 0), *quiet_jobs(game, 1)])
