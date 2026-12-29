@@ -1,6 +1,6 @@
 # The full map
 
-Status: built on 2026-12-29 on the branch `v2/full-map`, mechanics version 2 of the full map since the independent review of the same night (D-157). It runs, it is tested, and scripts play whole games on it. **Nothing has been trained on it, and no part of it has been compared with real games.** The lane game of S1 to F1.5 is unchanged: its ruleset hash and its pinned digests are the same as before.
+Status: built on 2026-12-29 and accepted by the owner on the same day. Mechanics version 3 since the corrections made for MC1 and MC2 (D-159 to D-161). It runs, it is tested, and scripts play whole games on it. Learners have been trained on small parts of it ([mc1_mc2.md](mc1_mc2.md)). **One thing was compared with real games, the first jungle clear, and one number was fitted to it.** The lane game of S1 to F1.5 is unchanged: its ruleset hash and its pinned digests are the same as before.
 
 ## 1. What it is for
 
@@ -29,7 +29,7 @@ Measured by walking in the engine (`v2/studies/rift_map/measure.py`). A walk fro
 
 ## 3. The rules
 
-Everything is in `v2/data/rift/rules.toml`, one table for each group of values, with its provenance and source. The sources are listed in [rift_reference.md](rift_reference.md). What both games share, such as minions, the champion, the Orb and the items, stays in the lane's `ruleset.toml`.
+Everything is in `v2/data/rift/rules.toml`, one table for each group of values, with its provenance and source. The sources are listed in [rift_reference.md](rift_reference.md). What both games share, such as minions, the champion, the Orb and the first eight items, stays in the lane's `ruleset.toml`.
 
 | Part | What is there |
 |---|---|
@@ -41,25 +41,25 @@ Everything is in `v2/data/rift/rules.toml`, one table for each group of values, 
 | Jungle | Six camps on each side with levels, a leash, healing, buffs and respawns, two scuttlers that leave sight of the river behind, Smite with charges, and the jungler's pet |
 | Objectives | The dragon with four elements, soul and Elder, then in the other pit three grubs, the Herald who can be summoned, and the Baron with his buff for champions and minions |
 | Sight | Each team sees what its units, structures and wards see, past walls and brush. An attack from the dark on an enemy unit reveals the attacker for 2 s. |
-| Economy | The lane's gold and eight items, tower and plate gold, first blood, first tower, and income for the support |
+| Economy | The lane's gold, 36 items and ten builds, tower and plate gold, first blood, first tower, and income for the support |
 | The end | A Nexus falls. Nothing else ends a game. |
 
 Every part can be switched off by an override such as `game.jungle = 0`. Cheap experiments stay cheap that way, and a study can ask what one part does.
 
-**How strong the monsters are here.** A scripted jungler who takes the camps in the best of all 720 orders finishes at 3:03. The dragon at 6:00 takes a jungler of level 6 with one item 27 s and costs it 42% of its HP. Four champions need 14 s. **Neither is a check against the real game.** The jungler's damage to monsters is the one number that was fitted, and both results rest on it (section 4). We have no measured time of the reference to compare the dragon with.
+**How strong the monsters are here** (`studies/rift_map/measure.py`). The dragon at 6:00 has 5,106 HP. A lone jungler of level 6 kills it in 27 s and keeps 58% of its HP, two champions need 20 s, four need 14 s. Three champions take the grubs at 9:00 in 9 s and the Herald at 16:00 in 26 s. Five take the Baron at 21:00 in 20 s. We did not compare these times with the reference. So an objective costs mostly the way to it and the risk on the way, and little time in the pit.
 
 ## 4. Roles
 
 The ten champions share the lane's champion. A role changes a few shares: a little more HP on the top side, more attack and less Orb for the carry, more damage to monsters, Smite and the pet for the jungler, less damage and an income for the support. These numbers are `assumed`. They exist so that the five are not interchangeable, and they stand in for a draft that we do not model.
 
-The jungler's damage to monsters is the one number that was fitted. It was set so that a first clear ends near the 3:15 to 3:30 of player guides. **That range is out of date.** A guide of March 2026 still gives it, together with scuttlers at 3:30, but since patch 26.1 scuttlers come at 2:55. If camps moved by the same 35 s, a clear of 3:15 to 3:30 is one of 2:40 to 2:55 today, and our best of 3:03 is at least 8 s too slow. We found this after the studies had run and left the value as it is. It needs one measured clear (O-86).
+The jungler's damage to monsters is the one number that was fitted (D-159). Under version 3 it is the value that comes closest to the times at which six champions finish each of their six camps on a public match tracker. Our fastest full clear is 2:54. Trackers give 2:51 to 2:53 for fast champions and 2:57 for all junglers of Master and above ([rift_reference.md](rift_reference.md) §10). **The full clear is part of what was fitted, so it confirms nothing.**
 
 ## 5. What is simpler than the reference
 
 | Left out or replaced | Why it may matter |
 |---|---|
 | One kit for ten champions, no ultimates, no crowd control | Fights are decided by numbers, HP and items. Engagement and peeling do not exist. |
-| Only the lane's eight mage items | The scripts' lists end at 4,650 gold for the top and the support and at 7,050 for the others. In the median game they are complete at 18 minutes for the support, 21 for the top, 25 for the jungler, 30 for the middle and 33 for the carry. After that, gold buys nothing. Attack damage never grows, so late objectives are slow. **We think this is the largest distortion of the value of gold.** |
+| An item is its attributes. Burns, shields, actives and other effects are left out | A finished item is worth a little less than in the reference. Which item to buy is no decision here, and a script takes it (D-160). |
 | Nobody destroys wards. No sweepers, no control wards | Wards are worth more than they should be |
 | Dragons have no special attacks, monsters no abilities, no Chemtech dragon | Objectives punish less |
 | Krugs and Baron's mites do not split or appear | Camp gold is paid at once instead |
@@ -96,6 +96,8 @@ The scripts are in `v2/engine/bots/rift_bots.cpp` and the learning interface in 
 
 ## 7. The scripted players
 
+**Four styles** (`bots::Style`, D-162). The first is the script of version 2 with the new shop. *Reactive* answers what happens near it, *aggressive* looks for weak enemies and foreign camps, and *quiet* farms. Studies use them as teammates and opponents. What follows describes the first style.
+
 They are **fixtures**: something that plays all ten positions so that the map can be watched, measured and compared. Every idea in them was written by hand. Whatever they do, such as pushing before a dragon or grouping late, is no finding.
 
 The work is split in two. `plan` gives each of the five a **job**: rest, farm a lane, push a lane, clear a camp, guard a place, hunt a champion. `act` carries a job out: whom to hit, where to stand, when to run. A study replaces the jobs of some champions and leaves the rest alone. Two alternatives then differ in what a champion is asked to do, not in how well it does it.
@@ -112,13 +114,15 @@ The rules of [learning_interface.md](learning_interface.md) §1 hold: no order t
 
 | Control | The agent decides | For |
 |---|---|---|
-| Orders | A move, an attack, the Orb, an item, a ward, Smite, every 8 ticks: four numbers | Learning everything |
+| Orders | A move, an attack, the Orb, a ward, Smite, every 8 ticks: four numbers | Learning everything but the shop |
 | Job | One of 29 jobs. The scripted hand carries it out. | Learning **where to be** without first learning to last-hit |
 | Script | Nothing | Teammates and opponents that cost no network |
 
 The job control is the piece that makes macro learning affordable. It is also a crutch: a policy over jobs can only be as good as the hand that carries them out, and the hand is not good.
 
-**The observation** has 887 numbers in 14 sections: the clock, the champion itself, its items, all ten champions, 30 structures, 16 camps, the pit, both teams, minions along each lane, the nearest units, marked ground and wards. Both teams see themselves at the bottom left.
+**The shop is a script for every seat** (D-160). A champion buys the next item of its build whenever it is at home and can pay for a part of it. What a learner decides is when to go home.
+
+**The observation** has 917 numbers in 15 sections: the clock, the champion itself, its items, what the next one costs, all ten champions, 30 structures, 16 camps, the pit, both teams, minions along each lane, the nearest units, marked ground and wards. Both teams see themselves at the bottom left.
 
 **Nothing hidden may leak.** A test changes everything a team cannot see, such as positions, HP and cooldowns of unseen enemies, and requires that not one number of the observation or of the mask changes, over nine minutes. The order of the enemy rows is fixed by role, and the rows of near units are sorted by distance of what is seen.
 
@@ -151,12 +155,7 @@ The job control is the piece that makes macro learning affordable. It is also a 
 5. *Five rules did not say what their source says.* Super minions broke a base five times too fast, for example. No test can find this, because the test is written by the one who misread. An independent reviewer compared rule by rule with [rift_reference.md](rift_reference.md) (D-157).
 6. *A jungler was healed out of its death* by the monster it killed in the same tick. The reviewer found this and seven more faults by reading. All needed two events in one tick or a sight that no script uses.
 
-**Known and not corrected yet.** Another reviewer read the corrections. These four are small. We correct them together with the next change of the rules, because every such change means that all studies run again:
-
-- *Minions and monsters that two teammates kill in the same instant* go to a fixed seat and not to one drawn by chance. The team's gold is the same. A learner that is paid for its own gold would see a small advantage of the seat. How often it happens was not measured.
-- *The mountain soul's shield* is ready at the moment the soul is won, also for a champion that was hurt a tick before.
-- *A jungler that dies in the tick in which it takes a buff* passes the buff to its killer, in full length.
-- *A team that sees the empty pit* while the enemy holds the dragon outside of it believes the dragon gone until it sees it again. The rule is right for camps. In the pits every death is announced, so there the team should go on believing.
+**Corrected with version 3** (D-161), after another reviewer had read the corrections above: kills that two teammates share in one instant went to a fixed seat, the mountain soul's shield was ready at once, a jungler that fell with a new buff passed it on, and a team that saw an empty pit believed the dragon gone. Each has its scene in `test_rift_edges.cpp`.
 
 ## 10. How to watch it
 

@@ -31,12 +31,12 @@ The names of strategies appear in the studies and documents. They never enter th
 
 ## MC1 in detail: the first clear can be solved
 
-One jungler, six camps, nobody else on the map. There are 720 orders, and `studies/rift_macro/routes.py` plays all of them in 20 seconds. 611 finish by 4:00.
+One jungler, six camps, nobody else on the map. There are 720 orders, and `studies/rift_macro/routes.py` plays all of them in 20 seconds. 674 finish by 4:00. The numbers are those of mechanics version 3, in which the jungler clears faster than before (D-159). The learning pilot below ran under version 2.
 
-- The fastest full clear is blue, gromp, wolves, raptors, red, krugs: 182.7 s, that is 3:03. The median order takes 3:42.
+- The fastest full clear is blue, gromp, wolves, raptors, red, krugs: 174.1 s, that is 2:54. The median order takes 3:36.
 - Walking always to the nearest camp that is left, starting at the blue one, gives this same order.
-- **With a deadline the answer changes.** A jungler that must be free at 1:45 does best with red and krugs, which are close together and pay well. At 2:00 it is raptors, red, krugs. From 2:15 on the best orders start at blue again, but they leave out other camps for each deadline.
-- **Following the fastest full clear without looking at the clock costs 15 to 55 gold and XP** at deadlines up to 3:00, and nothing from 3:15. The median order costs 158 to 290 at the same deadlines.
+- **With a deadline the answer changes.** A jungler that must be free at 1:45 does best with red and krugs, which are close together and pay well. At 2:00 it is raptors, red, krugs. At 2:15 it is blue, red, krugs. At 2:30 and 2:45 the best orders start at blue and leave out other camps for each deadline. From 3:00 on there is time for all six.
+- **Following the fastest full clear without looking at the clock costs 15 to 55 gold and XP** at deadlines up to 2:45, and nothing from 3:00. The median order costs 55 to 193 up to 2:45 and 316 at 3:00.
 
 So the "best route" depends on the next appointment, and not on the jungle alone. This is the pattern we expect in the larger questions.
 

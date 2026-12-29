@@ -134,7 +134,7 @@
    "killed": true,
    "seconds": 20.3,
    "died": 0,
-   "hp_left": 0.82
+   "hp_left": 0.83
   },
   {
    "camp": "dragon",
@@ -146,7 +146,7 @@
    "killed": true,
    "seconds": 13.9,
    "died": 0,
-   "hp_left": 0.93
+   "hp_left": 0.94
   },
   {
    "camp": "pit",
@@ -156,7 +156,7 @@
    "gold": 2500,
    "hp": 7365,
    "killed": true,
-   "seconds": 12.3,
+   "seconds": 9.3,
    "died": 0,
    "hp_left": 1.0
   },
@@ -168,9 +168,9 @@
    "gold": 5000,
    "hp": 12418,
    "killed": true,
-   "seconds": 32.8,
-   "died": 1,
-   "hp_left": 0.59
+   "seconds": 26.1,
+   "died": 0,
+   "hp_left": 0.73
   },
   {
    "camp": "pit",
@@ -180,9 +180,9 @@
    "gold": 8000,
    "hp": 18162,
    "killed": true,
-   "seconds": 43.7,
-   "died": 2,
-   "hp_left": 0.44
+   "seconds": 20.3,
+   "died": 0,
+   "hp_left": 0.87
   },
   {
    "camp": "pit",
@@ -192,9 +192,9 @@
    "gold": 11000,
    "hp": 18761,
    "killed": true,
-   "seconds": 39.5,
-   "died": 2,
-   "hp_left": 0.58
+   "seconds": 18.9,
+   "died": 0,
+   "hp_left": 0.9
   }
  ],
  "long_game": {
