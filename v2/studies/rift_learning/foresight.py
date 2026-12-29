@@ -29,6 +29,9 @@ Written on 2026-12-29, before a game was played on the fresh book:
              What the planner expects to gain is more than what comes, because its belief is too simple and it picks the highest of 12 to 14 values.
              At a price of nothing for the dragon it farms, as in the values of the plans.
 
+Added after MC1b was read and before MC2 was, as description: `spread`, which says what the lead of a plan depends on, and each choice
+valued in the 8 games without fog, whose dice nobody had. That is more exact than the true game, which is one throw of the dice.
+
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --try          # a few scenes of the validation book: does the belief fit, how long does it take?
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --play         # the fresh scenes, some minutes for each plan. It can be stopped and goes on
     "$LANESIM_PY" studies/rift_learning/foresight.py objective --read         # the results, seconds
@@ -193,6 +196,14 @@ def on_validation(setup: rift.RiftSetup, problem: Problem, network: str) -> dict
     return plans | others
 
 
+def spread(points: np.ndarray, fixed: int) -> dict[str, float]:
+    """What the leads of the plans over the fixed one depend on, as standard deviations in gold: on the scene, and on what differs between its games. Shape (candidates, scenes, games)."""
+    lead = np.delete(points - points[fixed], fixed, 0)
+    within = float(lead.var(2, ddof=1).mean())
+    scene = max(float(lead.mean(2).var(1, ddof=1).mean()) - within / lead.shape[2], 0.0)
+    return {"between scenes": round(scene**0.5), "within a scene": round(within**0.5)}
+
+
 PRICES = {"none": 0.0, "mountain": 480.0, "ours": 1298.0, "hextech": 1875.0, "wins say": 2553.0}
 COUNTS = (1, 2, 4, 8, 16)
 
@@ -223,7 +234,8 @@ def results(setup: rift.RiftSetup, problem: Problem, network: str) -> dict:
         gain = {w: gains(truth, c, fixed) for w, c in chosen.items()}
         expected = priors["drawn"].pull(points["drawn"] - points["drawn"][fixed]).max(0)
         halves = [gains(points["drawn"][:, :, 1 - first :: 2].mean(2), choose_by(priors["drawn"], points["drawn"][:, :, first::2], fixed), fixed) for first in (0, 1)]
-        lead = truth - truth[fixed]
+        lead, there = truth - truth[fixed], points["no fog"]
+        turns = [gains(there[:, :, 1 - first :: 2].mean(2), choose_by(priors["no fog"], there[:, :, first::2], fixed), fixed) for first in (0, 1)]
         order = expected.argsort()[::-1]
         third = len(order) // 3
         out[label] = {
@@ -231,6 +243,8 @@ def results(setup: rift.RiftSetup, problem: Problem, network: str) -> dict:
             "share of hindsight": share_of(gain["drawn"], gain["hindsight"]), "share of no fog": share_of(gain["drawn"], gain["no fog"]), "behind no fog": rounded(gain["no fog"] - gain["drawn"]), "what the dice add": rounded(gain["hindsight"] - gain["no fog"]),
             "by games": {w: {str(c): rounded(g) for c, g in by_games(priors[w], points[w], truth, fixed, [c for c in COUNTS if c <= points[w].shape[2]]).items()} for w in priors},
             "what the planner expected": round(float(expected.mean()), 1), "gain in drawn states that it did not choose by": rounded(np.mean(halves, axis=0)),
+            "valued over new dice": {"no fog, by half of the games": rounded(np.mean(turns, axis=0)), "hindsight": rounded(gains(there.mean(2), chosen["hindsight"], fixed))} | ({"drawn": rounded(gains(there.mean(2), chosen["drawn"], fixed))} if label == "plans" else {}),
+            "what a lead depends on": {w: spread(points[w][: len(plans)], fixed) for w in ("drawn", "no fog", "hindsight")},
             "by its own expectation": {k: {"expected": round(float(expected[part].mean()), 1), "came": rounded(gain["drawn"][part])} for k, part in (("highest third", order[:third]), ("middle third", order[third:-third]), ("lowest third", order[-third:]))},
             "keeps the fixed plan": round(float((chosen["drawn"] == fixed).mean()), 3), "agrees with no fog": round(float((chosen["drawn"] == chosen["no fog"]).mean()), 3), "chosen": {names[k]: int((chosen["drawn"] == k).sum()) for k in np.unique(chosen["drawn"])},
             "always": {names[k]: rounded(lead[k]) for k in range(len(lead))}, "planner against always": {names[k]: rounded(gain["drawn"] - lead[k]) for k in range(len(lead))},
