@@ -1,5 +1,6 @@
 [
 {"run": "mc1a_jobs", "began": "2026-12-29 05:45", "limit": 10.0, "minutes": 10.01, "episodes": 50836, "decisions": 301149, "game_hours": 1450.7},
 {"run": "mc1a_copies_a_rule", "began": "2026-12-29 05:56", "limit": 3.0, "minutes": 0.16},
-{"run": "mc1a_copies_a_rule", "began": "2026-12-29 05:57", "limit": 3.0, "minutes": 0.25}
+{"run": "mc1a_copies_a_rule", "began": "2026-12-29 05:57", "limit": 3.0, "minutes": 0.25},
+{"run": "smoke test of mc1b's code, thrown away", "began": "2026-12-29 06:09", "limit": 1.0, "minutes": 0.35, "episodes": 64, "decisions": 864}
 ]

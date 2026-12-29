@@ -1,134 +1,110 @@
 """Values of every fixed plan on the scenes of MC1b or MC2, before anything is trained (docs/v2/mc1_mc2.md).
 
-    "$LANESIM_PY" studies/rift_learning/values.py crossroads --look    # a few scenes, to see whether they work
-    "$LANESIM_PY" studies/rift_learning/values.py crossroads           # the validation and the final book, some minutes
+    "$LANESIM_PY" studies/rift_learning/values.py crossroads --look     # a few scenes, to see whether they work, half a minute
+    "$LANESIM_PY" studies/rift_learning/values.py crossroads            # the validation and the final book, 5 to 10 minutes
+    "$LANESIM_PY" studies/rift_learning/values.py crossroads --table    # the validation book again
     "$LANESIM_PY" studies/rift_learning/values.py objective
 
-A value is what our team gains on theirs in gold and XP from the scene on, 120 s that the plan leads and 180 s
-of scripts after it. The final book is only written here. mc1b.py and mc2.py read it once, after training.
+The final book is only written here and never printed. mc1b.py and mc2.py read it once, after training.
+
+The best plan of a scene is not known exactly, because a value contains luck. Two numbers bound it. "In
+hindsight" takes the highest mean of a scene, so it counts luck as skill and is too high. "Tested" picks the
+plan on all displacements of the scene but one, and reads its value on that one, for each in turn. It is too
+low when the pick is wrong. Regrets are measured against the tested one.
 """
 
 import argparse
 import time
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 
+import crossroads
 import numpy as np
-from crossroads import KEPT, V2, WINDOW, Scene, base_states, build, dragon_lead, draw_scene, own_worth, plans_of, play_all, shaken, team_lead
-from learner import SECONDS, Chooser
+import objective
+from scenes import BOOKS, CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, TEAM_VALUE, V2, Problem, base_states, book_of, build_all, draw_book, measure, shaken
 
 from lanesim import rift
 from lanesim.rift import Style
 
-THEN = 180.0
-MINUTES = {"crossroads": (4.5, 11.0), "objective": (6.0, 15.0)}
-MEASURES = ("team", "own", "dragons", "deaths", "team at 120 s")
+PROBLEMS = {"crossroads": crossroads.PROBLEM, "objective": objective.PROBLEM}
 
 
-@dataclass(frozen=True)
-class Cell:
-    """A part of a book: scenes of one kind against one enemy."""
-
-    name: str
-    enemy: Style
-    held: bool
-    """Whether its combinations of circumstances are left out of training."""
+def price_of(problem: Problem) -> float:
+    """What a dragon counts besides its gold and XP. The crossroads have no dragon."""
+    return objective.dragon_price() if problem.name == "objective" else 0.0
 
 
-CELLS = (Cell("like training", Style.REACTIVE, False), Cell("other scenes", Style.QUIET, True), Cell("other scenes, other enemy", Style.AGGRESSIVE, True))
+def score(values: np.ndarray, price: float) -> np.ndarray:
+    """The team's gain in gold and XP, and the price of the dragons it took more than the enemy."""
+    return values[..., TEAM_VALUE] + price * values[..., DRAGONS]
 
 
-def combination(s: Scene) -> tuple:
-    """What a scene looks like in words. A fifth of the combinations never occur in training."""
-    if s.kind == "crossroads":
-        return s.stands, int(np.sign(s.wave)), s.camps[3] == 0, s.jungler, s.health < 0.5
-    return s.stands == "home", int(np.sign(s.wave)), s.dragon, s.enemies, s.health < 0.5
+def tested_best(values: np.ndarray) -> np.ndarray:
+    """From (plans, scenes, displacements) the value of each scene's best plan, chosen without the displacement it is read on."""
+    out = []
+    for k in range(values.shape[2]):
+        chosen = np.delete(values, k, axis=2).mean(2).argmax(0)
+        out.append(values[chosen, np.arange(values.shape[1]), k])
+    return np.mean(out, axis=0)
 
 
-def is_held(s: Scene) -> bool:
-    text = repr(combination(s)).encode()
-    return sum(b * 31**i for i, b in enumerate(text)) % 1_000_003 % 5 == 0
+def interval(difference: np.ndarray) -> tuple[float, float]:
+    """The mean over scenes and half of its 95% interval."""
+    return float(difference.mean()), float(1.98 * difference.std(ddof=1) / np.sqrt(len(difference)))
 
 
-def draw_book(kind: str, held: bool, count: int, first: int, bases: int) -> list[Scene]:
-    out, seed = [], first
-    while len(out) < count:
-        scene = draw_scene(kind, seed, bases)
-        if is_held(scene) == held:
-            out.append(scene)
-        seed += 1
-    return out
+def read(setup: rift.RiftSetup, problem: Problem, book: str) -> dict[str, np.ndarray]:
+    """For each plan its values over the scenes of all cells, shape (scenes, displacements, measures)."""
+    kept = np.load(KEPT / f"values_{problem.name}_{book}.npz")
+    if str(kept["ruleset"]) != setup.hash.hex():
+        raise SystemExit("the plans were valued under other rules")
+    return {key: kept[key] for key in kept.files if key != "ruleset"}
 
 
-BOOKS = {"validation": (24, 3, 500_000), "final": (48, 4, 800_000)}
-"""Scenes in each cell, displacements of each scene, and the first seed. Base games are numbered from the same seed."""
-
-
-def book_states(setup: rift.RiftSetup, kind: str, name: str) -> dict[str, tuple[list[Scene], list[bytes]]]:
-    count, times, first = BOOKS[name]
-    bases = base_states(setup, first, 48, MINUTES[kind])
-    out = {}
-    with ThreadPoolExecutor(8) as pool:
-        for n, cell in enumerate(CELLS):
-            scenes = shaken(draw_book(kind, cell.held, count, first + 10_000 * n, len(bases)), times)
-            out[cell.name] = scenes, list(pool.map(lambda s: build(setup, s, bases[s.base]), scenes))
-    return out
-
-
-def measure(setup: rift.RiftSetup, states: list[bytes], choosers: dict[str, object], enemy: Style, then: float = THEN) -> dict[str, np.ndarray]:
-    """For each chooser an array (states, MEASURES) of what changed from the scene on."""
-    out = {}
-    at = int(WINDOW / SECONDS)
-    for name, played in play_all(setup, states, choosers, enemy, then).items():
-        team, own, dragons = team_lead(played.champions), own_worth(played.champions), dragon_lead(played.teams)
-        deaths = played.champions[..., 2, rift.CHAMPION_FIELDS.index("deaths")]
-        out[name] = np.stack([team[-1] - team[0], own[-1] - own[0], dragons[-1] - dragons[0], deaths[-1] - deaths[0], team[at] - team[0]], axis=1)
-    return out
-
-
-def plan_choosers(kind: str, count: int) -> dict[str, object]:
-    out: dict[str, object] = {name: (lambda p=plan: p.chooser([float(WINDOW)] * count)) for name, plan in plans_of(kind).items()}
-    script: Chooser = lambda obs, left, look: np.zeros(len(obs), dtype=int)
-    return out | {"script": lambda: script}
-
-
-def by_scene(values: np.ndarray, times: int) -> np.ndarray:
-    """The mean over the displacements of each scene."""
-    return values.reshape(-1, times, *values.shape[1:]).mean(1)
-
-
-def look(setup: rift.RiftSetup, kind: str) -> None:
-    bases = base_states(setup, 900_000, 12, MINUTES[kind])
-    scenes = shaken(draw_book(kind, False, 24, 900_000, len(bases)), 2)
-    states = [build(setup, s, bases[s.base]) for s in scenes]
-    for enemy in (Style.QUIET, Style.REACTIVE):
-        got = measure(setup, states, plan_choosers(kind, len(states)), enemy)
-        team = np.stack([by_scene(v, 2)[:, 0] for v in got.values()])
-        best = team.argmax(0)
-        print(f"\nagainst {enemy.name}: spread between plans of one scene {team.std(0).mean():.0f}, between displacements {np.mean([v[:, 0].reshape(-1, 2).std(1, ddof=1).mean() for v in got.values()]):.0f}")
-        for n, (name, v) in enumerate(got.items()):
-            print(f"  {name:26s} team {v[:, 0].mean():+6.0f} ±{1.96 * by_scene(v, 2)[:, 0].std(ddof=1) / len(scenes) ** 0.5 * 2**0.5:4.0f}  own {v[:, 1].mean():5.0f}  dragons {v[:, 2].mean():+5.2f}  deaths {v[:, 3].mean():.2f}  best in {(best == n).sum()} of {team.shape[1]}")
+def print_table(values: dict[str, np.ndarray], price: float) -> None:
+    names = list(values)
+    points = np.stack([score(values[n], price) for n in names])
+    order = points.mean((1, 2)).argsort()[::-1]
+    size = points.shape[1] // len(CELLS)
+    print(f"{'':30s}{'value':>7s}{'gold+XP':>9s}{'own':>7s}{'dragons':>9s}{'deaths':>8s}{'best in':>9s}   by cell")
+    for n in order:
+        v = values[names[n]]
+        cells = "  ".join(f"{points[n, k * size : (k + 1) * size].mean():+6.0f}" for k in range(len(CELLS)))
+        print(f"{names[n]:30s}{points[n].mean():+7.0f}{v[..., TEAM_VALUE].mean():+9.0f}{v[..., OWN_VALUE].mean():7.0f}{v[..., DRAGONS].mean():+9.2f}{v[..., DEATHS].mean():8.2f}{(points.mean(2).argmax(0) == n).mean():9.0%}   {cells}")
+    leader, tested, hindsight = order[0], tested_best(points), points.mean(2).max(0)
+    gain, half = interval(tested - points[leader].mean(1))
+    print(f"best plan of each scene: {tested.mean():+.0f} when tested, {hindsight.mean():+.0f} in hindsight. The luck of one displacement is {points.std(2, ddof=1).mean():.0f}.")
+    print(f"choosing by scene is worth {gain:+.0f} ±{half:.0f} over always '{names[leader]}'")
+    own = np.stack([values[n][..., OWN_VALUE] for n in names])
+    # The plan that pays the seat itself best, chosen and read on different displacements.
+    selfish = np.mean([points[np.delete(own, k, axis=2).mean(2).argmax(0), np.arange(points.shape[1]), k] for k in range(points.shape[2])], axis=0)
+    print("choosing what pays the seat itself best costs the team {:.0f} ±{:.0f} against choosing for the team".format(*interval(tested - selfish)))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("kind", choices=("crossroads", "objective"))
+    parser.add_argument("problem", choices=tuple(PROBLEMS))
     parser.add_argument("--look", action="store_true")
+    parser.add_argument("--table", action="store_true")
     args = parser.parse_args()
-    setup, began = rift.load_setup(V2 / "data"), time.perf_counter()
+    setup, problem, began = rift.load_setup(V2 / "data"), PROBLEMS[args.problem], time.perf_counter()
     if args.look:
-        look(setup, args.kind)
-        print(f"{time.perf_counter() - began:.0f} s")
-        return
-    KEPT.mkdir(parents=True, exist_ok=True)
-    for book in BOOKS:
-        kept = {}
-        for name, (_, states) in book_states(setup, args.kind, book).items():
-            enemy = next(c.enemy for c in CELLS if c.name == name)
-            for plan, values in measure(setup, states, plan_choosers(args.kind, len(states)), enemy).items():
-                kept[f"{name}|{plan}"] = values.astype(np.float32)
-            print(f"{book}, {name}: {len(states)} states, {time.perf_counter() - began:.0f} s", flush=True)
-        np.savez_compressed(KEPT / f"values_{args.kind}_{book}.npz", ruleset=setup.hash.hex(), **kept)
+        bases = base_states(setup, 900_000, 12, problem.minutes)
+        scenes = shaken(draw_book(problem, False, 24, 900_000, len(bases)), 2)
+        states = build_all(setup, problem, scenes, bases)
+        got = {name: measure(setup, problem, states, make(), Style.REACTIVE).reshape(24, 2, -1) for name, make in problem.plans(setup, scenes).items()}
+        print_table(got, 0.0)
+    elif args.table:
+        print_table(read(setup, problem, "validation"), price_of(problem))
+    else:
+        KEPT.mkdir(parents=True, exist_ok=True)
+        for book in BOOKS:
+            cells = {}
+            for name, (scenes, states) in book_of(setup, problem, book).items():
+                enemy = next(c.enemy for c in CELLS if c.name == name)
+                cells[name] = {plan: measure(setup, problem, states, make(), enemy).reshape(-1, BOOKS[book][1], len(MEASURES)) for plan, make in problem.plans(setup, scenes).items()}
+                print(f"{book}, {name}: {len(states)} states, {time.perf_counter() - began:.0f} s", flush=True)
+            kept = {plan: np.concatenate([cells[c.name][plan] for c in CELLS]).astype(np.float32) for plan in cells[CELLS[0].name]}
+            np.savez_compressed(KEPT / f"values_{problem.name}_{book}.npz", ruleset=setup.hash.hex(), **kept)
+    print(f"{time.perf_counter() - began:.0f} s")
 
 
 if __name__ == "__main__":
