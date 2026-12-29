@@ -167,9 +167,9 @@ We checked the OpenAI Five weights against the paper (arXiv 1912.06680, appendix
 
 A value has a standard error of about 0.03. **Before 20:00 no score says who will win, and from 30:00 on the chance is 0.74 or more.** That is a fact about these scripts. It is no fact about good play. Under version 2 a lead said less, 0.61 at 30:00, but that came from 96 games.
 
-*How a small set misleads.* The first 96 of these games gave 0.30 for the gold lead at 5:00. Read alone, that says "the team that is behind wins". 366 other games gave 0.46 ± 0.03. We had already seen 0.64 and 0.42 from 96 games under earlier rules, and had warned against reading a trend into them.
+*How a small set misleads.* The first 96 of these games gave 0.30 for the gold lead at 5:00. Read alone, that says "the team that is behind wins". The other 288 gave 0.50. We had already seen 0.64 and 0.42 from 96 games under earlier rules, and had warned against reading a trend into them.
 
-All scores were computed on the same games, so a difference between two of them is known better, to 0.01 to 0.03. At no minute is one of the three clearly ahead of plain gold. The largest difference is 0.02.
+All scores were computed on the same games, so a difference between two of them is known better, to 0.01 to 0.03. From 30:00 on gold and XP is ahead of plain gold by 0.01 to 0.02, which is two to three errors. It is probably real, and it is small. The other two are never clearly ahead of it.
 
 **Does more score mean more wins for one decision?** We played one decision to the end of the game, 720 times each way ([macro_results.md](macro_results.md) §6). Sending four champions to a dragon left our team 1,230 gold and XP behind the alternative of farming on, after five minutes. It won 2.2 points less often, with an interval of 5.0. So a clear lead in the score was no visible lead in wins. Either the dragon is worth about as much as the lead, or a lead at this time hardly matters in these games. The second is true at least in part: five minutes after the decision, the later winner had the larger lead in 52% of the pairs. This was measured under version 2. No score here counts what a dragon gives beyond its gold and XP, so we **judge decisions about objectives by the winner as well,** and put the win itself into the reward as soon as whole games are trained.
 

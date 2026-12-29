@@ -8,7 +8,7 @@ Last updated: 2026-12-29, when MC1 and MC2 were finished and stopped for the own
 
 - **The assignment of 2026-12-29 is done up to its stop.** The learning architecture, mechanics version 3 of the full map, MC1 and MC2. The report with its fourteen parts is [mc1_mc2.md](mc1_mc2.md). Everything is on the branch `v2/mc1-mc2`, pushed and not merged. Training used 119.9 of 120 minutes, so **no training of any kind is authorized now.**
 - **All three pass lines were missed.** MC1a loses 11.4% against the best order (line: 5%). MC1b is 87 ±78 gold behind the script. MC2 is 29 ±176 ahead of the rule chosen on the validation scenes and 81 ±182 behind another registered one, which is level.
-- **MC2's learner has a part of conditional timing.** It leaves its lane by the dragon's clock, the wave, our jungler and its health. It does not react to the number of enemies or to its purse, and hardly to the length of its way (`closer.py probes`, D-172). MC1b's learner goes by which camps are there and hardly by anything else.
+- **MC2's learner has a part of conditional timing.** Its first choice moves with the dragon's clock, the wave, its health and a little with the enemies it sees. Our jungler is open. It does not allow for the length of its way or its purse (`closer.py probes`, D-172). MC1b's learner goes by which camps are there and hardly by anything else.
 - **Playing a moment out finds what nothing else found:** 393 ±84 and 543 ±180 gold over the best single plan. It also knows what no player knows, and how much that is worth is not measured. The advisor should branch, and a policy is the one who plays on.
 - **The learner had faults for the first 83 minutes** (mc1_mc2.md §8). A learning experiment now begins with a positive control (D-170, `studies/rift_learning/control.py`). Networks from before the repair load only with commit 0817bee.
 - **A dragon counts 1,298 gold** (`assumed`, D-167). At no lasting value the best plan is farming.
@@ -58,7 +58,7 @@ What we propose afterwards, in this order (mc1_mc2.md §15):
   - `values.py`, then `control.py`, then the training program, then its `--judge`, once. A final book that was read is used up. Books are added in `crossroads.py` and `objective.py`.
   - `RiftVecEnv` begins episode e of game g from start (g + e) modulo their number. With one env for a whole run, neighbours are played for hours and most starts never. `learner.rounds` deals them, and each round has its own env (0.03 s).
   - A camp that is gone has a return time of 25 minutes in the observation. Cap and scale inputs.
-  - A probe needs a blind rule beside it (D-172). What moves the rule too is no choice of the learner.
+  - Read a probe at the first choice, and beside a rule that cannot see the circumstance (D-172). A share of time also moves when the dragon dies sooner.
   - Do not run CPU studies beside a training run: its minutes are wall time.
   - One update of the learner takes 0.13 s and a round of 64 episodes about 3 s.
 - **On the full map:**

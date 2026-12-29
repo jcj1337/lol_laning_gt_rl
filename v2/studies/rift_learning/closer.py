@@ -16,13 +16,14 @@ import crossroads
 import numpy as np
 import objective
 from decide import load, value_on, write
-from learner import REST, Chooser, agent, clear, farm, place, push
+from learner import REST, SECTION, Chooser, agent, clear, farm, place, push
 from mc2 import CHANGES, HELPED, REFERENCE
 from scenes import CELLS, KEPT, MEASURES, V2, WINDOW, Problem, base_states, book_of, build_all, draw_book, measure, play_on
 from values import interval, price_of, read, score
 
 from lanesim import rift
 from lanesim.rift import DRAGON, MID, Style
+from lanesim.rift.rewards import CHAMPION, TEAM
 
 SCENES, FIRST = 128, 1_500_000
 TRAVEL = {"where it stands, the dragon comes in 40 s": {name: HELPED | {"foes": 0, "dragon": 40, "stands": name} for name in ("forward", "before the tower", "behind the tower", "home")}}
@@ -61,18 +62,29 @@ def both_books(setup: rift.RiftSetup) -> dict:
 
 
 def looked_at(setup: rift.RiftSetup, choose: Chooser, scenes: list, bases: list[bytes]) -> dict[str, np.ndarray]:
-    """For each scene the shares of the first 60 s, and the second at which the dragon is first named, 120 when it never is."""
-    way: list[np.ndarray] = []
+    """For each scene the shares of the first 60 s, the second at which the dragon is first named, and what happened there: 120 stands for never.
+
+    `at once` is whether its very first choice is the dragon. Nothing has happened by then, so only what it sees can change that.
+    `known` is the largest number of enemies within 3,500 units of the dragon that the team saw in the last 15 s, over the first 30 s.
+    """
+    way, known, pit = [], [], np.array(setup.camps[DRAGON])
 
     def watched(obs: np.ndarray, left: np.ndarray, look: int) -> np.ndarray:
         if look == 0:
-            way.append(np.hypot(*(place(obs) - np.array(setup.camps[DRAGON])).T))
+            way.append(np.hypot(*(place(obs) - pit).T))
+        if look < 6:
+            enemy = obs[:, SECTION["champions"] : SECTION["champions"] + 130].reshape(-1, 10, 13)[:, 5:]
+            there = np.hypot(*(place(obs)[:, None] + enemy[:, :, 5:7] * 7000.0 - pit).transpose(2, 0, 1)) < 3500.0
+            known.append(((enemy[:, :, 4] > 0) & (enemy[:, :, 7] < 0.25) & there).sum(1))
         return choose(obs, left, look)
 
-    jobs = play_on(setup, objective.PROBLEM, build_all(setup, objective.PROBLEM, scenes, bases), watched, Style.REACTIVE, 0.0).jobs
-    names, dragon = jobs[:12], jobs == clear(DRAGON)
+    played = play_on(setup, objective.PROBLEM, build_all(setup, objective.PROBLEM, scenes, bases), watched, Style.REACTIVE, 0.0)
+    names, dragon = played.jobs[:12], played.jobs == clear(DRAGON)
+    taken = (dragons := played.teams[..., TEAM["dragons"]].sum(-1)) > dragons[0]
+    seat = played.champions[:, :, objective.MIDDLE]
     return {"dragon": (names == clear(DRAGON)).mean(0), "home": (names == REST).mean(0), "the middle": np.isin(names, (farm(MID), push(MID))).mean(0),
-            "leaves at": np.where(dragon.any(0), dragon.argmax(0) * 5.0, WINDOW), "units away": way[0]}
+            "leaves at": np.where(dragon.any(0), dragon.argmax(0) * 5.0, WINDOW), "at once": dragon[0].astype(float), "units away": way[0], "known": np.max(known, axis=0),
+            "dragon dead at": np.where(taken.any(0), taken.argmax(0) * 5.0, WINDOW), "dies": (seat[-1, :, CHAMPION["deaths"]] - seat[0, :, CHAMPION["deaths"]]).astype(float)}
 
 
 def probes(setup: rift.RiftSetup) -> dict:
@@ -85,11 +97,11 @@ def probes(setup: rift.RiftSetup) -> dict:
         for what, values in (CHANGES | TRAVEL).items():
             seen = {name: looked_at(setup, choose, [replace(s, **change) for s in scenes], bases) for name, change in values.items()}
             base = next(iter(seen.values()))
-            out[who][what] = {name: {k: round(float(v.mean()), 3) for k, v in row.items()} | {f"{k}, change": [round(x, 3) for x in interval(row[k] - base[k])] for k in ("dragon", "home", "leaves at")} for name, row in seen.items()}
+            out[who][what] = {name: {k: round(float(v.mean()), 3) for k, v in row.items()} | {f"{k}, change": [round(x, 3) for x in interval(row[k] - base[k])] for k in ("dragon", "home", "at once", "leaves at", "dragon dead at", "dies", "known")} for name, row in seen.items()}
             print(f"\n{who}: {what}")
             for name, row in out[who][what].items():
-                d, h, t = (row[f"{k}, change"] for k in ("dragon", "home", "leaves at"))
-                print(f"  {name:24s} dragon {row['dragon']:4.0%} ({d[0] * 100:+3.0f} ±{d[1] * 100:2.0f})  home {row['home']:4.0%} ({h[0] * 100:+3.0f} ±{h[1] * 100:2.0f})  the middle {row['the middle']:4.0%}  leaves at {row['leaves at']:4.0f} s ({t[0]:+4.0f} ±{t[1]:2.0f})  {row['units away']:5.0f} units away", flush=True)
+                d, h, o, t = (row[f"{k}, change"] for k in ("dragon", "home", "at once", "leaves at"))
+                print(f"  {name:24s} dragon {row['dragon']:4.0%} ({d[0] * 100:+3.0f} ±{d[1] * 100:2.0f})  home {row['home']:4.0%} ({h[0] * 100:+3.0f} ±{h[1] * 100:2.0f})  the middle {row['the middle']:4.0%}  at once {row['at once']:4.0%} ({o[0] * 100:+3.0f} ±{o[1] * 100:2.0f})  leaves at {row['leaves at']:4.0f} s ({t[0]:+4.0f} ±{t[1]:2.0f})  {row['units away']:5.0f} units away, the dragon dead at {row['dragon dead at']:3.0f} s, dies {row['dies']:.2f}, knows {row['known']:.1f} enemies there", flush=True)
     return {"scenes": SCENES} | out
 
 

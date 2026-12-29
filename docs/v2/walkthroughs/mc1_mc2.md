@@ -131,15 +131,17 @@ def rounds(starts, games, rng):
 
 A function with `yield` is a **generator**. It hands out one round, stops there, and goes on from the same place when the next one is asked for.
 
-**The third fault was in our reading.** In MC2 the learner spent 42% of the first minute on the dragon when no enemy came, and 28% when four did. That looks like a choice. Then we played a simple rule in the same scenes, one that cannot see enemies at all. It fell from 46% to 29%. When four enemies come, the dragon is dead sooner, and there is nothing left to spend time on.
+**The third fault was in our reading.** In MC2 the learner spent 42% of the first minute on the dragon when no enemy came, and 28% when four did. That looks like a choice. Then we played a simple rule in the same scenes, one that cannot see enemies at all. It fell from 46% to 29%. We looked at the dragon: with four enemies it is dead after 37 s and not after 65. Then there is nothing left to spend time on.
 
-This is the mirror image of the positive control: a **negative control**, a player who is known *not* to look at the thing in question. The wave shows how a real choice looks. With our wave in place of theirs the rule moves by −1 ±3 points and the learner by +13 ±4.
+This is the mirror image of the positive control: a **negative control**, a player who is known *not* to look at the thing in question. It showed that the share can fall without any choice. It did *not* show that the learner makes none. For that we needed a number that nothing else can move: the very first choice, when both scenes are still the same but for the enemies.
 
 ```python
-for who, choose in (("learner", agent(...)), ("rule", simple_rules(setup)[REFERENCE])):
+dragon = played.jobs == clear(DRAGON)      # (looks, scenes)
+"at once": dragon[0]                       # nothing has happened yet
+"dragon": dragon[:12].mean(0)              # a minute, in which much happens
 ```
 
-It took one more line in the loop. We had missed it until a reader asked for intervals.
+The learner's first choice is the dragon in 25% of the scenes without enemies and in 16% with four. The rule's is 67% both times. So there is a choice, and it is smaller than the share made it look.
 
 ## 7. The best plan of a noisy scene
 

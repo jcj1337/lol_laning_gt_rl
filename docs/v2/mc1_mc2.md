@@ -10,7 +10,7 @@ Status: finished on 2026-12-29 and waiting for the owner's review. This page is 
 | **MC1b** | Camp, lane, the enemy's jungle, or home? | Above the script of full games | 87 ±78 gold behind it, well ahead of "nearest" and "highest value" | Miss |
 | **MC2** | The wave or the dragon, and when? | Above the rule that was best on the validation scenes | 29 ±176 gold ahead of that rule, and 81 ±182 behind another registered one | Miss |
 
-- **In MC2 a learner found a part of conditional timing by itself.** It leaves its lane later when the enemy's wave comes, when our jungler is busy, when it is hurt and when the dragon comes later. It does *not* react to the number of enemies or to the gold in its purse, and hardly to the length of its way. It is paid only for gold, XP and dragons. This is one seed. It is much better than always going at once, and level with simple rules.
+- **In MC2 a learner found a part of conditional timing by itself.** It goes to the dragon sooner when our wave is ahead, when it is healthy, when the dragon is there already and, by a little, when fewer enemies come. Whether it watches our jungler is open. It does not allow for a longer way, and the gold in its purse changes nothing. It is paid only for gold, XP and dragons. This is one seed. It is much better than always going at once, and level with simple rules.
 - **In MC1b it did not.** It allocates by which camps are there, and hardly by health, laner or wave. A linear model of these circumstances found nothing to gain there either, and it did find a planted rule worth 170 gold.
 - **Playing a moment out finds more than any policy we have.** Whoever plays 12 to 14 plans from a scene finds one that is 393 ±84 (MC1b) and 543 ±180 (MC2) better than the best single plan. This number knows what no player knows, such as where hidden enemies are. How much of it a player could have had is not measured.
 - **Pushing before the dragon showed no gain.** We changed no rule of the game to make a familiar strategy pay.
@@ -233,7 +233,7 @@ Three things are in this table and its scenes.
 
 Of the three heuristics that the assignment names it beats two: "nearest" by 305 ±93 and "highest value" by 350 ±93. With the third, its assigned role, it is level (−42 ±69). It also beats "best pay per second" by 137 ±99. On scenes like training it is 5 behind the script, on combinations it had not met 91, and against the style it had not met 164. A policy that names jobs by lot is 487 ±83 behind the script, so the learner is **400 ±80 ahead of chance**.
 
-**Over time** it was still improving when it stopped. The script has +150 on these scenes.
+**Over time** it was still improving at its last check, after 12 of 15 minutes. The script has +150 on these scenes.
 
 | Minutes | 3 | 6 | 9 | 12 | 15 |
 |---|---:|---:|---:|---:|---:|
@@ -300,7 +300,7 @@ A test that finds nothing has to say what it would have found. So we planted an 
 *The values are below zero because two thirds of the scenes send enemies to the dragon and a quarter leave our jungler elsewhere. Six more plans are in the record.*
 
 - **Pushing first shows no gain.** "Push for 45 s, then go" is worth less than "farm for 45 s, then go", and it gets no more dragons. In the study with four champions pushing first also loses clearly when the dragon comes in 60 s. When the dragon is already there it is open, and there pushing first may be right ([macro_results.md](macro_results.md) §5.1).
-- **Going at once is one of the worst plans,** together with going home and then to the dragon. Where nobody contests the dragon it is 814 ±655 behind farming, and that rests on 14 scenes.
+- **Going at once is one of the worst plans here,** together with going home and then to the dragon. Where nobody contests the dragon it is 814 ±655 behind farming, and that rests on 14 scenes. *On the final scenes it stands in the middle of the 14 plans, and where nobody contests it is 287 ±428 behind farming on 59 scenes, which is open.*
 - **Going in time may pay when somebody comes.** With one or two enemies on their way, the rule is 329 ±481 ahead of farming. These scenes do not decide it.
 - Whoever picks the best plan of each scene gains **435 ±258** over the script.
 
@@ -347,34 +347,36 @@ A test that finds nothing has to say what it would have found. So we planted an 
 
 **Does it choose by circumstance?** We changed one thing at a time in 96 fresh scenes and looked at the share of the first 60 s that it spends on the dragon. After the review of this report we did it once more on 128 new scenes, with intervals, and beside it the *rule* (`closer.py probes`). The table shows this second time. The first had the same signs and similar sizes (`mc2_judged.json`).
 
-The rule is there for a reason. It knows the dragon's clock, its own health and its way, and nothing about enemies, the wave or our jungler. When its share moves with one of those three, the change comes from what happens in the scene, such as a dragon that is taken sooner. *Only what goes beyond that is a choice.*
+*The share of a minute is not a pure choice.* When the dragon is taken early, there is nothing left to spend time on. Two things tell the choice apart from what merely happens:
 
-| What changed | Learner: change of the dragon's share | It leaves | Rule: change of the share | It leaves |
+- **The first choice.** It falls before anything has happened, so only what the learner sees can move it.
+- **The rule beside it.** It knows the dragon's clock, its own health and its way, and nothing about enemies, the wave or our jungler. What its share does under those three is no choice.
+
+| What changed | Learner, first choice is the dragon | Learner, share of 60 s | Rule, first choice | Rule, share of 60 s |
 |---|---:|---:|---:|---:|
-| The dragon comes in 90 s, and not at once | 42% → 13%, **−29 ±4** | **22 ±7 s later** | −46 ±5 | 57 ±8 s later |
-| Ten minions of ours come, and not ten of theirs | 24% → 37%, **+13 ±4** | **16 ±6 s sooner** | −1 ±3 | 1 ±6 s later |
-| Our jungler is busy, and not near | 34% → 20%, **−13 ±5** | **16 ±7 s later** | −6 ±4 | 4 ±4 s later |
-| 95% HP, and not 35% | 23% → 37%, **+14 ±5** | **17 ±7 s sooner** | +3 ±7 | 17 ±10 s sooner |
-| Four enemies come, and not none. The dragon is there. | 42% → 28%, −13 ±5 | 5 ±7 s later | −17 ±4 | 4 ±5 s later |
-| The same, the dragon comes in 40 s | 33% → 32%, −1 ±5 | 2 ±6 s sooner | −4 ±3 | 4 ±5 s sooner |
-| 1,400 gold more to spend | 30% → 29%, −1 ±2 | 2 ±4 s later | 0 | 1 ±2 s later |
-| It stands at home, and not forward in the lane. The dragon comes in 40 s. | 32% → 40%, +8 ±6 | 7 ±5 s sooner | +46 ±4 | 36 ±5 s sooner |
+| The dragon comes in 90 s, and not at once | 25% → 4%, **−21 ±7** | −29 ±4 | −67 ±8 | −46 ±5 |
+| Ten minions of ours come, and not ten of theirs | 2% → 16%, **+13 ±6** | +13 ±4 | 0 | −1 ±3 |
+| 95% HP, and not 35% | 5% → 12%, **+7 ±5** | +14 ±5 | +31 ±8 | +3 ±7 |
+| Four enemies come, and not none. The dragon is there. | 25% → 16%, **−9 ±6** | −13 ±5 | 0 | **−17 ±4** |
+| The same, and the dragon comes in 40 s | 5% → 6%, +1 ±4 | −1 ±5 | 0 | −4 ±3 |
+| Our jungler is busy, and not near | 17% → 15%, −2 ±3 | **−13 ±5** | 0 | −6 ±4 |
+| It stands at home, and not forward in the lane. The dragon comes in 40 s. | 12% → 5%, −8 ±5 | +8 ±6 | +67 ±8 | +46 ±4 |
+| 1,400 gold more to spend | 7% → 6%, −1 ±2 | −1 ±2 | 0 | 0 |
 
-*"It leaves" is the first second at which it names the dragon, and 120 when it never does.*
-
-- **Four circumstances move its choice:** the dragon's clock, the wave, our jungler, and its health. With 35% HP it also spends 27% of the minute at home, and 15% with 95%. The clock and its health are in the rule by design. It knows nothing about the wave and the jungler, and there its own change is nothing or much smaller. So the learner saw something and used it.
-- **The number of enemies does not.** Its share falls when four of them come, but the rule's falls as much, and the learner leaves no later. *An earlier version of this report counted this as a choice. It is not one.*
-- **Its way hardly does.** From home it is 10,100 units to the dragon, which takes about 35 s, and from the lane 14 s. It leaves 7 s sooner from there, and the way alone asks for 21.
+- **The clock, the wave and its health move its choice.** For the wave the rule moves in no column, so nothing but the choice can explain it. With 35% HP it also spends 27% of the minute at home, and 15% with 95%.
+- **The number of enemies moves it a little,** when the dragon is there. Its team knows of 3.9 enemies near the pit when four come, and of 2.4 when none is sent. Most of the change of its share is no choice: the rule's share falls as much, because the dragon is dead after 37 s and not after 65 (means). For a dragon that comes in 40 s it does not react at all.
+- **Our jungler: open.** Its share falls by twice as much as the rule's, and it leaves 16 ±7 s later, where the rule leaves 4 ±4 s later. But its first choice does not change, and the dragon is also dead sooner, after 34 s and not after 56. It may see that the jungler does not come, or only find the dragon gone.
+- **It does not allow for its way.** From home it is 10,100 units to the dragon, which takes about 35 s, and from the lane 14 s. A player who knows that leaves home at once. The learner does so in 5% of the scenes, less often than from the lane, and leaves 7 ±5 s sooner on average where the way alone asks for 21.
 - The gold in its purse does nothing.
 
-Nobody told it any of this. The pay names gold, XP and dragons. *It is one network from one seed.* Another seed may have learned another part.
+Nobody told it any of this. The pay names gold, XP and dragons. *It is one network from one seed.* Another seed may have learned another part. *An earlier version of this report read all of it from the shares and called the enemies and the jungler choices as well.*
 
 **What we had expected.**
 
 | | Expected | Came |
 |---|---|---|
 | 1 | A pass at 25% | No |
-| 2 | 10 points more for the dragon when our jungler is near than when it is busy, and when one or two enemies come than when four do | In the first probes 17, and 13 to 17. On the new scenes 13 ±5, and 5 and 11. *The second part is met by the number and not by its meaning, see above.* |
+| 2 | 10 points more for the dragon when our jungler is near than when it is busy, and when one or two enemies come than when four do | Jungler: yes, 17 points, and 13 ±5 on the new scenes. Enemies: yes in the first probes, 13 and 17 points. On the new scenes 5 and 11. *These are shares, so a part of each is no choice, see above.* |
 | 3 | It leaves later when the dragon comes later, and spends less than a quarter of the first minute on it at 90 s | Yes: 22 ±7 s later, and 13 to 14% |
 | 4 | Without the dragon's price it goes there less | Not run, for lack of minutes |
 | 5 | Home 10 points more often with 35% HP than with 95% | Yes: 12 points, and 12 ±3 on the new scenes |
@@ -398,11 +400,11 @@ Nobody told it any of this. The pay names gold, XP and dragons. *It is one netwo
 
 **What MC2 says.**
 
-1. *A part of conditional timing was learned.* From gold, XP and a price for the dragon, one learner came to leave its lane by the clock, by the wave, by where our jungler is and by its health. That is strategic timing. How to farm, push and fight at the dragon was scripted, so the run says nothing about those.
-2. *Some of what a player would look at is missing:* how many enemies come, and how long the way is.
+1. *A part of conditional timing was learned.* From gold, XP and a price for the dragon, one learner came to leave its lane by the clock, by the wave, by its health and, a little, by the enemies it sees. That is strategic timing. How to farm, push and fight at the dragon was scripted, so the run says nothing about those.
+2. *Some of what a player would look at is missing.* It does not allow for the length of its way, and nothing shows that it watches our jungler.
 3. *It was not better than a few lines of rule.* Whoever knows "leave in time, and go home first when hurt" has as much.
 4. *Pushing before the dragon showed no advantage* (−106 ±152 against farming first). We did not look for a rule change that would make it pay.
-5. *Whether to join at all is nearly even in this map* at the price that we use. "Farm", "script" and "rule" lie within 64 gold of each other on the final scenes. When one goes matters more: going in time is 420 ±183 ahead of going at once.
+5. *Joining always and joining never are both beaten by choosing.* On the final scenes going at once is 356 ±190 behind farming. Going in time is 267 ±158 ahead of going at once, and going home first when hurt adds 153 ±140. "Farm", "script" and this rule lie within 64 gold of each other. The rule that joins only when our jungler comes and at most two enemies are known there is 174 ±153 ahead of farming. *It is the best of three rules on these scenes, so this number is a little too high.*
 
 ## 8. Faults in the learner, found late
 
@@ -457,7 +459,7 @@ In MC1b's scenes the old learner could not have found *any* choice by its health
 | To the dragon at once | −425 ±274 | −461 ±286 | −420 ±273 |
 | *The value of farming itself* | −427 | −254 | +37 |
 
-*Over many scenes the comparison of plans hardly depends on who plays on.* No difference moved by more than its interval, and the largest move was 144 ±184. The value itself did move, by up to 460. *For a single scene it is another matter.* The lead of a plan in a scene under one style and under another have a correlation of 0.6 on average. For two displacements under the same style it is 0.34. So one scene is uncertain first because of luck, and then because of who plays on. A learned player in place of a script was not tried (section 15).
+*We saw no change in the comparison of plans, and could only have seen a large one.* No difference moved by more than its interval, but those intervals are about ±200, as large as most of the leads. Going at once is behind farming under all three. The value itself did move, by up to 460. *For a single scene who plays on matters.* The leads of a plan under two styles have a correlation of 0.6 on average, although their first two minutes are the same. A learned player in place of a script was not tried (section 15).
 
 **The horizon.** After the learner's own two minutes it is 163 ±31 behind the script in MC1b, and in the three minutes after that it wins back 76 ±74. In MC2 the picture is the same against the rule, in gold and XP: 189 ±87 behind, then 69 ±117 won back. A judge who looks two minutes ahead would have called both learners clearly worse. In 70 to 75% of the scenes another plan looks best after two minutes than after five. A good part of that is luck, because the best of 12 to 14 noisy values changes easily.
 
@@ -489,7 +491,7 @@ Every statement was checked against the text of the paper (arXiv:1912.06680). Th
 
 ### 10.3 Are jobs justified, and is a hierarchy?
 
-**Jobs are good enough to learn with.** In 15 minutes the learner with jobs came 400 ±80 (MC1b) and 677 ±166 (MC2) ahead of chance, and in MC2 to a choice that moves with four circumstances. A learner decides 7 to 10 times in two minutes. With an order every 8 ticks it would be 450 times.
+**Jobs are good enough to learn with.** In 15 minutes the learner with jobs came 400 ±80 (MC1b) and 677 ±166 (MC2) ahead of chance, and in MC2 to a choice that moves with the clock, the wave, its health and a little with the enemies. A learner decides 7 to 10 times in two minutes. With an order every 8 ticks it would be 450 times.
 
 **That they are better than orders is not shown.** It needs the same problem with orders. The program is written (`mc1a.py --orders`) and was not run, because the review cost us the minutes. The case for jobs rests on the argument of [learning_architecture.md](learning_architecture.md) §4 and not on a measurement.
 
@@ -557,7 +559,7 @@ The choices of all ten seats are on record (`results/shown.json`), so the replay
 
 - One seed for each run, no run above 20 minutes, six threads for the games and three for the networks on the development PC. A program kept the ledger and refused what did not fit.
 - The learners played 9,688 hours of game time.
-- **Not training, and not counted there:** the plans' values, about 25 minutes, the scripted games for the price of a dragon, and what was measured after the review (`closer.py`, 8 minutes). The automatic tests also call the trainers for a few seconds each.
+- **Not training, and not counted there:** the plans' values, about 25 minutes, the scripted games for the price of a dragon, and what was measured after the review (`closer.py`, about 15 minutes, because the probes were played three times). The automatic tests also call the trainers for a few seconds each.
 - *The control was planned with about 2 minutes for both parts and took 6.3.* We had guessed the time of an update and not measured it. Each part had a limit of 3 minutes, and one of them ran 3.5, because the ledger checks the limit before a run and not inside this one. With the four minutes the learner with orders could have had a short run.
 - **What we would do again in another order:** control first, review of the learner second, training third.
 
@@ -591,7 +593,7 @@ We would run 1 and 2 first. They cost no training and decide whether the numbers
 **Limits.**
 
 - **One seed for each run.** Another seed could end above or below. The intervals cover scenes and not seeds.
-- **MC1b's learner was still improving when its time was over.** MC2's was not, on five checks that are noisy. "This learner in 15 minutes" is what was measured.
+- **MC1b's learner was still improving at its last check,** after 12 of 15 minutes. MC2's was not, on five checks that are noisy. "This learner in 15 minutes" is what was measured.
 - **Scripts all around.** A value holds for these nine scripts. Against the enemy that it had not met, MC1b's learner was 164 behind the script, and MC2's was 236 ±339 ahead of the rule.
 - **The best plan is the best of 12 to 14 that we wrote.** The true best is higher.
 - **MC2 sends the others by a fixed rule.** They do not react to what the learner does, and it cannot call them.
@@ -625,7 +627,7 @@ Everything is on the branch `v2/mc1-mc2`, which begins at the milestone `full-ma
 
 The new files weigh 550 KB. Networks, start books and the values of single branches stay in `runs/`, which git ignores, about 1 MB for each problem.
 
-**Commits.** 20, one for each step, and each registration is a commit before its run. The first is mechanics version 3, the last the corrections after the review of this report.
+**Commits.** 21, one for each step, and each registration is a commit before its run. The first is mechanics version 3, the last two are the corrections after two checks of this report.
 
 **Continuous integration.** Builds and tests run on Linux with GCC and Clang and on Windows, with the sanitizers. Three pushes were red on the first day: a cast that only GCC refuses, and twice the viewer, which did not know the longer champion record. Every push since then is green.
 

@@ -5,7 +5,7 @@ Status: run on 2026-12-29, three times. The first run used mechanics version 1 o
 **The answer in short.**
 
 - **The method carries over to ten champions.** Fourteen situations, their alternatives, four ways to play on and 24 variants give 5,184 branches of eight minutes. They take 7 to 13 minutes on this PC.
-- **The sure answers survived both changes of the rules, and the close ones did not.** The best alternative after five minutes is the same in 53 of 56 cells of the first two runs, and in 43 of 56 of the second and third. No sure answer ever became another sure answer. Four of the 33 sure answers of the second run went to another alternative that is not sure.
+- **No sure answer ever became another sure answer, but many answers are not sure for long.** The best alternative after five minutes is the same in 53 of 56 cells of the first two runs, and in 43 of 56 of the second and third. Of the 33 sure answers of the second run, 22 were sure again in the third, 7 became close, and 4 went to another alternative that is not sure.
 - **Our intuition was a poor guide.** Eight of the fourteen expectations that we wrote down were wrong under every way of playing on, and two held only under some. The usual advice was best in four situations.
 - **In ten of fourteen the same alternative is best for every way of playing on, five minutes after the decision.** In three it passes our test of "sure" in all four ways, and one of those twelve cells failed a second look (section 5). At lane level, in F0, no answer was stable across policies.
 - **Leaving lanes is expensive here.** A team that sends four champions to a dragon gives up about 1,100 gold and XP.
