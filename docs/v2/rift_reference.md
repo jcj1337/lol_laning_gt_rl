@@ -298,7 +298,7 @@ radii 70, 30, 213.75 and 304.
 9. Inhibitor and Nexus armor: absent from the raw records, 20 from the wiki.
 10. Hand of Baron AD and AP by minute, and the minion bonuses: only two fields were found raw (splash 200, missile 1600). The rest is wiki source text last changed in 9.2 and 9.23.
 11. Live patch notes 26.23 and 26.24 mention no monster, Smite, inhibitor or Nexus change. Notes 26.2 to 26.10 and 26.12 to 26.22 were not read one by one: the raw files already hold their result, but wiki-only rows could be stale.
-12. How long a first clear takes in the current season: not found. A guide of 2026-03-24 (dodge.gg, "Jungle Guide for League of Legends (2026)") says "a clean full clear finishes around 3:15 to 3:30" and, in the same text, "scuttle crab spawns at 3:30". The second is the timing from before patch 26.1 (C13a), so the first belongs to it as well. `role.jungle.monster_share` was set with that range (O-86).
+12. How long a first clear takes in the current season: **found on 2026-12-29, see section 10.** Before that we had only a guide. A guide of 2026-03-24 (dodge.gg, "Jungle Guide for League of Legends (2026)") says "a clean full clear finishes around 3:15 to 3:30" and, in the same text, "scuttle crab spawns at 3:30". The second is the timing from before patch 26.1 (C13a), so the first belongs to it as well. `role.jungle.monster_share` was set with that range (O-86).
 
 ### Reproduce
 
@@ -354,3 +354,39 @@ Read on 2026-11-11 and copied unchanged. `fetched` means read on a page or in a 
 | F19b | Stealth Ward trinket recharge | 210 to 90 s, scaling with average champion level (26.1 set 170 to 90; 26.3 set 210 to 90; before 2026 it was 210 to 120) | WIKI Stealth_Ward; DD item 3340 | fetched |
 | F19c | Stealth Ward duration | 90 to 120 s by average champion level; 3 health; 625 placement range; 10 gold to the killer | WIKI Stealth_Ward | fetched |
 | F19d | Maximum Stealth Wards per player | 3 on the map (shared between Stealth and Totem wards); placing a fourth removes the oldest (the removal behaviour is from memory) | WIKI Stealth_Ward | fetched |
+
+## 10. The first clear and the items, patch 26.24
+
+Collected on 2026-12-29 from pages and data files that anybody can open. Values marked raw were read in a downloaded file. A page was read as text.
+
+### 10.1 How long a full clear takes
+
+| Source | Sample | What it says |
+|---|---|---|
+| Fogbreak, [full clear by rank](https://fogbreak.eu/numbers-by-rank/jungle-full-clear-time/), 26.24, raw CSV | 95,684 games. A clear is level 4 with at least 24 jungle minions at 4:00. | Median 196 s in Iron, 186 in Gold, 181 in Emerald, 180 in Diamond, **177 in Master and above** (29,789 clears) |
+| Fogbreak by champion, 26.21 to 26.23, raw CSV | At least 200 clears for each champion | Master and above: Shyvana 171, Hecarim 172, Diana 173, Graves 173, Jarvan IV 174, Lee Sin 180, Jax 184 |
+| MetaBot, [jungle paths](https://metabot.gg/en/league/jungle-paths), 26.24 | 2,322,902 games, all ranks | Typical 3:01. Karthus 2:49, Hecarim 2:55, Shyvana 2:56, Graves 2:58 |
+| LoL Recommender, [clear times](https://www.lolrecommender.com/jungle-clear-times), 26.24 | 1,296 games | Karthus 2:54, Shyvana 2:57, Graves 3:01, Lee Sin 3:28 |
+
+No source separates a clear with help at the first camp from one without. The times agree with what the owner expected (2:57 as the median of Master and above, 2:50 to 2:55 for fast champions).
+
+### 10.2 When each camp dies
+
+MetaBot, 26.24, blue side, the blue buff first, in seconds. These thirty-six times are what `role.jungle.monster_share` was fitted to.
+
+| | Blue | Gromp | Wolves | Raptors | Red | Krugs |
+|---|---:|---:|---:|---:|---:|---:|
+| Karthus | 75 | 95 | 117 | 135 | 149 | 167 |
+| Hecarim | 78 | 97 | 119 | 137 | 152 | 170 |
+| Shyvana | 76 | 95 | 117 | 136 | 153 | 172 |
+| Diana | 77 | 97 | 119 | 138 | 153 | 172 |
+| Graves | 78 | 98 | 120 | 139 | 156 | 175 |
+| Nidalee | 80 | 100 | 124 | 143 | 159 | 178 |
+| Median | 77.5 | 97 | 119 | 137.5 | 153 | 172 |
+| **Ours, share 2.0** | 73.8 | 96.7 | 115.9 | 138.7 | 156.3 | 173.9 |
+
+HP, attack, resistances, gold, XP and the times of appearance of all six camps were compared field by field with the client files of 16.24 and agree with section 5. The six small krugs are left out, and their gold and XP belong to the larger ones. That makes our last camp faster by an estimated 2 to 4 s.
+
+### 10.3 Items
+
+Prices, components and attributes are from Data Dragon 16.24.1 (`item.json`, raw). Each `[gear.*]` table in `rules.toml` names its item. **What an item does beyond its attributes is left out,** such as burns, shields and actives. So an item with a strong effect is worth less here than in the reference, and the choice between items means nothing. What the items are for is the size and the pace of what gold buys.

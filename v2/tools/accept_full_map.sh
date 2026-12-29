@@ -18,7 +18,7 @@ step() { printf '\n=== %s\n' "$*"; }
 [ "${1:-}" = "--map" ] || bash tools/accept_f0.sh
 
 step "lint: the full map, its environment, its scripts and its bindings"
-ls engine/rift/*.cpp engine/env/rift_*.cpp engine/bots/rift_bots.cpp apps/rift_*.cpp bindings/python/rift_module.cpp \
+ls engine/rift/*.cpp engine/env/rift_*.cpp engine/bots/rift_*.cpp apps/rift_*.cpp bindings/python/rift_module.cpp \
   | xargs -P 5 -n 3 clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/clang-release"
 echo "clean"
 
@@ -42,6 +42,9 @@ node bindings/wasm/check.mjs "$LANESIM_BUILD_ROOT/wasm-release/bindings/wasm/lan
 
 step "distances, waves, objectives and two hours of open bases are what is on record"
 "$LANESIM_PY" studies/rift_map/measure.py --check | tail -1
+
+step "the first jungle clear is as close to the published times as on record"
+"$LANESIM_PY" studies/rift_map/first_clear.py --check | tail -1
 
 step "the 720 orders of the first jungle clear are what is on record"
 "$LANESIM_PY" studies/rift_macro/routes.py --check | grep -E "record|FAILED"

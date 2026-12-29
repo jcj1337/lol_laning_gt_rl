@@ -95,6 +95,7 @@ jobs:
           python studies/s3_lane/run_lane_book.py --check
           python tools/gen_rift_values.py --check
           python studies/rift_map/measure.py --check
+          python studies/rift_map/first_clear.py --check
           python studies/rift_macro/routes.py --check
       - name: Replays, verified by GCC and by the browser module
         run: |
