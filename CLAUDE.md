@@ -10,9 +10,9 @@ through self-play on an economic objective. It has two generations.
 - **V1** (research complete): a turn-based abstract lane game. The `lanegame` library, the `experiments` studies, the
   web demo in `web/`. Results are in `docs/findings.md`. The owner still has a few open V1 items, listed in
   `docs/agent_guide_v1.md`.
-- **V2** (stages S0 to S3 on `main`. F0, F1 and F1.5 finished on `v2/f0-checkpoint-a`. The full map (E5) built on
-  `v2/full-map`, 2026-12-29, waiting for the owner's review. No substantial training on the full map and no merge into
-  `main` before that): a real-time 2D simulator with individually simulated minions and champions. Its engine is C++20 in `v2/engine/`, with Python
+- **V2** (on `main`: stages S0 to S3, F0, F1, F1.5 and the full map (E5), tag `milestone/full-map`. The owner accepted
+  the full map for exploratory progression on 2026-12-29. Substantial training on it still needs the owner's approval):
+  a real-time 2D simulator with individually simulated minions and champions. Its engine is C++20 in `v2/engine/`, with Python
   bindings, a WebAssembly build and a viewer. Minion waves fight each other and the towers, and two champions move,
   attack, cast one ability, farm, die, recall and buy items under human, scripted or learned control. `v2/engine/env` is the learning interface,
   `lanesim.rl` a first PPO trainer, and `v2/bench` the benchmark program. **The full map** in `v2/engine/rift` is a second

@@ -1,6 +1,6 @@
 # The full map
 
-Status: built on 2026-12-29 and accepted by the owner on the same day. Mechanics version 3 since the corrections made for MC1 and MC2 (D-159 to D-161). It runs, it is tested, and scripts play whole games on it. Learners have been trained on small parts of it ([mc1_mc2.md](mc1_mc2.md)). **One thing was compared with real games, the first jungle clear, and one number was fitted to it.** The lane game of S1 to F1.5 is unchanged: its ruleset hash and its pinned digests are the same as before.
+Status: built on 2026-12-29, accepted by the owner on the same day and merged into `main` as the milestone `full-map` with mechanics version 2. Mechanics version 3 since the corrections made for MC1 and MC2 (D-159 to D-161). It runs, it is tested, and scripts play whole games on it. Learners have been trained on small parts of it ([mc1_mc2.md](mc1_mc2.md)). **One thing was compared with real games, the first jungle clear, and one number was fitted to it.** The lane game of S1 to F1.5 is unchanged: its ruleset hash and its pinned digests are the same as before.
 
 ## 1. What it is for
 
