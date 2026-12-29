@@ -354,6 +354,11 @@ p {
   border-color: var(--bad);
 }
 
+.page-link {
+  align-self: center;
+  padding: 0 8px;
+}
+
 .views {
   display: flex;
   gap: 6px;

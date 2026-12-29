@@ -3,3 +3,5 @@ public/scenarios.json
 public/scenario_results.json
 public/scenarios_s3.json
 public/scenario_results_s3.json
+# Recorded games of the full map. The command that plays them writes them, with their index.json.
+public/replays/

@@ -14,7 +14,8 @@
     "pretest": "node scripts/sync.mjs",
     "test": "vitest run",
     "preview": "vite preview",
-    "check:page": "node scripts/check-page.mjs"
+    "check:page": "node scripts/check-page.mjs",
+    "check:rift": "node scripts/check-rift-page.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
