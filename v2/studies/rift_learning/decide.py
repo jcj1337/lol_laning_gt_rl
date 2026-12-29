@@ -106,7 +106,7 @@ def judge(setup: rift.RiftSetup, problem: Problem, choosers: dict[str, Chooser],
         print(f"{n:34s}{ahead:+7.0f} ±{half:4.0f}{table[n]['regret']:14.0f}{table[n]['own']:7.0f}{table[n]['dragons']:+9.2f}{table[n]['deaths']:8.2f}   " + "  ".join(f"{c:+5.0f}" for c in cells) + "     " + "  ".join(f"{a:+5.0f} ±{h:3.0f}" for a, h in parts))
     gain, half = interval(best - base)
     np.savez_compressed(KEPT / f"final_{problem.name}.npz", **{n: v.astype(np.float32) for n, v in values.items()})
-    return {"ruleset": setup.hash.hex(), "reference": reference, "price_of_a_dragon": price, "scenes": len(best), "displacements": times, "groups": list(names), "best_plan_ahead": round(gain, 1), "best_plan_half": round(half, 1), "table": table}
+    return {"ruleset": setup.hash.hex(), "reference": reference, "price_of_a_dragon": price, "scenes": len(best), "displacements": times, "groups": list(names), "plans": list(plans), "best_plan_ahead": round(gain, 1), "best_plan_half": round(half, 1), "table": table}
 
 
 Label = Callable[[int], str]

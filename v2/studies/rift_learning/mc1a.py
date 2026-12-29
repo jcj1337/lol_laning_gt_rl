@@ -32,9 +32,25 @@ before the second run:
   --orders   now stops after 6 minutes as well when it still loses more than half. Nothing is gained by using
              up the 15 minutes then. It keeps the plain network, because its orders name units and not camps.
 
+THE SECOND RUN MISSED AS WELL, with 12.5% on its final starts. It improved until minute 4.5 and then stayed near 9.5%
+on the validation starts. It was hardly better on starts that it had trained on, so it did not learn them by heart.
+mc1a_choices.py found the cause: in 28% of its decisions another camp was worth over 15 gold more, and there the
+policy gave that camp a chance of 0.0001 and its own 0.99. It had become certain too early and no longer tried
+the others. PPO divides advantages by their spread and adds a bonus for keeping options open. With a bonus c a
+difference of g spreads ends at odds of exp(g / c). At c = 0.01 a third of a spread already gives odds of 10^14.
+At 0.05 it gives 800. Written after that and before the third run:
+
+  --third    the second run again with one number changed, the bonus, from 0.01 to 0.05. It is judged on 128 final
+             starts that no run has seen ("third"). Same time, seed, pass line and rule to stop. We expect 4 to
+             8% lost, so a miss is more likely than a pass. The cause counts as confirmed if the last two checks lose
+             less than those of the second run (9.8% on average) and the median chance of the better camp, where it chooses
+             badly, is above 0.01. Then MC1b and MC2 use 0.05. If not, MC1b uses the better of the two bonuses on the validation starts.
+             No fourth run.
+
     "$LANESIM_PY" studies/rift_learning/sequence.py; "$LANESIM_PY" studies/rift_learning/sequence.py --validation    # first
     "$LANESIM_PY" studies/rift_learning/mc1a.py            # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --again    # at most 10 minutes of training
+    "$LANESIM_PY" studies/rift_learning/mc1a.py --third    # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --orders   # at most 15 minutes of training
 """
 
@@ -77,11 +93,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--orders", action="store_true")
     parser.add_argument("--again", action="store_true")
+    parser.add_argument("--third", action="store_true")
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data", ALONE)
     with ThreadPoolExecutor(8) as pool:
         check_starts, check_states, check_rows = book("validation", setup, pool)
-        final_starts, final_states, final_rows = book("again" if args.again or args.orders else "final", setup, pool)
+        final_starts, final_states, final_rows = book("third" if args.third else "again" if args.again or args.orders else "final", setup, pool)
         drawn = [draw(setup, "like training", 100_000 + n) for n in range(TRAINING_STARTS)]
         states = list(pool.map(lambda s: build(setup, s), drawn))
     seconds = [s.seconds for s in drawn]
@@ -106,15 +123,16 @@ def main() -> None:
             return True
         return len(checks) >= 2 and checks[-1]["met"] and checks[-2]["met"]
 
-    name = "mc1a_orders" if args.orders else "mc1a_again" if args.again else "mc1a_jobs"
+    name = "mc1a_orders" if args.orders else "mc1a_third" if args.third else "mc1a_again" if args.again else "mc1a_jobs"
+    by_camp = args.again or args.third
     torch.manual_seed(0)
-    first_actor = layers(OBS + EXTRAS, sum(orders.HEADS), 0.01) if args.orders else CampActor(WORK) if args.again else layers(OBS + EXTRAS, len(WORK.jobs), 0.01)
+    first_actor = layers(OBS + EXTRAS, sum(orders.HEADS), 0.01) if args.orders else CampActor(WORK) if by_camp else layers(OBS + EXTRAS, len(WORK.jobs), 0.01)
     untrained = lost(np.array([r["best"] for r in final_rows]), value(first_actor, final_starts, final_states))
     with training(name, 15.0 if args.orders else 10.0) as clock:
         if args.orders:
             actor, log = orders.train(setup, WORK, states, seconds, pay, clock, orders.OrderSettings(), stop)
         else:
-            actor, _, log = train(setup, WORK, states, seconds, [(rift.Style.FIRST, rift.Style.FIRST)], pay, clock, Settings(), stop, check_every=1.5, actor=first_actor if args.again else None)
+            actor, _, log = train(setup, WORK, states, seconds, [(rift.Style.FIRST, rift.Style.FIRST)], pay, clock, Settings(entropy=0.05) if args.third else Settings(), stop, check_every=1.5, actor=first_actor if by_camp else None)
     KEPT.mkdir(parents=True, exist_ok=True)
     torch.save(actor.state_dict(), KEPT / f"{name}.pt")
     got = value(actor, final_starts, final_states)

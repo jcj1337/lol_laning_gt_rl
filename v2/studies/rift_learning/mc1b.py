@@ -89,7 +89,7 @@ def main() -> None:
         for n, probes in record["probes"].items():
             print(f"\n{n}")
             print_probe(probes)
-        write("mc1b_judged", record)
+        write("mc1b_judged", record | {"learners": list(agents)})
         return
     script = read(setup, PROBLEM, "validation")["script"]
     if args.own:

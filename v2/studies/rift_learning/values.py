@@ -19,10 +19,11 @@ import time
 import crossroads
 import numpy as np
 import objective
-from scenes import BOOKS, CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, TEAM_VALUE, V2, Problem, base_states, book_of, build_all, draw_book, measure, shaken
+from scenes import BOOKS, CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, TEAM_VALUE, TEAM_XP, V2, Problem, base_states, book_of, build_all, draw_book, measure, shaken
 
 from lanesim import rift
 from lanesim.rift import Style
+from lanesim.rift.rewards import XP_IN_GOLD
 
 PROBLEMS = {"crossroads": crossroads.PROBLEM, "objective": objective.PROBLEM}
 
@@ -32,9 +33,9 @@ def price_of(problem: Problem) -> float:
     return objective.dragon_price() if problem.name == "objective" else 0.0
 
 
-def score(values: np.ndarray, price: float) -> np.ndarray:
-    """The team's gain in gold and XP, and the price of the dragons it took more than the enemy."""
-    return values[..., TEAM_VALUE] + price * values[..., DRAGONS]
+def score(values: np.ndarray, price: float, xp: float = XP_IN_GOLD) -> np.ndarray:
+    """The team's gain in gold and XP, and the price of the dragons it took more than the enemy. `xp` is the gold that one XP counts."""
+    return values[..., TEAM_VALUE] + (xp - XP_IN_GOLD) * values[..., TEAM_XP] + price * values[..., DRAGONS]
 
 
 def tested_best(values: np.ndarray) -> np.ndarray:

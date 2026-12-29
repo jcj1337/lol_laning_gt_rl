@@ -11,3 +11,9 @@ ts	phase	decision	why	evidence	result
 2026-12-29T10:45:05Z	baseline	merge origin/v2/full-map into v2/mc1-mc2	the full map was merged into main by the owner, one document commit ahead of our base	fa6d227	two text conflicts resolved, main untouched
 2026-12-29T10:45:06Z	simulator	leave laners weak at camps, move MC1b to the jungler	a mid laner died in half of its camp visits; three abilities instead of one shorten the fight only by 1.2	laner_share.py, D-165	mid-lane values of MC1b thrown away before training
 2026-12-29T10:45:08Z	mc1a	start the first run	registration committed in 5834339, best orders searched	mc1a.py	running
+2026-12-29T11:19:24Z	mc1a	the first run missed and was not extended	a plateau is diagnosed before anything is extended	results/mc1a_jobs.json	20.1% lost against a pass line of 5%, 10.0 minutes
+2026-12-29T11:19:25Z	mc1a	copy tests before a second run: can the network express a good rule at all?	it lost as much on starts like training as on others, so it had not learned the task	mc1a_why.py, results/mc1a_why.json, 0.76 minutes	the plain network copies a 9.0% rule to 16.8%, one small network for all camps to 9.5%
+2026-12-29T11:19:25Z	mc1a	second run registered with CampActor and a fresh final book	the first final book had been read	commit 72834e6	registered before it started
+2026-12-29T11:19:26Z	mc1b	MC1b registered with the jungler as the learner	values of twelve fixed plans on the validation book say what can be gained by choosing	commit 30c4d2d, mc1b.py	460 ±153 to gain over the best single plan
+2026-12-29T11:19:26Z	jobs	waiting for a party of four moved from the job to the script's own plan	a learner that named the job would have appeared to group	Job::party, learning_architecture.md section 5	a learner that arrives alone starts alone
+2026-12-29T11:19:27Z	viewer	record of 288 bytes and 36 items in the viewer	CI's viewer step failed after the engine's record grew	commit 607ce95	100 of 100 viewer tests pass locally

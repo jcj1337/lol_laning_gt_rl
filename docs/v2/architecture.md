@@ -700,12 +700,12 @@ On the full map the same method values macro decisions, with scripts in place of
 
 ### 3.5 From facts to an objective
 
-Status: implemented on 2026-12-29 in `v2/engine/env/rift_record.cpp` and `v2/python/lanesim/rift/rewards.py`. No trainer uses the two dashed boxes yet. A small win model exists as a study (`signals.py`). Explained in [rewards.md](rewards.md).
+Status: implemented on 2026-12-29 in `v2/engine/env/rift_record.cpp` and `v2/python/lanesim/rift/rewards.py`. The trainer of section 3.6 has a critic of its own, whose value counts one short episode. A small win model exists as a study (`signals.py`), and no trainer uses it. Explained in [rewards.md](rewards.md).
 
 ```mermaid
 flowchart LR
     ST["RiftState"] --> F["Facts<br/>34 numbers per champion,<br/>27 per team, no fog"]
-    ST --> O["Observation<br/>887 numbers, only what<br/>the team can know"]
+    ST --> O["Observation<br/>917 numbers, only what<br/>the team can know"]
     F --> S["Score<br/>a weighted sum of facts,<br/>one number per champion"]
     S --> R["Reward<br/>its difference, or γφ(s′) − φ(s)<br/>against the other team,<br/>shared by team spirit"]
     F --> W["Win, loss"]
@@ -716,13 +716,37 @@ flowchart LR
     P --> T
     F --> M["Metrics for people"]
     F --> C["Values of counterfactual branches"]
-    T -.-> V["Critic: expected shaped return"]
+    T --> V["Critic: expected shaped return"]
     F -.-> WP["Win probability model"]
     classDef todo stroke-dasharray: 5 5
-    class V,WP todo
+    class WP todo
 ```
 
 Each layer can be recomputed from the one before it, so a recorded game can be scored again with another reward. **The four outputs on the right are different things.** A critic's value is in units of shaped return and is no win probability. A win probability is learned from winners alone. A counterfactual value is measured by playing on. The advisor will show the last two and never the first.
+
+### 3.6 One learner that names jobs, and nine scripts
+
+Status: implemented on 2026-12-29 as a study, in `v2/studies/rift_learning/` (`learner.py`, `scenes.py`, `decide.py`). It trains one champion at a time. Explained in [learning_architecture.md](learning_architecture.md) and [walkthroughs/mc1_mc2.md](walkthroughs/mc1_mc2.md).
+
+```mermaid
+flowchart TD
+    SC["Scene<br/>a scripted game played to a moment,<br/>then one or two things arranged"] --> SN["Snapshot"]
+    SN --> OBS["Observation of one seat<br/>917 numbers and the time left"]
+    OBS --> POL["Learned: which job next<br/>a camp, a lane to farm or push,<br/>rest, hunt, or the script's own choice"]
+    POL --> JOB["Scripted: how the job is carried out<br/>paths, attacks, skill shots, retreat, items"]
+    JOB --> TICK["The engine advances 5 s at a time<br/>until the job is over"]
+    NINE["Nine seats played by scripts"] --> TICK
+    TICK -->|"asked again"| OBS
+    TICK --> PAY["Pay of the whole decision<br/>gold and XP of the learner or the teams,<br/>a dragon at its measured price"]
+    PAY --> PPO["PPO, discounted by the real<br/>length of each decision"]
+    PPO --> POL
+    SN --> PLANS["Fixed plans from the same snapshot<br/>under many random draws"]
+    PLANS --> VAL["The value of each plan"]
+    VAL --> JUDGE["Judgement on scenes kept out of training:<br/>value lost to the best plan, simple rules beside it"]
+    POL --> JUDGE
+```
+
+The line between the two boxes marked "learned" and "scripted" is the line between what these experiments can show and what they cannot. A policy that names "push the mid lane" at the right moment shows timing. How a wave is pushed was written by us.
 
 ## 4. Research method
 

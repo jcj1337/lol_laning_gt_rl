@@ -37,3 +37,38 @@ Two things follow. A value belongs to the scripts that play on: with other partn
 **The problem.** Our jungler is alone on the map with a deadline of 60 to 150 s. Of 14 camps some are there, some come back at a known time, and some are gone. It earns gold and XP until the deadline. The best order is known: a search plays the orders in the engine and gives up those that cannot win (`sequence.py`, which finds the best of every order on 16 small starts).
 
 **What no training start has:** sets of own camps that were set aside (16 of 64), deadlines of 90 and 135 s, and starts in the enemy's jungle. Each is a group of its own in the results.
+
+**The simple rules are good, and each fails somewhere.** On the 128 final starts:
+
+| Rule | Lost against the best order | Like training | Other camps | Other deadlines | From their side |
+|---|---:|---:|---:|---:|---:|
+| The script of full games | **5.3%** | 5.0% | 0.0% | 8.9% | 6.8% |
+| Best pay per second, if it can be finished | 9.6% | 8.9% | 10.9% | 8.6% | 9.9% |
+| Best pay per second | 9.8% | 8.9% | 11.5% | 9.1% | 9.9% |
+| Where work can begin soonest | 10.3% | 10.9% | 9.0% | 14.4% | 6.2% |
+| The nearest camp that is there | 10.8% | 12.0% | 9.5% | 14.5% | 7.0% |
+| The richest camp | 41.4% | 41.4% | 36.2% | 40.8% | 47.1% |
+
+"Nearest first" costs a tenth on average. It goes wrong when a rich camp comes back on the way, or when the deadline allows one more camp only in another order.
+
+**The first run missed.** Registered before it: at most 5% lost, and better than the best simple rule. It lost **20.1%** after its 10 minutes and 301,000 decisions. On starts like its training it lost 20.2%, so it did not fail to generalize. It had not learned the task.
+
+**Why.** We let the same network copy a rule that it could watch (`mc1a_why.py`), without any reinforcement learning. The rule loses 9.0% on the validation starts.
+
+| Copy of the rule "where work can begin soonest" | Agrees with the rule | Lost |
+|---|---:|---:|
+| The network of the first run | 88% | 16.8% |
+| The same with scaled inputs | 90% | 13.7% |
+| The same, twice as wide | 91% | 13.9% |
+| **One small network for all camps** (`learner.CampActor`) | 94% | **9.5%** |
+
+The first network could not express a simple comparison of 14 camps from 11,000 examples, so no amount of reinforcement learning was a good use of time. The second one reads each camp with the same weights. It contains no hint of which camp is good.
+
+**The second run missed too, and by less.** Same pay, seed, time and pass line, only the new network, and 128 final starts that no run had seen. It lost **12.5%**: 10.8% on starts like training, 10.7% with other camps, 12.8% with other deadlines and 15.6% from the enemy's side. The simple rules lost between 9.9% and 12.1% there, and the script 7.6%. It improved for four and a half minutes and then stood still.
+
+**Why it stood still** (`mc1a_choices.py`). It was behind the script by 2.9% on starts that it had trained on and by 4.2% on fresh ones of the same kind. So it had not learned its starts by heart. One jungler alone meets no luck, which means that every choice can be played again with another camp named, and the difference is exact. We did this for all 311 decisions on 64 fresh starts:
+
+- In 28% of the decisions another camp was worth more than 15 gold more.
+- There the policy gave the better camp a chance of **0.0001**, and its own 0.99.
+
+It had become certain too early and no longer tried anything else. PPO adds a small bonus to the pay for keeping options open, and ours was too small. The odds between two jobs end at about exp(g / c), where g is their difference in spreads of the advantage and c the bonus. With c = 0.01 a third of a spread gives 10¹⁴ to 1. With 0.05 it gives 800 to 1. *This matters beyond MC1a:* in a problem with luck a policy can become just as certain of a mistake.

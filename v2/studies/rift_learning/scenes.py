@@ -59,8 +59,8 @@ class Cell:
 CELLS = (Cell("like training", Style.REACTIVE, False), Cell("other scenes", Style.QUIET, True), Cell("other scenes, other enemy", Style.AGGRESSIVE, True))
 BOOKS = {"validation": (24, 3, 500_000), "final": (48, 4, 800_000)}
 """Scenes in each cell, displacements of each scene, and the first seed. Base games are numbered from the same seed."""
-MEASURES = ("team", "own", "dragons", "deaths", "team at 120 s")
-TEAM_VALUE, OWN_VALUE, DRAGONS, DEATHS = range(4)
+MEASURES = ("team", "own", "dragons", "deaths", "team at 120 s", "team XP")
+TEAM_VALUE, OWN_VALUE, DRAGONS, DEATHS, TEAM_EARLY, TEAM_XP = range(6)
 BASE_STYLES = ((Style.REACTIVE, Style.QUIET), (Style.REACTIVE, Style.REACTIVE), (Style.QUIET, Style.QUIET), (Style.FIRST, Style.REACTIVE))
 
 
@@ -162,6 +162,11 @@ def team_lead(champions: np.ndarray) -> np.ndarray:
     return worth[..., :5].sum(-1) - worth[..., 5:].sum(-1)
 
 
+def xp_lead(champions: np.ndarray) -> np.ndarray:
+    xp = champions[..., CHAMPION["xp"]]
+    return xp[..., :5].sum(-1) - xp[..., 5:].sum(-1)
+
+
 def own_worth(champions: np.ndarray, seat: int) -> np.ndarray:
     return champions[..., seat, CHAMPION["gold"]] + XP_IN_GOLD * champions[..., seat, CHAMPION["xp"]]
 
@@ -178,5 +183,5 @@ def measure(setup: rift.RiftSetup, problem: Problem, states: Sequence[bytes], ch
     """What changed from the scene on, shape (states, MEASURES)."""
     played, at, seat = play_on(setup, problem, states, choose, enemy), int(WINDOW / SECONDS), problem.work.seat
     team, own, dragons = team_lead(played.champions), own_worth(played.champions, seat), dragon_lead(played.teams)
-    deaths = played.champions[..., seat, CHAMPION["deaths"]]
-    return np.stack([team[-1] - team[0], own[-1] - own[0], dragons[-1] - dragons[0], deaths[-1] - deaths[0], team[at] - team[0]], axis=1)
+    deaths, xp = played.champions[..., seat, CHAMPION["deaths"]], xp_lead(played.champions)
+    return np.stack([team[-1] - team[0], own[-1] - own[0], dragons[-1] - dragons[0], deaths[-1] - deaths[0], team[at] - team[0], xp[-1] - xp[0]], axis=1)

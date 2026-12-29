@@ -234,8 +234,8 @@ def rules(setup: rift.RiftSetup, starts: list[Start]) -> dict[str, object]:
     }
 
 
-BOOKS = {"final": (32, 0), "validation": (12, 10_000), "again": (32, 20_000)}
-"""Starts in each group and the first seed. "again" is a second final book, for a second run."""
+BOOKS = {"final": (32, 0), "validation": (12, 10_000), "again": (32, 20_000), "third": (32, 30_000)}
+"""Starts in each group and the first seed. "again" and "third" are final books for the second and the third run."""
 
 
 def held_out(setup: rift.RiftSetup, each: int, first: int = 0) -> list[Start]:
