@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the benchmark was measured in both profiles, and criteria B1 and B2 passed. At Checkpoint B2 one agent learned to farm the lane alone at the level of the timed scripted last-hitter, in 13 minutes of training. Checkpoint C added minimal self-play and Checkpoint D a first decision evaluation, both on 2026-12-28. The owner accepted F0 the same day and authorized F1 and F1.5 together. Both are finished and accepted for exploratory feasibility. On the evening of 2026-12-28 the owner asked for the whole map at once (D-146). It was built on the branch `v2/full-map` in one session and waits for the owner's review.
+Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the benchmark was measured in both profiles, and criteria B1 and B2 passed. At Checkpoint B2 one agent learned to farm the lane alone at the level of the timed scripted last-hitter, in 13 minutes of training. Checkpoint C added minimal self-play and Checkpoint D a first decision evaluation, both on 2026-12-28. The owner accepted F0 the same day and authorized F1 and F1.5 together. Both are finished and accepted for exploratory feasibility. On the evening of 2026-12-28 the owner asked for the whole map at once (D-146). It was built on the branch `v2/full-map` in one session. The owner accepted it for exploratory progression on 2026-12-29, and it was merged into `main` with F0, F1 and F1.5 as the milestone `full-map`.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today. [learning_interface.md](learning_interface.md) holds the F0 design, its success criteria and the benchmark protocol. [research_framework.md](research_framework.md) holds the questions every stage answers, the rules for comparisons, and the criteria to continue, simplify or abandon a stage. [f0_pilots.md](f0_pilots.md) holds the F0 pilots.
 
@@ -30,7 +30,7 @@ This is the owner's direction and is agreed (D-138). The destination is a simula
 | F2 | Skillshots, dodging | proposed | | E2 | A way out of the lane: river access, sight, leaving and what it costs | built as part of E5 |
 | F3 | A full kit, crowd control | proposed | | E3 | Something to leave for: an external objective, an enemy who may arrive | built as part of E5 |
 | F4 | Several champions | proposed | | E4 | Several lanes, more than one champion on a side | built as part of E5 |
-| | | | | E5 | The whole map: objectives, towers and gold that connect the lanes | built 2026-12-29, awaiting review |
+| | | | | E5 | The whole map: objectives, towers and gold that connect the lanes | built and accepted for exploratory progression 2026-12-29 |
 
 **The order after F1.5.** E2 to E5 were built together (D-146), with one kit for all ten champions. [full_map.md](full_map.md) says what is there and what is simpler than the reference game. A deeper champion is added when a decision under study depends on it.
 
@@ -78,7 +78,7 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 | F2 | Skillshots and dodging | proposed |
 | F3 | The full kit | proposed |
 | F4 | Champion archetypes and asymmetric matchups | proposed |
-| E2 to E5 | River access, objectives, jungle, more lanes, the whole map (F5 of the first version) | built on 2026-12-29 on `v2/full-map`, awaiting the owner's review |
+| E2 to E5 | River access, objectives, jungle, more lanes, the whole map (F5 of the first version) | Built on 2026-12-29, accepted by the owner for exploratory progression the same day, on `main` since the tag `milestone/full-map` |
 | C | Pre-registered campaigns | proposed. One may follow any F stage whose game the owner declares frozen. |
 | A | Counterfactual evaluation of decisions | The primary long-term objective. Proposed. A first small experiment is done, F0 Checkpoint D. |
 | X2, X3 | Human vs Agent, Human vs Human | not started |

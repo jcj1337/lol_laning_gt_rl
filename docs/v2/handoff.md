@@ -2,11 +2,11 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-29, after the owner accepted the full map and gave the next assignment.
+Last updated: 2026-12-29, when the full map was merged into `main` as the milestone `full-map`.
 
 ## Where we are
 
-- **The full map runs, on the branch `v2/full-map`. The owner accepted it for exploratory progression on 2026-12-29** and authorized the next task below. It is not merged into `main`, and no substantial integrated training is allowed.
+- **The full map runs and is on `main`, with the tag `milestone/full-map`. The owner accepted it for exploratory progression on 2026-12-29** and authorized the next task below. No substantial integrated training is allowed.
 - **What is there:** three lanes, bases with towers, inhibitors and a Nexus, walls, brush, river, the jungle, dragons, grubs, Herald and Baron, sight with wards, gold for structures and objectives, ten champions with roles, and an end ([full_map.md](full_map.md)). Scripts play whole games, and a viewer page shows them.
 - **It is at mechanics version 2.** Two independent reviews, of the engine and of the claims, corrected 13 defects and many sentences (D-157). A third read the corrections and found none broken. Every study was run again after that. Only the first four pilot runs are from version 1.
 - **The lane is untouched.** Its ruleset hash, its golden digests and its speed are the same. Both worlds are compiled from one text of the shared rules (D-147, [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md)).
@@ -14,7 +14,7 @@ Last updated: 2026-12-29, after the owner accepted the full map and gave the nex
 - **Macro values by script:** 14 situations. Ten best answers are the same for every way of playing on, and three are surely so. Eight of our 14 expectations were wrong. The correction of the rules changed 3 of 56 best answers and none that was sure. Leaving a dragon gave 1,230 gold and XP more and no visible advantage in wins (+2.2 ± 5.0 points) ([macro_results.md](macro_results.md)).
 - **One learning pilot** met its line after a fault in its starts was corrected: a jungler's next camp, 1.4% behind the exact best on 96 starts that no run had seen, once a decision lasted until the camp was gone. It is not shown to be better than "nearest camp first" ([macro_curriculum.md](macro_curriculum.md)). Training that night: about 15 of 30 authorized minutes.
 - **Speed:** 46,000 to 63,000 ticks a second on one core, 210,000 to 240,000 agent transitions a second on eight to twelve threads, on a busy machine. The learner is the limit ([rift_benchmark.md](rift_benchmark.md)).
-- Nothing on the full map was compared with real games. The final evaluation books are unread. S0 to S3 are on `main`, F0 to F1.5 on `v2/f0-checkpoint-a`.
+- Nothing on the full map was compared with real games. The final evaluation books are unread. `main` holds S0 to S3, F0 to F1.5 and the full map. The next development branch from it is `v2/macro-learning`. The assignment below was started on `v2/mc1-mc2`, which branched from the same work before the merge.
 
 ## What V2 is
 
@@ -50,7 +50,7 @@ The order we drafted:
 
 ## Waiting on the owner
 
-- **The answers to O-79, O-81 and O-85**: the merge, one kit for ten, the observation delay. The assignment covers the first experiment, more items, a second script and the time of a first clear.
+- **The answers to O-81 and O-85**: one kit for ten, the observation delay. The assignment covers the first experiment, more items, a second script and the time of a first clear.
 - **The values of the full map** (`v2/data/rift/rules.toml`): 11 tables are `assumed`. rift_reference.md lists the sources of the rest.
 - **The review of D-126 to D-145,** and of D-73 to D-119.
 - **The item values** were read through a summarizing tool. They need a check by eye, with the rest of review H0.
@@ -116,3 +116,4 @@ The order we drafted:
 | 2026-12-28 | Checkpoint D and F0 accepted. F1: the Orb, eight situations with scripts, one pilot that passed. F1.5: eight items, eleven situations and six purses with scripts, no training. The roadmap got its second dimension. O-78 opened. |
 | 2026-12-29 | F1 and F1.5 accepted. One unattended night: the full map, its scripts, interface and viewer page, the reward layers and their mathematics, 14 macro situations, a benchmark, one small pilot. Two independent reviews, mechanics version 2 of the full map, every study again. D-146 to D-157, O-79 to O-86. |
 | 2026-12-29 | The owner accepted the full map for exploratory progression and assigned the learning architecture, targeted corrections, MC1 and MC2. The session ended before any of it began. |
+| 2026-12-29 | The milestone `full-map`: F0 to F1.5 and the full map merged into `main` and tagged. Only documents changed. |

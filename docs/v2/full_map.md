@@ -1,6 +1,6 @@
 # The full map
 
-Status: built on 2026-12-29 on the branch `v2/full-map`, mechanics version 2 of the full map since the independent review of the same night (D-157). It runs, it is tested, and scripts play whole games on it. **Nothing has been trained on it, and no part of it has been compared with real games.** The lane game of S1 to F1.5 is unchanged: its ruleset hash and its pinned digests are the same as before.
+Status: built on 2026-12-29 and merged into `main` as the milestone `full-map`, mechanics version 2 of the full map since the independent review of the same night (D-157). It runs, it is tested, and scripts play whole games on it. **Nothing was trained on it beyond one small learning pilot ([macro_curriculum.md](macro_curriculum.md)), and no part of it has been compared with real games.** The lane game of S1 to F1.5 is unchanged: its ruleset hash and its pinned digests are the same as before.
 
 ## 1. What it is for
 

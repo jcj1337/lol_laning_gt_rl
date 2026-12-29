@@ -163,7 +163,7 @@ A mechanic is switched by what the data holds, never by a flag in the tick (D-92
 
 ### 1.6 The full map beside the lane
 
-Status: implemented on 2026-12-29 on the branch `v2/full-map` (D-146). Explained in [full_map.md](full_map.md) §6 and [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md).
+Status: implemented on 2026-12-29 (D-146), on `main` since the tag `milestone/full-map`. Explained in [full_map.md](full_map.md) §6 and [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md).
 
 ```mermaid
 flowchart TD
@@ -754,7 +754,7 @@ The dotted arrows are the paths V1 took too freely. Before the freeze, only refe
 
 ### 4.2 Research progression
 
-Status: F0, F1 and F1.5 are done. Everything after them is proposed (D-90, D-138). The seven questions are those of [research_framework.md](research_framework.md) §2.1 (D-103). The stage list and each stage's scope are in [roadmap.md](roadmap.md).
+Status: F0, F1, F1.5 and the full map (E2 to E5) are done. The rest is proposed (D-90, D-138). The seven questions are those of [research_framework.md](research_framework.md) §2.1 (D-103). The stage list and each stage's scope are in [roadmap.md](roadmap.md).
 
 ```mermaid
 flowchart LR
