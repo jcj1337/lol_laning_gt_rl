@@ -73,7 +73,7 @@ def print_table(values: dict[str, np.ndarray], price: float) -> None:
         print(f"{names[n]:30s}{points[n].mean():+7.0f}{v[..., TEAM_VALUE].mean():+9.0f}{v[..., OWN_VALUE].mean():7.0f}{v[..., DRAGONS].mean():+9.2f}{v[..., DEATHS].mean():8.2f}{(points.mean(2).argmax(0) == n).mean():9.0%}   {cells}")
     leader, tested, hindsight = order[0], tested_best(points), points.mean(2).max(0)
     gain, half = interval(tested - points[leader].mean(1))
-    print(f"best plan of each scene: {tested.mean():+.0f} when tested, {hindsight.mean():+.0f} in hindsight. The luck of one displacement is {points.std(2, ddof=1).mean():.0f}.")
+    print(f"best plan of each scene: {tested.mean():+.0f} when tested, {hindsight.mean():+.0f} in hindsight. The luck of one displacement is {np.sqrt(points.var(2, ddof=1).mean()):.0f} (root mean square).")
     print(f"choosing by scene is worth {gain:+.0f} ±{half:.0f} over always '{names[leader]}'")
     own = np.stack([values[n][..., OWN_VALUE] for n in names])
     # The plan that pays the seat itself best, chosen and read on different displacements.

@@ -1,6 +1,6 @@
 # MC1 and MC2: items as data, and learning from decisions that last
 
-This page explains the new C++ of mechanics version 3 and the learner of the first macro experiments. It assumes [e5_full_map.md](e5_full_map.md) for the map and [f0.md](f0.md) for PPO. What was measured is in [mc1_mc2.md](../mc1_mc2.md), and the decisions are D-158 to D-171.
+This page explains the new C++ of mechanics version 3 and the learner of the first macro experiments. It assumes [e5_full_map.md](e5_full_map.md) for the map and [f0.md](f0.md) for PPO. What was measured is in [mc1_mc2.md](../mc1_mc2.md), and the decisions are D-158 to D-172.
 
 ## 1. Items that are only data
 
@@ -130,6 +130,16 @@ def rounds(starts, games, rng):
 ```
 
 A function with `yield` is a **generator**. It hands out one round, stops there, and goes on from the same place when the next one is asked for.
+
+**The third fault was in our reading.** In MC2 the learner spent 42% of the first minute on the dragon when no enemy came, and 28% when four did. That looks like a choice. Then we played a simple rule in the same scenes, one that cannot see enemies at all. It fell from 46% to 29%. When four enemies come, the dragon is dead sooner, and there is nothing left to spend time on.
+
+This is the mirror image of the positive control: a **negative control**, a player who is known *not* to look at the thing in question. The wave shows how a real choice looks. With our wave in place of theirs the rule moves by −1 ±3 points and the learner by +13 ±4.
+
+```python
+for who, choose in (("learner", agent(...)), ("rule", simple_rules(setup)[REFERENCE])):
+```
+
+It took one more line in the loop. We had missed it until a reader asked for intervals.
 
 ## 7. The best plan of a noisy scene
 

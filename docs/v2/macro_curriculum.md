@@ -12,7 +12,7 @@ The names start with MC, because V1 used M1 to M6 for its milestones, and F and 
 |---|---|---|---|---|
 | **MC0** | Does the map work? Ten champions, structures, camps, objectives, sight, an end | computation | not applicable | Built, tested and measured |
 | **MC1** | One champion, several incomes: which first? | one champion's time | "Nearest camp first" when a deadline comes. "Clear the wave" when the wave is safe and the camp is large. | Exact for the first clear. A learner is as good as the best simple rule for the next camp (MC1a) and a little behind the script between camps, lanes and home (MC1b). |
-| **MC2** | Is a wave worth pushing before an objective? | time before a known moment | When the objective is already there, or when the push cannot reach a tower | A learner found conditional timing, level with a good rule. Pushing first showed no gain. |
+| **MC2** | Is a wave worth pushing before an objective? | time before a known moment | When the objective is already there, or when the push cannot reach a tower | A learner found a part of conditional timing and is level with a good rule. Pushing first showed no gain. |
 | **MC3** | What does it cost to leave a lane, and what does it cost not to answer? | presence in a lane | When the own wave is lost at the tower. When the target steps back in time. | First values |
 | **MC4** | What is it worth to know where the enemy is? | sight, wards | When the ward costs more time than the knowledge saves | One pair of values with a known enemy. No study of wards or uncertainty yet. |
 | **MC5** | Do several learners share work without being told to? | agreement | When the leader's plan is worse than five separate ones | Planned |

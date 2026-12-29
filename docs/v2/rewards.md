@@ -1,6 +1,6 @@
 # Rewards for the full map
 
-Status: written 2026-12-29. The code exists and is tested. The recommendation in section 1 is provisional, and no agent has been trained on the full map with any of these rewards beyond the small pilot named in [macro_curriculum.md](macro_curriculum.md).
+Status: written 2026-12-29. The code exists and is tested. The recommendation in section 1 is provisional. Agents have been trained with one of these rewards only, the team's lead in gold and XP by its difference, in MC1b and MC2 with a price for a dragon beside it ([mc1_mc2.md](mc1_mc2.md)). The measured numbers in sections 5, 7 and 8 come from 384 scripted games under mechanics version 3. The figures of 96 games under version 2, which stood here before, are in git at the tag `milestone/full-map`.
 
 This page answers one question: **which learning signal is cheap to learn from and still wants what we want, which is to win?** It is also written to be learned from. Section 4 has the mathematics, with every step that a reader needs.
 
@@ -58,7 +58,7 @@ The first nine levels also make the Orb stronger, and each of them costs little 
 
 Two weaknesses of this price are worth knowing. Nearly half of what a level gives is attack, armor, magic resistance and attack speed. Our shop sells none of these, so we priced them by basic items of the reference game, from general knowledge. And the price is calibrated against a shop and not against who wins. The choice matters little for the macro decisions that we have. At 1.5 gold for a point of XP the best alternative changes in 2 of 56 cells, both of them close ([macro_results.md](macro_results.md) §3).
 
-**No score here sees all of a dragon.** A dragon pays its killer 75 gold, those near it 220 XP at level 9, and gives the team a lasting bonus. The gold and XP are counted. The bonus is not. Section 5 says what we know about that.
+**No score here sees all of a dragon.** A dragon pays its killer 75 gold, those near it 220 XP at level 9, and gives the team a lasting bonus. The gold and XP are counted. The bonus is not. Section 5 says what we know about that. MC2 adds 1,298 gold for it, from a shop (`assumed`, D-167), and shows what other prices change.
 
 ## 4. Potential-based shaping
 
@@ -156,20 +156,22 @@ This is a tabular learner with 21 states. We expect the same direction with our 
 
 We checked the OpenAI Five weights against the paper (arXiv 1912.06680, appendix G, table 5). Mana, denies, lane assignment, courier, shrines, gold spent and the unlocking of mega creeps are left out, most of them because they have no counterpart here. The Aegis is put on the Baron.
 
-**Does a score know who will win?** We recorded 96 scripted games, and 76 ended within an hour. The table is the chance that the later winner is ahead of a later loser, and 0.50 is a coin:
+**Does a score know who will win?** We recorded 384 scripted games, and 366 ended within an hour. The table is the chance that the later winner is ahead of a later loser, and 0.50 is a coin:
 
 | Lead in | 5:00 | 10:00 | 15:00 | 20:00 | 25:00 | 30:00 | 35:00 | 40:00 |
 |---|---|---|---|---|---|---|---|---|
-| Gold | 0.42 | 0.42 | 0.44 | 0.50 | 0.51 | 0.61 | 0.66 | 0.71 |
-| Gold and XP | 0.41 | 0.44 | 0.47 | 0.52 | 0.50 | 0.62 | 0.67 | 0.70 |
-| Territory | 0.41 | 0.46 | 0.47 | 0.55 | 0.52 | 0.61 | 0.68 | 0.77 |
-| OpenAI Five's | 0.43 | 0.40 | 0.44 | 0.52 | 0.52 | 0.64 | 0.70 | 0.77 |
+| Gold | 0.45 | 0.48 | 0.49 | 0.56 | 0.64 | 0.75 | 0.82 | 0.83 |
+| Gold and XP | 0.44 | 0.49 | 0.49 | 0.57 | 0.65 | 0.77 | 0.83 | 0.85 |
+| Territory | 0.44 | 0.47 | 0.49 | 0.57 | 0.64 | 0.74 | 0.80 | 0.83 |
+| OpenAI Five's | 0.46 | 0.49 | 0.50 | 0.57 | 0.66 | 0.74 | 0.80 | 0.82 |
 
-A value has a standard error of about 0.06. **Before 25:00 no score says who will win.** That is a fact about these scripts, which seldom turn a lead into a win. It is no fact about good play. The same 96 seeds under the first version of the rules gave 0.64 for the gold lead at 5:00 (D-157). We cannot say how much of that difference is the rules and how much is chance, so we would not read a trend into one set of games of this size.
+A value has a standard error of about 0.03. **Before 20:00 no score says who will win, and from 30:00 on the chance is 0.74 or more.** That is a fact about these scripts. It is no fact about good play. Under version 2 a lead said less, 0.61 at 30:00, but that came from 96 games.
 
-All scores were computed on the same games, so a difference between two of them is known better, to 0.02 to 0.06. None of the three is ahead of or behind gold by more than two such errors at any minute.
+*How a small set misleads.* The first 96 of these games gave 0.30 for the gold lead at 5:00. Read alone, that says "the team that is behind wins". 366 other games gave 0.46 ± 0.03. We had already seen 0.64 and 0.42 from 96 games under earlier rules, and had warned against reading a trend into them.
 
-**Does more score mean more wins for one decision?** We played one decision to the end of the game, 720 times each way ([macro_results.md](macro_results.md) §6). Sending four champions to a dragon left our team 1,230 gold and XP behind the alternative of farming on, after five minutes. It won 2.2 points less often, with an interval of 5.0. So a clear lead in the score was no visible lead in wins. Either the dragon is worth about as much as the lead, or a lead at this time hardly matters in these games. The second is true at least in part: five minutes after the decision, the later winner had the larger lead in 52% of the pairs. No score here counts what a dragon gives beyond its gold and XP, so we **judge decisions about objectives by the winner as well,** and put the win itself into the reward as soon as whole games are trained.
+All scores were computed on the same games, so a difference between two of them is known better, to 0.01 to 0.03. At no minute is one of the three clearly ahead of plain gold. The largest difference is 0.02.
+
+**Does more score mean more wins for one decision?** We played one decision to the end of the game, 720 times each way ([macro_results.md](macro_results.md) §6). Sending four champions to a dragon left our team 1,230 gold and XP behind the alternative of farming on, after five minutes. It won 2.2 points less often, with an interval of 5.0. So a clear lead in the score was no visible lead in wins. Either the dragon is worth about as much as the lead, or a lead at this time hardly matters in these games. The second is true at least in part: five minutes after the decision, the later winner had the larger lead in 52% of the pairs. This was measured under version 2. No score here counts what a dragon gives beyond its gold and XP, so we **judge decisions about objectives by the winner as well,** and put the win itself into the reward as soon as whole games are trained.
 
 ## 6. How far ahead
 
@@ -224,21 +226,21 @@ A support that protects its carry, or a jungler that gives up a camp for a gank,
 
 | τ | Its own ledger | Its teammates' | The enemies' |
 |---|---|---|---|
-| 0 | 72% | 0% | 28% |
-| 0.3 | 58% | 3% | 40% |
-| 0.6 | 35% | 13% | 52% |
-| 1 | 6% | 39% | 56% |
+| 0 | 70% | 0% | 30% |
+| 0.3 | 56% | 3% | 41% |
+| 0.6 | 34% | 13% | 53% |
+| 1 | 5% | 39% | 56% |
 
 The rest is noise to this learner until its critic can explain it. So τ trades a right incentive against a clear signal, which is why OpenAI raised it during training from 0.3 to 1.0. Our proposal is the same where several learners share a team: start at 0.3, and raise it only after farming is learned. **Where one policy moves the whole team, or where a single champion learns beside scripts, use τ = 1 or the team's sum**: there is no selfish teammate to guard against.
 
-Roles do not need rewards of their own. At 20:00 the scripted roles had earned, in gold and XP: top 5,400, jungle 6,400, middle 5,600, carry 4,100, support 5,400. The support is that high mostly by a rule: 53% of its gold is the income that its role has. That income goes to one team member whatever it does, so a reward should not count it as an achievement. In a zero-sum difference between two teams that both have a support it cancels.
+Roles do not need rewards of their own. At 20:00 the scripted roles had earned, in gold and XP: top 5,700, jungle 7,000, middle 5,600, carry 4,100, support 5,300. The support is that high mostly by a rule: 57% of its gold is the income that its role has. That income goes to one team member whatever it does, so a reward should not count it as an achievement. In a zero-sum difference between two teams that both have a support it cancels.
 
 ## 8. How each reward could be cheated
 
 | Behaviour | Which reward pays it | What we know |
 |---|---|---|
-| Let the lead grow, end later | every plain difference | **Solved** on the small game of section 4.4, and **not measured on the map.** We tried: in seven scripted games in which blue led with an inhibitor down, blue went on by script or only farmed. Farming collected more gold and XP reward in five of the seven. But it also won as often (4 of 7) and as soon, because these scripts do not know how to end a game. So this compares two ways of not ending it. |
-| Hit a camp, step back, let it heal, repeat | anything that pays for damage | **Measured,** for three minutes. The loop earned 0.78 a minute with the combat reward, and clearing camps earned 5.43. About 0.54 of the 0.78 is honest pay, because the loop killed the camp once. The damage itself earned about 0.24. We did not test it with no other camp alive, where it would be most tempting. |
+| Let the lead grow, end later | every plain difference | **Solved** on the small game of section 4.4, and **seen on the map in seven games, which is few.** In seven scripted games in which blue led with an inhibitor down, blue went on by script or only farmed. With farming the games took twice as long (305 s against 155 s, medians), and the gold and XP reward was larger in six of the seven. So the later end pays more. Farming also won more often here, 7 of 7 against 5, so for these scripts it was no worse play. |
+| Hit a camp, step back, let it heal, repeat | anything that pays for damage | **Measured,** for three minutes. The loop earned 0.78 a minute with the combat reward, and clearing camps earned 5.48. About 0.54 of the 0.78 is honest pay, because the loop killed the camp once. The damage itself earned about 0.24. We did not test it with no other camp alive, where it would be most tempting. |
 | Trade damage and heal, both sides | damage dealt without the zero-sum form | Argued. With the zero-sum form the two cancel. |
 | Ignore dragons | every score here | Computed. A learner sees the gold and XP of a dragon, 1.7 for the team, and nothing of its bonus. |
 | Take the last hit from a teammate | τ < 1 | Computed in section 7. |
@@ -262,7 +264,7 @@ Four numbers are easily confused, and an advisor needs them apart:
 | Win chance P(o) | how often games like this one are won under π | the advisor's first sentence, and a check of every score |
 | Value of a decision, Q(s, a) − Q(s, b) | the difference that a decision makes | **advice.** We compute it by branching the game and playing both ways (research_framework.md §3), not from a head. |
 
-**A win predictor is not a reward.** A small model on our recorded games (six leads, held-out games) has a log loss of 0.67 against 0.69 for a coin, so it knows next to nothing. Its weights are associations among scripted games in any case. A tower goes along with winning partly because the stronger side takes it. If a learner is paid for the prediction, it finds whatever moves the prediction without moving the game.
+**A win predictor is not a reward.** A small model on our recorded games (six leads, held-out games) has a log loss of 0.60 against 0.69 for a coin. What it says is about right: where it says 0.10 or 0.89, 0.09 and 0.89 of the games are won. But it is seldom that sure. Its weights are associations among scripted games in any case. A tower goes along with winning partly because the stronger side takes it. If a learner is paid for the prediction, it finds whatever moves the prediction without moving the game.
 
 We propose to train the win chance as an extra head with a small weight on the shared body, as OpenAI Five did, or on a separate network, to log it from the first run, and to compare it with branches. Paying for it is excluded unless it is used as a potential. There it is harmless by section 4, however wrong it is.
 

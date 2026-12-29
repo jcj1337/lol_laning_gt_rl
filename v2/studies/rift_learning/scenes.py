@@ -194,13 +194,13 @@ def dragon_lead(teams: np.ndarray) -> np.ndarray:
     return teams[..., 0, TEAM["dragons"]] - teams[..., 1, TEAM["dragons"]]
 
 
-def play_on(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style, then: float = THEN) -> Played:
-    return play(setup, problem.work, built.states, [WINDOW] * len(built), choose, [(Style.REACTIVE, enemy)], then, threads=8, sent=built.sent)
+def play_on(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style, then: float = THEN, after: tuple[Style, Style] | None = None) -> Played:
+    return play(setup, problem.work, built.states, [WINDOW] * len(built), choose, [(Style.REACTIVE, enemy)], then, threads=8, sent=built.sent, after=after)
 
 
-def measure(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style) -> np.ndarray:
-    """What changed from the scene on, shape (scenes, MEASURES)."""
-    played, at, seat = play_on(setup, problem, built, choose, enemy), int(WINDOW / SECONDS), problem.work.seat
+def measure(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style, after: tuple[Style, Style] | None = None) -> np.ndarray:
+    """What changed from the scene on, shape (scenes, MEASURES). `after` are the styles that play on, when they are not those of the scene."""
+    played, at, seat = play_on(setup, problem, built, choose, enemy, after=after), int(WINDOW / SECONDS), problem.work.seat
     team, own, dragons = team_lead(played.champions), own_worth(played.champions, seat), dragon_lead(played.teams)
     deaths, xp = played.champions[..., seat, CHAMPION["deaths"]], xp_lead(played.champions)
     return np.stack([team[-1] - team[0], own[-1] - own[0], dragons[-1] - dragons[0], deaths[-1] - deaths[0], team[at] - team[0], xp[-1] - xp[0]], axis=1)

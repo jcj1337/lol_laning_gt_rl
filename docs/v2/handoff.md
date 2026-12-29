@@ -2,19 +2,18 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-29, when the full map was merged into `main` as the milestone `full-map`.
+Last updated: 2026-12-29, when MC1 and MC2 were finished and stopped for the owner's review.
 
 ## Where we are
 
-- **The full map runs and is on `main`, with the tag `milestone/full-map`. The owner accepted it for exploratory progression on 2026-12-29** and authorized the next task below. No substantial integrated training is allowed.
-- **What is there:** three lanes, bases with towers, inhibitors and a Nexus, walls, brush, river, the jungle, dragons, grubs, Herald and Baron, sight with wards, gold for structures and objectives, ten champions with roles, and an end ([full_map.md](full_map.md)). Scripts play whole games, and a viewer page shows them.
-- **It is at mechanics version 2.** Two independent reviews, of the engine and of the claims, corrected 13 defects and many sentences (D-157). A third read the corrections and found none broken. Every study was run again after that. Only the first four pilot runs are from version 1.
-- **The lane is untouched.** Its ruleset hash, its golden digests and its speed are the same. Both worlds are compiled from one text of the shared rules (D-147, [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md)).
-- **Rewards:** ±W for the win and gold + 0.42 XP as a potential for whole games, the plain difference only for scenarios without a winner ([rewards.md](rewards.md), D-155).
-- **Macro values by script:** 14 situations. Ten best answers are the same for every way of playing on, and three are surely so. Eight of our 14 expectations were wrong. The correction of the rules changed 3 of 56 best answers and none that was sure. Leaving a dragon gave 1,230 gold and XP more and no visible advantage in wins (+2.2 ± 5.0 points) ([macro_results.md](macro_results.md)).
-- **One learning pilot** met its line after a fault in its starts was corrected: a jungler's next camp, 1.4% behind the exact best on 96 starts that no run had seen, once a decision lasted until the camp was gone. It is not shown to be better than "nearest camp first" ([macro_curriculum.md](macro_curriculum.md)). Training that night: about 15 of 30 authorized minutes.
-- **Speed:** 46,000 to 63,000 ticks a second on one core, 210,000 to 240,000 agent transitions a second on eight to twelve threads, on a busy machine. The learner is the limit ([rift_benchmark.md](rift_benchmark.md)).
-- Nothing on the full map was compared with real games. The final evaluation books are unread. `main` holds S0 to S3, F0 to F1.5 and the full map. The next development branch from it is `v2/macro-learning`. The assignment below was started on `v2/mc1-mc2`, which branched from the same work before the merge.
+- **The assignment of 2026-12-29 is done up to its stop.** The learning architecture, mechanics version 3 of the full map, MC1 and MC2. The report with its fourteen parts is [mc1_mc2.md](mc1_mc2.md). Everything is on the branch `v2/mc1-mc2`, pushed and not merged. Training used 119.9 of 120 minutes, so **no training of any kind is authorized now.**
+- **All three pass lines were missed.** MC1a loses 11.4% against the best order (line: 5%). MC1b is 87 ±78 gold behind the script. MC2 is 29 ±176 ahead of the rule chosen on the validation scenes and 81 ±182 behind another registered one, which is level.
+- **MC2's learner has a part of conditional timing.** It leaves its lane by the dragon's clock, the wave, our jungler and its health. It does not react to the number of enemies or to its purse, and hardly to the length of its way (`closer.py probes`, D-172). MC1b's learner goes by which camps are there and hardly by anything else.
+- **Playing a moment out finds what nothing else found:** 393 ±84 and 543 ±180 gold over the best single plan. It also knows what no player knows, and how much that is worth is not measured. The advisor should branch, and a policy is the one who plays on.
+- **The learner had faults for the first 83 minutes** (mc1_mc2.md §8). A learning experiment now begins with a positive control (D-170, `studies/rift_learning/control.py`). Networks from before the repair load only with commit 0817bee.
+- **A dragon counts 1,298 gold** (`assumed`, D-167). At no lasting value the best plan is farming.
+- **The full map is at mechanics version 3** (D-159 to D-164): a jungler close to published clear times, 36 items and ten builds as data, four styles of script. The macro study was played again under it: 43 of 56 best answers stayed, and no sure one turned into another sure one ([macro_results.md](macro_results.md) §5.1). The lane is untouched. `main` still has version 2 and the tag `milestone/full-map`.
+- Nothing was compared with real games. The final evaluation books of the lane are unread.
 
 ## What V2 is
 
@@ -32,36 +31,39 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-**The assignment of 2026-12-29: learning architecture, targeted corrections, MC1 and MC2. Then stop for review.** Its full text is in `runs/v2/assignments/2026-12-29_mc1_mc2.md`, on this machine and not in git. Read it before starting. Nothing of it is done yet: no file changed, 0 of 120 training minutes used.
+**The owner reviews [mc1_mc2.md](mc1_mc2.md).** Do not begin MC3, a new training run or a merge before that.
 
-Limits: at most 120 minutes of training in total and 30 for each first pilot, one seed at first, the everyday hardware profile. No MC3, no unrestricted 5v5 training, no merge into `main`, no `--confirm-*` flag. The study programs should enforce the minutes themselves and keep a ledger.
+What we propose afterwards, in this order (mc1_mc2.md §15):
 
-The order we drafted:
-
-1. A branch from `v2/full-map`, a decision log beside `logs/full_map_run.tsv`, and D-158 for the owner's acceptance.
-2. OpenAI Five from the paper itself (arXiv:1912.06680): what it scripted, how it assisted learning, what we adapt. Then a design document: which decisions are scripted, assisted, learned or to be compared, three architectures side by side, whether the F1 policies can be reused, and what the jobs Push, Farm and Clear already give away.
-3. Mechanics version 3 of the full map in one change: the four known faults of full_map.md §9, the time of a first clear (O-86), build orders with more items, and new scripted opponents beside the old ones (O-83, O-84). Then new pins, new replays and every study again.
-   - The fastest of our 720 clears takes 3:03. The owner reports about 2:57 as the median of Master and above in patch 26.24, and 2:50 to 2:55 for fast champions. That is a target to check against, and it sets no value.
-   - New items stay out of `v2/data/ruleset.toml`. That file's hash belongs to the lane.
-4. MC1a: camp sequencing on camp sets, starts and deadlines that differ in structure from the training ones. In the first pilot 75 of 96 test starts shared the camp set and place of a training start, so it did not test this.
-5. MC1b: one learner beside nine scripts, wave against camp. Then MC2a, MC2b and MC2c.
-6. Hypotheses and pass lines are committed before each run.
-7. Replays, documents, a walkthrough, this page, `accept_full_map.sh`, CI, an independent review, and one report with the fourteen deliverables of the assignment.
+1. *No training:* how much of a gain could the player have known? Play every plan from states that look the same to the team and differ in what is hidden.
+2. *No training:* value MC2's plans once more with MC2's learner playing on in the middle lane.
+3. 25 minutes: jobs against orders on MC1a (`mc1a.py --orders` is ready), and MC1a with the repaired learner.
+4. MC3, roaming, with one seat and two seeds.
 
 ## Waiting on the owner
 
-- **The answers to O-81 and O-85**: one kit for ten, the observation delay. The assignment covers the first experiment, more items, a second script and the time of a first clear.
+- **The review of the report** and the decisions in its §16: the price of a dragon (O-88), what comes first (O-89), a new training budget (O-90).
+- **The merge of `v2/mc1-mc2` into `main`.**
+- **The answers to O-81, O-85 and O-87**: one kit for ten, the observation delay, how much a laner loses at a camp.
 - **The values of the full map** (`v2/data/rift/rules.toml`): 11 tables are `assumed`. rift_reference.md lists the sources of the rest.
-- **The review of D-126 to D-145,** and of D-73 to D-119.
+- **The review of D-126 to D-172,** and of D-73 to D-119.
 - **The item values** were read through a summarizing tool. They need a check by eye, with the rest of review H0.
 - **The research framework:** the thresholds (O-64), the decision set (O-65), the margin (O-66), how decision values are checked against real play (O-67).
 - **Older items:** O-35 to O-62, O-72, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
 ## Things a new session should know
 
+- **On learning with jobs** (`v2/studies/rift_learning`):
+  - Every run goes through `ledger.training`, which refuses what does not fit. The ledger is full.
+  - `values.py`, then `control.py`, then the training program, then its `--judge`, once. A final book that was read is used up. Books are added in `crossroads.py` and `objective.py`.
+  - `RiftVecEnv` begins episode e of game g from start (g + e) modulo their number. With one env for a whole run, neighbours are played for hours and most starts never. `learner.rounds` deals them, and each round has its own env (0.03 s).
+  - A camp that is gone has a return time of 25 minutes in the observation. Cap and scale inputs.
+  - A probe needs a blind rule beside it (D-172). What moves the rule too is no choice of the learner.
+  - Do not run CPU studies beside a training run: its minutes are wall time.
+  - One update of the learner takes 0.13 s and a round of 64 episodes about 3 s.
 - **On the full map:**
   - The sandbox tool that clears a camp does not tell the team. A start state must let somebody look at the empty camp for 30 ticks.
-  - `RiftVecEnv` seats play orders, jobs or the script. A job is best held until it is done. `lasting_gae` in `studies/rift_pilot/next_camp.py` counts the length of a decision.
+  - `RiftVecEnv` seats play orders, jobs or the script. A job is best held until it is done. `lasting_gae` in `studies/rift_learning/learner.py` counts the length of a decision.
   - Seats 0 to 4 are blue top, jungle, mid, carry, support, and 5 to 9 red. A half turn swaps top and bottom.
   - Values of a decision about an objective need the winner. To see a difference of five points with a chance of 80% takes about 1,500 pairs of whole games. 720 pairs give an interval of five points.
   - An enumeration, a trace, the viewer and a reader with the sources beside the code each found faults that tests had missed. Use them on every new rule.
@@ -117,3 +119,4 @@ The order we drafted:
 | 2026-12-29 | F1 and F1.5 accepted. One unattended night: the full map, its scripts, interface and viewer page, the reward layers and their mathematics, 14 macro situations, a benchmark, one small pilot. Two independent reviews, mechanics version 2 of the full map, every study again. D-146 to D-157, O-79 to O-86. |
 | 2026-12-29 | The owner accepted the full map for exploratory progression and assigned the learning architecture, targeted corrections, MC1 and MC2. The session ended before any of it began. |
 | 2026-12-29 | The milestone `full-map`: F0 to F1.5 and the full map merged into `main` and tagged. Only documents changed. |
+| 2026-12-29 | The assignment on `v2/mc1-mc2`: learning architecture with OpenAI Five, mechanics version 3, MC1a, MC1b and MC2 with learners. A review found faults in the learner after 83 minutes. MC1b and MC2 were run again with a repaired one. Three misses, a part of conditional timing in MC2. The report was reviewed against its records and corrected. D-158 to D-172, O-87 to O-90. Stopped for review. |

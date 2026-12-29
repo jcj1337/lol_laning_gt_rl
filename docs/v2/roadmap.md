@@ -34,7 +34,7 @@ This is the owner's direction and is agreed (D-138). The destination is a simula
 
 **The order after F1.5.** E2 to E5 were built together (D-146), with one kit for all ten champions. [full_map.md](full_map.md) says what is there and what is simpler than the reference game. A deeper champion is added when a decision under study depends on it.
 
-**Learning inside the map has an order of its own.** The macro curriculum MC0 to MC7 goes from one champion who allocates its time to the whole game ([macro_curriculum.md](macro_curriculum.md)). MC0 is built. MC1 and MC2 were run with learners on 2026-12-29 and missed their pass lines, with conditional timing found in MC2 ([mc1_mc2.md](mc1_mc2.md)). First scripted values exist for MC3, MC4 and MC6 ([macro_results.md](macro_results.md)). Work has stopped there for the owner's review. We propose two studies without training before MC3 (O-89).
+**Learning inside the map has an order of its own.** The macro curriculum MC0 to MC7 goes from one champion who allocates its time to the whole game ([macro_curriculum.md](macro_curriculum.md)). MC0 is built. MC1 and MC2 were run with learners on 2026-12-29 and missed their pass lines, with a part of conditional timing found in MC2 ([mc1_mc2.md](mc1_mc2.md)). First scripted values exist for MC3, MC4 and MC6 ([macro_results.md](macro_results.md)). Work has stopped there for the owner's review. We propose two studies without training before MC3 (O-89).
 
 **What this changes below.** The stage called F3 held the kit and the economy, and F5 held the jungle, vision and roaming. The economy is now E1, except plates, tower gold, the pushing advantage and Homeguard. F5 is now E2 to E5. The older text of those sections stays as the list of their contents.
 

@@ -180,10 +180,10 @@ class Played:
 
 
 def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], choose: Chooser, styles: Sequence[tuple[rift.Style, rift.Style]] = ((rift.Style.FIRST, rift.Style.FIRST),),
-         then: float = 0.0, threads: int = 6, sent: np.ndarray | None = None) -> Played:
+         then: float = 0.0, threads: int = 6, sent: np.ndarray | None = None, after: tuple[rift.Style, rift.Style] | None = None) -> Played:
     """Plays every start once. The chooser has `seconds` of each, and then the script leads the seat for `then` seconds more. `sent` holds for the chooser's seconds.
 
-    Game g is played by `styles[g % len(styles)]`. A game that ends early keeps its last record and is not asked again.
+    Game g is played by `styles[g % len(styles)]`, and by `after` once the chooser's seconds are over, when that is given. A game that ends early keeps its last record and is not asked again.
     """
     count, longest = len(starts), int(np.ceil((max(seconds) + then) / SECONDS))
     env = batch(setup, work, starts, [(longest + 1) * SECONDS] * count, count, styles, threads)
@@ -195,6 +195,9 @@ def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Se
     for look in range(longest):
         obs = env.obs[:, work.seat].copy()
         left = own - look * SECONDS
+        for g in np.flatnonzero((left <= 0) & (left > -SECONDS)) if after else ():
+            env.set_style(g, 0, after[0])
+            env.set_style(g, 1, after[1])
         asks = holder.asks(obs) & (left > 0) & ~over
         job = holder.take(asks, choose(obs, left, look))
         actions[:, work.seat, 0] = np.where(left > 0, np.where(alive(obs), job, REST), SCRIPT)

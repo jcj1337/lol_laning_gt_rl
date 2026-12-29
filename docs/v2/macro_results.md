@@ -1,11 +1,11 @@
 # First macro decisions on the full map
 
-Status: run on 2026-12-29, twice. The first run used mechanics version 1 of the full map (commit `fed989d`). An independent review then corrected several rules (D-157), and everything was played again. **All numbers here come from the second run, mechanics version 2, unless a sentence names the first.** Every situation, alternative and expectation was committed before the first value was computed. No training. **It supports no research claim, and nothing here is advice about League of Legends.** All players are scripts that we wrote.
+Status: run on 2026-12-29, three times. The first run used mechanics version 1 of the full map (commit `fed989d`). An independent review then corrected several rules (D-157), and everything was played again. Mechanics version 3 (D-159 to D-161) was the reason for the third run, without the whole games of section 6. **All numbers here come from the second run, mechanics version 2, unless a sentence names another. Section 5.1 says what the third changed.** The record of the second is in git at the tag `milestone/full-map`, and the files in `results` are those of the third, except for the whole games. Every situation, alternative and expectation was committed before the first value was computed. No training. **It supports no research claim, and nothing here is advice about League of Legends.** All players are scripts that we wrote.
 
 **The answer in short.**
 
 - **The method carries over to ten champions.** Fourteen situations, their alternatives, four ways to play on and 24 variants give 5,184 branches of eight minutes. They take 7 to 13 minutes on this PC.
-- **The answers survived the correction of the rules.** The best alternative after five minutes is the same in 53 of 56 cells of the two runs. No answer that was sure in one run was lost in the other.
+- **The sure answers survived both changes of the rules, and the close ones did not.** The best alternative after five minutes is the same in 53 of 56 cells of the first two runs, and in 43 of 56 of the second and third. No sure answer ever became another sure answer. Four of the 33 sure answers of the second run went to another alternative that is not sure.
 - **Our intuition was a poor guide.** Eight of the fourteen expectations that we wrote down were wrong under every way of playing on, and two held only under some. The usual advice was best in four situations.
 - **In ten of fourteen the same alternative is best for every way of playing on, five minutes after the decision.** In three it passes our test of "sure" in all four ways, and one of those twelve cells failed a second look (section 5). At lane level, in F0, no answer was stable across policies.
 - **Leaving lanes is expensive here.** A team that sends four champions to a dragon gives up about 1,100 gold and XP.
@@ -99,7 +99,42 @@ So we played both situations again with one change (`turn.py`, 48 variants, the 
 
 **A value belongs to the players who play on, and also to what the recipe orders the enemy to do.** A learner that trains against such an enemy will find the same hole first. This is one reason why we recommend several opponents in the curriculum.
 
+### 5.1 The same study under mechanics version 3
+
+New items, a faster jungler and corrected gold for shared kills change the income on the map, so we played all situations again. The starts, alternatives and expectations are the same.
+
+| | Version 2 | Version 3 |
+|---|---:|---:|
+| The same best alternative as in the other run | 43 of 56 cells | |
+| Cells with a sure answer | 33 | 26 |
+| Situations with one best answer for all four policies | 10 | 9 |
+| Situations in which the usual advice is best under all four | 4 | the same 4 |
+| Expectations wrong under every policy | 8 of 14 | 6 of 14 |
+
+**What stayed, sure under every policy:** clear a wave of ten at our own tower. With 45% HP and a dragon in 75 s, go home and leave it (ahead of going home first by 1,520 to 1,690). Fight for a dragon when four of us are near and the enemy does not turn. *New among the sure ones:* leave a dragon that comes in 60 s when the other choice sends four champions there (ahead of pushing first by 910 to 1,660).
+
+**What moved.** All thirteen cells that changed were close, or are close now.
+
+- With the dragon already there, "push, then go" is best in three of four policies, where it was one. It is sure in one of them.
+- "Go to the bottom" is the best answer to an overextended enemy for the first time, under one policy and by 118 ± 487. So the sentence of section 4 that starting a roam was never best no longer holds. *Following* one is still never best, under no policy and at no horizon.
+- With their jungler near, "own camps" is now best in one policy, by 78 ± 390.
+
+**The fight whose enemies turn** (48 variants, how far fighting is ahead of the best other answer):
+
+| Who plays on | Four near, enemy as before | Four near, two of them turn | Two near, enemy as before | Two near, two of them turn |
+|---|---:|---:|---:|---:|
+| Script | +800 ± 356 | −20 ± 398 | +542 ± 320 | +46 ± 440 |
+| Quiet | +1,171 ± 356 | +205 ± 403 | +1,033 ± 293 | +692 ± 410 |
+| Only we act | +859 ± 326 | +86 ± 365 | +743 ± 255 | +57 ± 442 |
+| Only they act | +1,239 ± 345 | +179 ± 465 | +1,234 ± 302 | +663 ± 452 |
+
+The finding of section 5 is stronger here. With four near, fighting is clearly better under every policy while the enemy ignores us, and under none when two of them turn.
+
+**What it says about the method.** A change of the rules that nobody aimed at these questions moved a quarter of the answers. *An answer that is not sure should be reported as "close" and not as the best one.*
+
 ## 6. The same decisions, judged by the winner
+
+*Mechanics version 2. These whole games were not played again.*
 
 Two of the decisions are about a dragon, and no score has an entry for it. So we played them to the end of the game, with the script on both sides.
 
@@ -135,11 +170,11 @@ Here the winner and the score agree, and the fight also wins the dragon. The exp
 
 ## 7. What this does not say
 
-- It says nothing about real games. The champions share one kit, the item lists end at 4,650 and 7,050 gold, and no part was compared with real play.
+- It says nothing about real games. The champions share one kit, the item lists ended at 4,650 and 7,050 gold until version 3, and no part was compared with real play.
 - 14 situations with 4 policies and 5 horizons are many comparisons. A single sure cell can be luck. A row that is sure four times is stronger evidence, inside this simulator, and even there one cell did not hold with more variants (section 5).
-- The second run is no independent repetition. It has the same situations and variants under slightly different rules. It shows that the answers do not hang on the rules that were wrong.
+- The second and third runs are no independent repetitions. They have the same situations and variants under slightly different rules. They show which answers hang on those rules.
 - All situations begin at 8:20. A dragon late in the game, with a soul at stake, is another question.
-- Both sides use the same script. A second script that defends and chases is needed before "stable" means more than "stable for these four mixtures".
+- Both sides use the same script. The styles of D-162 exist since version 3 and were not used here, so "stable" means "stable for these four mixtures".
 - Wards and uncertainty are not studied. In the two jungle situations our alternatives do not depend on what the team knows about their jungler.
 
 ## 8. How to repeat it

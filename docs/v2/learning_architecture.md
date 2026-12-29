@@ -65,7 +65,7 @@ A: scripted for good. B: scripted for now, or helped along in a curriculum. C: m
 | Decisions in three minutes | 675 | about 12 by the manager, 675 by the worker | about 12 |
 | What it can find | Everything the rules allow | The same, if the worker is good | Allocation and timing. Never a better way to do a job. |
 | How it fails | It has to learn walking and hitting before a macro question can arise. | Two learners change at once. A manager learns to avoid what its worker cannot do. Goals have to be designed, and they carry our ideas as jobs do. | It cannot leave the list of jobs. Its values belong to these scripts. |
-| Cost for us | Not measured. The run was given up for lack of minutes (D-171). | Not measured. More than either of the others, because both parts train. | 15 minutes to reach the level of a good rule in MC1b and MC2 |
+| Cost for us | Not measured. The run was given up for lack of minutes (D-171). | Not measured. More than either of the others, because both parts train. | 15 minutes to pass three rules of thumb in MC1b, and to be level with a good rule in MC2 |
 | Evidence we have | OpenAI Five at a scale that we cannot reach. In our lane, F0 and F1 learned from 73 million transitions. | None in this project | The pilot on six camps ([macro_curriculum.md](macro_curriculum.md)) and MC1 and MC2 |
 
 **Recommendation.** Stay with jobs for macro questions. Replace one scripted hand at a time by a learned one, when a value is shown to depend on it. Such a replacement is the first piece of a hierarchy, and it can be tested alone: does the learned hand do the job better than the script from the same states? We do not train a manager and workers together before such a test has succeeded.

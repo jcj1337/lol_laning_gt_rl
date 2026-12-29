@@ -732,16 +732,16 @@ Status: implemented on 2026-12-29 as a study, in `v2/studies/rift_learning/` (`l
 flowchart TD
     SC["Scene<br/>a scripted game played to a moment,<br/>then one or two things arranged"] --> SN["Snapshot"]
     SN --> OBS["Observation of one seat<br/>917 numbers and the time left"]
-    OBS --> POL["Learned: which job next<br/>a camp, a lane to farm or push,<br/>rest, hunt, or the script's own choice"]
+    OBS --> POL["Learned: which job next<br/>a camp, a lane to farm or push,<br/>rest or hunt"]
     POL --> JOB["Scripted: how the job is carried out<br/>paths, attacks, skill shots, retreat, items"]
     JOB --> TICK["The engine advances 5 s at a time<br/>until the job is over"]
     NINE["Nine seats played by scripts"] --> TICK
     TICK -->|"asked again"| OBS
-    TICK --> PAY["Pay of the whole decision<br/>gold and XP of the learner or the teams,<br/>a dragon at its measured price"]
+    TICK --> PAY["Pay of the whole decision<br/>gold and XP of the learner or the teams,<br/>a dragon at an assumed price"]
     PAY --> PPO["PPO, discounted by the real<br/>length of each decision"]
     PPO --> POL
-    SN --> PLANS["Fixed plans from the same snapshot<br/>under many random draws"]
-    PLANS --> VAL["The value of each plan"]
+    SN --> PLANS["Fixed plans from the same snapshot,<br/>two to four times, a few steps displaced"]
+    PLANS --> VAL["The value of each plan after<br/>two minutes of it and three of scripts"]
     VAL --> JUDGE["Judgement on scenes kept out of training:<br/>value lost to the best plan, simple rules beside it"]
     POL --> JUDGE
 ```

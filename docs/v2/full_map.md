@@ -104,7 +104,7 @@ The work is split in two. `plan` gives each of the five a **job**: rest, farm a 
 
 A script reads the state but uses only what its team can know. A test plays the same position with everything hidden changed and expects the same orders. It decides about four times a second and has no memory.
 
-In 96 games of at most an hour, 76 ended, between 28 and 59 minutes, and 20 did not. The median length is 50 minutes if the unfinished ones count as an hour. Blue won 39 and red 37. In the first 20 minutes the top and the middle took 4.3 minions a minute and the carry 2.8. **Both numbers are far from good play:** the games are long and the farming is poor. We think that scripts seldom convert a won fight into a structure, and that gold loses its use when the lists are complete. We have not measured which of the two it is.
+In 384 games of at most an hour under version 3, 366 ended, between 26 and 60 minutes, and 18 did not. The median length is 43 minutes if the unfinished ones count as an hour. Blue won 172 and red 194, which is within chance. In the first 20 minutes the top took 4.6 minions a minute, the middle 4.4 and the carry 3.1. **Both numbers are far from good play:** the games are long and the farming is poor. Under version 2, 20 of 96 games had not ended after an hour. The new items are the likely reason for the difference (`styles.py` plays both lists of items: 2 against 6 unfinished of 32).
 
 ## 8. The learning interface
 
