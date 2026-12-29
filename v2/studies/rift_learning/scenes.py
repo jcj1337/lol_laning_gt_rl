@@ -44,8 +44,8 @@ class Problem:
     """The scripted games are stopped between these minutes."""
     draw: Callable[[int, int], Any]
     """A scene from a seed and the number of base games. It has the fields `base` and `shake`."""
-    arrange: Callable[[RiftGame | RiftRecorder, rift.RiftSetup, Any], None]
-    """Sets the circumstances of a scene in a game that stands at its moment."""
+    arrange: Callable[..., None]
+    """Sets the circumstances of a scene in a game that stands at its moment: (game, setup, scene, more commands of the same tick)."""
     combination: Callable[[Any], tuple]
     """What a scene looks like in words. A fifth of the combinations never occur in training."""
     plans: Callable[[rift.RiftSetup, Sequence[Any]], dict[str, Callable[[], Chooser]]]
@@ -194,11 +194,13 @@ def dragon_lead(teams: np.ndarray) -> np.ndarray:
     return teams[..., 0, TEAM["dragons"]] - teams[..., 1, TEAM["dragons"]]
 
 
-def play_on(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style, then: float = THEN, after: tuple[Style, Style] | None = None) -> Played:
-    return play(setup, problem.work, built.states, [WINDOW] * len(built), choose, [(Style.REACTIVE, enemy)], then, threads=8, sent=built.sent, after=after)
+def play_on(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style | Sequence[Style], then: float = THEN, after: tuple[Style, Style] | None = None) -> Played:
+    """`enemy` is one style for all games or one for each."""
+    styles = [(Style.REACTIVE, e) for e in ([enemy] if isinstance(enemy, Style) else enemy)]
+    return play(setup, problem.work, built.states, [WINDOW] * len(built), choose, styles, then, threads=8, sent=built.sent, after=after)
 
 
-def measure(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style, after: tuple[Style, Style] | None = None) -> np.ndarray:
+def measure(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style | Sequence[Style], after: tuple[Style, Style] | None = None) -> np.ndarray:
     """What changed from the scene on, shape (scenes, MEASURES). `after` are the styles that play on, when they are not those of the scene."""
     played, at, seat = play_on(setup, problem, built, choose, enemy, after=after), int(WINDOW / SECONDS), problem.work.seat
     team, own, dragons = team_lead(played.champions), own_worth(played.champions, seat), dragon_lead(played.teams)

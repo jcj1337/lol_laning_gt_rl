@@ -10,7 +10,17 @@ improvement with a perfect signal, and no reinforcement learning. Its time count
 Written before it ran: if the network then loses 8% or less on the 48 validation starts (10.3% now), PPO's signal was the limit.
 If it stays above 9%, the network or its input is. Between the two we cannot tell.
 
-    "$LANESIM_PY" studies/rift_learning/mc1a_teacher.py     # about four minutes, written into the ledger
+THE FIRST TIME it taught the second run's network, which had the faults of that time, and its measure charged the taught network too much for a camp
+that does not come in time (docs/v2/mc1_mc2.md section 5). That version is in commit 67b6316.
+
+THIS TIME it teaches the network of mc1a.py --repaired. That one stood still from minute 5 on. Over 512 final starts it loses 8.3%, and in 22% of
+its choices another camp is worth over 15 gold more, to which it gives a chance of 0.0003 (median). Camps that do not come in time are now left
+out of the target and of the choice. What counts is the play on the 384 final starts that earlier runs used up.
+Written before it ran: if the taught network loses at least one point less there, with an interval that leaves out zero, then what stopped the
+learner is that it no longer tried other camps, and not its network or what it sees. If the gain is smaller, the question stays open,
+because 512 starts may be too few examples. We expect 1 to 2 points.
+
+    "$LANESIM_PY" studies/rift_learning/mc1a_teacher.py     # at most five minutes, written into the ledger
 """
 
 import copy
@@ -34,57 +44,50 @@ STARTS, FIRST, SOFT = 512, 400_000, 10.0
 def main() -> None:
     setup = rift.load_setup(V2 / "data", ALONE)
     with ThreadPoolExecutor(8) as pool:
-        books = {name: book(name, setup, pool) for name in ("validation", "third")}
+        books = [book(name, setup, pool) for name in ("final", "again", "third")]
         starts = [draw(setup, "like training", FIRST + n) for n in range(STARTS)]
         states = list(pool.map(lambda s: build(setup, s), starts))
+    own, built, rows = ([x for b in books for x in b[k]] for k in range(3))
+    deadlines, most, group = [s.seconds for s in own], np.array([r["best"] for r in rows]), np.array([r["group"] for r in rows])
     net = CampActor(WORK)
-    net.load_state_dict(torch.load(KEPT / "mc1a_again.pt"))
+    net.load_state_dict(torch.load(KEPT / "mc1a_repaired.pt"))
 
-    def losses(actor: torch.nn.Module) -> dict[str, float]:
-        out = {}
-        for name, (own, built, rows) in books.items():
-            deadlines, best = [s.seconds for s in own], np.array([r["best"] for r in rows])
-            played = play(setup, WORK, built, deadlines, agent(WORK, actor))
-            got, group = worth(played.at(deadlines)) - worth(played.champions[0]), np.array([r["group"] for r in rows])
-            out[name] = round(lost(best, got), 4)
-            out |= {f"{name}, {g}": round(lost(best[group == g], got[group == g]), 4) for g in GROUPS}
-        return out
+    def value(actor: torch.nn.Module) -> np.ndarray:
+        played = play(setup, WORK, built, deadlines, agent(WORK, actor), threads=8)
+        return worth(played.at(deadlines)) - worth(played.champions[0])
 
-    before = losses(net)
+    before = value(net)
     torch.manual_seed(0)
-    with training("mc1a_learns_from_branches", 8.0) as clock:
+    with training("mc1a_taught_again", 5.0) as clock:
         b = branches(setup, net, states, np.array([s.seconds for s in starts]))
         minutes_of_branches = clock.minutes()
-        truth = torch.from_numpy(b.worth).float()
-        target = (truth / SOFT).softmax(-1)
+        target = (torch.from_numpy(b.worth).float() / SOFT).softmax(-1)
         kept_out = torch.from_numpy(b.start % 6 == 0)
-        optimizer, best, best_regret = torch.optim.Adam(net.parameters(), lr=3e-4), copy.deepcopy(net), np.inf
+        optimizer, best, least = torch.optim.Adam(net.parameters(), lr=3e-4), copy.deepcopy(net), np.inf
 
-        def regret(actor: torch.nn.Module) -> float:
-            """Gold that a decision on the starts that were kept out loses."""
-            with torch.no_grad():
-                named = actor(b.seen[kept_out]).argmax(-1)
-            rows = truth[kept_out]
-            return float((rows.max(1).values - rows.gather(1, named[:, None])[:, 0].clamp(min=0.0)).mean())
+        def unlike(actor: torch.nn.Module, which: torch.Tensor) -> torch.Tensor:
+            return -(target[which] * actor(b.seen[which]).log_softmax(-1)).sum(-1).mean()
 
-        first = regret(net)
-        x, y = b.seen[~kept_out], target[~kept_out]
+        own_rows = torch.nonzero(~kept_out)[:, 0]
         for _epoch in range(60):
-            for part in torch.randperm(len(x)).chunk(max(1, len(x) // 128)):
-                loss = -(y[part] * net(x[part]).log_softmax(-1)).sum(-1).mean()
+            for part in own_rows[torch.randperm(len(own_rows))].chunk(max(1, len(own_rows) // 128)):
+                loss = unlike(net, part)
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()
-            if (now := regret(net)) < best_regret:
-                best, best_regret = copy.deepcopy(net), now
+            with torch.no_grad():
+                now = float(unlike(net, kept_out))
+            if now < least:
+                best, least = copy.deepcopy(net), now
         clock.notes |= {"decisions": len(b.own), "alternatives": int(np.isfinite(b.worth).sum())}
-    after = losses(best)
+    after = value(best)
     torch.save(best.state_dict(), KEPT / "mc1a_taught.pt")
-    print(f"{len(b.own)} decisions with {int(np.isfinite(b.worth).sum())} values in {minutes_of_branches:.1f} minutes, fitted in {clock.minutes() - minutes_of_branches:.1f}")
-    print(f"a decision on starts that were kept out loses {first:.1f} gold before and {best_regret:.1f} after")
-    for name in before:
-        print(f"{name:32s} loses {before[name]:.1%} before and {after[name]:.1%} after")
-    (RESULTS / "mc1a_teacher.json").write_text(json.dumps({"ruleset": setup.hash.hex(), "minutes": round(clock.minutes(), 2), "minutes_of_branches": round(minutes_of_branches, 2), **clock.notes, "regret": [round(first, 2), round(best_regret, 2)], "before": before, "after": after}, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    gain = after - before
+    share = [round(float(x), 4) for x in (gain.mean() / most.mean(), 1.98 * gain.std(ddof=1) / np.sqrt(len(gain)) / most.mean())]
+    out = {"minutes": round(clock.minutes(), 2), "minutes_of_branches": round(minutes_of_branches, 2), **clock.notes, "starts": len(gain), "lost before": round(lost(most, before), 4), "lost after": round(lost(most, after), 4), "gain, share of the best": share,
+           "by group": {g: [round(lost(most[group == g], v[group == g]), 4) for v in (before, after)] for g in GROUPS}}
+    print(out)
+    (RESULTS / "mc1a_taught_again.json").write_text(json.dumps({"ruleset": setup.hash.hex(), **out}, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -65,8 +65,8 @@ def draw(seed: int, bases: int) -> Scene:
         raptors=int(rng.choice([0, 40, NEVER])))
 
 
-def arrange(game: RiftGame | RiftRecorder, setup: rift.RiftSetup, scene: Scene) -> None:
-    """Sets the scene's circumstances in a game that stands at its moment."""
+def arrange(game: RiftGame | RiftRecorder, setup: rift.RiftSetup, scene: Scene, more: Sequence[RiftCommand] = ()) -> None:
+    """Sets the scene's circumstances in a game that stands at its moment. `more` happens in the same tick (belief.py)."""
     rng = np.random.default_rng([2026_12_29, 61, scene.shake])
     most, home = game.champions()[:, CHAMPION["max_hp"]], setup.fountains[0]
     out = [put(setup, rng, MIDDLE, home if scene.stands == "home" else along(setup, MID, SPOTS[scene.stands])), RiftCommand(RiftTag.SET_HP, 0, MIDDLE, amount=int(most[MIDDLE] * scene.health * 100))]
@@ -75,7 +75,7 @@ def arrange(game: RiftGame | RiftRecorder, setup: rift.RiftSetup, scene: Scene) 
     out.append(put(setup, rng, OUR_JUNGLER, {"near": setup.camps[CAMP["red"]], "busy": setup.camps[CAMP["blue"]], "at home": home}[scene.jungler]))
     spot = {"at home": setup.fountains[1], "on the way": THEIR_SIDE, "at it": setup.camps[DRAGON]}[scene.place]
     out += [put(setup, rng, seat, spot) for seat in THEIR_FOUR[: scene.foes]]
-    game.step(out + extra_wave(setup, MID, scene.wave))
+    game.step([*out, *extra_wave(setup, MID, scene.wave), *more])
     set_camps(game, {DRAGON: scene.dragon, CAMP["raptors"]: scene.raptors})
 
 
