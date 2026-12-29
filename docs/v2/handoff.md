@@ -2,19 +2,17 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-28, at F0 Checkpoint D.
+Last updated: 2026-12-28, at the end of F1.5.
 
 ## Where we are
 
-- **F0 has finished Checkpoint D, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not begin F1, add an ability, train further or merge into `main`.**
-- The owner accepted Checkpoint C for exploratory feasibility ([f0_selfplay.md](f0_selfplay.md)).
-- **Checkpoint D valued ten decisions by branching games, without training** ([f0_decisions.md](f0_decisions.md)). The method was committed first, as `15ba50de`.
-- **The machinery works. The weak part is the policy that plays on.** No value changed its sign over time, and none was stable across the seven ways to play on.
-- **HP is hardly punished and gold buys nothing,** which distorts recalls and waves most.
-- **A simple last-hitting script farms as well as the trained agent.**
-- **F0 closes with the outcome continue** (D-136), and with a weaker case for learned micro.
-- Mechanics version 4, unchanged. The final evaluation book is unread.
-- The rules of minimum necessary compute are in force (D-120, research_framework.md §1.1).
+- **F1 and F1.5 are finished, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not begin several lanes, river access or objectives, train further or merge into `main`.**
+- The owner accepted F0 and Checkpoint D, and authorized both stages at once (D-138).
+- **F1: one ability, the Orb** (mechanics version 5, [walkthroughs/f1.md](walkthroughs/f1.md)). It moves five of eight decisions with scripts. One self-play pilot learned to use it in 10.6 minutes of training and stopped at its pass line ([f1_orb.md](f1_orb.md)).
+- **F1.5: gold buys eight items at home** (mechanics version 6, [walkthroughs/f1_5.md](walkthroughs/f1_5.md)). A full purse raises the value of going home. A shop moves few other decisions within five minutes. The gate for training was not met, so nothing was trained ([f1_5_economy.md](f1_5_economy.md)).
+- **Going home now at 30% HP is worth 210 to 290 discounted gold.** Scripts and the trained agent agree on that, and the Orb is the cause. On trades and contested last hits they still disagree about the sign.
+- **The roadmap has two dimensions now:** mechanical fidelity (F) and strategic environment (E).
+- Training used 10.6 of the 120 authorized minutes. The final evaluation book is unread.
 - S0 to S3 are committed on `main`. Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
 
 ## What V2 is, in four sentences
@@ -28,22 +26,22 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 - The V2 virtual environment is `C:\Users\light\.venvs\lanesim` (`$LANESIM_PY`), with PyTorch 2.14 for CUDA. `pip install ./v2` installs `lanesim`.
 - Node 24 and npm 12 for the viewer. Docker Desktop for the Linux checks.
 - Hardware: i5-11600K (6 cores, 12 threads), 16 GB of memory, RTX 3060 with 12 GB. It is the owner's working machine, so every benchmark follows learning_interface.md §9.2.
-- In Git Bash, `python - <<EOF` can hang. Write a script file and pass its path.
+- In Git Bash, `python -` hangs, with a heredoc and with `/dev/null` alike. Write a script file and pass its path.
 - Two agents that build at once need different build roots: set `LANESIM_BUILD_ROOT` before `source v2/env.sh`. Only one may run `pip install ./v2` at a time.
 
 ## Next task
 
-1. **The owner's review of Checkpoint D and the answer to O-77.** We recommend the minimal F1 of f0_decisions.md §14: Orb, mana and a cooldown.
-2. If approved: propose the ability's values with their sources, since they change the ruleset. Then build it, then value the ten situations with scripts, ability on and off. **Train only if the gate of §14.2 passes.**
-3. Before any self-play run: save the policy every 20 iterations, and count deaths and kills per iteration (D-134).
+1. **The owner's review of F1 and F1.5 and the answer to O-78.** We recommend environment level E2 with one neutral objective: ground beside the lane, a place that is worth going to at known times, no jungler and no sight yet.
+2. If approved: list the engine's one-lane assumptions that it touches (roadmap.md, "Two dimensions"), write the rules with their sources, build, then value decisions with scripts. Train only if a gate written before the values passes.
+3. A cheap addition whenever recalls are studied again: a script that goes home after its wave has crashed. Our present one walks home at once and gains nothing from it.
 
 ## Waiting on the owner
 
-- **O-77: the minimal F1, and whether the economy comes before skillshots if its gate fails (O-59).**
-- **The review of B2, C and D:** D-126 to D-137.
-- **The research framework:** the thresholds (O-64), the decision set (O-65), the 20-gold margin (O-66, now with a measured sampling error), how decision values are checked against real play (O-67).
-- **The remaining `assumed` thresholds of the pilots** (O-72).
-- **Older items:** D-73 to D-119, open questions O-35 to O-62, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
+- **O-78: what comes after F1.5.**
+- **The review of D-139 to D-145,** and of D-126 to D-137.
+- **The item values** were read through a summarizing tool. They need a check by eye, with the rest of review H0.
+- **The research framework:** the thresholds (O-64), the decision set (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
+- **Older items:** the pilots' `assumed` thresholds (O-72), D-73 to D-119, open questions O-35 to O-62, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
 ## Things a new session should know
 
@@ -68,6 +66,10 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 - A run that begins from a saved actor uses `--init-actor` and `--critic-warmup`.
 - `v2/studies/f0_decisions/situations.py` builds any start with engine commands alone, HP included, so its branches can be saved as replays. The older books edit bytes for HP.
 - The rollouts of Checkpoint D took 14 minutes on a busy machine, about 5 minutes per policy. `--variants 32` is enough to try something.
+- `bots::decide` never buys and `bots::play` does. The environment uses `play`, and `Game.step(bots=...)` uses `decide`, so the scenarios of S2 and S3 stay comparable.
+- An actor of an earlier interface is carried over with `lanesim.rl.widen`. The agents of F1 were trained at mechanics version 5 and have never seen an item.
+- A ruleset with `economy.item_slots` = 0 closes the shop.
+- Sanitized WebAssembly tests take three minutes. Run the presets side by side.
 - Greedy evaluation from 0:00 against a controller has at most four distinct games. Evaluate on a held-out start book.
 - A step is refused when it holds an order and a placement for one champion. Scripts and tests place first and order on the next tick.
 - Mirror symmetry is exact and fragile: any loop over both teams must add in an order that maps through the mirror. The observation's mirror test will catch a slip.
@@ -89,3 +91,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-28 | O-74 approved. P1a repeated and passed, P1b passed, P1c met without training. Self-play experiment recommended (O-75). |
 | 2026-12-28 | Checkpoint C. The owner settled the mechanical questions, and kill gold and experience were built. Self-play from scratch failed and was paused. A second run from the B2 agent met C1. |
 | 2026-12-28 | Checkpoint C accepted. Checkpoint D: ten decisions valued under seven ways to play on, F0 closed out, a minimal F1 proposed (O-77). No training. Old build folders and temporary browser profiles of this project removed. |
+| 2026-12-28 | Checkpoint D and F0 accepted. F1: the Orb, eight situations with scripts, one pilot that passed. F1.5: eight items, eleven situations and six purses with scripts, no training. The roadmap got its second dimension. O-78 opened. |

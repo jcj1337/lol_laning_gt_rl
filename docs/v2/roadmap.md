@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the benchmark was measured in both profiles, and criteria B1 and B2 passed. At Checkpoint B2 one agent learned to farm the lane alone at the level of the timed scripted last-hitter, in 13 minutes of training. Checkpoint C added minimal self-play and Checkpoint D a first decision evaluation, both on 2026-12-28. F1 waits for the owner.
+Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the benchmark was measured in both profiles, and criteria B1 and B2 passed. At Checkpoint B2 one agent learned to farm the lane alone at the level of the timed scripted last-hitter, in 13 minutes of training. Checkpoint C added minimal self-play and Checkpoint D a first decision evaluation, both on 2026-12-28. The owner accepted F0 the same day and authorized F1 and F1.5 together.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today. [learning_interface.md](learning_interface.md) holds the F0 design, its success criteria and the benchmark protocol. [research_framework.md](research_framework.md) holds the questions every stage answers, the rules for comparisons, and the criteria to continue, simplify or abandon a stage. [f0_pilots.md](f0_pilots.md) holds the F0 pilots.
 
@@ -15,6 +15,38 @@ Mechanical emergence is independently interesting. We do not become attached to 
 **Every learning experiment uses the minimum necessary compute.** The owner agreed this on 2026-12-28 as well (D-120). A budget is a ceiling, competency is defined before training, a run stops as soon as it shows it, and exploratory work begins with one seed. An experiment above two hours per seed needs a written justification and the owner's approval. Mechanical RL is an exploratory feasibility investigation, and a scripted executor is the alternative when it costs too much. The rules are in research_framework.md §1.1.
 
 The section below records the change of the day before. The priority sharpens it and does not replace it: the fidelity stages stay, and each is now judged first by whether it changes a macro decision.
+
+## Two dimensions, set on 2026-12-28
+
+This is the owner's direction and is agreed (D-138). The destination is a simulator of several lanes and the whole map, for counterfactual decision analysis and the review of games after they are played. The way there has two dimensions, and **a step on one does not wait for a step on the other.**
+
+- **Mechanical fidelity** is how a fight is carried out: abilities, projectiles, crowd control, champions that differ.
+- **Strategic environment** is what there is to decide about: what gold buys, where a champion can go, what is worth contesting, who else may arrive.
+
+| Level | Mechanical fidelity | State | | Level | Strategic environment | State |
+|---|---|---|---|---|---|---|
+| F0 | Movement, basic attacks, towers | done | | E0 | One lane, gold as a score | done |
+| F1 | Mana, a cooldown, one delayed area | done | | E1 | Gold buys items at home | done |
+| F2 | Skillshots, dodging | proposed | | E2 | A way out of the lane: river access, sight, leaving and what it costs | proposed next |
+| F3 | A full kit, crowd control | proposed | | E3 | Something to leave for: an external objective, an enemy who may arrive | proposed |
+| F4 | Several champions | proposed | | E4 | Several lanes, more than one champion on a side | proposed |
+| | | | | E5 | The whole map: objectives, towers and gold that connect the lanes | proposed |
+
+**The order after F1.5.** The owner will consider E2 and E3 before F2 to F4. A deeper champion is added when a decision under study depends on it.
+
+**What this changes below.** The stage called F3 held the kit and the economy, and F5 held the jungle, vision and roaming. The economy is now E1, except plates, tower gold, the pushing advantage and Homeguard. F5 is now E2 to E5. The older text of those sections stays as the list of their contents.
+
+**What the engine assumes today,** so that a later step can be priced and nothing is built early:
+
+| Assumption | Where | What a later level needs |
+|---|---|---|
+| Two teams with one champion each | `State::champions`, one row per team. Commands name a team. | E4: a champion number in commands, and rows per champion |
+| One lane along x, and a position is its distance on it | `Tuning`, spawner, the scripts | E2: ground beside the lane with its own bounds. E4: a path per lane and a lane number on waves and towers. |
+| Two towers per team | `TOWERS_PER_TEAM` | E4: a table of towers in the ruleset |
+| Everything is seen | `observation.cpp` | E2: sight, which the interface applies and the core supplies |
+| One area per team | `State::areas` | F2: a list |
+
+Items, waves and constants are rows of the ruleset already. Units, damage, gold and purchases do not ask where a lane is.
 
 ## What changed on 2026-12-27, and why
 
@@ -39,11 +71,12 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 | S2 | Waves and towers | Built 2026-12-14, committed to `main`, closed out 2026-12-15. The owner approved review H2 provisionally. Not yet done, all with the owner: the comparison with real play, the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
 | S3 | Champion basics and farming | Built 2026-12-15, committed to `main`. `v2/tools/accept_s3.sh` passes on Windows and in a Linux container. Continuous integration ran on it once: Linux passed, Windows failed while unpacking Clang. That is fixed on the F0 branch, where both jobs pass. The closeout investigation of 2026-12-27 is in [s3_closeout.md](s3_closeout.md). Not yet done, all with the owner: review H3, the decisions of s3_closeout.md §6, the tag. See [walkthroughs/s3.md](walkthroughs/s3.md) and [lane_results.md](lane_results.md). |
 | F0 | Learning on the basic-attack lane | **Checkpoint A reached 2026-12-27** on the branch `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, tests. **Checkpoint A.1 built on 2026-12-28**: start books, saved games, diagnostics, controllers with an agent's timing, the full benchmark suite, the pilot plan. **Checkpoint B1, 2026-12-28**: the benchmark is measured in both profiles. **Checkpoint B2, 2026-12-28**: pilots P1a and P1b passed, and the agent of P1b met the line of P1c without training. **Checkpoint C, 2026-12-28**: self-play from that agent met C1 on one seed. **Checkpoint D, 2026-12-28**: ten decisions valued, and F0 closed out for review. See [walkthroughs/f0.md](walkthroughs/f0.md). |
-| F1 | Resources and a first area ability | proposed |
+| F1 | Resources and a first area ability | **Done on 2026-12-28.** The Orb moves five of eight decisions, and one self-play pilot learned to use it. See [f1_orb.md](f1_orb.md) and [walkthroughs/f1.md](walkthroughs/f1.md). |
+| F1.5 | A minimal economy (environment level E1) | **Done on 2026-12-28.** Eight items. A full purse raises the value of going home, a shop moves few other decisions, and nothing was trained because the gate was not met. See [f1_5_economy.md](f1_5_economy.md) and [walkthroughs/f1_5.md](walkthroughs/f1_5.md). |
 | F2 | Skillshots and dodging | proposed |
-| F3 | The full kit, and the lane's economy | proposed |
+| F3 | The full kit | proposed |
 | F4 | Champion archetypes and asymmetric matchups | proposed |
-| F5 | Jungle pressure, vision, roaming and macro decisions | proposed |
+| E2 to E5 | River access, objectives, jungle, more lanes, the whole map (F5 of the first version) | proposed. The owner considers E2 and E3 next. |
 | C | Pre-registered campaigns | proposed. One may follow any F stage whose game the owner declares frozen. |
 | A | Counterfactual evaluation of decisions | The primary long-term objective. Proposed. A first small experiment is done, F0 Checkpoint D. |
 | X2, X3 | Human vs Agent, Human vs Human | not started |
@@ -54,30 +87,33 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 flowchart TD
     S3["S0 to S3, built<br/>waves, towers, a champion<br/>with basic attacks"]
     F0["F0 Learning on the<br/>basic-attack lane"]
-    F1["F1 Mana, cooldowns,<br/>a first area ability"]
+    F1["F1 Mana, a cooldown,<br/>a first area ability"]
+    E1["F1.5 (E1) Items<br/>bought at home"]
+    E2["E2 River access,<br/>sight, leaving the lane"]
+    E3["E3 External objectives,<br/>jungle arrivals"]
+    E4["E4 and E5 Several lanes,<br/>the whole map"]
     F2["F2 Skillshots, projectile<br/>blocking, dodging"]
-    F3["F3 The full kit: combinations,<br/>crowd control, then items,<br/>plates and tower gold"]
+    F3["F3 The full kit,<br/>crowd control"]
     F4["F4 Champion archetypes,<br/>asymmetric matchups"]
-    F5["F5 Jungle pressure, vision,<br/>roaming, macro decisions"]
     CAMP["C Pre-registered campaign<br/>on a frozen game"]
     ADV["A Counterfactual evaluation<br/>of decisions, toward a<br/>post-game advisor"]
     X2["X2 Human vs Agent"]
 
-    S3 --> F0 --> F1 --> F2 --> F3 --> F4 --> F5
+    S3 --> F0 --> F1 --> E1 --> E2 --> E3 --> E4
+    F1 -.->|"when a decision needs it"| F2 --> F3 --> F4
     F0 -. "the trainer, the benchmarks and<br/>the policies carry forward" .-> F1
     F3 --> CAMP
-    F5 --> CAMP
+    E3 --> CAMP
     F0 -. "small tests of the method,<br/>from Checkpoint D" .-> ADV
-    F3 --> ADV
-    F5 --> ADV
+    E1 --> ADV
+    E4 --> ADV
     F3 --> X2
 
     G{{"After every stage: the owner's review.<br/>Continue, simplify or abandon."}}
     F0 -.- G
-    F1 -.- G
-    F2 -.- G
-    F3 -.- G
-    F4 -.- G
+    E1 -.- G
+    E2 -.- G
+    E3 -.- G
 ```
 
 These are proposed stages. The boundaries below are our engineering judgment and the owner may move them.
@@ -163,7 +199,7 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 
 ### F1: resources and a first area ability
 
-**The recommended first step is smaller than the scope below** ([f0_decisions.md](f0_decisions.md) §14, D-136): Orb, mana and a cooldown, valued with scripts before anything is trained. It waits for the owner (O-77).
+**Built smaller than the scope below** ([f0_decisions.md](f0_decisions.md) §14, D-136 and D-138): the Orb, mana and a cooldown, valued with scripts before anything was trained. The buffered command and general spell entities were not needed. Results are in [f1_orb.md](f1_orb.md).
 
 **Scope.** Mana and its regeneration, cooldowns, ability ranks on a fixed order, the ability parts for a delayed area (the Orb of design.md §9.3), the one buffered command (D-87), spell entities in the state.
 
@@ -175,6 +211,14 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 
 **Contains from the first plan.** S4a.
 
+### F1.5: a minimal economy (E1)
+
+**Built.** Starting and passive gold, eight items at the fountain, components that count toward the finished item, six places in the bag ([walkthroughs/f1_5.md](walkthroughs/f1_5.md), D-142). A recall has no reward of its own.
+
+**What became testable.** Recall timing around a purchase, and whether being ahead in gold turns into being ahead in fights. Results are in [f1_5_economy.md](f1_5_economy.md).
+
+**Left for later.** Plates, tower gold, the pushing advantage, Homeguard, selling, potions.
+
 ### F2: skillshots and dodging
 
 **Scope.** A projectile that flies in a line, hits the first unit in its path and can be blocked by minions. Champion movement during enemy cast times. This is where the observation delay and the aim resolution matter most, so the comparison of a finer grid, a continuous angle and "a unit plus an offset" runs here (O-10).
@@ -183,7 +227,7 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 
 **Not in the first plan.** The mage's kit had no line skillshot. It enters as a general part because most champions of the reference game have one.
 
-### F3: the full kit, then the lane's economy
+### F3: the full kit
 
 **Scope, first half.** Several abilities on one champion: a cone with knockback, a stun through an object, a slow, a unit-targeted burst gated by level. Crowd control as states of a champion.
 
@@ -191,7 +235,7 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 
 **What becomes testable.** Ability sequences, punishing a cooldown seen earlier (hypothesis H-7), burst thresholds, recall timing around purchases.
 
-**Contains from the first plan.** S4b to S4d and S5, with S5's studies of which strategies a script can perform and whether they pay (levels L1 and L2 of design.md §15.1). Where the economy sits is an open question (O-59): it could come earlier if F1 or F2 shows that recall timing is distorted without it. The research priority adds a second reason, because we expect recall decisions to change most when gold buys items (research_framework.md §2.2).
+**Contains from the first plan.** S4b to S4d and S5, with S5's studies of which strategies a script can perform and whether they pay (levels L1 and L2 of design.md §15.1). The owner moved the economy to directly after F1 (O-59, D-138). The research priority adds a second reason, because we expect recall decisions to change most when gold buys items (research_framework.md §2.2).
 
 ### F4: champion archetypes and asymmetric matchups
 
@@ -201,7 +245,7 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 
 **A future research link.** Our separate drafting project learns champion representations and matchup associations from game data. They may later serve here in two ways: as an input that tells a shared policy which champion it plays and faces, and as a guide to which archetypes are worth building. That is recorded as an opportunity (O-60). V2 takes no dependency on that project, and a predictive association from match data never becomes a rule or a value of the simulator: the provenance classes of design rule 3 do not include it.
 
-### F5: jungle pressure, vision, roaming and macro decisions
+### E2 to E5: river access, objectives, jungle, more lanes (F5 of the first version)
 
 **Scope.** Ganks as simulated arrivals, wards and sight, leaving the lane and what it costs, per design.md §17. This stage changes what an observation hides, so memory begins to matter beyond cooldowns.
 
@@ -227,7 +271,7 @@ The primary long-term objective. A snapshot of a game is branched, one side foll
 | R2 pilots and pre-registration | The pilots run at every F stage. The pre-registration belongs to a campaign, C. |
 | R3 baseline campaign | C |
 | R4 robustness and architectures | Within each F stage (PQ-1, PQ-5 and PQ-6) and within a campaign |
-| X1 jungle and vision | F5 |
+| X1 jungle and vision | E2 and E3 |
 | X2, X3 | Unchanged, after F3 |
 
 The first plan's dependency graph, for the record:

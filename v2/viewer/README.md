@@ -155,7 +155,8 @@ loads and stops with a message that names the entry it cannot read. An id may be
   `"still"`, `"passive"`, `"last_hitter"` or `"pusher"`.
 - `play_as` is optional. It is `0`, `1` or `null`: the champion the person at the page controls when the scenario
   starts. That team's controller is off until the person gives control back.
-- `place_champion` and `level` are sandbox commands. `move`, `attack`, `stop` and `recall` are champion orders.
+- `place_champion` and `level` are sandbox commands. `move`, `attack`, `stop`, `recall`, `cast` (`x`, `y`) and `buy` (`item`, a number from 0 in the order of the ruleset) are champion orders.
+- In free play the shop stands in the play panel. You can buy in your own fountain or while dead, and the scripted controllers buy too. In a saved scenario they do not.
   The `target` of an attack is `"minion"`, `"tower"` or `"champion"`, always on the other team. Its `serial` is the
   minion's serial, the tower's slot (0 outer, 1 inner), or 0 for the champion.
 - The session runs silently to `start_s` and then plays. `duration_s` sets the length of the plot's time axis when

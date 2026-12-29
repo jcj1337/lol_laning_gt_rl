@@ -123,7 +123,7 @@ Only the authoritative state is ever advanced. The other three are read-only pro
 
 ### 1.5 The simulator after the change of direction
 
-Status: the left half is built. The parts marked F1 to F5 are proposed (D-91 to D-93). Explained in [roadmap.md](roadmap.md), "The revised sequence".
+Status: the left half is built. Of the other parts, one delayed area (F1) and the items (F1.5) are built, and the rest is proposed (D-91 to D-93). Explained in [roadmap.md](roadmap.md), "The revised sequence".
 
 ```mermaid
 flowchart TD
@@ -135,8 +135,8 @@ flowchart TD
     subgraph Core["Core engine, C++20: physical rules only"]
         TICK["The tick<br/>movement, targeting, attacks,<br/>projectiles, damage, deaths, upkeep"]
         PARTS["Ability parts, from F1<br/>delayed area, line projectile, cone,<br/>stun, slow, knockback, dash"]
-        ECON["Economy<br/>built: minion gold, experience, levels<br/>F1: kill gold. F3: items, plates"]
-        SIGHT["Sight and the jungle, F5"]
+        ECON["Economy<br/>built: minion, kill and passive gold,<br/>experience, levels, items<br/>later: plates, tower gold"]
+        SIGHT["Sight and the jungle, E2 and E3"]
         STATE["State: one fixed-size value<br/>snapshot, digest, replay"]
     end
     subgraph Outside["Beside the core"]
@@ -177,7 +177,7 @@ flowchart TD
     T5["6. Move projectiles, collect hits<br/>with the start time of each attack,<br/>then land the marked areas that are due, combat.cpp"]
     T6["7. Apply all damage of this tick together<br/>last-hit grace, kill credit and minion gold, combat.cpp"]
     T7["8. Resolve deaths. Minions give experience, the outer tower falls,<br/>combat.cpp. Champions die, champion.cpp"]
-    T8["9. Champion upkeep. Levels, the end of a recall,<br/>regeneration, the fountain's healing, champion.cpp<br/>passive gold and purchases at S5"]
+    T8["9. Champion upkeep. Levels, the end of a recall,<br/>regeneration, the fountain's healing, champion.cpp<br/>items count through champion_stats"]
     T9["10. Emit the tick's reward and events"]
     T0 --> T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7 --> T8 --> T9
     classDef todo stroke-dasharray: 5 5
@@ -209,7 +209,7 @@ Experience does not depend on credit. In step 8 a minion that dies gives its exp
 
 ### 2.2 What the state contains
 
-Status: `State`, `WaveSpawner`, `Minion`, `Tower`, `Projectile` and `EntityRef` were implemented at stage S2 in `v2/engine/core/state.hpp` and `types.hpp`. Stage S3 (D-75) added `Champion`, the tower's `ramp` and `ramp_resets_at`, the projectile's `began_at` and `tower_slot`, and the reference kind `RefKind::Champion`. The field names shown are the code's. `SpellEntity` and the fields marked proposed are proposed. F1 (D-139) added the champion's mana and cooldown and the marked `Area`. Proposed are the items, its buffered command (moved to S4a, D-87), the tower's plates and the random counter. Explained in design.md §5.3, [walkthroughs/s1.md](walkthroughs/s1.md) §2 and [walkthroughs/s2.md](walkthroughs/s2.md) §1.10.
+Status: `State`, `WaveSpawner`, `Minion`, `Tower`, `Projectile` and `EntityRef` were implemented at stage S2 in `v2/engine/core/state.hpp` and `types.hpp`. Stage S3 (D-75) added `Champion`, the tower's `ramp` and `ramp_resets_at`, the projectile's `began_at` and `tower_slot`, and the reference kind `RefKind::Champion`. The field names shown are the code's. `SpellEntity` and the fields marked proposed are proposed. F1 (D-139) added the champion's mana and cooldown and the marked `Area`. F1.5 (D-142) added the champion's items and spent gold. Proposed are its buffered command (moved to S4a, D-87), the tower's plates and the random counter. Explained in design.md §5.3, [walkthroughs/s1.md](walkthroughs/s1.md) §2 and [walkthroughs/s2.md](walkthroughs/s2.md) §1.10.
 
 ```mermaid
 classDiagram
@@ -288,7 +288,7 @@ classDiagram
         kills
         mana, mana_regen_carry
         orb_ready_at
-        items (proposed)
+        gold_spent, items
         buffered_command (proposed)
     }
     class Area {
@@ -466,21 +466,22 @@ which is 5, 6, 7 or 8 ticks for d = 5 and k = 4. Phases are drawn per game, so o
 
 ### 2.6 Gold, experience, recall and items
 
-Status: partly implemented at stage S3 (D-80, D-83), in `combat.cpp` (gold in phase 7, experience in phase 8) and `champion.cpp` (death in phase 8, respawn in phase 2, levels, the end of a recall, regeneration and the fountain in phase 9). S3 built minion gold by kill credit, experience by range, levels, death and respawn, recall, regeneration and the fountain's healing. Kill gold and kill experience, passive gold, starting gold, plates and tower gold, purchases and items wait for S5, ability ranks for S4, and homeguard moved to S5 (D-87). They are drawn dashed. Explained in design.md §10.
+Status: partly implemented at stage S3 (D-80, D-83), in `combat.cpp` (gold in phase 7, experience in phase 8) and `champion.cpp` (death in phase 8, respawn in phase 2, levels, the end of a recall, regeneration and the fountain in phase 9). S3 built minion gold by kill credit, experience by range, levels, death and respawn, recall, regeneration and the fountain's healing. Kill gold and kill experience followed at mechanics version 4 (D-131), the Orb's rank at version 5, and starting gold, passive gold, purchases and items at version 6 (D-142). Plates, tower gold and homeguard are not built and are drawn dashed. Explained in design.md §10 and [walkthroughs/f1_5.md](walkthroughs/f1_5.md).
 
 ```mermaid
 flowchart TD
-    LH["Killing hit on a minion<br/>credited by the start of the attack, 2.1"] --> G["Unspent gold<br/>Champion.gold"]
-    K["Killing hit on the enemy champion<br/>kill gold, S5"] --> G
-    PL["Plate or tower destroyed, S5"] --> G
-    PASS["Passive gold over time, S5"] --> G
+    LH["Killing hit on a minion<br/>credited by the start of the attack, 2.1"] --> G["Earned gold, the score<br/>Champion.gold"]
+    K["Killing hit on the enemy champion<br/>kill gold"] --> G
+    PL["Plate or tower destroyed"] --> G
+    PASS["Starting gold and passive gold<br/>a function of the clock"] --> PURSE
     NEAR["Enemy minion dies within 1,500<br/>whoever killed it"] --> XP["Experience<br/>Champion.xp"]
-    KXP["Enemy champion killed<br/>kill experience, S5"] --> XP
-    XP --> LV["Level<br/>HP, attack damage, armor, attack speed, regeneration<br/>ability ranks at S4"]
-    G --> BASE{"At the fountain?"}
-    BASE -->|"no"| G
-    BASE -->|"yes, by recall or death"| BUY["Buy the next affordable entries<br/>of the fixed build, S5"]
-    BUY --> ST["Item stats, S5"]
+    KXP["Enemy champion killed<br/>kill experience"] --> XP
+    XP --> LV["Level<br/>HP, attack damage, armor, attack speed, regeneration<br/>the Orb's rank"]
+    G --> PURSE["Gold to spend<br/>given + earned - gold_spent"]
+    PURSE --> BASE{"At the fountain, or dead?"}
+    BASE -->|"no"| PURSE
+    BASE -->|"yes, by recall or death"| BUY["A BuyItem command<br/>owned parts are used up"]
+    BUY --> ST["Item stats"]
     LV --> POW["Combat power"]
     ST --> POW
     POW --> LH
@@ -488,11 +489,11 @@ flowchart TD
     REC["Recall, 8 s standing still<br/>damage or a new order interrupts it"] --> BASE
     DEATH["Death<br/>respawn timer by level"] --> BASE
     BASE -->|"yes, while inside 1,000 of the fountain point"| HEAL["Healing, 2% of maximum HP every 0.25 s"]
-    BASE -->|"on leaving it"| HOME["Homeguard, a faster walk back, S5"]
+    BASE -->|"on leaving it"| HOME["Homeguard, a faster walk back"]
     REC -. "minions die uncollected meanwhile" .-> COST["Gold and experience missed"]
     DEATH -.-> COST
     classDef todo stroke-dasharray: 5 5
-    class K,PL,PASS,KXP,BUY,ST,HOME todo
+    class PL,HOME todo
 ```
 
 The reward counts only earned gold: killing hits on minions, killing hits on the enemy champion, and plates or towers. It is the difference between the two players. Everything else in the diagram matters to an agent only through its effect on those three sources.
@@ -543,7 +544,7 @@ Status: implemented at F0 Checkpoint A for the basic-attack lane (D-95, D-97). T
 
 ```mermaid
 flowchart LR
-    subgraph Obs["Observation, 500 values, built in C++"]
+    subgraph Obs["Observation, 517 values, built in C++"]
         NOW["As of now<br/>clock, own order and timers,<br/>own gold and experience"]
         OLD["As of d ticks ago<br/>own champion, enemy champion,<br/>4 towers, 16 + 16 minions,<br/>12 projectiles"]
     end
@@ -655,11 +656,12 @@ The dotted arrows are the paths V1 took too freely. Before the freeze, only refe
 
 ### 4.2 Research progression
 
-Status: F0 Checkpoint A.1 is built. Everything after it is proposed (D-90, D-91). The seven questions are those of [research_framework.md](research_framework.md) §2.1 (D-103). The stage list and each stage's scope are in [roadmap.md](roadmap.md).
+Status: F0, F1 and F1.5 are done. Everything after them is proposed (D-90, D-138). The seven questions are those of [research_framework.md](research_framework.md) §2.1 (D-103). The stage list and each stage's scope are in [roadmap.md](roadmap.md).
 
 ```mermaid
 flowchart LR
-    F0["F0<br/>basic attacks,<br/>farming, spacing"] --> F1["F1<br/>mana, cooldowns,<br/>area ability"] --> F2["F2<br/>skillshots,<br/>dodging"] --> F3["F3<br/>full kit,<br/>economy"] --> F4["F4<br/>archetypes,<br/>matchups"] --> F5["F5<br/>jungle, vision,<br/>macro"]
+    F0["F0<br/>basic attacks,<br/>farming, spacing"] --> F1["F1<br/>mana, cooldowns,<br/>area ability"] --> E1["F1.5 (E1)<br/>items bought<br/>at home"] --> E2["E2 and E3<br/>river, objectives,<br/>jungle"] --> E4["E4 and E5<br/>more lanes,<br/>the whole map"]
+    F1 -.->|"when a decision needs it"| F2["F2 to F4<br/>skillshots, a full kit,<br/>more champions"]
     subgraph Loop["At every stage"]
         direction TB
         Q1["PQ-1 Decision relevance: does the<br/>new fidelity change a decision?"]
@@ -671,11 +673,11 @@ flowchart LR
         Q7["PQ-7 Evaluation validity: are decision<br/>values stable across seeds?"]
     end
     F0 -.-> Loop
-    F3 --> CAMP["Pre-registered campaign<br/>on a frozen game: findings"]
-    F5 --> CAMP
+    E1 --> CAMP["Pre-registered campaign<br/>on a frozen game: findings"]
+    E4 --> CAMP
     F0 -. "small tests of the method,<br/>from Checkpoint D" .-> ADV
-    F3 --> ADV["Counterfactual evaluation<br/>of decisions, toward a<br/>post-game advisor:<br/>the primary objective"]
-    F5 --> ADV
+    E1 --> ADV["Counterfactual evaluation<br/>of decisions, toward a<br/>post-game advisor:<br/>the primary objective"]
+    E4 --> ADV
 ```
 
 Results inside the loop are exploratory: they are about the simulator and the method. A finding about laning comes only from a campaign, by the method of §4.1.
