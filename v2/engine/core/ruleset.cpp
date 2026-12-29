@@ -39,6 +39,17 @@ constexpr std::array<std::int32_t RulesetValues::*, CHAMPION_MAX_LEVEL> KILL_XP{
     &RulesetValues::champion_kill_xp_level_13, &RulesetValues::champion_kill_xp_level_14, &RulesetValues::champion_kill_xp_level_15,
     &RulesetValues::champion_kill_xp_level_16, &RulesetValues::champion_kill_xp_level_17, &RulesetValues::champion_kill_xp_level_18};
 
+// The Orb by rank, from rank 1: the champion level that gives the rank, its damage and its cost.
+constexpr std::array<std::int32_t RulesetValues::*, ORB_MAX_RANK> ORB_LEVEL{
+    &RulesetValues::orb_rank_1_level, &RulesetValues::orb_rank_2_level, &RulesetValues::orb_rank_3_level,
+    &RulesetValues::orb_rank_4_level, &RulesetValues::orb_rank_5_level};
+constexpr std::array<std::int32_t RulesetValues::*, ORB_MAX_RANK> ORB_DAMAGE{
+    &RulesetValues::orb_rank_1_damage, &RulesetValues::orb_rank_2_damage, &RulesetValues::orb_rank_3_damage,
+    &RulesetValues::orb_rank_4_damage, &RulesetValues::orb_rank_5_damage};
+constexpr std::array<std::int32_t RulesetValues::*, ORB_MAX_RANK> ORB_MANA{
+    &RulesetValues::orb_rank_1_mana, &RulesetValues::orb_rank_2_mana, &RulesetValues::orb_rank_3_mana,
+    &RulesetValues::orb_rank_4_mana, &RulesetValues::orb_rank_5_mana};
+
 // What `levels_gained` levels add to a statistic that grows by `per_level`: the reference
 // game's formula per_level * n * (0.7025 + 0.0175 * n). At 17 levels the bracket is exactly 1.
 std::int64_t level_growth(const RulesetValues& v, std::int64_t per_level, std::int64_t levels_gained) {
@@ -93,6 +104,16 @@ std::string_view cross_field_error(const RulesetValues& v) {
     const ChampionStats last = champion_level_stats(v, CHAMPION_MAX_LEVEL);
     if (last.attack_period < SUBTICKS_PER_TICK) {
         return "a champion's attack period at its last level is shorter than one tick";
+    }
+    for (std::size_t rank = 1; rank < ORB_MAX_RANK; ++rank) {
+        if (v.*ORB_LEVEL[rank] < v.*ORB_LEVEL[rank - 1]) {
+            return "a rank of the orb is learned before the rank below it";
+        }
+    }
+    // The state holds one marked area per champion, so an area must land in a tick before
+    // the one in which the next cast can come.
+    if (std::int64_t{v.orb_cooldown_ms - v.orb_delay_ms} * SUBTICKS_PER_MS < SUBTICKS_PER_TICK) {
+        return "the orb's cooldown must be longer than its delay by at least one tick";
     }
     for (const MinionKind kind : ALL_KINDS) {
         if (minion_gold(v, kind, 0) > minion_gold(v, kind, MAX_UPGRADES)) {
@@ -231,6 +252,10 @@ ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level) {
             xp_for_next += v.champion_xp_first_level + (n - 1) * v.champion_xp_level_step;
         }
     }
+    std::uint8_t rank = 0;
+    while (rank < ORB_MAX_RANK && level >= v.*ORB_LEVEL[rank]) {
+        rank += 1;
+    }
     return {.max_hp = static_cast<std::int32_t>(v.champion_hp + level_growth(v, v.champion_hp_per_level, gained)),
             .attack_damage = static_cast<std::int32_t>(v.champion_ad + level_growth(v, v.champion_ad_per_level, gained)),
             .armor = static_cast<std::int32_t>(v.champion_armor + level_growth(v, v.champion_armor_per_level, gained)),
@@ -238,7 +263,13 @@ ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level) {
             .xp_for_next = static_cast<std::int32_t>(xp_for_next),
             .attack_period = static_cast<std::uint32_t>(period),
             .attack_windup = static_cast<std::uint32_t>(period * v.champion_attack_windup_share / SHARE_SCALE),
-            .respawn = static_cast<std::uint32_t>(v.*RESPAWN_MS[static_cast<std::size_t>(level - 1)]) * SUBTICKS_PER_MS};
+            .respawn = static_cast<std::uint32_t>(v.*RESPAWN_MS[static_cast<std::size_t>(level - 1)]) * SUBTICKS_PER_MS,
+            .max_mana = static_cast<std::int32_t>(v.champion_mana + level_growth(v, v.champion_mana_per_level, gained)),
+            .mana_regen_per_5s = static_cast<std::int32_t>(v.champion_mana_regen + level_growth(v, v.champion_mana_regen_per_level, gained)),
+            .magic_resist = static_cast<std::int32_t>(v.champion_magic_resist + level_growth(v, v.champion_magic_resist_per_level, gained)),
+            .orb_rank = rank,
+            .orb_damage = rank == 0 ? 0 : v.*ORB_DAMAGE[rank - 1U],
+            .orb_mana = rank == 0 ? 0 : v.*ORB_MANA[rank - 1U]};
 }
 
 std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level) {

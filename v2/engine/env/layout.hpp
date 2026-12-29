@@ -25,12 +25,13 @@ inline constexpr std::size_t PROJECTILE_ROWS = 12;
 inline constexpr std::size_t TOWER_ROWS = TEAMS * TOWERS_PER_TEAM;
 
 inline constexpr std::size_t CLOCK_WIDTH = 2;
-inline constexpr std::size_t PRIVATE_WIDTH = 12;
+inline constexpr std::size_t PRIVATE_WIDTH = 17;
 inline constexpr std::size_t SELF_WIDTH = 7;
-inline constexpr std::size_t ENEMY_WIDTH = 12;
+inline constexpr std::size_t ENEMY_WIDTH = 14;
 inline constexpr std::size_t TOWER_WIDTH = 6;
 inline constexpr std::size_t MINION_WIDTH = 10;
 inline constexpr std::size_t PROJECTILE_WIDTH = 9;
+inline constexpr std::size_t AREA_WIDTH = 4;
 
 struct ObsSection {
     std::string_view name;
@@ -50,9 +51,11 @@ inline constexpr std::size_t TOWERS_AT = ENEMY_AT + ENEMY_WIDTH;
 inline constexpr std::size_t ALLY_MINIONS_AT = TOWERS_AT + TOWER_ROWS * TOWER_WIDTH;
 inline constexpr std::size_t ENEMY_MINIONS_AT = ALLY_MINIONS_AT + MINION_ROWS * MINION_WIDTH;
 inline constexpr std::size_t PROJECTILES_AT = ENEMY_MINIONS_AT + MINION_ROWS * MINION_WIDTH;
-inline constexpr std::size_t OBS_SIZE = PROJECTILES_AT + PROJECTILE_ROWS * PROJECTILE_WIDTH;
+// The observer's marked area, then the enemy's.
+inline constexpr std::size_t AREAS_AT = PROJECTILES_AT + PROJECTILE_ROWS * PROJECTILE_WIDTH;
+inline constexpr std::size_t OBS_SIZE = AREAS_AT + TEAMS * AREA_WIDTH;
 
-inline constexpr std::array<ObsSection, 8> OBS_SECTIONS{{
+inline constexpr std::array<ObsSection, 9> OBS_SECTIONS{{
     {"clock", CLOCK_AT, 1, CLOCK_WIDTH, false},
     {"private", PRIVATE_AT, 1, PRIVATE_WIDTH, false},
     {"self", SELF_AT, 1, SELF_WIDTH, true},
@@ -61,6 +64,7 @@ inline constexpr std::array<ObsSection, 8> OBS_SECTIONS{{
     {"ally_minions", ALLY_MINIONS_AT, MINION_ROWS, MINION_WIDTH, true},
     {"enemy_minions", ENEMY_MINIONS_AT, MINION_ROWS, MINION_WIDTH, true},
     {"projectiles", PROJECTILES_AT, PROJECTILE_ROWS, PROJECTILE_WIDTH, true},
+    {"areas", AREAS_AT, TEAMS, AREA_WIDTH, true},
 }};
 
 // Divisors that bring each quantity to the order of one. They change no decision.
@@ -68,6 +72,8 @@ inline constexpr float DISTANCE_SCALE = 1000.0f;       // units of length
 inline constexpr float HP_UNIT_SCALE = 100.0f;         // hit points, also attack damage
 inline constexpr float CHAMPION_HP_SCALE = 2000.0f;    // hit points
 inline constexpr float GOLD_SCALE = 1000.0f;           // gold
+inline constexpr float MANA_SCALE = 1000.0f;           // points of mana
+inline constexpr float COOLDOWN_SCALE_SECONDS = 10.0f;
 inline constexpr float CREEP_SCORE_SCALE = 100.0f;
 inline constexpr float CLOCK_SCALE_SECONDS = 1200.0f;  // 20 minutes
 inline constexpr float RESPAWN_SCALE_SECONDS = 60.0f;
@@ -81,8 +87,11 @@ enum class Verb : std::uint8_t {
     Move = 2,    // reads the direction and distance heads
     Attack = 3,  // reads the unit head
     Recall = 4,
+    // The two ways to aim a cast. A point beyond the range is pulled back to it.
+    CastAtUnit = 5,   // reads the unit head: where that unit was seen, not where it is now
+    CastAtPoint = 6,  // reads the direction and distance heads
 };
-inline constexpr std::size_t VERBS = 5;
+inline constexpr std::size_t VERBS = 7;
 inline constexpr std::size_t DIRECTIONS = 16;
 inline constexpr std::size_t DISTANCES = 4;
 // The enemy minion rows in order, then the enemy champion, then the enemy tower that can be attacked.
@@ -93,7 +102,7 @@ inline constexpr std::size_t UNIT_CHOICES = MINION_ROWS + 2;
 inline constexpr std::size_t ACTION_HEADS = 4;  // verb, direction, distance, unit
 inline constexpr std::array<std::size_t, ACTION_HEADS> HEAD_SIZES{VERBS, DIRECTIONS, DISTANCES, UNIT_CHOICES};
 
-// How far a Move order reaches, by the distance head. A champion walks 11 units in a tick.
+// How far a Move order reaches, and how far away a cast is aimed, by the distance head. A champion walks 11 units in a tick.
 inline constexpr std::array<float, DISTANCES> MOVE_DISTANCES{50.0f, 150.0f, 400.0f, 1000.0f};
 
 // The mask is one byte per verb and then one per unit choice: 1 when the choice can be taken.
@@ -103,7 +112,7 @@ inline constexpr std::size_t MASK_SIZE = VERBS + UNIT_CHOICES;
 // diagnosis. None of it is shown to a policy and none of it is rewarded. The names are in
 // the order of the values. Every index below is looked up in this one table, and Python
 // reads the same table.
-inline constexpr std::array<std::string_view, 16> INFO_FIELDS{
+inline constexpr std::array<std::string_view, 17> INFO_FIELDS{
     "gold",           // earned this episode
     "creep_score",    // minions it was credited with this episode
     "xp",             // all the champion has ever gained
@@ -125,6 +134,7 @@ inline constexpr std::array<std::string_view, 16> INFO_FIELDS{
     "views_with_dropped_projectiles",
     "start_index",  // which entry of the start book this episode began from, 0 without a book
     "kills",        // champion kills it was credited with this episode
+    "casts",        // casts the engine took, this episode
 };
 inline constexpr std::size_t INFO_SIZE = INFO_FIELDS.size();
 
@@ -154,11 +164,12 @@ inline constexpr std::size_t INFO_VIEWS_WITH_DROPPED_MINIONS = info_index("views
 inline constexpr std::size_t INFO_VIEWS_WITH_DROPPED_PROJECTILES = info_index("views_with_dropped_projectiles");
 inline constexpr std::size_t INFO_START_INDEX = info_index("start_index");
 inline constexpr std::size_t INFO_KILLS = info_index("kills");
+inline constexpr std::size_t INFO_CASTS = info_index("casts");
 
 // A misspelled name above gives INFO_SIZE, which no field has.
 static_assert(INFO_GOLD < INFO_SIZE && INFO_CREEP_SCORE < INFO_SIZE && INFO_XP < INFO_SIZE && INFO_LEVEL < INFO_SIZE && INFO_HP_SHARE < INFO_SIZE &&
               INFO_DEATHS < INFO_SIZE && INFO_MASKED_ORDERS < INFO_SIZE && INFO_STALE_ORDERS < INFO_SIZE && INFO_TICKS < INFO_SIZE &&
               INFO_ORDERS_ACCEPTED < INFO_SIZE && INFO_ENEMY_MINION_DEATHS < INFO_SIZE && INFO_ENEMY_MINION_DEATHS_IN_RANGE < INFO_SIZE &&
-              INFO_VIEWS_WITH_DROPPED_MINIONS < INFO_SIZE && INFO_VIEWS_WITH_DROPPED_PROJECTILES < INFO_SIZE && INFO_START_INDEX < INFO_SIZE && INFO_KILLS < INFO_SIZE);
+              INFO_VIEWS_WITH_DROPPED_MINIONS < INFO_SIZE && INFO_VIEWS_WITH_DROPPED_PROJECTILES < INFO_SIZE && INFO_START_INDEX < INFO_SIZE && INFO_KILLS < INFO_SIZE && INFO_CASTS < INFO_SIZE);
 
 }  // namespace lanesim::env

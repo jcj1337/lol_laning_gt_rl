@@ -13,7 +13,7 @@ from conftest import with_value
 
 
 def test_the_module_constants_match_the_engine():
-    assert lanesim.MECHANICS_VERSION == 4
+    assert lanesim.MECHANICS_VERSION == 5
     assert lanesim.REPLAY_FORMAT_VERSION == 2
     assert lanesim.TICKS_PER_SECOND == 30
     assert lanesim.SUBTICKS_PER_TICK == 1000
@@ -21,12 +21,28 @@ def test_the_module_constants_match_the_engine():
     assert (lanesim.OUTER_TOWER, lanesim.INNER_TOWER) == (0, 1)
     assert (lanesim.HP_SCALE, lanesim.SHARE_SCALE) == (100, 10_000)
     assert [f.name for f in Failure] == ["NONE", "MINION_CAPACITY", "TICK_LIMIT", "SERIAL_EXHAUSTED", "PROJECTILE_CAPACITY"]
-    assert lanesim.STATE_SIZE == 4 + 4 + 32 + 4 + 8 + 24 + 84 * 2 + 28 * 2 * 2 + 48 * 48 * 2 + 28 * 64 * 2
+    assert lanesim.STATE_SIZE == 4 + 4 + 32 + 4 + 8 + 24 + 96 * 2 + 28 * 2 * 2 + 48 * 48 * 2 + 28 * 64 * 2 + 24 * 2
+
+
+def test_a_cast_is_an_area_until_it_lands_on_the_champion_inside(quiet_game, rules):
+    game = quiet_game
+    game.step([lanesim.place_champion(0, 0.0, 0.0), lanesim.place_champion(1, 600.0, 0.0)])
+    game.step([lanesim.cast_orb(0, 600.0, 0.0)])
+    (area,) = game.areas()
+    caster, victim = game.champions()
+    assert (area["x"], area["y"], area["team"], area["damage"]) == (600.0, 0.0, 0, caster["orb_damage"])
+    assert 0 <= caster["mana"] - (caster["max_mana"] - caster["orb_mana"]) < 10, "a tick of regeneration at most"
+    assert victim["hp"] == victim["max_hp"]
+    game.step(ticks=rules.values["orb.delay_ms"] * lanesim.TICKS_PER_SECOND // 1000)
+    assert len(game.areas()) == 0
+    assert game.champions()[1]["hp"] < victim["max_hp"]
+    with pytest.raises(ValueError, match="refused"):
+        game.step([lanesim.cast_orb(0, 600.0, 0.0)])
 
 
 def test_the_ruleset_exposes_every_constant(rules):
     values = rules.values
-    assert len(values) == 194
+    assert len(values) == 220
     assert values["lane.minion_spawn_x"] == 7632
     assert values["caster.attack_period_ms"] == 1499
     assert values["tower.attack_range"] == 750

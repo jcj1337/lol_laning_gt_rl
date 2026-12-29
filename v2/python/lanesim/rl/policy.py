@@ -4,7 +4,7 @@ The actor and the critic are two networks that share nothing. V1 found that a sh
 starves the critic.
 
 An action is one choice per head: verb, direction, distance, unit. A verb reads only its
-own heads (MOVE the direction and distance, ATTACK the unit), so the probability of an
+own heads (MOVE and CAST_AT_POINT the direction and distance, ATTACK and CAST_AT_UNIT the unit), so the probability of an
 action is the product over the heads its verb reads, and the other heads are left out.
 """
 
@@ -16,6 +16,8 @@ import lanesim
 VERBS, DIRECTIONS, DISTANCES, UNITS = lanesim.HEAD_SIZES
 MOVE = int(lanesim.Verb.MOVE)
 ATTACK = int(lanesim.Verb.ATTACK)
+POINT_VERBS = (MOVE, int(lanesim.Verb.CAST_AT_POINT))
+UNIT_VERBS = (ATTACK, int(lanesim.Verb.CAST_AT_UNIT))
 
 # Added to the logit of a choice the mask forbids. Its probability is then exactly 0 in
 # 32-bit floats, and its log-probability stays finite, so 0 * log 0 never appears.
@@ -49,7 +51,7 @@ class Actor(nn.Module):
         self.heads = nn.Linear(width, VERBS + DIRECTIONS + DISTANCES + UNITS)
 
     def forward(self, obs, h, resets):
-        """Returns the logits of every head, (steps, rows, 43), and the new hidden state."""
+        """Returns the logits of every head, (steps, rows, sum(HEAD_SIZES)), and the new hidden state."""
         out, h = run_gru(self.gru, torch.relu(self.encoder(obs)), h, resets)
         return self.heads(out), h
 
@@ -71,9 +73,9 @@ class Critic(nn.Module):
 def head_log_probs(logits: torch.Tensor, mask: torch.Tensor) -> list[torch.Tensor]:
     """The log-probabilities of each head's choices, with the mask applied.
 
-    `logits` is (..., 43) and `mask` is (..., MASK_SIZE): the verb bytes, then the unit
+    `logits` is (..., sum(HEAD_SIZES)) and `mask` is (..., MASK_SIZE): the verb bytes, then the unit
     bytes. A row whose unit mask is all zero gets a uniform unit head. That head is unused
-    there, because the mask then forbids ATTACK.
+    there, because the mask then forbids the verbs that read it.
     """
     verb, direction, distance, unit = torch.split(logits, [VERBS, DIRECTIONS, DISTANCES, UNITS], dim=-1)
     verb_mask = mask[..., :VERBS].bool()
@@ -86,9 +88,9 @@ def head_log_probs(logits: torch.Tensor, mask: torch.Tensor) -> list[torch.Tenso
 
 def head_use(verb: torch.Tensor) -> torch.Tensor:
     """Which heads a verb reads: (..., 4) of 0 and 1 for a verb tensor (...)."""
-    move = (verb == MOVE).float()
-    attack = (verb == ATTACK).float()
-    return torch.stack([torch.ones_like(move), move, move, attack], dim=-1)
+    point = sum((verb == which).float() for which in POINT_VERBS)
+    unit = sum((verb == which).float() for which in UNIT_VERBS)
+    return torch.stack([torch.ones_like(point), point, point, unit], dim=-1)
 
 
 def sample(log_probs: list[torch.Tensor], generator: torch.Generator | None, greedy: bool = False) -> torch.Tensor:
@@ -116,7 +118,7 @@ def entropy(log_probs: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
     """
     per_head = torch.stack([-(head.exp() * head).sum(dim=-1) for head in log_probs], dim=-1)
     verb_probs = log_probs[0].exp()
-    move = verb_probs[..., MOVE]
-    attack = verb_probs[..., ATTACK]
-    weights = torch.stack([torch.ones_like(move), move, move, attack], dim=-1)
+    point = sum(verb_probs[..., which] for which in POINT_VERBS)
+    unit = sum(verb_probs[..., which] for which in UNIT_VERBS)
+    weights = torch.stack([torch.ones_like(point), point, point, unit], dim=-1)
     return (per_head * weights).sum(dim=-1), per_head

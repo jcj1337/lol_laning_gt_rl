@@ -181,6 +181,9 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
             c.champion_hit_at > now_subticks(state) || c.regen_carry >= 5 * TICKS_PER_SECOND) {
             return "a champion's timers are invalid";
         }
+        if (c.mana < 0 || c.mana > stats.max_mana || c.mana_regen_carry >= 5 * TICKS_PER_SECOND || c.orb_ready_at > LATEST_TIME) {
+            return "a champion's mana or cooldown is invalid";
+        }
         if (!is_valid_ref(c.target, true)) {
             return "a champion's target is invalid";
         }
@@ -198,11 +201,33 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
             return "a champion's attack state is invalid";
         }
         if (c.alive == 0 && (c.order != Order::None || winding || c.respawn_at == 0 || c.fountain_heal_at != 0 || c.help_until != 0 ||
-                             c.champion_hit_at != 0 || c.regen_carry != 0)) {
+                             c.champion_hit_at != 0 || c.regen_carry != 0 || c.mana != 0 || c.mana_regen_carry != 0)) {
             return "a dead champion still acts";
         }
         if (c.alive == 1 && c.respawn_at != 0) {
             return "a living champion waits to respawn";
+        }
+    }
+    return {};
+}
+
+std::string_view areas_error(const State& state, const RulesetValues& v) {
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        const Area& area = state.areas[team];
+        if (area.alive == 0) {
+            if (!is_zero(area)) {
+                return "an empty area is not zero";
+            }
+            continue;
+        }
+        const std::int32_t most_damage = std::max({v.orb_rank_1_damage, v.orb_rank_2_damage, v.orb_rank_3_damage, v.orb_rank_4_damage, v.orb_rank_5_damage});
+        if (area.alive != 1 || !inside_field(area.pos, v) || area.damage < 0 || area.damage > most_damage || area.cast_at > now_subticks(state) ||
+            area.lands_at > LATEST_TIME) {
+            return "a marked area has an invalid flag, place, damage or time";
+        }
+        // Otherwise the next cast could find this area still there.
+        if (area.lands_at + SUBTICKS_PER_TICK > state.champions[team].orb_ready_at) {
+            return "a marked area lands after its caster can cast again";
         }
     }
     return {};
@@ -226,7 +251,9 @@ State initial_state(const Ruleset& rules) {
         Champion& c = s.champions[team];
         const float x = static_cast<float>(rules.values().lane_fountain_x);
         c.pos = {team == 0 ? -x : x, 0.0f};
-        c.hp = champion_level_stats(rules.values(), 1).max_hp;
+        const ChampionStats stats = champion_level_stats(rules.values(), 1);
+        c.hp = stats.max_hp;
+        c.mana = stats.max_mana;
         c.alive = 1;
         c.level = 1;
     }
@@ -265,6 +292,9 @@ std::string_view state_error(const State& state, const Ruleset& rules) {
     if (const std::string_view error = projectiles_error(state, v); !error.empty()) {
         return error;
     }
+    if (const std::string_view error = areas_error(state, v); !error.empty()) {
+        return error;
+    }
     return minions_error(state, v);
 }
 
@@ -275,6 +305,12 @@ State mirrored(const State& state) {
     out.minions = {state.minions[1], state.minions[0]};
     out.projectiles = {state.projectiles[1], state.projectiles[0]};
     out.champions = {state.champions[1], state.champions[0]};
+    out.areas = {state.areas[1], state.areas[0]};
+    for (Area& area : out.areas) {
+        if (area.alive == 1) {
+            area.pos = {-area.pos.x, -area.pos.y};
+        }
+    }
     for (Champion& c : out.champions) {
         c.pos = {-c.pos.x, -c.pos.y};
         if (c.order == Order::Move) {
@@ -312,7 +348,8 @@ namespace {
 
 // The check of the commands that act on a champion.
 std::string_view champion_command_error(const Command& command, const Ruleset& rules, const State& state) {
-    const bool has_pos = command.tag == CommandTag::Move || command.tag == CommandTag::PlaceChampion;
+    const bool casts = command.tag == CommandTag::CastOrb;
+    const bool has_pos = command.tag == CommandTag::Move || command.tag == CommandTag::PlaceChampion || casts;
     const bool has_amount = command.tag == CommandTag::SetChampionLevel;
     const bool has_target = command.tag == CommandTag::Attack;
     if (command.kind != MinionKind::Melee || (!has_pos && !is_zero(command.pos)) || (!has_amount && command.amount != 0) ||
@@ -324,6 +361,23 @@ std::string_view champion_command_error(const Command& command, const Ruleset& r
     }
     if (has_pos && !inside_field(command.pos, rules.values())) {
         return "a command sends or places a champion outside the field";
+    }
+    if (casts) {
+        const Champion& c = state.champions[command.team];
+        const ChampionStats stats = champion_level_stats(rules.values(), c.level);
+        const float range = static_cast<float>(rules.values().orb_range);
+        if (stats.orb_rank == 0) {
+            return "a champion casts an ability it has not learned";
+        }
+        if (c.orb_ready_at > now_subticks(state)) {
+            return "a champion casts an ability that is on cooldown";
+        }
+        if (c.mana < stats.orb_mana) {
+            return "a champion casts an ability it has no mana for";
+        }
+        if (distance_squared(c.pos, command.pos) > range * range) {
+            return "a champion casts at a point out of range";
+        }
     }
     if (has_amount && (command.amount < 1 || command.amount > CHAMPION_MAX_LEVEL)) {
         return "a command sets a champion level that does not exist";

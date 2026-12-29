@@ -19,6 +19,7 @@ torch.set_num_threads(1)
 
 VERBS, DIRECTIONS, DISTANCES, UNITS = lanesim.HEAD_SIZES
 CONTINUE, MOVE, ATTACK = int(lanesim.Verb.CONTINUE), int(lanesim.Verb.MOVE), int(lanesim.Verb.ATTACK)
+CAST_AT_UNIT, CAST_AT_POINT = int(lanesim.Verb.CAST_AT_UNIT), int(lanesim.Verb.CAST_AT_POINT)
 
 
 def tiny(out, **changes) -> Config:
@@ -65,6 +66,7 @@ def test_sampling_never_picks_a_masked_choice():
     mask[:, CONTINUE] = 1
     no_unit = mask[:, VERBS:].sum(dim=1) == 0
     mask[no_unit, ATTACK] = 0
+    mask[no_unit, CAST_AT_UNIT] = 0
     assert no_unit.any() and (~no_unit).any()
 
     for greedy in (False, True):
@@ -72,7 +74,7 @@ def test_sampling_never_picks_a_masked_choice():
         assert (mask.gather(1, actions[:, 0:1]) == 1).all()
         has_unit = ~no_unit
         assert (mask[has_unit, VERBS:].gather(1, actions[has_unit, 3:4]) == 1).all()
-        assert (actions[:, 0] != ATTACK)[no_unit].all()
+        assert ((actions[:, 0] != ATTACK) & (actions[:, 0] != CAST_AT_UNIT))[no_unit].all()
 
 
 def test_a_mask_without_units_gives_finite_numbers():
@@ -90,19 +92,21 @@ def test_a_mask_without_units_gives_finite_numbers():
 
 
 def test_the_log_probability_counts_only_the_heads_the_verb_reads():
-    logits = torch.zeros(5, VERBS + DIRECTIONS + DISTANCES + UNITS)
-    mask = torch.ones(5, lanesim.MASK_SIZE, dtype=torch.uint8)
+    logits = torch.zeros(VERBS, VERBS + DIRECTIONS + DISTANCES + UNITS)
+    mask = torch.ones(VERBS, lanesim.MASK_SIZE, dtype=torch.uint8)
     log_probs = policy.head_log_probs(logits, mask)
     actions = torch.tensor([[verb, 3, 2, 7] for verb in range(VERBS)])
 
     expected = [-math.log(VERBS)] * VERBS
-    expected[MOVE] -= math.log(DIRECTIONS) + math.log(DISTANCES)
-    expected[ATTACK] -= math.log(UNITS)
+    for verb in (MOVE, CAST_AT_POINT):
+        expected[verb] -= math.log(DIRECTIONS) + math.log(DISTANCES)
+    for verb in (ATTACK, CAST_AT_UNIT):
+        expected[verb] -= math.log(UNITS)
     assert policy.action_log_prob(log_probs, actions).tolist() == pytest.approx(expected, rel=1e-5)
 
     action_entropy, _ = policy.entropy(log_probs)
-    whole = math.log(VERBS) + (math.log(DIRECTIONS) + math.log(DISTANCES)) / VERBS + math.log(UNITS) / VERBS
-    assert action_entropy.tolist() == pytest.approx([whole] * 5, rel=1e-5)
+    whole = math.log(VERBS) + 2 * (math.log(DIRECTIONS) + math.log(DISTANCES) + math.log(UNITS)) / VERBS
+    assert action_entropy.tolist() == pytest.approx([whole] * VERBS, rel=1e-5)
 
 
 def test_masked_choices_are_left_out_of_the_probabilities():

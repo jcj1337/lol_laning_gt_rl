@@ -14,7 +14,8 @@ REF = np.dtype([("serial", "<u4"), ("kind", "u1"), ("slot", "u1"), ("reserved", 
 CHAMPION = np.dtype([("x", "<f4"), ("y", "<f4"), ("destination_x", "<f4"), ("destination_y", "<f4"), ("target", REF), ("hp", "<i4"), ("gold", "<i4"),
                      ("xp", "<i4"), ("creep_score", "<u4"), ("kills", "<u4"), ("attack_ready_at", "<u4"), ("windup_began_at", "<u4"),
                      ("windup_ends_at", "<u4"), ("respawn_at", "<u4"), ("recall_ends_at", "<u4"), ("fountain_heal_at", "<u4"), ("help_until", "<u4"),
-                     ("champion_hit_at", "<u4"), ("regen_carry", "<u4"), ("alive", "u1"), ("level", "u1"), ("order", "u1"), ("action", "u1")])
+                     ("champion_hit_at", "<u4"), ("regen_carry", "<u4"),
+                     ("mana", "<i4"), ("mana_regen_carry", "<u4"), ("orb_ready_at", "<u4"), ("alive", "u1"), ("level", "u1"), ("order", "u1"), ("action", "u1")])
 TOWER = np.dtype([("hp", "<i4"), ("target", REF), ("attack_ready_at", "<u4"), ("windup_ends_at", "<u4"), ("alive", "u1"), ("action", "u1"),
                   ("engaged", "u1"), ("ramp", "u1"), ("ramp_resets_at", "<u4")])
 MINION = np.dtype([("x", "<f4"), ("y", "<f4"), ("serial", "<u4"), ("hp", "<i4"), ("target", REF), ("attack_ready_at", "<u4"), ("windup_ends_at", "<u4"),
@@ -22,9 +23,10 @@ MINION = np.dtype([("x", "<f4"), ("y", "<f4"), ("serial", "<u4"), ("hp", "<i4"),
                    ("reserved", "u1", 3)])
 PROJECTILE = np.dtype([("x", "<f4"), ("y", "<f4"), ("target", REF), ("attack_damage", "<i4"), ("began_at", "<u4"), ("alive", "u1"), ("source", "u1"),
                        ("tower_slot", "u1"), ("reserved", "u1")])
+AREA = np.dtype([("x", "<f4"), ("y", "<f4"), ("lands_at", "<u4"), ("cast_at", "<u4"), ("damage", "<i4"), ("alive", "<u4")])
 STATE = np.dtype([("mechanics_version", "<u4"), ("tick", "<u4"), ("ruleset_hash", "u1", 32), ("failure", "u1"), ("reserved", "u1", 3),
                   ("next_serial", "<u4", 2), ("spawner", "u1", 24), ("champions", CHAMPION, 2), ("towers", TOWER, (2, lanesim.TOWERS_PER_TEAM)),
-                  ("minions", MINION, (2, lanesim.MINIONS_PER_TEAM)), ("projectiles", PROJECTILE, (2, lanesim.PROJECTILES_PER_TEAM))])
+                  ("minions", MINION, (2, lanesim.MINIONS_PER_TEAM)), ("projectiles", PROJECTILE, (2, lanesim.PROJECTILES_PER_TEAM)), ("areas", AREA, 2)])
 assert STATE.itemsize == lanesim.STATE_SIZE
 BATCH_HEADER = 136
 
@@ -54,7 +56,7 @@ def check_layout(rules: lanesim.Ruleset) -> None:
         game.step(ticks=151, bots=bots)
         state = np.frombuffer(game.snapshot(), dtype=STATE)[0]
         champions = game.champions()
-        for name in ("x", "y", "hp", "gold", "xp", "creep_score", "attack_ready_at", "windup_ends_at", "help_until", "alive", "level", "order", "action"):
+        for name in ("x", "y", "hp", "gold", "xp", "creep_score", "attack_ready_at", "windup_ends_at", "help_until", "mana", "orb_ready_at", "alive", "level", "order", "action"):
             assert (state["champions"][name] == champions[name]).all(), name
         minions = state["minions"][state["minions"]["alive"] == 1]
         view = game.minions()

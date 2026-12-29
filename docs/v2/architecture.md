@@ -165,7 +165,7 @@ A mechanic is switched by what the data holds, never by a flag in the tick (D-92
 
 ### 2.1 One tick
 
-Status: steps 1 to 8 were implemented at stage S2 for minions and towers. Stage S3 (mechanics version 3, D-75) added the champion's part of steps 1 to 8 and implemented step 9 for levels, the end of a recall, regeneration and the fountain. In step 4 champions walk before minions (D-89). `advance` in `v2/engine/core/tick.cpp` runs the steps in the order drawn, and `phases.hpp` declares them. The diagram names the file of each part. Casts and channels in step 5, and cooldowns, passive gold and purchases in step 9, come with stages S4 and S5. Step 10 is proposed, drawn dashed, and the comment in `advance` assigns it to stage R0. Explained in design.md §5.4, [walkthroughs/s2.md](walkthroughs/s2.md) §1.2 and [walkthroughs/s3.md](walkthroughs/s3.md) §1.2.
+Status: steps 1 to 8 were implemented at stage S2 for minions and towers. Stage S3 (mechanics version 3, D-75) added the champion's part of steps 1 to 8 and implemented step 9 for levels, the end of a recall, regeneration and the fountain. In step 4 champions walk before minions (D-89). `advance` in `v2/engine/core/tick.cpp` runs the steps in the order drawn, and `phases.hpp` declares them. The diagram names the file of each part. F1 (mechanics version 5, D-139) added casts to step 1, the landing of marked areas to step 6 and mana to step 9. Passive gold and purchases come with F1.5. Step 10 is proposed, drawn dashed, and the comment in `advance` assigns it to stage R0. Explained in design.md §5.4, [walkthroughs/s2.md](walkthroughs/s2.md) §1.2 and [walkthroughs/s3.md](walkthroughs/s3.md) §1.2.
 
 ```mermaid
 flowchart TD
@@ -173,11 +173,11 @@ flowchart TD
     T1["2. Spawn minions due this tick, tick.cpp<br/>then respawn champions whose time has come, champion.cpp"]
     T2["3. Select targets, minions and towers<br/>champions in both lists, the call for help, targeting.cpp"]
     T3["4. Move champions, champion.cpp<br/>then move minions and separate them, movement.cpp"]
-    T4["5. Advance windups, launch attacks that complete<br/>minions, towers, champions, combat.cpp<br/>casts and channels come at S4"]
-    T5["6. Move projectiles, collect hits<br/>with the start time of each attack, combat.cpp"]
+    T4["5. Advance windups, launch attacks that complete<br/>minions, towers, champions, combat.cpp"]
+    T5["6. Move projectiles, collect hits<br/>with the start time of each attack,<br/>then land the marked areas that are due, combat.cpp"]
     T6["7. Apply all damage of this tick together<br/>last-hit grace, kill credit and minion gold, combat.cpp"]
     T7["8. Resolve deaths. Minions give experience, the outer tower falls,<br/>combat.cpp. Champions die, champion.cpp"]
-    T8["9. Champion upkeep. Levels, the end of a recall,<br/>regeneration, the fountain's healing, champion.cpp<br/>cooldowns at S4, passive gold and purchases at S5"]
+    T8["9. Champion upkeep. Levels, the end of a recall,<br/>regeneration, the fountain's healing, champion.cpp<br/>passive gold and purchases at S5"]
     T9["10. Emit the tick's reward and events"]
     T0 --> T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7 --> T8 --> T9
     classDef todo stroke-dasharray: 5 5
@@ -209,7 +209,7 @@ Experience does not depend on credit. In step 8 a minion that dies gives its exp
 
 ### 2.2 What the state contains
 
-Status: `State`, `WaveSpawner`, `Minion`, `Tower`, `Projectile` and `EntityRef` were implemented at stage S2 in `v2/engine/core/state.hpp` and `types.hpp`. Stage S3 (D-75) added `Champion`, the tower's `ramp` and `ramp_resets_at`, the projectile's `began_at` and `tower_slot`, and the reference kind `RefKind::Champion`. The field names shown are the code's. `SpellEntity` and the fields marked proposed are proposed. They are the champion's mana, cooldowns and items, its buffered command (moved to S4a, D-87), the tower's plates and the random counter. Explained in design.md §5.3, [walkthroughs/s1.md](walkthroughs/s1.md) §2 and [walkthroughs/s2.md](walkthroughs/s2.md) §1.10.
+Status: `State`, `WaveSpawner`, `Minion`, `Tower`, `Projectile` and `EntityRef` were implemented at stage S2 in `v2/engine/core/state.hpp` and `types.hpp`. Stage S3 (D-75) added `Champion`, the tower's `ramp` and `ramp_resets_at`, the projectile's `began_at` and `tower_slot`, and the reference kind `RefKind::Champion`. The field names shown are the code's. `SpellEntity` and the fields marked proposed are proposed. F1 (D-139) added the champion's mana and cooldown and the marked `Area`. Proposed are the items, its buffered command (moved to S4a, D-87), the tower's plates and the random counter. Explained in design.md §5.3, [walkthroughs/s1.md](walkthroughs/s1.md) §2 and [walkthroughs/s2.md](walkthroughs/s2.md) §1.10.
 
 ```mermaid
 classDiagram
@@ -286,10 +286,17 @@ classDiagram
         alive, level, order, action
         champion_hit_at
         kills
-        mana (proposed)
-        cooldowns (proposed)
+        mana, mana_regen_carry
+        orb_ready_at
         items (proposed)
         buffered_command (proposed)
+    }
+    class Area {
+        pos
+        lands_at
+        cast_at
+        damage
+        alive
     }
     class SpellEntity {
         <<proposed>>
@@ -403,7 +410,7 @@ stateDiagram-v2
     Recalling --> Idle : phase 9, 8 s complete, now at its fountain
     Idle --> Dead : phase 8, HP at 0, or inside the enemy fountain
     Dead --> Idle : phase 2, respawn time reached, at its fountain with full HP
-    Idle --> Casting : cast in range, off cooldown, enough mana
+    Idle --> Casting : an ability with a cast time (the Orb has none and changes no state here)
     Casting --> Idle : cast time ends, spell takes effect, buffered command runs
     Moving --> Stunned : hit by a stun
     Stunned --> Idle : stun ends
@@ -428,7 +435,7 @@ As built at S3 (D-78), T is 45,592 sub-ticks at level 1 and the windup 8,548. A 
 
 ### 2.5 Commands, persistence and observation delay
 
-Status: the timing is implemented at F0 Checkpoint A in `v2/engine/env` (D-96), with the starting values k = 4 ticks and d = 5 ticks. The two spells of the example are proposed. As built, an order taken at tick t first shows in the state of tick t + 1. The case of 5 ticks in the formula below therefore becomes 9, and a reaction takes 6 to 9 ticks ([learning_interface.md](learning_interface.md) §3.3). The viewer has an "agent timing" option of its own that approximates the timing for a human player. With it on, the viewer draws the lane 5 ticks late and sends the human's orders on every fourth tick only, and it says that it is an approximation. It does not use the engine's observation. In this example the agent's decision phase is 0 and the enemy's is 1, so the agent decides on ticks 100, 104, 108 and the enemy on 101, 105, 109. Explained in design.md §12.1 and §12.2.
+Status: the timing is implemented at F0 Checkpoint A in `v2/engine/env` (D-96), with the starting values k = 4 ticks and d = 5 ticks. The Orb of the example is built (F1), and Repel is proposed. As built, an order taken at tick t first shows in the state of tick t + 1. The case of 5 ticks in the formula below therefore becomes 9, and a reaction takes 6 to 9 ticks ([learning_interface.md](learning_interface.md) §3.3). The viewer has an "agent timing" option of its own that approximates the timing for a human player. With it on, the viewer draws the lane 5 ticks late and sends the human's orders on every fourth tick only, and it says that it is an approximation. It does not use the engine's observation. In this example the agent's decision phase is 0 and the enemy's is 1, so the agent decides on ticks 100, 104, 108 and the enemy on 101, 105, 109. Explained in design.md §12.1 and §12.2.
 
 ```mermaid
 sequenceDiagram
@@ -536,7 +543,7 @@ Status: implemented at F0 Checkpoint A for the basic-attack lane (D-95, D-97). T
 
 ```mermaid
 flowchart LR
-    subgraph Obs["Observation, 485 values, built in C++"]
+    subgraph Obs["Observation, 500 values, built in C++"]
         NOW["As of now<br/>clock, own order and timers,<br/>own gold and experience"]
         OLD["As of d ticks ago<br/>own champion, enemy champion,<br/>4 towers, 16 + 16 minions,<br/>12 projectiles"]
     end
@@ -544,7 +551,7 @@ flowchart LR
     OLD --> ENC
     OLD -.-> SET["Entity attention<br/>over the same rows, later"]
     ENC --> GRU["Recurrent core, GRU"]
-    GRU --> VERB["Verb head, masked<br/>Continue, Stop, Move, Attack, Recall<br/>abilities join from F1"]
+    GRU --> VERB["Verb head, masked<br/>Continue, Stop, Move, Attack, Recall,<br/>Cast at a unit, Cast at a point"]
     VERB --> DIR["Direction head, 16"]
     VERB --> DIST["Distance head, 4"]
     VERB --> UNIT["Unit head, masked<br/>16 enemy minions, champion, tower"]

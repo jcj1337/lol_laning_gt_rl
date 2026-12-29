@@ -117,7 +117,7 @@ void build_views(Replica& r, const Phases& phases) {
         const std::uint32_t seen_tick = acts_at > r.observation_delay ? acts_at - r.observation_delay : 0;
         observe(r.history[seen_tick % r.history.size()], now, r.tuning, seat, std::span(r.obs).subspan(std::size_t{seat} * OBS_SIZE).first<OBS_SIZE>(),
                 r.units[seat]);
-        action_mask(now, r.units[seat], seat, r.masks[seat]);
+        action_mask(now, r.tuning, r.units[seat], seat, r.masks[seat]);
     }
 }
 

@@ -39,6 +39,7 @@ ChampionViews g_champions{};
 MinionViews g_minions{};
 TowerViews g_towers{};
 ProjectileViews g_projectiles{};
+AreaViews g_areas{};
 Digest g_digest{};
 
 const Game* current_game() {
@@ -235,6 +236,17 @@ EMSCRIPTEN_KEEPALIVE int ls_champion_recall(std::uint32_t team) {
     return queue_order(champion_command(CommandTag::Recall, team));
 }
 
+// Casts the Orb at a point, which must be in range at the next step's start. A cast takes the
+// place of an order that is still waiting, because a step takes one of either per champion.
+EMSCRIPTEN_KEEPALIVE int ls_champion_cast(std::uint32_t team, float x, float y) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a champion can be ordered in a live game only, on a team that exists");
+    }
+    Command command = champion_command(CommandTag::CastOrb, team);
+    command.pos = {x, y};
+    return queue_order(command);
+}
+
 // The sandbox tools for champions.
 EMSCRIPTEN_KEEPALIVE int ls_place_champion(std::uint32_t team, float x, float y) {
     if (!g_recorder || team >= TEAMS) {
@@ -394,6 +406,13 @@ EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_projectiles() {
 }
 EMSCRIPTEN_KEEPALIVE const ProjectileView* ls_projectile_buffer() { return g_projectiles.data(); }
 EMSCRIPTEN_KEEPALIVE std::uint32_t ls_projectile_view_size() { return sizeof(ProjectileView); }
+
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_collect_areas() {
+    const Game* game = current_game();
+    return game != nullptr ? static_cast<std::uint32_t>(collect_areas(game->state(), game->rules().values(), g_areas)) : 0;
+}
+EMSCRIPTEN_KEEPALIVE const AreaView* ls_area_buffer() { return g_areas.data(); }
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_area_view_size() { return sizeof(AreaView); }
 
 // Leaves the replay of the live game so far in the output buffer.
 EMSCRIPTEN_KEEPALIVE int ls_save_replay() {

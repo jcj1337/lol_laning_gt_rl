@@ -6,6 +6,7 @@ const BOT_LABELS: Record<BotKind, string> = {
   passive: 'Passive',
   last_hitter: 'Last hitter',
   pusher: 'Pusher',
+  harasser: 'Harasser',
 };
 
 const BOT_NOTES: Record<BotKind, string> = {
@@ -13,6 +14,7 @@ const BOT_NOTES: Record<BotKind, string> = {
   passive: 'Walks to its own outer tower and stays there.',
   last_hitter: 'Attacks a minion only when one attack kills it, and stands behind its own wave.',
   pusher: 'Attacks the nearest enemy minion without pause, then the tower.',
+  harasser: 'Last hits, and casts the Orb where the enemy champion stands whenever it is ready and in range.',
 };
 
 interface Props {
@@ -104,14 +106,13 @@ export function PlayPanel({ sim, status, follow, onFollow }: Props) {
         </label>
       )}
       <p className="quiet">
-        Agent timing is an approximation made in this viewer. The engine's own observation module is not built yet. With it on,
-        the lane is drawn {OBSERVATION_DELAY_TICKS} ticks late and an order waits for the next decision tick. The panels keep
+        Agent timing is an approximation made in this viewer. With it on, the lane is drawn {OBSERVATION_DELAY_TICKS} ticks late and an order waits for the next decision tick. The panels keep
         showing the current tick.
       </p>
 
       <p className="quiet">
         Right click the ground to move there. Right click an enemy minion, an enemy tower that can be attacked or the enemy
-        champion to attack it. S stops and B recalls. Each of these is one order. A champion never picks a target on its own.
+        champion to attack it. Q casts the Orb at the cursor, S stops and B recalls. Each of these is one order. A champion never picks a target on its own.
       </p>
     </section>
   );

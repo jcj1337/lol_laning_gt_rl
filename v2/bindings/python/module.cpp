@@ -106,6 +106,12 @@ py::array_t<ChampionView> champions_of(const Game& game) {
     return py::array_t<ChampionView>(static_cast<py::ssize_t>(count), views.data());
 }
 
+py::array_t<AreaView> areas_of(const Game& game) {
+    AreaViews views{};
+    const std::size_t count = collect_areas(game.state(), game.rules().values(), views);
+    return py::array_t<AreaView>(static_cast<py::ssize_t>(count), views.data());
+}
+
 py::dict values_of(const Ruleset& rules) {
     py::dict out;
     for (const RulesetField& field : RULESET_FIELDS) {
@@ -242,7 +248,11 @@ void add_game_properties(py::class_<Guarded<T>>& cls) {
         .def("projectiles", [](Guarded<T>& self) {
             const InUse in_use(self.in_use);
             return projectiles_of(game_of(self));
-        }, "A structured array with one record per missile in flight, by the team that fired it.");
+        }, "A structured array with one record per missile in flight, by the team that fired it.")
+        .def("areas", [](Guarded<T>& self) {
+            const InUse in_use(self.in_use);
+            return areas_of(game_of(self));
+        }, "A structured array with one record per marked area that has not landed yet: place, radius, landing time, damage, team.");
 }
 
 // A batch of games with its "in use" flag. A VecEnv owns threads and cannot be moved, so
@@ -336,6 +346,7 @@ PYBIND11_MODULE(_core, m) {
         .value("PASSIVE", bots::BotKind::Passive)
         .value("LAST_HITTER", bots::BotKind::LastHitter)
         .value("PUSHER", bots::BotKind::Pusher)
+        .value("HARASSER", bots::BotKind::Harasser)
         .finalize();
     py::native_enum<Action>(m, "Action", "enum.IntEnum")
         .value("FREE", Action::Free)
@@ -357,6 +368,7 @@ PYBIND11_MODULE(_core, m) {
         .value("RECALL", CommandTag::Recall)
         .value("PLACE_CHAMPION", CommandTag::PlaceChampion)
         .value("SET_CHAMPION_LEVEL", CommandTag::SetChampionLevel)
+        .value("CAST_ORB", CommandTag::CastOrb)
         .finalize();
 
     PYBIND11_NUMPY_DTYPE(MinionView, x, y, serial, hp, max_hp, attack_damage, target_serial, attack_ready_at, windup_ends_at, retarget_at, team,
@@ -365,7 +377,8 @@ PYBIND11_MODULE(_core, m) {
                          exposed, ramp, reserved);
     PYBIND11_NUMPY_DTYPE(ChampionView, x, y, destination_x, destination_y, hp, max_hp, attack_damage, armor, gold, xp, xp_for_next, creep_score,
                          target_serial, attack_ready_at, windup_began_at, windup_ends_at, attack_period, respawn_at, recall_ends_at, help_until,
-                         team, alive, level, order, action, target_kind, target_slot, reserved);
+                         mana, max_mana, orb_ready_at, orb_damage, orb_mana, team, alive, level, order, action, target_kind, target_slot, orb_rank);
+    PYBIND11_NUMPY_DTYPE(AreaView, x, y, radius, lands_at, damage, team);
     PYBIND11_NUMPY_DTYPE(ProjectileView, x, y, target_serial, team, source, target_kind, target_slot);
 
     py::class_<Ruleset>(m, "Ruleset", "A validated set of game constants.")
@@ -424,6 +437,11 @@ PYBIND11_MODULE(_core, m) {
           "The order that makes a team's champion drop what it is doing and stand still.");
     m.def("recall", [champion_command](std::uint8_t team) { return champion_command(CommandTag::Recall, team); }, "team"_a,
           "The order that starts a team's champion's recall to its fountain.");
+    m.def("cast_orb", [champion_command](std::uint8_t team, float x, float y) {
+        Command c = champion_command(CommandTag::CastOrb, team);
+        c.pos = {x, y};
+        return c;
+    }, "team"_a, "x"_a, "y"_a, "The cast of a team's champion at a point in range. It leaves the champion's order as it is.");
     m.def("place_champion", [champion_command](std::uint8_t team, float x, float y) {
         Command c = champion_command(CommandTag::PlaceChampion, team);
         c.pos = {x, y};
@@ -433,7 +451,7 @@ PYBIND11_MODULE(_core, m) {
         Command c = champion_command(CommandTag::SetChampionLevel, team);
         c.amount = level;
         return c;
-    }, "team"_a, "level"_a, "The sandbox command that gives a team's champion a level, with full HP.");
+    }, "team"_a, "level"_a, "The sandbox command that gives a team's champion a level, with full HP and mana.");
 
     py::class_<Guarded<Game>> game(m, "Game", "One game. Not recorded: use Recorder to make a replay.");
     game.def(py::init([](const Ruleset& rules) { return std::make_unique<Guarded<Game>>(Game(rules)); }), "ruleset"_a)
@@ -522,6 +540,8 @@ PYBIND11_MODULE(_core, m) {
         .value("MOVE", env::Verb::Move)
         .value("ATTACK", env::Verb::Attack)
         .value("RECALL", env::Verb::Recall)
+        .value("CAST_AT_UNIT", env::Verb::CastAtUnit)
+        .value("CAST_AT_POINT", env::Verb::CastAtPoint)
         .finalize();
     py::native_enum<env::EpisodeEnd>(m, "EpisodeEnd", "enum.IntEnum")
         .value("NONE", env::EpisodeEnd::None)

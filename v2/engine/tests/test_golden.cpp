@@ -4,7 +4,7 @@
 //
 // These values may change only together with MECHANICS_VERSION or the standard ruleset, and
 // that change needs an entry in docs/v2/decisions.md. They were last pinned for mechanics
-// version 4 (decision D-131).
+// version 5 (decision D-139).
 #include <array>
 
 #include <doctest/doctest.h>
@@ -14,7 +14,7 @@
 using namespace lanesim;
 
 TEST_CASE("the standard ruleset has its pinned hash") {
-    CHECK(to_hex(support::standard_rules().hash()) == "766bc6df72555f7e22f79b2d2ffe00b011430586c13c056f6443e74d8058e5d9");
+    CHECK(to_hex(support::standard_rules().hash()) == "08e2186686ae1b0daa106d2d1f76a4323c529966a8977c521015fccbec848845");
 }
 
 TEST_CASE("the scripted scene reaches its pinned digests") {
@@ -22,8 +22,8 @@ TEST_CASE("the scripted scene reaches its pinned digests") {
     // team runs out of minion slots near minute 14: after an outer tower falls, a wave can pile
     // up at the inner tower faster than the tower kills it (open question O-55).
     Game game(support::standard_rules());
-    support::Rng rng(20261216);
-    std::array<int, 10> commands_by_tag{};
+    support::Rng rng(20261217);
+    std::array<int, 11> commands_by_tag{};
     std::size_t ticks_with_missiles = 0;
     for (int t = 0; t < 36'000; ++t) {
         const std::vector<Command> commands = support::scene_commands(rng, game.state());
@@ -42,15 +42,15 @@ TEST_CASE("the scripted scene reaches its pinned digests") {
             ticks_with_missiles += 1;
         }
         if (game.state().tick == 3000) {
-            CHECK(to_hex(game.digest()) == "318856516fd395dacc9eab8aba543bd40c69459f9a7a4401235c6a17129e4f12");
+            CHECK(to_hex(game.digest()) == "7ba2e5dfb47778e203dea4b445ea82cc724cf7e616b129c1401f9bb0395415cc");
         }
     }
-    CHECK(to_hex(game.digest()) == "39b04dde67060569195c2b16da97372d964c1ecd27b33c0785ed362e8bb07803");
+    CHECK(to_hex(game.digest()) == "b8a27fa8a6f27529f61c16eb7e513af6d44de6fa87a23a4f4421f4a522b318ff");
     // The scene covers what the digests are meant to guard: every command, and fights.
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::PlaceMinion)] > 100);
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::RemoveMinion)] > 50);
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::DamageMinion)] > 50);
-    for (const CommandTag tag : {CommandTag::Move, CommandTag::Attack, CommandTag::Stop, CommandTag::Recall}) {
+    for (const CommandTag tag : {CommandTag::Move, CommandTag::Attack, CommandTag::Stop, CommandTag::Recall, CommandTag::CastOrb}) {
         CHECK(commands_by_tag[static_cast<std::size_t>(tag)] > 20);
     }
     CHECK(game.state().champions[0].creep_score + game.state().champions[1].creep_score > 5);

@@ -93,6 +93,11 @@ struct Tuning {
     float kill_xp_range;
     std::uint32_t tower_ramp_reset;
     std::int32_t fountain_heal_share;
+    std::int32_t fountain_mana_share;
+    float orb_range;   // from the champion's centre to the centre of the area
+    float orb_radius;
+    std::uint32_t orb_delay;     // sub-ticks from the cast to the damage
+    std::uint32_t orb_cooldown;  // sub-ticks from one cast to the next
     std::int32_t minion_champion_damage_share;
     std::int32_t tower_ramp_share;
     std::int32_t tower_ramp_max_steps;

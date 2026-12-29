@@ -8,6 +8,7 @@ import {
   Engine,
   KIND_NAMES,
   TEAMS,
+  type Area,
   type AttackTarget,
   type BotKind,
   type Champion,
@@ -58,6 +59,10 @@ export interface ChampionRules {
   missilePerTick: number;
   /** Sub-ticks a recall is channelled for. */
   recall: number;
+  /** From the caster's centre to the centre of the circle. */
+  orbRange: number;
+  /** Sub-ticks from the cast to the landing. */
+  orbDelay: number;
 }
 
 export interface Lane {
@@ -94,7 +99,8 @@ export type OrderRequest =
   | { op: 'move'; x: number; y: number }
   | { op: 'attack'; target: AttackTarget; serial: number }
   | { op: 'stop' }
-  | { op: 'recall' };
+  | { op: 'recall' }
+  | { op: 'cast'; x: number; y: number };
 
 /** What an Attack order from a point on the lane would name. */
 export interface OrderTarget {
@@ -201,6 +207,7 @@ export interface DrawFrame {
   minions: Minion[];
   towers: readonly Tower[];
   projectiles: readonly Projectile[];
+  areas: readonly Area[];
   champions: readonly [Champion, Champion];
   queued: readonly Placement[];
 }
@@ -237,6 +244,8 @@ export function laneFromRules(rules: Map<string, number>, ticksPerSecond: number
       movePerTick: rule(rules, 'champion.move_speed') / ticksPerSecond,
       missilePerTick: rule(rules, 'champion.missile_speed') / ticksPerSecond,
       recall: rule(rules, 'champion.recall_ms') * subticksPerMs,
+      orbRange: rule(rules, 'orb.range'),
+      orbDelay: rule(rules, 'orb.delay_ms') * subticksPerMs,
     },
     kinds,
     tower: {
@@ -302,6 +311,9 @@ function describeOrder(order: OrderRequest): string {
       : order.target === 'tower'
         ? `attack the ${order.serial === 0 ? 'outer' : 'inner'} tower`
         : 'attack the champion';
+  }
+  if (order.op === 'cast') {
+    return `cast the Orb at x ${Math.round(order.x)}, y ${Math.round(order.y)}`;
   }
   return order.op;
 }
@@ -394,6 +406,7 @@ export class Simulation {
       minions: blend(this.previous, shown.minions, alpha),
       towers: shown.towers,
       projectiles: shown.projectiles,
+      areas: shown.areas,
       champions: blendChampions(this.previousChampions, shown.champions, alpha, this.lane.champion.movePerTick),
       queued: this.queued,
     };
@@ -836,6 +849,8 @@ export class Simulation {
         return engine.championStop(command.team);
       case 'recall':
         return engine.championRecall(command.team);
+      case 'cast':
+        return engine.championCast(command.team, command.x, command.y);
     }
   }
 

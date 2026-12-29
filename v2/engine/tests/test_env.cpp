@@ -62,9 +62,10 @@ TEST_CASE("team 1 sees a mirrored game exactly as team 0 sees the game") {
     const Tuning tuning(game.rules().values());
     bool saw_minions = false;
     bool saw_projectiles = false;
+    bool saw_area = false;
     for (int t = 0; t < 4500; ++t) {
-        step_with_bots(game, BotKind::LastHitter, BotKind::Pusher);
-        if (t % 150 != 0) {
+        step_with_bots(game, BotKind::Harasser, BotKind::Pusher);
+        if (t % 150 != 0 && game.state().areas[0].alive == 0) {
             continue;
         }
         const State mirror = mirrored(game.state());
@@ -73,15 +74,17 @@ TEST_CASE("team 1 sees a mirrored game exactly as team 0 sees the game") {
             const View reflected = view_of(mirror, tuning, static_cast<Team>(1 - seat));
             CHECK(direct.features == reflected.features);
             for (std::size_t choice = 0; choice < UNIT_CHOICES; ++choice) {
-                CHECK(direct.units[choice].kind == reflected.units[choice].kind);
-                CHECK(direct.units[choice].serial == reflected.units[choice].serial);
+                CHECK(direct.units[choice].ref.kind == reflected.units[choice].ref.kind);
+                CHECK(direct.units[choice].ref.serial == reflected.units[choice].ref.serial);
             }
             saw_minions = saw_minions || direct.features[ENEMY_MINIONS_AT] == 1.0f;
             saw_projectiles = saw_projectiles || direct.features[PROJECTILES_AT] == 1.0f;
+            saw_area = saw_area || direct.features[AREAS_AT + AREA_WIDTH] == 1.0f;
         }
     }
     CHECK(saw_minions);
     CHECK(saw_projectiles);
+    CHECK(saw_area);
 }
 
 TEST_CASE("an enemy's move is first seen at the step the delay and the two phases give") {
@@ -180,19 +183,19 @@ TEST_CASE("a dead champion can only continue, and a living one can attack what i
 
     View view = view_of(game.state(), tuning, 0);
     std::array<std::uint8_t, MASK_SIZE> mask{};
-    action_mask(game.state(), view.units, 0, mask);
+    action_mask(game.state(), tuning, view.units, 0, mask);
     CHECK(mask[static_cast<std::size_t>(Verb::Attack)] == 1);
     CHECK(mask[VERBS + UNIT_CHAMPION] == 1);
     CHECK(mask[VERBS + UNIT_TOWER] == 1);
     CHECK(mask[VERBS + 0] == 0);
-    CHECK(view.units[UNIT_TOWER].slot == OUTER_TOWER);
+    CHECK(view.units[UNIT_TOWER].ref.slot == OUTER_TOWER);
 
     // A champion inside the enemy fountain dies.
     support::step_with(game, {support::place_champion(0, tuning.fountain_x, 0.0f)});
     support::run(game, 2);
     REQUIRE(game.state().champions[0].alive == 0);
     view = view_of(game.state(), tuning, 0);
-    action_mask(game.state(), view.units, 0, mask);
+    action_mask(game.state(), tuning, view.units, 0, mask);
     CHECK(mask[static_cast<std::size_t>(Verb::Continue)] == 1);
     for (std::size_t choice = 1; choice < MASK_SIZE; ++choice) {
         CHECK(mask[choice] == 0);
@@ -201,7 +204,7 @@ TEST_CASE("a dead champion can only continue, and a living one can attack what i
 
     // The other seat no longer has a champion to attack.
     view = view_of(game.state(), tuning, 1);
-    CHECK(view.units[UNIT_CHAMPION].kind == RefKind::None);
+    CHECK(view.units[UNIT_CHAMPION].ref.kind == RefKind::None);
     CHECK(view.features[ENEMY_AT] == 0.0f);
 }
 
@@ -238,8 +241,8 @@ TEST_CASE("the first unit choice is the nearest enemy minion, and an order on a 
     support::step_with(game, {support::place_champion(0, -500.0f, 0.0f), support::place(1, MinionKind::Caster, 400.0f, 0.0f),
                               support::place(1, MinionKind::Melee, -100.0f, 0.0f)});
     const View view = view_of(game.state(), tuning, 0);
-    REQUIRE(view.units[0].kind == RefKind::Minion);
-    const Minion* nearest = find_minion(game.state(), 1, view.units[0]);
+    REQUIRE(view.units[0].ref.kind == RefKind::Minion);
+    const Minion* nearest = find_minion(game.state(), 1, view.units[0].ref);
     REQUIRE(nearest != nullptr);
     CHECK(nearest->kind == MinionKind::Melee);
     CHECK(view.features[ENEMY_MINIONS_AT + 1] == 1.0f);
@@ -253,6 +256,62 @@ TEST_CASE("the first unit choice is the nearest enemy minion, and an order on a 
 
     support::step_with(game, {support::remove(1, command.serial)});
     CHECK(!command_error(command, game.rules(), game.state()).empty());
+}
+
+TEST_CASE("a cast is aimed where a unit was seen, is pulled back into range, and is masked while it cannot be made") {
+    Game game(support::rules_from(support::no_waves()));
+    const Tuning tuning(game.rules().values());
+    support::step_with(game, {support::place_champion(0, -300.0f, 0.0f), support::place_champion(1, 300.0f, 0.0f)});
+    const View view = view_of(game.state(), tuning, 0);
+    std::array<std::uint8_t, MASK_SIZE> mask{};
+    action_mask(game.state(), tuning, view.units, 0, mask);
+    const AgentAction at_champion{.verb = static_cast<std::int32_t>(Verb::CastAtUnit), .direction = 0, .distance = 0, .unit = UNIT_CHAMPION};
+    CHECK(allowed(at_champion, mask));
+
+    // The enemy walks on after it was seen. The cast still goes to where it was seen.
+    support::step_with(game, {support::move(1, 300.0f, 500.0f)});
+    support::run(game, 5);
+    const Command cast = decode(at_champion, game.state(), tuning, 0, view.units).value();
+    CHECK(cast.pos.x == 300.0f);
+    CHECK(cast.pos.y == 0.0f);
+
+    for (Team seat = 0; seat < TEAMS; ++seat) {
+        for (std::int32_t direction = 0; direction < static_cast<std::int32_t>(DIRECTIONS); ++direction) {
+            for (std::int32_t distance = 0; distance < static_cast<std::int32_t>(DISTANCES); ++distance) {
+                const AgentAction at_point{.verb = static_cast<std::int32_t>(Verb::CastAtPoint), .direction = direction, .distance = distance, .unit = 0};
+                const Command c = decode(at_point, game.state(), tuning, seat, view.units).value();
+                CHECK(command_error(c, game.rules(), game.state()).empty());
+                // The two seats aim at mirrored points.
+                CHECK((c.pos.x - game.state().champions[seat].pos.x) * (seat == 0 ? 1.0f : -1.0f) <= 800.0f);
+            }
+        }
+    }
+    const AgentAction far{.verb = static_cast<std::int32_t>(Verb::CastAtPoint), .direction = 0, .distance = 3, .unit = 0};
+    CHECK(static_cast<double>(decode(far, game.state(), tuning, 0, view.units).value().pos.x) == doctest::Approx(500.0).epsilon(0.001));
+
+    support::step_with(game, {cast});
+    action_mask(game.state(), tuning, view.units, 0, mask);
+    CHECK(mask[static_cast<std::size_t>(Verb::CastAtUnit)] == 0);
+    CHECK(mask[static_cast<std::size_t>(Verb::CastAtPoint)] == 0);
+    CHECK(mask[static_cast<std::size_t>(Verb::Attack)] == 1);
+}
+
+TEST_CASE("the enemy's cooldown is not in the observation, and its mark is") {
+    Game game(support::rules_from(support::no_waves()));
+    const Tuning tuning(game.rules().values());
+    support::step_with(game, {support::place_champion(0, -300.0f, 0.0f), support::place_champion(1, 300.0f, 0.0f)});
+    support::step_with(game, {support::cast_orb(1, -300.0f, 100.0f)});
+    const View view = view_of(game.state(), tuning, 0);
+    CHECK(view.features[AREAS_AT] == 0.0f);
+    CHECK(view.features[AREAS_AT + AREA_WIDTH] == 1.0f);
+    CHECK(static_cast<double>(view.features[AREAS_AT + AREA_WIDTH + 1]) == doctest::Approx(0.0));
+    CHECK(static_cast<double>(view.features[AREAS_AT + AREA_WIDTH + 2]) == doctest::Approx(0.1));
+    CHECK(static_cast<double>(view.features[AREAS_AT + AREA_WIDTH + 3]) == doctest::Approx(17.0 / 30.0));
+
+    State later = game.state();
+    later.champions[1].orb_ready_at += 1000;
+    CHECK(view_of(later, tuning, 0).features == view.features);
+    CHECK(view_of(later, tuning, 1).features != view_of(game.state(), tuning, 1).features);
 }
 
 TEST_CASE("an action the mask forbids is counted and changes nothing") {

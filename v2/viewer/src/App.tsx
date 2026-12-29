@@ -42,7 +42,7 @@ function hint(sim: Simulation, status: Status, tool: ToolChoice, placeBlocked: s
     if (status.control === null) {
       return 'Choose the champion you control in the Play panel.';
     }
-    return `Right click the lane to move team ${status.control}'s champion, or an enemy unit to attack it. S stops, B recalls.`;
+    return `Right click the lane to move team ${status.control}'s champion, or an enemy unit to attack it. Q casts the Orb at the cursor, S stops, B recalls.`;
   }
   if (tool.mode === 'place') {
     return placeBlocked !== null
@@ -178,6 +178,8 @@ export function App({ sim, view, library }: { sim: Simulation; view: ViewName; l
         sim.order({ op: 'stop' });
       } else if ((event.key === 'b' || event.key === 'B') && modeRef.current === 'play' && sim.getStatus().control !== null) {
         sim.order({ op: 'recall' });
+      } else if ((event.key === 'q' || event.key === 'Q') && modeRef.current === 'play') {
+        sceneRef.current?.castAtCursor();
       } else if (event.key === 'Escape') {
         setTool((current) => ({ ...current, mode: 'inspect' }));
       }

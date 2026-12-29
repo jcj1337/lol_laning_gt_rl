@@ -22,7 +22,7 @@ from lanesim.rl import evaluate, policy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f0_pilots"))
 from common import FIELD, REPOSITORY, RULES  # noqa: E402
-from scripts import ALTERNATIVES, STEPS_PER_SECOND, FarmPlayer, LastHit, View  # noqa: E402
+from scripts import ALTERNATIVES, SECTION, STEPS_PER_SECOND, FarmPlayer, LastHit, View  # noqa: E402
 from situations import SITUATIONS, Situation, states  # noqa: E402
 
 SECONDS, EVERY = 300, 10  # the horizon from the decision, and the time between readings
@@ -99,7 +99,7 @@ def rollout(starts: list[bytes], who, scripts: list, seconds: int = SECONDS, see
                 actions[rows[part], us[part]] = script.act(step, View(obs[rows[part], us[part]], mask[rows[part], us[part]]))
         if step < record:
             recorded[step] = actions[rows, us]
-        foe = obs[rows, us, 21:24]
+        foe = obs[rows, us][:, SECTION["enemy_champion"]]
         reach_steps = reach_steps + ((foe[:, 0] > 0) & (np.hypot(foe[:, 1], foe[:, 2]) <= 0.68))
         env.step(actions)
         if watch:
@@ -116,8 +116,8 @@ def rollout(starts: list[bytes], who, scripts: list, seconds: int = SECONDS, see
 def read(env, rows: np.ndarray, us: np.ndarray, discounted: np.ndarray, in_reach: np.ndarray) -> np.ndarray:
     info, obs = env.info, env.obs[rows, us]
     out = {name: info[rows, us, FIELD[name]] - info[rows, 1 - us, FIELD[name]] for name in ("gold", "xp", "level", "hp_share", "deaths", "kills", "creep_score")}
-    ours, theirs = obs[:, 57:217].reshape(-1, 16, 10), obs[:, 217:377].reshape(-1, 16, 10)
-    x = obs[:, 14] * RULES.values["lane.fountain_x"]
+    ours, theirs = (obs[:, SECTION[name]].reshape(-1, 16, 10) for name in ("ally_minions", "enemy_minions"))
+    x = obs[:, SECTION["self"]][:, 0] * RULES.values["lane.fountain_x"]
     front = [np.where(m[..., 0] > 0, sign * m[..., 4] * 1000.0, -np.inf).max(1) * sign + x for m, sign in ((ours, 1.0), (theirs, -1.0))]
     # Where the waves meet: halfway between the foremost minions, unknown when one side has none.
     middle = np.isfinite(front[0]) & np.isfinite(front[1])

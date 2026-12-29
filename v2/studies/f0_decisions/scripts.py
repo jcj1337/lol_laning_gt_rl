@@ -30,12 +30,13 @@ class View:
 
     def __init__(self, obs: np.ndarray, mask: np.ndarray):
         own, foe = obs[:, SECTION["private"]], obs[:, SECTION["enemy_champion"]]
-        self.mask = mask
+        self.obs, self.mask = obs, mask
         self.attacking, self.recalling, self.winding, self.alive = (own[:, i] > 0 for i in (5, 6, 7, 10))
         me = obs[:, SECTION["self"]]
         self.x, self.y = me[:, 0] * VALUES["lane.fountain_x"], me[:, 1] * VALUES["lane.half_width"]
         self.hp, self.damage = me[:, 2], me[:, 5]  # the damage in hundreds of HP
         self.foe_alive, self.foe = foe[:, 0] > 0, foe[:, 1:3] * 1000.0
+        self.foe_hp = foe[:, 3]
         self.foe_away = np.where(self.foe_alive, np.hypot(*self.foe.T), np.inf)
         towers = obs[:, SECTION["towers"]].reshape(-1, 4, 6)
         self.own_outer, self.enemy_towers, self.enemy_towers_stand = towers[:, 0, 1:3] * 1000.0, towers[:, 2:, 1:3] * 1000.0, towers[:, 2:, 0] > 0

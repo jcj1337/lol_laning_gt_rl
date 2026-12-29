@@ -191,6 +191,16 @@ export function Inspector({ sim, status, inspection, damage }: Props) {
                 : 'Free'}
             </Row>
             <Row label="Next attack">{nextAttack(champion.attackReadyAt)}</Row>
+            <Row label="Mana">
+              {hitPoints(champion.mana)} of {hitPoints(champion.maxMana)}
+            </Row>
+            <Row label="Orb">
+              {champion.orbRank === 0
+                ? 'Not learned'
+                : `Rank ${champion.orbRank}, ${hitPoints(champion.orbDamage)} damage, ${hitPoints(champion.orbMana)} mana, ${
+                    champion.orbReadyAt > now ? `ready in ${seconds(until(champion.orbReadyAt))}` : 'ready'
+                  }`}
+            </Row>
             <Row label="Attack period">{seconds(champion.attackPeriod / subticksPerSecond)}</Row>
             <Row label="Target">{target}</Row>
             {reach !== null && <Row label="Edge to edge">{reach}</Row>}

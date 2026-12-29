@@ -21,7 +21,8 @@ cd "$(dirname "$0")/.."
 
 step() { printf '\n=== %s\n' "$*"; }
 
-bash tools/accept_s3.sh
+# `--interface` runs only what follows, when the checks of the engine have just passed.
+[ "${1:-}" = "--interface" ] || bash tools/accept_s3.sh
 
 step "lint: the learning interface"
 clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/clang-release" engine/env/*.cpp

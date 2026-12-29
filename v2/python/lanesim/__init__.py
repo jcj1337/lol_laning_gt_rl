@@ -3,8 +3,8 @@
 The engine is C++ (v2/engine/core). This package is its Python face: one game that can be
 stepped, snapshotted and restored, a recorder that saves replays, and a player that checks them.
 
-A game is read through four NumPy structured arrays: `champions()`, `minions()`,
-`towers()` and `projectiles()`. HP and damage are whole hundredths of a point (`HP_SCALE`), and timers are
+A game is read through five NumPy structured arrays: `champions()`, `minions()`,
+`towers()`, `projectiles()` and `areas()`. HP and damage are whole hundredths of a point (`HP_SCALE`), and timers are
 sub-ticks (`SUBTICKS_PER_TICK` to a tick).
 
 `VecEnv` is the learning interface: many games stepped together, read as flat observation
@@ -53,6 +53,7 @@ from lanesim._core import (
     attack_champion,
     attack_minion,
     attack_tower,
+    cast_orb,
     damage_minion,
     move,
     place_champion,
@@ -106,6 +107,7 @@ __all__ = [
     "attack_champion",
     "attack_minion",
     "attack_tower",
+    "cast_orb",
     "damage_minion",
     "load_ruleset",
     "move",

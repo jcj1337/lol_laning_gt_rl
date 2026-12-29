@@ -35,7 +35,7 @@ struct Damage {
     std::array<std::array<std::int64_t, MINIONS_PER_TEAM>, TEAMS> minions_from_minions{};
     std::array<std::array<std::int64_t, MINIONS_PER_TEAM>, TEAMS> minions_from_towers{};
     std::array<std::array<std::int64_t, TOWERS_PER_TEAM>, TEAMS> towers{};
-    // A champion's hits on minions, and when the earliest of those attacks began.
+    // A champion's hits on minions, by attack or by the Orb, and when the earliest of them began.
     std::array<std::array<std::int64_t, MINIONS_PER_TEAM>, TEAMS> minions_from_champion{};
     std::array<std::array<std::uint32_t, MINIONS_PER_TEAM>, TEAMS> champion_hit_began{};
     std::array<std::int64_t, TEAMS> champions{};                 // by team hit
@@ -93,6 +93,8 @@ void move_minions(State& s, const Tuning& t);
 bool run_attacks(State& s, const Tuning& t, Damage& damage);
 // Phase 6. Projectiles fly toward their targets and hit.
 void fly_projectiles(State& s, const Tuning& t, Damage& damage);
+// Phase 6, second half. Marked areas whose time has come damage the enemies that stand in them.
+void land_areas(State& s, const Tuning& t, Damage& damage);
 // Phase 7. All of the tick's damage is applied at once.
 void apply_damage(State& s, const Tuning& t, const Damage& damage);
 // Phase 8. Minions at zero HP, or past their grace time, leave the lane and give experience.
@@ -102,7 +104,7 @@ void remove_dead(State& s, const Tuning& t);
 // Champions (champion.cpp).
 // The living unit an Attack command names, or an empty reference.
 EntityRef command_target(const State& s, const Command& command);
-// Phase 1, for an order or a sandbox command on a champion.
+// Phase 1, for an order, a cast or a sandbox command on a champion.
 void apply_champion_command(State& s, const Tuning& t, const Command& command);
 // Phase 2. A dead champion whose time has come stands at its fountain again.
 void respawn_champions(State& s, const Tuning& t);
@@ -110,8 +112,7 @@ void respawn_champions(State& s, const Tuning& t);
 void move_champions(State& s, const Tuning& t);
 // Part of phase 8.
 void kill_champions(State& s, const Tuning& t);
-// Phase 9. Levels, the end of a recall, regeneration, the fountain's healing.
+// Phase 9. Levels, the end of a recall, regeneration of HP and mana, the fountain.
 void champion_upkeep(State& s, const Tuning& t);
-
 
 }  // namespace lanesim

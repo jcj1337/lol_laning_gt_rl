@@ -65,7 +65,10 @@ StepResult Game::step(std::span<const Command> commands) {
             if ((on_minion && earlier_on_minion && earlier.serial == command.serial) ||
                 (is_champion_order(command.tag) && is_champion_order(earlier.tag)) ||
                 (is_champion_order(command.tag) && earlier.tag == CommandTag::PlaceChampion) ||
-                (command.tag == CommandTag::PlaceChampion && is_champion_order(earlier.tag))) {
+                (command.tag == CommandTag::PlaceChampion && is_champion_order(earlier.tag)) ||
+                // A new level changes the rank and the mana that the cast was checked against.
+                (command.tag == CommandTag::CastOrb && earlier.tag == CommandTag::SetChampionLevel) ||
+                (command.tag == CommandTag::SetChampionLevel && earlier.tag == CommandTag::CastOrb)) {
                 return StepResult::InvalidCommand;
             }
         }

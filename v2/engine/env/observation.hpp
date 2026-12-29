@@ -16,9 +16,13 @@
 
 namespace lanesim::env {
 
-// What each choice of the unit head names in the observation it came with. An empty
-// reference (kind None) marks a choice with no unit behind it.
-using UnitRefs = std::array<EntityRef, UNIT_CHOICES>;
+// What each choice of the unit head names in the observation it came with, and where the
+// observation showed it. An empty reference (kind None) marks a choice with no unit behind it.
+struct UnitChoice {
+    EntityRef ref;
+    Vec2 seen_at;
+};
+using UnitRefs = std::array<UnitChoice, UNIT_CHOICES>;
 
 // The living units of `seen` that an observation has no row for: minions of either team
 // beyond the nearest MINION_ROWS of that team, and shots beyond the nearest PROJECTILE_ROWS.
@@ -29,12 +33,13 @@ struct Dropped {
 
 // Writes `seat`'s observation. `seen` is the game as the seat sees it, which is some ticks
 // old. `now` is the present game, read only for what the seat knows at once: the clock and
-// its own champion's order, timers, gold and experience. Nothing else of `now` reaches `out`.
+// its own champion's order, timers, gold, experience and mana. Nothing else of `now` reaches `out`.
 // Returns what did not fit, so the caller can count it.
 Dropped observe(const State& seen, const State& now, const Tuning& tuning, Team seat, std::span<float, OBS_SIZE> out, UnitRefs& units);
 
-// Writes which verbs and which unit choices `seat` can take. A dead champion can only Continue.
-void action_mask(const State& now, const UnitRefs& units, Team seat, std::span<std::uint8_t, MASK_SIZE> out);
+// Writes which verbs and which unit choices `seat` can take. A dead champion can only
+// Continue, and a cast needs the ability learned, off cooldown and paid for.
+void action_mask(const State& now, const Tuning& tuning, const UnitRefs& units, Team seat, std::span<std::uint8_t, MASK_SIZE> out);
 
 struct AgentAction {
     std::int32_t verb;
@@ -46,12 +51,13 @@ struct AgentAction {
 // True when every head of the action is one of its choices.
 bool in_range(const AgentAction& action);
 
-// True when the mask allows the action's verb and, for Attack, its unit.
+// True when the mask allows the action's verb and, for a verb that reads the unit head, its unit.
 bool allowed(const AgentAction& action, std::span<const std::uint8_t, MASK_SIZE> mask);
 
 // The command an allowed action stands for, or nothing for Continue. A Move leads to a
 // point at the chosen direction and distance from where the champion stands in `now`,
-// pulled back inside the field. The engine may still refuse the command when it is due:
+// pulled back inside the field. A cast's point is pulled back into the ability's range as
+// well. The engine may still refuse the command when it is due:
 // the unit an Attack names was seen some ticks ago and may have died since.
 std::optional<Command> decode(const AgentAction& action, const State& now, const Tuning& tuning, Team seat, const UnitRefs& units);
 

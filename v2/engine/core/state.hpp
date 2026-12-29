@@ -98,10 +98,24 @@ struct Champion {
     // last appeared. It decides who is paid for its death, and which champion a tower turns to.
     std::uint32_t champion_hit_at;
     std::uint32_t regen_carry;  // the part of its regeneration not yet a whole hundredth
+    std::int32_t mana;               // hundredths, 0 while dead
+    std::uint32_t mana_regen_carry;  // as regen_carry
+    std::uint32_t orb_ready_at;      // sub-ticks: the Orb can be cast again from this time
     std::uint8_t alive;  // 1 or 0
     std::uint8_t level;  // 1 to CHAMPION_MAX_LEVEL
     Order order;
     Action action;
+};
+
+// A part of the ground that a cast has marked. When its time comes it damages the enemies
+// that stand in it, and it is gone. A champion has at most one, because the Orb's cooldown
+// is longer than its delay (checked in ruleset.cpp).
+struct Area {
+    Vec2 pos;
+    std::uint32_t lands_at;  // sub-ticks. An empty area is all zero bytes.
+    std::uint32_t cast_at;   // sub-ticks. Kill credit goes by this, as by the start of an attack.
+    std::int32_t damage;     // hundredths, the caster's value at the cast
+    std::uint32_t alive;     // 1 or 0
 };
 
 // Both teams spawn at the same instants, so one spawner serves both.
@@ -130,6 +144,7 @@ struct State {
     std::array<std::array<Tower, TOWERS_PER_TEAM>, TEAMS> towers;              // towers[team][OUTER_TOWER or INNER_TOWER]
     std::array<std::array<Minion, MINIONS_PER_TEAM>, TEAMS> minions;           // minions[team][slot]
     std::array<std::array<Projectile, PROJECTILES_PER_TEAM>, TEAMS> projectiles;  // projectiles[team that fired][slot]
+    std::array<Area, TEAMS> areas;  // areas[team that cast]
 };
 
 static_assert(sizeof(Vec2) == 8 && alignof(Vec2) == 4);
@@ -137,10 +152,11 @@ static_assert(sizeof(EntityRef) == 8 && alignof(EntityRef) == 4);
 static_assert(sizeof(Minion) == 48 && alignof(Minion) == 4);
 static_assert(sizeof(Tower) == 28 && alignof(Tower) == 4);
 static_assert(sizeof(Projectile) == 28 && alignof(Projectile) == 4);
-static_assert(sizeof(Champion) == 84 && alignof(Champion) == 4);
+static_assert(sizeof(Champion) == 96 && alignof(Champion) == 4);
+static_assert(sizeof(Area) == 24 && alignof(Area) == 4);
 static_assert(sizeof(WaveSpawner) == 24 && alignof(WaveSpawner) == 4);
-static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 84 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
-                                   28 * PROJECTILES_PER_TEAM * TEAMS);
+static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 96 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
+                                   28 * PROJECTILES_PER_TEAM * TEAMS + 24 * TEAMS);
 static_assert(alignof(State) == 4);
 static_assert(std::is_trivially_copyable_v<State> && std::is_standard_layout_v<State>);
 

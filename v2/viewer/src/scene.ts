@@ -11,7 +11,7 @@ import {
   type ViewName,
   type Viewport,
 } from './camera';
-import type { Champion, Minion, MinionKind, Projectile, TargetRef, Team, Tower } from './engine';
+import type { Area, Champion, Minion, MinionKind, Projectile, TargetRef, Team, Tower } from './engine';
 import { minionKey } from './interpolate';
 import { insideLane, type DrawFrame, type Simulation } from './sim';
 
@@ -618,6 +618,10 @@ export class Scene {
       }
     }
 
+    for (const area of frame.areas) {
+      this.drawArea(area, frame.nowSubticks);
+    }
+
     for (const c of frame.champions) {
       this.drawChampion(c, frame.nowSubticks, c.team === control, selectedId !== null && selectedId.type === 'champion' && selectedId.team === c.team);
     }
@@ -865,6 +869,26 @@ export class Scene {
     ctx.textAlign = 'left';
   }
 
+  /** An Orb on its way: the circle it will hit, to scale, with a disc inside that has grown to it when it lands. */
+  private drawArea(area: Area, nowSubticks: number): void {
+    const ctx = this.ctx;
+    const s = toScreen(this.camera, this.viewport, area.x, area.y);
+    const r = area.radius * this.camera.scale;
+    const delay = this.sim.lane.champion.orbDelay;
+    const done = delay > 0 ? Math.max(0, Math.min(1, 1 - (area.landsAt - nowSubticks) / delay)) : 1;
+    ctx.fillStyle = this.palette.team[area.team];
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r * done, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = this.palette.team[area.team];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, r, 0, TAU);
+    ctx.stroke();
+  }
+
   /** A caster's shot is a small dot, a siege minion's a larger one, a tower's a diamond, a champion's a dot with a heavy outline. */
   private drawProjectile(shot: Projectile, selected: boolean): void {
     const ctx = this.ctx;
@@ -1093,6 +1117,22 @@ export class Scene {
     const y = Math.max(-lane.halfWidth, Math.min(lane.halfWidth, world.y));
     this.orderMark = { x, y, attack: false, atMs: performance.now() };
     this.sim.order({ op: 'move', x, y });
+  }
+
+  /** Casts the controlled champion's Orb at the cursor, or as near to it as its range and the field allow. */
+  castAtCursor(): void {
+    const team = this.sim.getStatus().control;
+    if (this.hover === null || team === null) {
+      return;
+    }
+    const lane = this.sim.lane;
+    const world = toWorld(this.camera, this.viewport, this.hover.x, this.hover.y);
+    const from = this.sim.getStatus().champions[team];
+    const dx = Math.max(-lane.fountainX, Math.min(lane.fountainX, world.x)) - from.x;
+    const dy = Math.max(-lane.halfWidth, Math.min(lane.halfWidth, world.y)) - from.y;
+    // A little inside the range, so that rounding never makes the engine refuse the point.
+    const share = Math.min(1, (lane.champion.orbRange * 0.999) / Math.max(1, Math.hypot(dx, dy)));
+    this.sim.order({ op: 'cast', x: from.x + dx * share, y: from.y + dy * share });
   }
 
   private onPointerDown = (event: PointerEvent): void => {

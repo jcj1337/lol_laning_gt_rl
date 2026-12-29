@@ -208,6 +208,11 @@ Tuning::Tuning(const RulesetValues& v)
       kill_xp_range(static_cast<float>(v.champion_kill_xp_range)),
       tower_ramp_reset(subticks(v.tower_ramp_reset_ms)),
       fountain_heal_share(v.champion_fountain_heal_share),
+      fountain_mana_share(v.champion_fountain_mana_share),
+      orb_range(static_cast<float>(v.orb_range)),
+      orb_radius(static_cast<float>(v.orb_radius)),
+      orb_delay(subticks(v.orb_delay_ms)),
+      orb_cooldown(subticks(v.orb_cooldown_ms)),
       minion_champion_damage_share(v.minion_champion_damage_share),
       tower_ramp_share(v.tower_ramp_share),
       tower_ramp_max_steps(v.tower_ramp_max_steps),
@@ -258,7 +263,8 @@ void advance(State& s, const Tuning& t, std::span<const Command> commands) {
     if (!run_attacks(s, t, damage)) {       //  5. windups end in hits and launches, new windups begin
         return;
     }
-    fly_projectiles(s, t, damage);          //  6. projectiles fly and hit
+    fly_projectiles(s, t, damage);          //  6. projectiles fly and hit, then marked areas land
+    land_areas(s, t, damage);
     apply_damage(s, t, damage);             //  7. the tick's damage, all at once, and the gold for kills
     remove_dead(s, t);                      //  8. deaths, and the experience they give
     champion_upkeep(s, t);                  //  9. levels, recall, regeneration, the fountain

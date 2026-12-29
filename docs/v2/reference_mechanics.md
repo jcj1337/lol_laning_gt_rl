@@ -353,6 +353,7 @@ The owner's stopwatch check of the first meeting is still open.
 | E | Cast time 0.25 s, range 700, cone 56°. Damage 60/95/130/165/200 + 60% AP. Knocks enemies back. Pushed spheres travel 950 to 1200 and stun for 1.25 s. Cooldown 17 to 15 s. Mana 60. | Syn | wiki, stun-line width unclear (120 or 200) |
 | R | Range 675, cast time 0.25 s. Damage 80/120/160 + 20% AP per sphere, 3 to 7 spheres. Cooldown 120/100/80 s. Mana 100. | Syn | wiki |
 | Passive | Splinters upgrade each ability at thresholds | Syn | wiki |
+| Q's rank by level | Ranks at levels 1, 4, 5, 7, 9, our reading of the skill order below with W at 2 and E at 3 | the row below | assumed |
 | Skill order | Q first, then W, then E. R at levels 6, 11, 16. | third-party guide | one source |
 
 ## Items on a common build

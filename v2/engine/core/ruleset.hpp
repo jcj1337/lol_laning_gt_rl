@@ -341,6 +341,34 @@ struct RulesetValues {
     std::int32_t champion_kill_xp_range;
     std::int32_t champion_kill_xp_level_share;
     std::int32_t champion_kill_xp_least_share;
+
+    // Stage F1: mana, magic resistance and the Orb.
+    std::int32_t champion_mana;
+    std::int32_t champion_mana_per_level;
+    std::int32_t champion_mana_regen;
+    std::int32_t champion_mana_regen_per_level;
+    std::int32_t champion_magic_resist;
+    std::int32_t champion_magic_resist_per_level;
+    std::int32_t champion_fountain_mana_share;
+    std::int32_t orb_range;
+    std::int32_t orb_radius;
+    std::int32_t orb_delay_ms;
+    std::int32_t orb_cooldown_ms;
+    std::int32_t orb_rank_1_level;
+    std::int32_t orb_rank_2_level;
+    std::int32_t orb_rank_3_level;
+    std::int32_t orb_rank_4_level;
+    std::int32_t orb_rank_5_level;
+    std::int32_t orb_rank_1_damage;
+    std::int32_t orb_rank_2_damage;
+    std::int32_t orb_rank_3_damage;
+    std::int32_t orb_rank_4_damage;
+    std::int32_t orb_rank_5_damage;
+    std::int32_t orb_rank_1_mana;
+    std::int32_t orb_rank_2_mana;
+    std::int32_t orb_rank_3_mana;
+    std::int32_t orb_rank_4_mana;
+    std::int32_t orb_rank_5_mana;
 };
 
 struct RulesetField {
@@ -355,7 +383,7 @@ inline constexpr std::int32_t MAX_DURATION_MS = 3'600'000;
 // The latest time a timer can hold is the last tick plus one longest duration. It must fit in 32 bits.
 static_assert(std::uint64_t{MAX_TICK} * SUBTICKS_PER_TICK + std::uint64_t{MAX_DURATION_MS} * SUBTICKS_PER_MS < (std::uint64_t{1} << 32));
 
-inline constexpr std::array<RulesetField, 194> RULESET_FIELDS{{
+inline constexpr std::array<RulesetField, 220> RULESET_FIELDS{{
     {"lane.half_width", &RulesetValues::lane_half_width, 1, 100'000},
     {"lane.outer_tower_x", &RulesetValues::lane_outer_tower_x, 1, 1'000'000},
     {"lane.outer_tower_y", &RulesetValues::lane_outer_tower_y, 0, 100'000},
@@ -550,6 +578,32 @@ inline constexpr std::array<RulesetField, 194> RULESET_FIELDS{{
     {"champion.kill_xp_range", &RulesetValues::champion_kill_xp_range, 0, 100'000},
     {"champion.kill_xp_level_share", &RulesetValues::champion_kill_xp_level_share, 0, 10'000},
     {"champion.kill_xp_least_share", &RulesetValues::champion_kill_xp_least_share, 0, 10'000},
+    {"champion.mana", &RulesetValues::champion_mana, 0, 10'000'000},
+    {"champion.mana_per_level", &RulesetValues::champion_mana_per_level, 0, 1'000'000},
+    {"champion.mana_regen", &RulesetValues::champion_mana_regen, 0, 60'000},
+    {"champion.mana_regen_per_level", &RulesetValues::champion_mana_regen_per_level, 0, 60'000},
+    {"champion.magic_resist", &RulesetValues::champion_magic_resist, 0, 10'000'000},
+    {"champion.magic_resist_per_level", &RulesetValues::champion_magic_resist_per_level, 0, 1'000'000},
+    {"champion.fountain_mana_share", &RulesetValues::champion_fountain_mana_share, 0, 10'000},
+    {"orb.range", &RulesetValues::orb_range, 0, 10'000},
+    {"orb.radius", &RulesetValues::orb_radius, 0, 5'000},
+    {"orb.delay_ms", &RulesetValues::orb_delay_ms, 0, MAX_DURATION_MS},
+    {"orb.cooldown_ms", &RulesetValues::orb_cooldown_ms, 0, MAX_DURATION_MS},
+    {"orb.rank_1_level", &RulesetValues::orb_rank_1_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_2_level", &RulesetValues::orb_rank_2_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_3_level", &RulesetValues::orb_rank_3_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_4_level", &RulesetValues::orb_rank_4_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_5_level", &RulesetValues::orb_rank_5_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_1_damage", &RulesetValues::orb_rank_1_damage, 0, 10'000'000},
+    {"orb.rank_2_damage", &RulesetValues::orb_rank_2_damage, 0, 10'000'000},
+    {"orb.rank_3_damage", &RulesetValues::orb_rank_3_damage, 0, 10'000'000},
+    {"orb.rank_4_damage", &RulesetValues::orb_rank_4_damage, 0, 10'000'000},
+    {"orb.rank_5_damage", &RulesetValues::orb_rank_5_damage, 0, 10'000'000},
+    {"orb.rank_1_mana", &RulesetValues::orb_rank_1_mana, 0, 10'000'000},
+    {"orb.rank_2_mana", &RulesetValues::orb_rank_2_mana, 0, 10'000'000},
+    {"orb.rank_3_mana", &RulesetValues::orb_rank_3_mana, 0, 10'000'000},
+    {"orb.rank_4_mana", &RulesetValues::orb_rank_4_mana, 0, 10'000'000},
+    {"orb.rank_5_mana", &RulesetValues::orb_rank_5_mana, 0, 10'000'000},
 }};
 
 // The values of one minion kind, so that code can treat the three kinds alike.
@@ -598,6 +652,13 @@ struct ChampionStats {
     std::uint32_t attack_period;  // sub-ticks from the start of one attack to the start of the next
     std::uint32_t attack_windup;  // sub-ticks
     std::uint32_t respawn;        // sub-ticks from death to respawn
+    std::int32_t max_mana;           // hundredths
+    std::int32_t mana_regen_per_5s;  // hundredths
+    std::int32_t magic_resist;       // thousandths
+    // The Orb at the rank this level gives. Rank 0 means not learned, with no damage and no cost.
+    std::uint8_t orb_rank;
+    std::int32_t orb_damage;  // hundredths, before magic resistance
+    std::int32_t orb_mana;    // hundredths
 };
 ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level);
 // What the champion credited with a kill is paid, by the level of the champion that died. Hundredths.

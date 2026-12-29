@@ -62,6 +62,12 @@ inline lanesim::RulesetValues no_waves_no_upgrades() {
     return v;
 }
 
+// The same values with the Orb never learned: its first rank comes after the last level.
+inline lanesim::RulesetValues without_orb(lanesim::RulesetValues v) {
+    v.orb_rank_1_level = v.orb_rank_2_level = v.orb_rank_3_level = v.orb_rank_4_level = v.orb_rank_5_level = lanesim::CHAMPION_MAX_LEVEL + 1;
+    return v;
+}
+
 // Minions that never die in a test: a million hit points, one point of damage per hit and
 // no bonus damage. Attack timing and movement are the standard ones.
 inline lanesim::RulesetValues durable_minions() {
@@ -138,6 +144,9 @@ inline lanesim::State with_plain_zeros(const lanesim::State& state) {
         c.pos = {c.pos.x + 0.0f, c.pos.y + 0.0f};
         c.destination = {c.destination.x + 0.0f, c.destination.y + 0.0f};
     }
+    for (Area& area : out.areas) {
+        area.pos = {area.pos.x + 0.0f, area.pos.y + 0.0f};
+    }
     return out;
 }
 
@@ -158,6 +167,9 @@ inline std::string difference(const lanesim::State& first, const lanesim::State&
     for (std::size_t team = 0; team < TEAMS; ++team) {
         if (!same_bytes(a.champions[team], b.champions[team])) {
             return "the champion of team " + std::to_string(team);
+        }
+        if (!same_bytes(a.areas[team], b.areas[team])) {
+            return "the marked area of team " + std::to_string(team);
         }
         for (std::size_t i = 0; i < MINIONS_PER_TEAM; ++i) {
             if (!same_bytes(a.minions[team][i], b.minions[team][i])) {

@@ -39,6 +39,7 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
   const now = status.tick * engine.subticksPerTick;
   const until = (time: number) => seconds(Math.max(0, (time - now) / (engine.ticksPerSecond * engine.subticksPerTick)));
   const attack = !c.alive ? 'none' : c.windingUp ? `winding up, ${until(c.windupEndsAt)}` : c.attackReadyAt > now ? `in ${until(c.attackReadyAt)}` : 'ready';
+  const orb = c.orbRank === 0 ? 'not learned' : c.orbReadyAt > now ? `in ${until(c.orbReadyAt)}` : c.mana < c.orbMana ? 'no mana' : 'ready';
   const countdown = !c.alive ? `Respawns in ${until(c.respawnAt)}` : c.order === 'recall' ? `At the fountain in ${until(c.recallEndsAt)}` : null;
 
   return (
@@ -54,6 +55,13 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
         <Bar share={c.hp / c.maxHp} tone={`team-${team}`} />
         <span className="hud-hp">
           {hitPoints(c.hp)} of {hitPoints(c.maxHp)}
+        </span>
+      </div>
+      <div className="hud-line">
+        <span className="quiet">Mana</span>
+        <Bar share={c.maxMana > 0 ? c.mana / c.maxMana : 0} tone="plain" />
+        <span className="hud-mana">
+          {hitPoints(c.mana)} of {hitPoints(c.maxMana)}
         </span>
       </div>
       {full && (
@@ -78,6 +86,12 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
           <div>
             <dt>Next attack</dt>
             <dd>{attack}</dd>
+          </div>
+        )}
+        {full && (
+          <div>
+            <dt>Orb (Q)</dt>
+            <dd className="hud-orb">{orb}</dd>
           </div>
         )}
         <div>

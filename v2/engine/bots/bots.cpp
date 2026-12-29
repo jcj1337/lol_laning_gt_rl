@@ -154,12 +154,32 @@ std::optional<Command> pusher(const State& s, const RulesetValues& v, Team team)
     return tower_would_shoot(s, v, team, spot) ? std::nullopt : walk_to(me, team, spot);
 }
 
+// A cast at the place where the enemy champion stands, when the Orb is ready and it is in range.
+std::optional<Command> cast_at_champion(const State& s, const RulesetValues& v, Team team) {
+    const Champion& foe = s.champions[1 - team];
+    if (foe.alive == 0) {
+        return std::nullopt;
+    }
+    Command c = order(CommandTag::CastOrb, team);
+    c.pos = foe.pos;
+    const Champion& me = s.champions[team];
+    const ChampionStats stats = champion_level_stats(v, me.level);
+    const bool ready = stats.orb_rank > 0 && me.mana >= stats.orb_mana && me.orb_ready_at <= s.tick * SUBTICKS_PER_TICK;
+    return ready && distance(me.pos, foe.pos) <= static_cast<float>(v.orb_range) - 1.0f ? std::optional(c) : std::nullopt;
+}
+
 }  // namespace
 
 std::optional<Command> decide(BotKind kind, const State& state, const RulesetValues& v, Team team) {
     const Champion& me = state.champions[team];
     if (me.alive == 0) {
         return std::nullopt;
+    }
+    // A cast takes no time and disturbs neither a walk nor a windup, so it goes first.
+    if (kind == BotKind::Harasser) {
+        if (const std::optional<Command> cast = cast_at_champion(state, v, team)) {
+            return cast;
+        }
     }
     // A windup is left to finish, except under a tower with nothing else to shoot.
     if (me.action == Action::WindingUp && (kind == BotKind::Still || kind == BotKind::Passive || !leave_tower(state, v, team))) {
@@ -172,13 +192,14 @@ std::optional<Command> decide(BotKind kind, const State& state, const RulesetVal
             return walk_to(me, team, own_tower_spot(v, team));
         case BotKind::LastHitter:
         case BotKind::Pusher:
+        case BotKind::Harasser:
             if (const std::optional<Command> away = leave_tower(state, v, team)) {
                 return away;
             }
             if (state.champions[team].order == Order::Move && tower_would_shoot(state, v, team, state.champions[team].pos)) {
                 return std::nullopt;  // still walking out
             }
-            return kind == BotKind::LastHitter ? last_hitter(state, v, team) : pusher(state, v, team);
+            return kind == BotKind::Pusher ? pusher(state, v, team) : last_hitter(state, v, team);
     }
     return std::nullopt;
 }

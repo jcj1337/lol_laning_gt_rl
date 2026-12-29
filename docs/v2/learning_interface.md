@@ -1,6 +1,6 @@
 # The learning interface and the F0 plan
 
-Status: F0 Checkpoint B2, 2026-12-28, with the benchmark measured in both profiles and criterion B3 met by one training seed. The interface, a small trainer and a benchmark program were built at Checkpoint A on 2026-12-27. Checkpoint A.1 added start books, saved games, named diagnostics, controllers held to an agent's timing, and a complete benchmark suite. That suite ran in both profiles at Checkpoint B1 (§10). The first learning pilots ran at Checkpoint B2, and one agent farms at the level of the timed last-hitter (f0_pilots.md §10.10). Everything marked provisional waits for the owner's review.
+Status: the interface is as of F1 (mechanics version 5, D-140). The measurements are of F0 Checkpoint B2, 2026-12-28, with the benchmark measured in both profiles and criterion B3 met by one training seed. The interface, a small trainer and a benchmark program were built at Checkpoint A on 2026-12-27. Checkpoint A.1 added start books, saved games, named diagnostics, controllers held to an agent's timing, and a complete benchmark suite. That suite ran in both profiles at Checkpoint B1 (§10). The first learning pilots ran at Checkpoint B2, and one agent farms at the level of the timed last-hitter (f0_pilots.md §10.10). Everything marked provisional waits for the owner's review.
 
 This page says how a learning agent meets the S3 engine, why each choice was made, how we will measure cost, and what F0 must show. [design.md](design.md) §12 to §14 hold the earlier plan this page builds on. Where the two differ, this page says so. [f0_pilots.md](f0_pilots.md) holds the learning pilots, the behaviour metrics and the diagnostics. Decisions are in [decisions.md](decisions.md) under D-90 to D-101 and D-110 to D-119.
 
@@ -19,7 +19,7 @@ A ten-minute episode is 18,000 ticks, 4,500 environment steps and, in self-play,
 
 ## 2. The game an agent plays
 
-V2 is a two-player zero-sum game with partial and delayed observation. At F0 it is the S3 engine unchanged: movement, basic attacks, farming, minion and tower aggro, death and recall.
+V2 is a two-player zero-sum game with partial and delayed observation. It holds movement, basic attacks, farming, minion and tower aggro, death and recall, and since F1 one ability with mana and a cooldown.
 
 - The **state** is the engine state. The transition is deterministic.
 - Every k ticks each seat chooses one **action**, which stands for at most one order.
@@ -45,24 +45,25 @@ By default every episode begins at tick 0. With a **start book** it begins from 
 
 ### 3.1 Layout
 
-An observation is 485 numbers in eight sections. Each section is a number of rows of equal width, so a later encoder can read the same vector as a table of entities. Positions are relative to the observer's own champion and reflected for team 1, so both seats see their own base at negative x and one network plays both. A test checks that team 1's view of a mirrored game equals team 0's view of the game, value for value.
+An observation is 500 numbers in nine sections. A new column stands at the end of its section's row and a new section at the end of the vector, so a network trained on an older layout can be widened with zeros. Each section is a number of rows of equal width, so a later encoder can read the same vector as a table of entities. Positions are relative to the observer's own champion and reflected for team 1, so both seats see their own base at negative x and one network plays both. A test checks that team 1's view of a mirrored game equals team 0's view of the game, value for value.
 
 | Section | Rows × width | As of | Contents |
 |---|---|---|---|
 | `clock` | 1 × 2 | now | Game time, time until the next wave spawns |
-| `private` | 1 × 12 | now | Own gold, progress to the next level, seconds until the next attack may begin, own order (four flags), winding up, windup time left, recall time left, alive, respawn time left |
+| `private` | 1 × 17 | now | Own gold, progress to the next level, seconds until the next attack may begin, own order (four flags), winding up, windup time left, recall time left, alive, respawn time left, mana share, mana, seconds until the next cast, its mana cost, its damage |
 | `self` | 1 × 7 | delayed | Own position in the field, HP share, maximum HP, level, attack damage, creep score |
-| `enemy_champion` | 1 × 12 | delayed | Alive, relative position, HP share, maximum HP, level, attack damage, creep score, winding up, winding up at us, recalling, respawn time left |
+| `enemy_champion` | 1 × 14 | delayed | Alive, relative position, HP share, maximum HP, level, attack damage, creep score, winding up, winding up at us, recalling, respawn time left, mana share, mana |
 | `towers` | 4 × 6 | delayed | Own outer, own inner, enemy outer, enemy inner: alive, relative position, HP share, aiming at a champion, winding up |
 | `ally_minions` | 16 × 10 | delayed | The 16 nearest: present, kind (three flags), relative position, HP share, HP, winding up, aiming at a champion |
 | `enemy_minions` | 16 × 10 | delayed | The same. Row i is choice i of the unit head. |
 | `projectiles` | 12 × 9 | delayed | The 12 nearest shots in flight: present, relative position, fired by the enemy, source (four flags), aimed at us |
+| `areas` | 2 × 4 | delayed | The marked circle of our cast, then of the enemy's: present, relative position, time to its landing |
 
 `lanesim.obs_sections()` returns this table from the code, and a checkpoint stores it, so a trained network cannot be loaded under a different layout.
 
 ### 3.2 What is left out, and why
 
-- **The enemy's private state.** Its gold, its order, its attack timer and where it is walking to are not shown. A player of the reference game cannot see them either. An agent that wants the enemy's attack timer must remember when it saw the windup.
+- **The enemy's private state.** Its gold, its order, its attack timer, its cooldown and where it is walking to are not shown. A player of the reference game cannot see them either. An agent that wants the enemy's attack timer must remember when it saw the windup.
 - **Minion internals.** Which unit a minion targets is shown only as "aiming at a champion", which a player sees. Retarget timers and the call-for-help timer are not shown.
 - **Derived tactical features.** There is no "this minion dies to one attack" flag, no wave count, no "inside tower range" flag and no distance-to-attack-range feature. The agent gets HP and its own attack damage in the same unit and must learn the comparison. This follows the project's rule that the simulator supplies causes and not strategies. It costs learning speed, which F0 measures (§9, the ablation A3).
 - **Units beyond the caps.** A 17th minion of a team and a 13th projectile are not shown. The standard game peaks at 13 minions per team, and a stacked wave can exceed 16. The caps are provisional (P-11), and the environment counts the views in which one of them hid a unit (§4.6).
@@ -96,16 +97,16 @@ An action is one choice in each of four heads. Only the heads its verb uses are 
 
 | Head | Choices | Used by |
 |---|---|---|
-| Verb | Continue, Stop, Move, Attack, Recall | always |
-| Direction | 16, relative to the observer | Move |
-| Distance | 50, 150, 400, 1,000 units | Move |
-| Unit | The 16 enemy minion rows, the enemy champion, the enemy tower that can be attacked | Attack |
+| Verb | Continue, Stop, Move, Attack, Recall, Cast at a unit, Cast at a point | always |
+| Direction | 16, relative to the observer | Move, Cast at a point |
+| Distance | 50, 150, 400, 1,000 units | Move, Cast at a point |
+| Unit | The 16 enemy minion rows, the enemy champion, the enemy tower that can be attacked | Attack, Cast at a unit |
 
-Continue issues nothing, so the current order carries on. A Move leads to a point measured from where the champion stands when the order takes effect, pulled back inside the field. These are the engine's own four orders: the interface adds no order that executes a tactic.
+Continue issues nothing, so the current order carries on. A Move leads to a point measured from where the champion stands when the order takes effect, pulled back inside the field. A cast at a unit marks the ground where the observation showed the unit, so it aims at a place that is d ticks old and never leads a moving target. A point beyond the ability's range is pulled back to the range. These are the engine's own orders: the interface adds no order that executes a tactic.
 
 ### 4.2 The mask and orders that arrive too late
 
-The mask has one byte per verb and one per unit choice. A dead champion can only Continue. Attack is allowed when the observation shows at least one unit.
+The mask has one byte per verb and one per unit choice. A dead champion can only Continue. Attack is allowed when the observation shows at least one unit. A cast is allowed when the ability is learned, off its cooldown and paid for by the mana at hand.
 
 Unit choices come from the delayed view, so the minion an Attack names may have died in the d ticks since. The engine refuses such an order. The environment then issues nothing for that seat and counts a **stale order**. An action the mask forbids is taken as Continue and counted as a **masked order**. Both counts are reported per seat and never rewarded or punished. No order is dropped without a count.
 
@@ -145,7 +146,7 @@ There is no aiming noise and no cap on actions per minute beyond the decision in
 
 ### 4.6 What the environment reports beside the observation
 
-Every step also writes a report for each seat, `info`. A step that cuts an episode writes the report of the game at the cut into `final_info`. No policy sees these values, and none is rewarded (D-116). `lanesim.info_fields()` returns the 15 names in order, from the table in `layout.hpp`.
+Every step also writes a report for each seat, `info`. A step that cuts an episode writes the report of the game at the cut into `final_info`. No policy sees these values, and none is rewarded (D-116). `lanesim.info_fields()` returns the names in order, from the table in `layout.hpp`.
 
 | Fields | Meaning |
 |---|---|
@@ -157,12 +158,13 @@ Every step also writes a report for each seat, `info`. A step that cuts an episo
 | `views_with_dropped_minions`, `views_with_dropped_projectiles` | Views of this episode in which a living unit had no row |
 | `start_index` | The entry of the start book this episode began from, 0 without a book |
 | `kills` | Champion kills the seat was credited with this episode (mechanics version 4, D-131) |
+| `casts` | Casts of this episode that the engine accepted (mechanics version 5) |
 
 f0_pilots.md §7 defines the diagnostics built from these counts, and it says where the counts are only approximate.
 
 ### 4.7 A scripted controller at seat 1
 
-`set_opponent(game, kind, timed=False)` gives seat 1 of a game to one of the four scripted controllers.
+`set_opponent(game, kind, timed=False)` gives seat 1 of a game to one of the scripted controllers.
 
 - **Untimed**, the controller decides before every tick from the present state. No agent can do that.
 - **Timed**, it decides once per environment step, on the tick of its seat's phase, from the state d ticks before (D-117). Its own champion is in that old state too, where an agent reads its own order and timers without delay. A timed controller is therefore slightly worse informed about itself than an agent.

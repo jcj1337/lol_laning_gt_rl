@@ -1,4 +1,4 @@
-// Combat (phases 5 to 8): attacks, projectiles, damage and death.
+// Combat (phases 5 to 8): attacks, projectiles, marked areas, damage and death.
 //
 // An attack is a windup and then a hit (melee) or the launch of a projectile (casters, siege
 // minions, towers and champions). The attack timer runs from the start of one attack to the start of
@@ -13,9 +13,9 @@
 namespace lanesim {
 namespace {
 
-// Damage after armor: D * 100 / (100 + R), with R in thousandths of a point.
-std::int32_t after_armor(std::int32_t damage, std::int32_t armor) {
-    return static_cast<std::int32_t>(std::int64_t{damage} * 100'000 / (100'000 + armor));
+// Damage after armor or magic resistance: D * 100 / (100 + R), with R in thousandths of a point.
+std::int32_t after_resistance(std::int32_t damage, std::int32_t resistance) {
+    return static_cast<std::int32_t>(std::int64_t{damage} * 100'000 / (100'000 + resistance));
 }
 
 std::int32_t share_of(std::int32_t amount, std::int32_t share) {
@@ -51,15 +51,15 @@ void land_minion_attack(const State& s, const Tuning& t, Team team, EntityRef ta
         const Minion* m = find_minion(s, enemy, target);
         if (m != nullptr) {
             const std::int32_t armor = t.stats[static_cast<std::size_t>(m->kind)][m->upgrades].armor;
-            const std::int32_t amount = after_armor(attack_damage, armor) + share_of(m->hp, kind.minion_bonus_share);
+            const std::int32_t amount = after_resistance(attack_damage, armor) + share_of(m->hp, kind.minion_bonus_share);
             damage.minions_from_minions[enemy][target.slot] += amount;
             note_hit(damage, enemy, target.slot, began, amount);
         }
     } else if (target.kind == RefKind::Tower && tower_is_exposed(s, enemy, target.slot)) {
-        damage.towers[enemy][target.slot] += share_of(after_armor(attack_damage, tower_armor_now(s, t)), kind.tower_damage_share);
+        damage.towers[enemy][target.slot] += share_of(after_resistance(attack_damage, tower_armor_now(s, t)), kind.tower_damage_share);
     } else if (target.kind == RefKind::Champion && s.champions[enemy].alive == 1) {
         const std::int32_t armor = t.champion[s.champions[enemy].level].armor;
-        damage.champions[enemy] += share_of(after_armor(attack_damage, armor), t.minion_champion_damage_share);
+        damage.champions[enemy] += share_of(after_resistance(attack_damage, armor), t.minion_champion_damage_share);
     }
 }
 
@@ -91,6 +91,13 @@ void land_tower_shot(State& s, const Tuning& t, Team team, const Projectile& p, 
     }
 }
 
+// Adds a hit by the enemy champion on one minion. `began` is when the attack or the cast behind it began.
+void note_champion_hit(Damage& damage, Team team_hit, std::size_t slot, std::uint32_t began, std::int32_t amount) {
+    std::uint32_t& earliest = damage.champion_hit_began[team_hit][slot];
+    earliest = damage.minions_from_champion[team_hit][slot] == 0 ? began : std::min(earliest, began);
+    damage.minions_from_champion[team_hit][slot] += amount;
+}
+
 // A champion's basic attack arrives: its attack damage after the target's armor.
 void land_champion_attack(const State& s, const Tuning& t, Team team, const Projectile& p, Damage& damage) {
     const Team enemy = enemy_of(team);
@@ -98,14 +105,12 @@ void land_champion_attack(const State& s, const Tuning& t, Team team, const Proj
         const Minion* m = find_minion(s, enemy, p.target);
         if (m != nullptr) {
             const std::int32_t armor = t.stats[static_cast<std::size_t>(m->kind)][m->upgrades].armor;
-            std::uint32_t& began = damage.champion_hit_began[enemy][p.target.slot];
-            began = damage.minions_from_champion[enemy][p.target.slot] == 0 ? p.began_at : std::min(began, p.began_at);
-            damage.minions_from_champion[enemy][p.target.slot] += after_armor(p.attack_damage, armor);
+            note_champion_hit(damage, enemy, p.target.slot, p.began_at, after_resistance(p.attack_damage, armor));
         }
     } else if (p.target.kind == RefKind::Tower && tower_is_exposed(s, enemy, p.target.slot)) {
-        damage.towers[enemy][p.target.slot] += after_armor(p.attack_damage, tower_armor_now(s, t));
+        damage.towers[enemy][p.target.slot] += after_resistance(p.attack_damage, tower_armor_now(s, t));
     } else if (p.target.kind == RefKind::Champion && s.champions[enemy].alive == 1) {
-        damage.champions[enemy] += after_armor(p.attack_damage, t.champion[s.champions[enemy].level].armor);
+        damage.champions[enemy] += after_resistance(p.attack_damage, t.champion[s.champions[enemy].level].armor);
         damage.champions_hit_by_champion[enemy] = 1;
     }
 }
@@ -332,6 +337,32 @@ void fly_projectiles(State& s, const Tuning& t, Damage& damage) {
             }
             p = Projectile{};
         }
+    }
+}
+
+void land_areas(State& s, const Tuning& t, Damage& damage) {
+    const std::uint32_t now = now_subticks(s);
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        Area& area = s.areas[team];
+        if (area.alive == 0 || area.lands_at > now) {
+            continue;
+        }
+        const Team enemy = enemy_of(static_cast<Team>(team));
+        for (std::size_t slot = 0; slot < MINIONS_PER_TEAM; ++slot) {
+            const Minion& m = s.minions[enemy][slot];
+            const float reach = t.orb_radius + t.kinds[static_cast<std::size_t>(m.kind)].radius;
+            // Minions have no magic resistance (reference_mechanics.md, "Base stats").
+            if (m.alive == 1 && distance_squared(m.pos, area.pos) <= reach * reach) {
+                note_champion_hit(damage, enemy, slot, area.cast_at, area.damage);
+            }
+        }
+        const Champion& foe = s.champions[enemy];
+        const float reach = t.orb_radius + t.champion_radius;
+        if (foe.alive == 1 && distance_squared(foe.pos, area.pos) <= reach * reach) {
+            damage.champions[enemy] += after_resistance(area.damage, t.champion[foe.level].magic_resist);
+            damage.champions_hit_by_champion[enemy] = 1;
+        }
+        area = Area{};
     }
 }
 

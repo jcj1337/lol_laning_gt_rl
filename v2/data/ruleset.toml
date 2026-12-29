@@ -1305,3 +1305,159 @@ value = 4000
 unit = "ten_thousandths"
 provenance = "reference"
 source = "Wiki, Experience (champion), through a summarizing tool: the reduction for a killer that is ahead stops at 60 percent."
+
+[champion.mana]
+value = 48000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.mana_per_level]
+value = 4000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.mana_regen]
+value = 800
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Per 5 s."
+
+[champion.mana_regen_per_level]
+value = 80
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Per 5 s."
+
+[champion.magic_resist]
+value = 30000
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.magic_resist_per_level]
+value = 1300
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.fountain_mana_share]
+value = 250
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Fountain page, through a summarizing tool: 2.5% of maximum mana every 0.25 s."
+
+[orb.range]
+value = 800
+unit = "units"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.radius]
+value = 210
+unit = "units"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.delay_ms]
+value = 600
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.cooldown_ms]
+value = 7000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_1_level]
+value = 1
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_2_level]
+value = 4
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_3_level]
+value = 5
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_4_level]
+value = 7
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_5_level]
+value = 9
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_1_damage]
+value = 9000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_2_damage]
+value = 12500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_3_damage]
+value = 16000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_4_damage]
+value = 19500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_5_damage]
+value = 23000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_1_mana]
+value = 4000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_2_mana]
+value = 4500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_3_mana]
+value = 5000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_4_mana]
+value = 5500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_5_mana]
+value = 6000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."

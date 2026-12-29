@@ -80,12 +80,13 @@ struct Episode {
     std::array<std::uint32_t, SEATS> masked_orders;
     std::array<std::uint32_t, SEATS> stale_orders;
     std::array<std::uint32_t, SEATS> orders_accepted;
+    std::array<std::uint32_t, SEATS> casts;
     std::array<std::uint32_t, SEATS> enemy_minion_deaths;
     std::array<std::uint32_t, SEATS> enemy_minion_deaths_in_range;
     std::array<std::uint32_t, SEATS> views_with_dropped_minions;
     std::array<std::uint32_t, SEATS> views_with_dropped_projectiles;
 };
-static_assert(sizeof(Episode) == 104 && std::has_unique_object_representations_v<Episode>);
+static_assert(sizeof(Episode) == 112 && std::has_unique_object_representations_v<Episode>);
 
 enum class EpisodeEnd : std::uint8_t {
     None = 0,

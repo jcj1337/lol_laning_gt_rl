@@ -48,6 +48,42 @@ const DUEL = scenario({
   ],
 });
 
+describe('the Orb in the engine module', () => {
+  it('lands after its delay on the units in its circle, and takes mana and a cooldown', async () => {
+    const engine = await Engine.load(wasm);
+    engine.start(applyOverrides(ruleset, NO_WAVES));
+    const rules = engine.rules();
+    engine.placeChampion(0, 0, 0);
+    engine.placeChampion(1, 600, 0);
+    engine.step(1);
+    engine.championCast(0, 600, 0);
+    engine.step(1);
+    const [caster, victim] = engine.champions();
+    expect(caster.mana).toBeLessThan(caster.maxMana);
+    expect(caster.orbRank).toBe(1);
+    expect(caster.orbReadyAt).toBeGreaterThan(engine.tick() * engine.subticksPerTick);
+    expect(victim.hp).toBe(victim.maxHp);
+    expect(engine.areas()).toMatchObject([{ x: 600, y: 0, team: 0, radius: rules.get('orb.radius'), damage: caster.orbDamage }]);
+    engine.step((rules.get('orb.delay_ms')! * engine.ticksPerSecond) / 1000);
+    expect(engine.areas()).toEqual([]);
+    expect(engine.champions()[1].hp).toBeLessThan(victim.maxHp);
+    expect(() => engine.championCast(0, 600, 0)).toThrow(/cooldown/);
+  });
+
+  it('is an order from the page, and a scripted command', async () => {
+    const sim = await simulation();
+    sim.startScenario(scenario({ commands: [...DUEL.commands, { tick: 3, op: 'cast', team: 1, x: 900, y: 0 }], playAs: 0 }));
+    sim.runTicks(2);
+    sim.order({ op: 'cast', x: 100, y: 50 });
+    sim.runTicks(2);
+    expect(sim.getStatus().refused).toEqual([]);
+    expect(sim.frame().areas.map((area) => [area.team, area.x])).toEqual([
+      [0, 100],
+      [1, 900],
+    ]);
+  });
+});
+
 describe('champions in the engine module', () => {
   it('reports both champions at their fountains at tick 0, at level 1 with full HP and no order', async () => {
     const engine = await liveGame();

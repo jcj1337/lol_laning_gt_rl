@@ -32,8 +32,8 @@ for preset in clang-release msvc-release clang-sanitize wasm-release wasm-saniti
 done
 
 step "lint: the engine, the controllers, the bindings, the apps and the tests"
-clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/clang-release" \
-  engine/core/*.cpp engine/bots/*.cpp engine/tests/test_*.cpp engine/tests/safety_canary.cpp apps/*.cpp bindings/python/module.cpp
+ls engine/core/*.cpp engine/bots/*.cpp engine/tests/test_*.cpp engine/tests/safety_canary.cpp apps/*.cpp bindings/python/module.cpp \
+  | xargs -P 5 -n 4 clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/clang-release"
 echo "clean"
 
 step "lint probe: the float lint must report six banned calls"

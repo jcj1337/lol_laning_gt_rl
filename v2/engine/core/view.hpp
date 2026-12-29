@@ -85,6 +85,11 @@ struct ChampionView {
     std::uint32_t respawn_at;       // sub-ticks, 0 unless dead
     std::uint32_t recall_ends_at;   // sub-ticks, 0 unless recalling
     std::uint32_t help_until;       // sub-ticks: until then enemy minions near its victim rank it first
+    std::int32_t mana;              // hundredths
+    std::int32_t max_mana;          // hundredths
+    std::uint32_t orb_ready_at;     // sub-ticks
+    std::int32_t orb_damage;        // hundredths, at its rank and before magic resistance
+    std::int32_t orb_mana;          // hundredths, the cost of a cast
     std::uint8_t team;
     std::uint8_t alive;
     std::uint8_t level;
@@ -92,10 +97,22 @@ struct ChampionView {
     std::uint8_t action;  // Action as a number
     std::uint8_t target_kind;
     std::uint8_t target_slot;
-    std::uint8_t reserved;
+    std::uint8_t orb_rank;  // 0 before it is learned
 };
-static_assert(sizeof(ChampionView) == 88);
+static_assert(sizeof(ChampionView) == 108);
 
+// A marked part of the ground that has not landed yet.
+struct AreaView {
+    float x;
+    float y;
+    float radius;
+    std::uint32_t lands_at;  // sub-ticks
+    std::int32_t damage;     // hundredths, before magic resistance
+    std::uint32_t team;      // the team that cast it
+};
+static_assert(sizeof(AreaView) == 24);
+
+using AreaViews = std::array<AreaView, TEAMS>;
 using ChampionViews = std::array<ChampionView, TEAMS>;
 using MinionViews = std::array<MinionView, TEAMS * MINIONS_PER_TEAM>;
 using TowerViews = std::array<TowerView, TEAMS * TOWERS_PER_TEAM>;
@@ -106,6 +123,7 @@ using ProjectileViews = std::array<ProjectileView, TEAMS * PROJECTILES_PER_TEAM>
 std::size_t collect_minions(const State& state, const RulesetValues& v, MinionViews& out);
 std::size_t collect_towers(const State& state, const RulesetValues& v, TowerViews& out);
 std::size_t collect_projectiles(const State& state, ProjectileViews& out);
+std::size_t collect_areas(const State& state, const RulesetValues& v, AreaViews& out);
 // Writes both champions, team 0 first, dead ones included with alive set to 0. Returns 2.
 std::size_t collect_champions(const State& state, const RulesetValues& v, ChampionViews& out);
 

@@ -33,7 +33,7 @@ struct SavedGame {
     std::uint8_t opponent_timed;
     std::array<std::uint8_t, 6> reserved;  // always 0
 };
-static_assert(sizeof(SavedGame) == 112 && std::has_unique_object_representations_v<SavedGame>);
+static_assert(sizeof(SavedGame) == 120 && std::has_unique_object_representations_v<SavedGame>);
 
 constexpr std::uint8_t NO_OPPONENT = 255;
 
@@ -173,7 +173,7 @@ void LaneEnv::write_view(std::span<float, SEATS * OBS_SIZE> obs, std::span<float
     const State& now = game_.state();
     for (Team seat = 0; seat < SEATS; ++seat) {
         const Dropped dropped = observe(seen_by(seat), now, tuning_, seat, obs.subspan(std::size_t{seat} * OBS_SIZE).first<OBS_SIZE>(), units_[seat]);
-        action_mask(now, units_[seat], seat, masks_[seat]);
+        action_mask(now, tuning_, units_[seat], seat, masks_[seat]);
         if (count_dropped && dropped.minions > 0) {
             episode_.views_with_dropped_minions[seat] += 1;
         }
@@ -186,6 +186,7 @@ void LaneEnv::write_view(std::span<float, SEATS * OBS_SIZE> obs, std::span<float
         row[INFO_GOLD] = static_cast<float>(c.gold - episode_.start_gold[seat]) / static_cast<float>(HP_SCALE);
         row[INFO_CREEP_SCORE] = static_cast<float>(c.creep_score - episode_.start_creep_score[seat]);
         row[INFO_KILLS] = static_cast<float>(c.kills - episode_.start_kills[seat]);
+        row[INFO_CASTS] = static_cast<float>(episode_.casts[seat]);
         row[INFO_XP] = static_cast<float>(c.xp) / static_cast<float>(HP_SCALE);
         row[INFO_LEVEL] = static_cast<float>(c.level);
         row[INFO_HP_SHARE] = static_cast<float>(c.hp) / static_cast<float>(tuning_.champion[c.level].max_hp);
@@ -251,6 +252,9 @@ void LaneEnv::step(std::span<const std::int32_t, SEATS * ACTION_HEADS> actions, 
             if (command_error(*command, game_.rules(), now).empty()) {
                 commands[count++] = *command;
                 ordered[seat] = true;
+                if (command->tag == CommandTag::CastOrb) {
+                    episode_.casts[seat] += 1;
+                }
             } else {
                 episode_.stale_orders[seat] += 1;
             }

@@ -20,8 +20,9 @@ enum class BotKind : std::uint8_t {
     Passive = 1,     // walks to its own outer tower and stays there
     LastHitter = 2,  // attacks a minion only when one attack kills it, and stands behind its own wave
     Pusher = 3,      // attacks the nearest enemy minion without pause, then the tower
+    Harasser = 4,    // the last-hitter, and casts the Orb where the enemy champion stands whenever it can
 };
-inline constexpr std::uint8_t BOT_KIND_COUNT = 4;
+inline constexpr std::uint8_t BOT_KIND_COUNT = 5;
 
 // The command this controller issues for `team` before the next tick, or nothing when the
 // champion should carry on with its current order.

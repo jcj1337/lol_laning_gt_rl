@@ -81,6 +81,23 @@ std::size_t collect_projectiles(const State& state, ProjectileViews& out) {
     return count;
 }
 
+std::size_t collect_areas(const State& state, const RulesetValues& v, AreaViews& out) {
+    std::size_t count = 0;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        const Area& area = state.areas[team];
+        if (area.alive == 1) {
+            out[count] = {.x = area.pos.x,
+                          .y = area.pos.y,
+                          .radius = static_cast<float>(v.orb_radius),
+                          .lands_at = area.lands_at,
+                          .damage = area.damage,
+                          .team = static_cast<std::uint32_t>(team)};
+            count += 1;
+        }
+    }
+    return count;
+}
+
 std::size_t collect_champions(const State& state, const RulesetValues& v, ChampionViews& out) {
     for (std::size_t team = 0; team < TEAMS; ++team) {
         const Champion& c = state.champions[team];
@@ -105,6 +122,11 @@ std::size_t collect_champions(const State& state, const RulesetValues& v, Champi
                      .respawn_at = c.respawn_at,
                      .recall_ends_at = c.recall_ends_at,
                      .help_until = c.help_until,
+                     .mana = c.mana,
+                     .max_mana = stats.max_mana,
+                     .orb_ready_at = c.orb_ready_at,
+                     .orb_damage = stats.orb_damage,
+                     .orb_mana = stats.orb_mana,
                      .team = static_cast<std::uint8_t>(team),
                      .alive = c.alive,
                      .level = c.level,
@@ -112,7 +134,7 @@ std::size_t collect_champions(const State& state, const RulesetValues& v, Champi
                      .action = static_cast<std::uint8_t>(c.action),
                      .target_kind = static_cast<std::uint8_t>(c.target.kind),
                      .target_slot = c.target.slot,
-                     .reserved = 0};
+                     .orb_rank = stats.orb_rank};
     }
     return TEAMS;
 }

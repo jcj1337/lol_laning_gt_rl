@@ -39,11 +39,13 @@ void die(Champion& c, const Tuning& t, Team team, std::uint32_t now) {
     clear_order(c);
     c.alive = 0;
     c.hp = 0;
+    c.mana = 0;
     c.pos = fountain_position(t, team);
     c.respawn_at = now + t.champion[level].respawn;
     c.fountain_heal_at = 0;
     c.help_until = 0;
     c.regen_carry = 0;
+    c.mana_regen_carry = 0;
     c.champion_hit_at = 0;
 }
 
@@ -146,6 +148,21 @@ void apply_champion_command(State& s, const Tuning& t, const Command& command) {
             c.level = level;
             c.xp = level == 1 ? 0 : t.champion[level - 1].xp_for_next;
             c.hp = t.champion[level].max_hp;
+            c.mana = t.champion[level].max_mana;
+            break;
+        }
+        case CommandTag::CastOrb: {
+            const ChampionStats& stats = t.champion[c.level];
+            // As above: command_error has refused a cast that cannot be made.
+            if (stats.orb_rank == 0 || c.mana < stats.orb_mana || c.orb_ready_at > now) {
+                break;
+            }
+            if (c.order == Order::Recall) {
+                clear_order(c);
+            }
+            c.mana -= stats.orb_mana;
+            c.orb_ready_at = now + t.orb_cooldown;
+            s.areas[command.team] = {.pos = command.pos, .lands_at = now + t.orb_delay, .cast_at = now, .damage = stats.orb_damage, .alive = 1};
             break;
         }
         case CommandTag::PlaceMinion:
@@ -163,6 +180,7 @@ void respawn_champions(State& s, const Tuning& t) {
             c.alive = 1;
             c.respawn_at = 0;
             c.hp = t.champion[c.level].max_hp;
+            c.mana = t.champion[c.level].max_mana;
             c.pos = fountain_position(t, static_cast<Team>(team));
         }
     }
@@ -242,10 +260,11 @@ void champion_upkeep(State& s, const Tuning& t) {
     const std::uint32_t now = now_subticks(s);
     for (std::size_t team = 0; team < TEAMS; ++team) {
         Champion& c = s.champions[team];
-        // Levels. A new level adds its HP to the champion's current HP as well. A dead
-        // champion can gain one from a kill, and comes back with that level's HP.
+        // Levels. A new level adds its HP and mana to what the champion has as well. A dead
+        // champion can gain one from a kill, and comes back with that level's HP and mana.
         while (c.level < CHAMPION_MAX_LEVEL && c.xp >= t.champion[c.level].xp_for_next) {
             c.hp += c.alive == 1 ? t.champion[c.level + 1].max_hp - t.champion[c.level].max_hp : 0;
+            c.mana += c.alive == 1 ? t.champion[c.level + 1].max_mana - t.champion[c.level].max_mana : 0;
             c.level += 1;
         }
         if (c.alive == 0) {
@@ -265,6 +284,9 @@ void champion_upkeep(State& s, const Tuning& t) {
         c.regen_carry += static_cast<std::uint32_t>(stats.regen_per_5s);
         c.hp += static_cast<std::int32_t>(c.regen_carry / TICKS_PER_FIVE_SECONDS);
         c.regen_carry %= TICKS_PER_FIVE_SECONDS;
+        c.mana_regen_carry += static_cast<std::uint32_t>(stats.mana_regen_per_5s);
+        c.mana += static_cast<std::int32_t>(c.mana_regen_carry / TICKS_PER_FIVE_SECONDS);
+        c.mana_regen_carry %= TICKS_PER_FIVE_SECONDS;
 
         const float r = t.fountain_radius;
         if (distance_squared(c.pos, fountain_position(t, static_cast<Team>(team))) <= r * r) {
@@ -273,12 +295,15 @@ void champion_upkeep(State& s, const Tuning& t) {
             } else if (c.fountain_heal_at <= now) {
                 const std::int64_t healed = c.hp + std::int64_t{stats.max_hp} * t.fountain_heal_share / SHARE_SCALE;
                 c.hp = static_cast<std::int32_t>(std::min<std::int64_t>(healed, stats.max_hp));
+                const std::int64_t refilled = c.mana + std::int64_t{stats.max_mana} * t.fountain_mana_share / SHARE_SCALE;
+                c.mana = static_cast<std::int32_t>(std::min<std::int64_t>(refilled, stats.max_mana));
                 c.fountain_heal_at += t.fountain_heal_interval;
             }
         } else {
             c.fountain_heal_at = 0;
         }
         c.hp = std::min(c.hp, stats.max_hp);
+        c.mana = std::min(c.mana, stats.max_mana);
     }
 }
 

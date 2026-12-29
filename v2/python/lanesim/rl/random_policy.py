@@ -14,7 +14,7 @@ def random_actions(mask: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     """One action per mask row, each allowed choice equally likely.
 
     `mask` has shape (..., MASK_SIZE). The result has shape (..., 4) and dtype int32. Where
-    no unit is allowed the unit head is 0, and the mask then never allows ATTACK.
+    no unit is allowed the unit head is 0, and the mask then allows no verb that reads it.
     """
     lead = mask.shape[:-1]
     actions = np.empty((*lead, 4), dtype=np.int32)

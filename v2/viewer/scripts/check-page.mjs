@@ -226,6 +226,13 @@ async function playChampion(theme) {
     `x ${arrived.x}, y ${arrived.y}`,
   );
 
+  await key('q', 'KeyQ', 'q');
+  await step();
+  const cast = await sim('sim.frame().areas.map((area) => ({ ...area }))');
+  expect(`[${theme}] Q marks the ground at the cursor and pays the mana`, cast.length === 1 && cast[0].team === 0 && (await champion(0)).mana < arrived.mana, JSON.stringify(cast));
+  await sim('sim.runTicks(9)');
+  await shot(`play-cast-${theme}`);
+
   // Nothing is near yet, so no damage interrupts the recall.
   await key('b', 'KeyB', 'b');
   await step();
@@ -263,7 +270,7 @@ async function playChampion(theme) {
     `(() => { const m = sim.frame().minions.find((m) => m.team === 1 && m.serial === ${victim.serial}); return m === undefined || m.hp < m.maxHp; })()`,
   );
   const hud = await text('.hud');
-  expect(`[${theme}] the panel shows the champion's numbers`, ['HP', 'XP', 'Gold', 'Creep score', 'Next attack', 'Order', 'Level 1'].every((part) => hud.includes(part)), hud);
+  expect(`[${theme}] the panel shows the champion's numbers`, ['HP', 'XP', 'Gold', 'Creep score', 'Next attack', 'Mana', 'Orb', 'Order', 'Level 1'].every((part) => hud.includes(part)), hud);
 
   const self = await champion(0);
   const body = await screenOf(self.x, self.y);
@@ -293,7 +300,7 @@ async function playChampion(theme) {
   await shot(`play-follow-${theme}`);
 
   await clickSelector('.agent-timing');
-  expect(`[${theme}] agent timing says that it is an approximation`, (await text('.play'))?.includes('not built yet') && (await state()).agentTiming);
+  expect(`[${theme}] agent timing says that it is an approximation`, (await text('.play'))?.includes('approximation') && (await state()).agentTiming);
   const far = await screenOf(followed.x + 500, 0);
   await sim('sim.runTicks((4 - (sim.engine.tick() % 4)) % 4 + 1)');
   await rightClick(far.x, far.y);

@@ -10,7 +10,8 @@ namespace lanesim {
 // 1: stage S1, waves spawn and walk. 2: stage S2, minions and towers fight (D-59).
 // 3: stage S3, champions that move, attack, earn gold and experience, die and recall (D-75).
 // 4: stage F0, a champion kill pays gold and experience (D-131).
-inline constexpr std::uint32_t MECHANICS_VERSION = 4;
+// 5: stage F1, the Orb, mana and magic resistance (D-139).
+inline constexpr std::uint32_t MECHANICS_VERSION = 5;
 
 inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 
@@ -31,6 +32,8 @@ inline constexpr std::size_t TOWERS_PER_TEAM = 2;
 inline constexpr std::size_t PROJECTILES_PER_TEAM = 64;
 // One champion per team. A champion's level runs from 1 to this.
 inline constexpr std::uint8_t CHAMPION_MAX_LEVEL = 18;
+// An ability's rank runs from 0, not learned yet, to this.
+inline constexpr std::uint8_t ORB_MAX_RANK = 5;
 
 // Minion stats rise in steps. A minion remembers how many steps had passed when it spawned.
 inline constexpr std::int32_t MAX_UPGRADES = 255;

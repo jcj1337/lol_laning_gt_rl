@@ -42,7 +42,7 @@ def test_the_arrays_have_the_documented_shapes_and_types(rules):
         assert array.shape == shape, name
         assert array.dtype == dtype, name
     assert lanesim.MASK_SIZE == lanesim.HEAD_SIZES[0] + lanesim.HEAD_SIZES[3]
-    assert lanesim.HEAD_SIZES == (5, 16, 4, 18)
+    assert lanesim.HEAD_SIZES == (7, 16, 4, 18)
     assert env.games == 3
     assert env.decision_interval == 4
 

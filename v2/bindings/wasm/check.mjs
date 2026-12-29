@@ -26,6 +26,7 @@ const send = (bytes) => new Uint8Array(ls.memory.buffer, ls.ls_input(bytes.lengt
 const output = () => new Uint8Array(ls.memory.buffer, ls.ls_output(), ls.ls_output_size()).slice();
 const outputText = () => new TextDecoder().decode(output());
 const hex = (pointer) => Buffer.from(new Uint8Array(ls.memory.buffer, pointer, 32)).toString("hex");
+const champion0 = () => new Float32Array(ls.memory.buffer, ls.ls_champion_buffer(), (ls.ls_collect_champions(), 2));
 const must = (ok, what) => {
   if (!ok) {
     console.error(`FAILED: ${what}: ${outputText()}`);
@@ -46,10 +47,12 @@ if (mode === "record") {
     const team = i % 2;
     const x = (team === 0 ? -1 : 1) * (i * 110.25);
     must(ls.ls_place_minion(team, i % 3, x, (i % 7) * 40.5 - 120), "ls_place_minion");
-    if (new Uint8Array(ls.memory.buffer, ls.ls_champion_buffer(), ls.ls_collect_champions() * ls.ls_champion_view_size())[80 + 1] === 1) {
-      // Byte 81 of a ChampionView is `alive`. Orders for a dead champion are refused.
+    if (new Uint8Array(ls.memory.buffer, ls.ls_champion_buffer(), ls.ls_collect_champions() * ls.ls_champion_view_size())[101] === 1) {
+      // Byte 101 of a ChampionView is `alive`. Orders for a dead champion are refused.
       must(i % 5 === 4 ? ls.ls_champion_stop(0) : ls.ls_champion_move(0, -900 + (i % 9) * 200.5, (i % 5) * 60 - 120), "a champion order");
     }
+    // An early cast at the point the champion stands on, which is in range wherever it stands.
+    if (i === 1) must(ls.ls_champion_cast(0, ...champion0().slice(0, 2)), "a cast");
     must(ls.ls_step(100) === 100, "ls_step");
   }
   must(!ls.ls_place_minion(0, 0, 0, 601), "a placement outside the lane must be refused");

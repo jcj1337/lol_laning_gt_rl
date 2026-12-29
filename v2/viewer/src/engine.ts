@@ -95,10 +95,33 @@ export interface Champion {
   recallEndsAt: number;
   /** Until then enemy minions near its victim rank it first. */
   helpUntil: number;
+  /** Hundredths. */
+  mana: number;
+  maxMana: number;
+  /** 0 while the Orb is not learned. */
+  orbRank: number;
+  /** Hundredths. */
+  orbDamage: number;
+  orbMana: number;
+  /** Sub-ticks. */
+  orbReadyAt: number;
+}
+
+/** One record of ls_collect_areas: an Orb on its way. It hits the other team's units in the circle when it lands. */
+export interface Area {
+  x: number;
+  y: number;
+  radius: number;
+  /** Sub-ticks. */
+  landsAt: number;
+  /** Hundredths. */
+  damage: number;
+  /** The team that cast it. */
+  team: Team;
 }
 
 /** The scripted controllers of engine/bots/bots.hpp, in the order of their numbers. */
-export const BOT_KINDS = ['still', 'passive', 'last_hitter', 'pusher'] as const;
+export const BOT_KINDS = ['still', 'passive', 'last_hitter', 'pusher', 'harasser'] as const;
 export type BotKind = (typeof BOT_KINDS)[number];
 
 /** What a champion's Attack order may name. */
@@ -122,6 +145,7 @@ export interface Frame {
   minions: Minion[];
   towers: Tower[];
   projectiles: Projectile[];
+  areas: Area[];
   /** Team 0 first. */
   champions: [Champion, Champion];
 }
@@ -139,7 +163,8 @@ const NO_BOT = 255;
 const MINION_RECORD_BYTES = 48;
 const TOWER_RECORD_BYTES = 36;
 const PROJECTILE_RECORD_BYTES = 16;
-const CHAMPION_RECORD_BYTES = 88;
+const CHAMPION_RECORD_BYTES = 108;
+const AREA_RECORD_BYTES = 24;
 const DIGEST_BYTES = 32;
 
 interface Exports {
@@ -162,6 +187,7 @@ interface Exports {
   ls_champion_attack(team: number, targetKind: number, serial: number): number;
   ls_champion_stop(team: number): number;
   ls_champion_recall(team: number): number;
+  ls_champion_cast(team: number, x: number, y: number): number;
   ls_place_champion(team: number, x: number, y: number): number;
   ls_set_champion_level(team: number, level: number): number;
   ls_set_bot(team: number, kind: number): number;
@@ -190,6 +216,9 @@ interface Exports {
   ls_collect_champions(): number;
   ls_champion_buffer(): number;
   ls_champion_view_size(): number;
+  ls_collect_areas(): number;
+  ls_area_buffer(): number;
+  ls_area_view_size(): number;
   ls_save_replay(): number;
 }
 
@@ -245,6 +274,7 @@ export class Engine {
       ['tower', exports.ls_tower_view_size(), TOWER_RECORD_BYTES],
       ['projectile', exports.ls_projectile_view_size(), PROJECTILE_RECORD_BYTES],
       ['champion', exports.ls_champion_view_size(), CHAMPION_RECORD_BYTES],
+      ['area', exports.ls_area_view_size(), AREA_RECORD_BYTES],
     ];
     for (const [name, actual, expected] of layouts) {
       if (actual !== expected) {
@@ -311,6 +341,11 @@ export class Engine {
 
   championRecall(team: Team): void {
     this.check(this.x.ls_champion_recall(team));
+  }
+
+  /** Casts the Orb at a point, which must be in range when the next step begins. */
+  championCast(team: Team, x: number, y: number): void {
+    this.check(this.x.ls_champion_cast(team, x, y));
   }
 
   /** Sandbox: puts a living champion at a point on the next step. */
@@ -383,6 +418,7 @@ export class Engine {
       minions: this.minions(),
       towers: this.towers(),
       projectiles: this.projectiles(),
+      areas: this.areas(),
       champions: this.champions(),
     };
   }
@@ -490,14 +526,37 @@ export class Engine {
       respawnAt: view.getUint32(at + 68, true),
       recallEndsAt: view.getUint32(at + 72, true),
       helpUntil: view.getUint32(at + 76, true),
-      team: view.getUint8(at + 80) as Team,
-      alive: view.getUint8(at + 81) === 1,
-      level: view.getUint8(at + 82),
-      order: ORDERS[view.getUint8(at + 83)],
-      windingUp: view.getUint8(at + 84) === 1,
-      target: targetRef(view.getUint8(at + 85), view.getUint32(at + 48, true), view.getUint8(at + 86)),
+      mana: view.getInt32(at + 80, true),
+      maxMana: view.getInt32(at + 84, true),
+      orbReadyAt: view.getUint32(at + 88, true),
+      orbDamage: view.getInt32(at + 92, true),
+      orbMana: view.getInt32(at + 96, true),
+      team: view.getUint8(at + 100) as Team,
+      alive: view.getUint8(at + 101) === 1,
+      level: view.getUint8(at + 102),
+      order: ORDERS[view.getUint8(at + 103)],
+      windingUp: view.getUint8(at + 104) === 1,
+      target: targetRef(view.getUint8(at + 105), view.getUint32(at + 48, true), view.getUint8(at + 106)),
+      orbRank: view.getUint8(at + 107),
     });
     return [read(0), read(CHAMPION_RECORD_BYTES)];
+  }
+
+  /** The Orbs on their way, at most one per team. */
+  areas(): Area[] {
+    const count = this.x.ls_collect_areas();
+    const view = new DataView(this.x.memory.buffer, this.x.ls_area_buffer(), count * AREA_RECORD_BYTES);
+    return Array.from({ length: count }, (_, i) => {
+      const at = i * AREA_RECORD_BYTES;
+      return {
+        x: view.getFloat32(at, true),
+        y: view.getFloat32(at + 4, true),
+        radius: view.getFloat32(at + 8, true),
+        landsAt: view.getUint32(at + 12, true),
+        damage: view.getInt32(at + 16, true),
+        team: view.getUint32(at + 20, true) as Team,
+      };
+    });
   }
 
   /** The replay of the live game so far, as the bytes of a replay file. */
