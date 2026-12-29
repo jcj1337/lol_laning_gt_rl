@@ -9,7 +9,7 @@ Status: run on 2026-12-29. Every situation, alternative and expectation was comm
 - **In ten of fourteen the same alternative is best for every way of playing on and at every horizon from one to eight minutes.** In five it is surely best in all four ways. At lane level, in F0, no answer was stable across policies.
 - **Leaving lanes is expensive here.** A team that sends four champions to a dragon gives up about 1,200 gold and XP.
 - **A lead in gold and XP was not the same as winning.** Those 1,200 did not make a side win more often in 720 pairs of whole games. No score that we have counts a dragon.
-- **One result is an artefact of the scripts.** Section 5 shows how we found it.
+- **One result is partly an artefact of the scripts.** Section 5 shows how we found it and what is left when the enemy reacts.
 
 ## 1. The question
 
@@ -73,13 +73,24 @@ The other scores choose the same best alternative in 94% of the cells (790 of 84
 
 **Invading paid even with their jungler beside the camps.** Our scripts do not answer an invasion as a team, so nobody comes to help him. We therefore read this as a gap of the scripts and not as a fact about the map.
 
-## 5. A result that is an artefact
+## 5. A result that is partly an artefact
 
 "Fight for it" was the best answer even with two of our four at home. We had expected the opposite, so we watched it before we believed it.
 
-The two who are near stand at the edge of the dragon's pit and throw the Orb at four enemies who are busy with it. The enemy script neither chases them nor turns around in time. The dragon itself costs the four only about 5% of their HP. So two players win ground against four because the four do not know how to answer.
+The two who are near stand at the edge of the dragon's pit and throw the Orb at four enemies who are busy with it. The enemy script neither chases them nor turns around in time. The dragon itself costs the four only about 5% of their HP.
 
-**A value belongs to the players who play on, and these players have a hole.** A learner that trains against them will find the same hole first. This is one reason why we recommend several opponents in the curriculum.
+So we played both situations again with one change (`turn.py`, 48 variants, the expectation written before). Two of the four leave the dragon for 40 s and hunt the two who are near. The table shows how far "fight for it" is ahead of the best other answer, after five minutes.
+
+| Who plays on | Four near, enemy as before | Four near, two of them turn | Two near, enemy as before | Two near, two of them turn |
+|---|---:|---:|---:|---:|
+| Script | +445 ± 340 | −87 ± 504 | +580 ± 418 | −106 ± 428 |
+| Quiet | +1,108 ± 332 | +1,007 ± 432 | +1,472 ± 370 | +784 ± 332 |
+| Only we act | +796 ± 298 | +313 ± 420 | +1,074 ± 332 | +61 ± 408 |
+| Only they act | +1,235 ± 291 | +906 ± 519 | +1,327 ± 377 | +572 ± 390 |
+
+When we play on by script, the lead of fighting is gone in both situations. When we farm afterwards, it stays. We had expected it to go with two at home and to stay with four near.
+
+**A value belongs to the players who play on, and one better answer of the enemy took 500 to 700 gold and XP from it when both teams played on by script.** A learner that trains against these scripts will find the same hole first. This is one reason why we recommend several opponents in the curriculum.
 
 ## 6. The same decisions, judged by the winner
 
@@ -121,6 +132,7 @@ From `v2/`, with the environment of `v2/env.sh`:
 ```bash
 "$LANESIM_PY" studies/rift_macro/run.py                 # every branch and the table, about 13 minutes
 "$LANESIM_PY" studies/rift_macro/run.py --read --at 480 # another horizon, from the saved values
+"$LANESIM_PY" studies/rift_macro/turn.py                # section 5 with an enemy who turns, about five minutes
 "$LANESIM_PY" studies/rift_macro/outcomes.py            # whole games, about 20 minutes
 "$LANESIM_PY" studies/rift_macro/outcomes.py --again    # the second run, about 9 minutes
 ```
