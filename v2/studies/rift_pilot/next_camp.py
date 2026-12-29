@@ -28,8 +28,16 @@ seldom gives. The starts are corrected, and two runs separate the causes. Writte
 
 Both came out as expected (60% and 1.9% lost). A second seed of `--hold yes` then asks whether the pass was luck.
 
+All four runs were judged on the same 24 starts, under mechanics version 1. `--fresh` trains once more
+under the rules as they are now and is judged on 96 other starts, which no run has seen. Written before it:
+
+  Pass line    as above. One seed, no second run.
+  Expected     it passes, with 1 to 4% lost. We do not expect to show that it beats the nearest camp
+               first: the two were 9 gold and XP apart, and 96 starts give an interval of about 11.
+
     "$LANESIM_PY" studies/rift_pilot/next_camp.py --best            # the starts and their exact best, no training
     "$LANESIM_PY" studies/rift_pilot/next_camp.py --hold yes        # trains, then evaluates once, about five minutes
+    "$LANESIM_PY" studies/rift_pilot/next_camp.py --fresh           # the same, judged on 96 starts of its own
 """
 
 import argparse
@@ -274,13 +282,15 @@ def main() -> None:
     parser.add_argument("--best", action="store_true")
     parser.add_argument("--hold", choices=("yes", "no"), default="yes")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--fresh", action="store_true")
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data", ALONE)
     with ThreadPoolExecutor(6) as pool:
-        held_out = list(pool.map(lambda n: start_state(setup, 1_000_000 + n), range(24)))
+        first, count = (2_000_000, 96) if args.fresh else (1_000_000, 24)
+        held_out = list(pool.map(lambda n: start_state(setup, first + n), range(count)))
         began = time.perf_counter()
         judged = judge(setup, held_out, pool)
-        print(f"24 held-out starts, every order of the camps that are there, in {time.perf_counter() - began:.0f} s")
+        print(f"{count} held-out starts, every order of the camps that are there, in {time.perf_counter() - began:.0f} s")
         starts = [] if args.best else list(pool.map(lambda n: start_state(setup, n), range(512)))
     column = {name: np.array([j[name] for j in judged]) for name in judged[0]}
     best = column["best"]
@@ -289,7 +299,7 @@ def main() -> None:
     if args.best:
         return
     hold = args.hold == "yes"
-    name = f"hold_{args.hold}" + (f"_seed_{args.seed}" if args.seed else "")
+    name = f"hold_{args.hold}" + (f"_seed_{args.seed}" if args.seed else "") + ("_fresh" if args.fresh else "")
     untrained = evaluate(setup, layers(CAMPS, 0.01), held_out, hold)
     actor, log, seconds = train(setup, starts, args.seed, hold)
     values = evaluate(setup, actor, held_out, hold)
