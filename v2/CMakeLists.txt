@@ -41,6 +41,11 @@ else()
     -ffp-contract=off
     # Lets sqrt compile to the single hardware instruction with no call to set errno.
     -fno-math-errno)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND LANESIM_SANITIZE)
+    # With a sanitizer, GCC 14 believes that copying a vector of one element reads past its end.
+    # Its manual advises against -Werror there. The optimized build keeps the warning as an error.
+    target_compile_options(lanesim_flags INTERFACE -Wno-error=array-bounds)
+  endif()
 endif()
 # Bounds-checked standard containers in every build, optimized ones included (decision D-44).
 # One definition per standard library: Microsoft's, LLVM's libc++, GNU's libstdc++.
