@@ -218,7 +218,8 @@ def hidden_twins(setup):
     return problem, base, scene, view, hidden, other
 
 
-def test_drawn_states_do_not_read_what_is_hidden():
+def test_drawn_states_do_not_read_what_is_hidden(tmp_path, monkeypatch):
+    monkeypatch.setattr(belief, "KEPT", tmp_path / "as on a fresh checkout")
     setup = rift.load_setup(V2 / "data")
     problem, base, scene, view, hidden, other = hidden_twins(setup)
     assert len(hidden) >= 2

@@ -102,6 +102,7 @@ def library(setup: rift.RiftSetup, games: int = LIBRARY_GAMES) -> Library:
             row = champions[moment, role]
             parts.append([role, np.array([m[2] for m in found])[moment], seen.known[hidden], seen.place[hidden], seen.age[hidden], row[:, [CHAMPION["x"], CHAMPION["y"]]], row[:, CHAMPION["hp"]] / row[:, CHAMPION["max_hp"]]])
     out = Library(*(np.concatenate(p) for p in zip(*parts, strict=True)))
+    KEPT.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(kept, ruleset=setup.hash.hex(), **vars(out))
     return out
 
@@ -218,6 +219,7 @@ def who_goes(setup: rift.RiftSetup, scenes: int = LIBRARY_SCENES) -> WhoGoes:
         sights.append(in_sight(setup, some, bases))
         drawn += some
     out = WhoGoes(np.concatenate(marks), np.concatenate(sights), np.array([STANDS.index(s.stands) for s in drawn]), np.array([JUNGLERS.index(s.jungler) for s in drawn]), np.array([s.foes for s in drawn]), np.array([PLACES.index(s.place) for s in drawn]))
+    KEPT.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(kept, ruleset=setup.hash.hex(), **vars(out))
     return out
 
