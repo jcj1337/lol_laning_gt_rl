@@ -113,7 +113,7 @@ RiftGame after_the_dragon_came(std::uint64_t seed) {
     RiftGame game(rift_setup("game.lane_top=0\ngame.lane_mid=0\ngame.lane_bot=0\n"), seed);
     std::vector<RiftCommand> levels;
     for (std::uint8_t seat = 0; seat < TEAMS * TEAM_SIZE; ++seat) {
-        levels.push_back(tool(RiftTag::SetChampionLevel, static_cast<Team>(seat / TEAM_SIZE), seat % TEAM_SIZE, 0, 9));
+        levels.push_back(tool(RiftTag::SetChampionLevel, static_cast<Team>(seat / TEAM_SIZE), static_cast<std::uint8_t>(seat % TEAM_SIZE), 0, 9));
     }
     run_ticks(game, 1, levels);
     run_ticks(game, 302 * TICKS_PER_SECOND);
