@@ -1,0 +1,407 @@
+{
+ "ruleset": "7ee3c7a05e858af9747a84122e0eea2c41e6781e4e4d4933577b8a589cc04dfa",
+ "mechanics": 3,
+ "seeds": 16,
+ "pairs": {
+  "first against reactive": {
+   "games": 32,
+   "unfinished": 3,
+   "minutes": 47.66296874999999,
+   "kills": 25.1875,
+   "dragons": 5.03125,
+   "gold_in_purse_at_the_end": [
+    1407.0,
+    1464.0,
+    906.0,
+    537.0,
+    1196.0
+   ],
+   "gold_spent_at_the_end": [
+    10868.0,
+    13167.0,
+    10682.0,
+    9924.0,
+    12127.0
+   ],
+   "wins": 0.484375,
+   "share_text": " 48.4 \u00b1 17.3",
+   "dragons_of_each": [
+    2.9375,
+    2.09375
+   ],
+   "kills_of_each": [
+    8.46875,
+    16.71875
+   ]
+  },
+  "first against aggressive": {
+   "games": 32,
+   "unfinished": 4,
+   "minutes": 46.274375000000006,
+   "kills": 26.96875,
+   "dragons": 5.0625,
+   "gold_in_purse_at_the_end": [
+    1015.0,
+    1352.0,
+    919.0,
+    430.0,
+    1210.0
+   ],
+   "gold_spent_at_the_end": [
+    10854.0,
+    12843.0,
+    10403.0,
+    9814.0,
+    11878.0
+   ],
+   "wins": 0.65625,
+   "share_text": " 65.6 \u00b1 16.5",
+   "dragons_of_each": [
+    2.8125,
+    2.25
+   ],
+   "kills_of_each": [
+    10.59375,
+    16.375
+   ]
+  },
+  "first against quiet": {
+   "games": 32,
+   "unfinished": 0,
+   "minutes": 38.38251736111111,
+   "kills": 10.84375,
+   "dragons": 3.59375,
+   "gold_in_purse_at_the_end": [
+    944.0,
+    1157.0,
+    824.0,
+    487.0,
+    899.0
+   ],
+   "gold_spent_at_the_end": [
+    9382.0,
+    11334.0,
+    8943.0,
+    8662.0,
+    9571.0
+   ],
+   "wins": 0.6875,
+   "share_text": " 68.8 \u00b1 16.1",
+   "dragons_of_each": [
+    3.59375,
+    0.0
+   ],
+   "kills_of_each": [
+    5.34375,
+    5.5
+   ]
+  },
+  "reactive against aggressive": {
+   "games": 32,
+   "unfinished": 3,
+   "minutes": 49.38225694444445,
+   "kills": 30.75,
+   "dragons": 5.0625,
+   "gold_in_purse_at_the_end": [
+    802.0,
+    1388.0,
+    810.0,
+    521.0,
+    1083.0
+   ],
+   "gold_spent_at_the_end": [
+    11595.0,
+    13369.0,
+    10878.0,
+    10416.0,
+    12440.0
+   ],
+   "wins": 0.640625,
+   "share_text": " 64.1 \u00b1 16.6",
+   "dragons_of_each": [
+    2.84375,
+    2.21875
+   ],
+   "kills_of_each": [
+    17.96875,
+    12.78125
+   ]
+  },
+  "reactive against quiet": {
+   "games": 32,
+   "unfinished": 1,
+   "minutes": 41.148211805555555,
+   "kills": 12.6875,
+   "dragons": 3.125,
+   "gold_in_purse_at_the_end": [
+    724.0,
+    1442.0,
+    756.0,
+    390.0,
+    952.0
+   ],
+   "gold_spent_at_the_end": [
+    10331.0,
+    11709.0,
+    9647.0,
+    8980.0,
+    9686.0
+   ],
+   "wins": 0.265625,
+   "share_text": " 26.6 \u00b1 15.3",
+   "dragons_of_each": [
+    3.125,
+    0.0
+   ],
+   "kills_of_each": [
+    8.8125,
+    3.875
+   ]
+  },
+  "aggressive against quiet": {
+   "games": 32,
+   "unfinished": 0,
+   "minutes": 39.628559027777776,
+   "kills": 15.96875,
+   "dragons": 3.03125,
+   "gold_in_purse_at_the_end": [
+    753.0,
+    1628.0,
+    920.0,
+    446.0,
+    716.0
+   ],
+   "gold_spent_at_the_end": [
+    10130.0,
+    11267.0,
+    9213.0,
+    8647.0,
+    9673.0
+   ],
+   "wins": 0.28125,
+   "share_text": " 28.1 \u00b1 15.6",
+   "dragons_of_each": [
+    3.03125,
+    0.0
+   ],
+   "kills_of_each": [
+    10.71875,
+    5.25
+   ]
+  }
+ },
+ "same_style": {
+  "first, with gear": {
+   "games": 32,
+   "unfinished": 2,
+   "minutes": 44.443524305555556,
+   "kills": 22.0625,
+   "dragons": 5.09375,
+   "gold_in_purse_at_the_end": [
+    883.0,
+    1841.0,
+    904.0,
+    439.0,
+    1059.0
+   ],
+   "gold_spent_at_the_end": [
+    10191.0,
+    12647.0,
+    10050.0,
+    9704.0,
+    11820.0
+   ],
+   "conversion": {
+    "10": {
+     "games": 30,
+     "leader_wins": 0.5,
+     "with_3000": 0,
+     "leader_wins_with_3000": null
+    },
+    "15": {
+     "games": 30,
+     "leader_wins": 0.43333333333333335,
+     "with_3000": 0,
+     "leader_wins_with_3000": null
+    },
+    "20": {
+     "games": 30,
+     "leader_wins": 0.5333333333333333,
+     "with_3000": 2,
+     "leader_wins_with_3000": 0.5
+    },
+    "25": {
+     "games": 30,
+     "leader_wins": 0.6,
+     "with_3000": 4,
+     "leader_wins_with_3000": 0.75
+    },
+    "30": {
+     "games": 30,
+     "leader_wins": 0.5333333333333333,
+     "with_3000": 4,
+     "leader_wins_with_3000": 1.0
+    }
+   }
+  },
+  "first, the lane's items": {
+   "games": 32,
+   "unfinished": 6,
+   "minutes": 49.427968750000005,
+   "kills": 31.125,
+   "dragons": 5.53125,
+   "gold_in_purse_at_the_end": [
+    7257.0,
+    8365.0,
+    5382.0,
+    4462.0,
+    10080.0
+   ],
+   "gold_spent_at_the_end": [
+    4650.0,
+    7050.0,
+    7050.0,
+    7012.0,
+    4650.0
+   ],
+   "conversion": {
+    "10": {
+     "games": 26,
+     "leader_wins": 0.46153846153846156,
+     "with_3000": 0,
+     "leader_wins_with_3000": null
+    },
+    "15": {
+     "games": 26,
+     "leader_wins": 0.5384615384615384,
+     "with_3000": 1,
+     "leader_wins_with_3000": 0.0
+    },
+    "20": {
+     "games": 26,
+     "leader_wins": 0.5,
+     "with_3000": 5,
+     "leader_wins_with_3000": 0.6
+    },
+    "25": {
+     "games": 26,
+     "leader_wins": 0.6153846153846154,
+     "with_3000": 4,
+     "leader_wins_with_3000": 0.75
+    },
+    "30": {
+     "games": 26,
+     "leader_wins": 0.6153846153846154,
+     "with_3000": 10,
+     "leader_wins_with_3000": 0.9
+    }
+   }
+  },
+  "reactive, with gear": {
+   "games": 32,
+   "unfinished": 9,
+   "minutes": 52.377864583333334,
+   "kills": 28.4375,
+   "dragons": 5.34375,
+   "gold_in_purse_at_the_end": [
+    1135.0,
+    1973.0,
+    711.0,
+    451.0,
+    1293.0
+   ],
+   "gold_spent_at_the_end": [
+    11945.0,
+    13805.0,
+    11633.0,
+    10740.0,
+    12941.0
+   ],
+   "conversion": {
+    "10": {
+     "games": 23,
+     "leader_wins": 0.5217391304347826,
+     "with_3000": 0,
+     "leader_wins_with_3000": null
+    },
+    "15": {
+     "games": 23,
+     "leader_wins": 0.6521739130434783,
+     "with_3000": 0,
+     "leader_wins_with_3000": null
+    },
+    "20": {
+     "games": 23,
+     "leader_wins": 0.5217391304347826,
+     "with_3000": 2,
+     "leader_wins_with_3000": 1.0
+    },
+    "25": {
+     "games": 23,
+     "leader_wins": 0.4782608695652174,
+     "with_3000": 5,
+     "leader_wins_with_3000": 0.8
+    },
+    "30": {
+     "games": 22,
+     "leader_wins": 0.5454545454545454,
+     "with_3000": 7,
+     "leader_wins_with_3000": 0.8571428571428571
+    }
+   }
+  },
+  "reactive, the lane's items": {
+   "games": 32,
+   "unfinished": 15,
+   "minutes": 55.08793402777778,
+   "kills": 37.5625,
+   "dragons": 5.46875,
+   "gold_in_purse_at_the_end": [
+    8769.0,
+    9281.0,
+    6302.0,
+    5325.0,
+    10823.0
+   ],
+   "gold_spent_at_the_end": [
+    4650.0,
+    7050.0,
+    7050.0,
+    7050.0,
+    4650.0
+   ],
+   "conversion": {
+    "10": {
+     "games": 17,
+     "leader_wins": 0.5882352941176471,
+     "with_3000": 0,
+     "leader_wins_with_3000": null
+    },
+    "15": {
+     "games": 17,
+     "leader_wins": 0.6470588235294118,
+     "with_3000": 2,
+     "leader_wins_with_3000": 1.0
+    },
+    "20": {
+     "games": 17,
+     "leader_wins": 0.6470588235294118,
+     "with_3000": 3,
+     "leader_wins_with_3000": 1.0
+    },
+    "25": {
+     "games": 17,
+     "leader_wins": 0.5882352941176471,
+     "with_3000": 3,
+     "leader_wins_with_3000": 1.0
+    },
+    "30": {
+     "games": 17,
+     "leader_wins": 0.5294117647058824,
+     "with_3000": 3,
+     "leader_wins_with_3000": 1.0
+    }
+   }
+  }
+ }
+}
