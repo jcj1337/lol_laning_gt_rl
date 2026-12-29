@@ -122,6 +122,38 @@ TEST_CASE("a camp that is pulled too far goes home and heals") {
     CHECK(first_monster(game, red).hp == first_monster(game, red).max_hp);
 }
 
+TEST_CASE("a camp fights back when a champion hits it from the edge of its attack range") {
+    const auto setup = rift_setup(std::string(QUIET) + "game.jungle=1\n");
+    const RiftTuning& t = setup->tuning();
+    for (std::size_t camp = 0; camp < 2 * JUNGLE_CAMPS; ++camp) {
+        RiftGame game(setup, 1);
+        run_ticks(game, seconds(70));
+        const std::size_t slot = CAMP_SLOTS[camp];
+        const std::uint32_t serial = game.state().monsters[slot].serial;
+        const Vec2 home = t.homes[slot];
+        for (const float side : {-1.0f, 1.0f}) {
+            // The place on the line to the own fountain or away from it, a little inside the range.
+            const Vec2 fountain = t.fountains[0];
+            const float length = std::sqrt(distance_squared(fountain, home));
+            const float range = attack_range_of(game.state(), t, 0, 1) + static_cast<float>(t.rift.monster[static_cast<std::size_t>(game.state().monsters[slot].kind)].radius) + t.champion_radius - 5.0f;
+            const Vec2 stand{home.x + side * (fountain.x - home.x) / length * range, home.y + side * (fountain.y - home.y) / length * range};
+            if (!t.map->can_walk_straight(stand, home)) {
+                continue;
+            }
+            RiftGame copy = game;
+            run_ticks(copy, 1, {place(0, 1, stand)});
+            run_ticks(copy, VISION_EVERY);
+            const std::int32_t before = copy.state().champions[0][1].hp;
+            run_ticks(copy, 1, {attack(0, 1, RefKind::Monster, serial)});
+            run_ticks(copy, seconds(4));
+            CAPTURE(camp);
+            CAPTURE(side);
+            CHECK(copy.state().monsters[slot].mood == Mood::Fighting);
+            CHECK(copy.state().champions[0][1].hp < before);
+        }
+    }
+}
+
 TEST_CASE("a monster finds its way home from everywhere within its leash") {
     // Walking straight home it could stay behind a wall for the rest of the game.
     const auto setup = rift_setup(std::string(QUIET) + "game.objectives=1\ngame.jungle=1\n");

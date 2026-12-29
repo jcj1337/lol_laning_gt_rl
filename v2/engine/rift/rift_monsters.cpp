@@ -263,11 +263,12 @@ bool killer_of(const RiftState& s, const Damage<RiftState>& damage, std::size_t 
     return false;
 }
 
-// The nearest living champion that stands close enough to the camp for this monster to go after.
+// The nearest living champion that this monster can hit without leaving the area of its camp.
 // Between two at the same distance, one of the team whose jungle it is.
 std::uint8_t nearest_champion(const RiftState& s, const RiftTuning& t, const Monster& m, std::size_t slot, Vec2 home) {
     constexpr std::uint8_t NONE = 255;
-    const float reach = leash_of(t, m.kind) + static_cast<float>(values_of(t, m.kind).attack_range);
+    const MonsterValues& values = values_of(t, m.kind);
+    const float reach = leash_of(t, m.kind) + static_cast<float>(values.attack_range + values.radius) + t.champion_radius;
     std::uint8_t best = NONE;
     float best_d2 = std::numeric_limits<float>::infinity();
     const std::size_t camp = camp_of_slot(slot);
