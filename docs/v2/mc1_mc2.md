@@ -28,7 +28,7 @@ The owner accepted the full map and asked for this, in short:
 
 Every scene of MC1b and MC2 is a moment of a scripted game with some circumstances set by hand. The one champion under study follows a plan, a rule or a learner for 120 s, and scripts play on for another 180 s. **The value is what its team gained on the enemy in gold and XP in these five minutes.** One XP counts 0.42 gold, by the prices of the reference (`rewards.md`).
 
-Two things follow. A value belongs to the scripts that play on: with other partners it would be another number. And it contains luck, because nine others fight as well. So every scene is played three or four times with the champion a few steps displaced, and every comparison is made on the same starts.
+Two things follow. A value belongs to the scripts that play on: with other partners it would be another number. And it contains luck, because nine others fight as well. So every scene is played two to four times with the champion a few steps displaced, and every comparison is made on the same starts.
 
 *The best plan of a scene is not known exactly.* Whoever takes the plan with the highest measured value takes its luck too. We pick a scene's plan on all displacements but one and read its value on that one. This number is a little too low, and the plain highest mean is too high.
 
@@ -204,4 +204,30 @@ This is the main result of MC1b, and it is not one about learning. **A moment ha
 **What the learner names.** One of 16 jobs: home, three lanes to farm or to push, the raptors, the wolves, the dragon, the other pit, five enemies to hunt. What it does at the dragon is scripted, including whether it fights the enemies there. So MC2b can show *being there and when*. It cannot show how to fight.
 
 **Mana was not varied.** The tools of the engine cannot set it, so it is what the scripted game left.
+
+**What the plans and rules are worth**, on the 108 validation scenes, before any training. A dragon counts 1,298 gold.
+
+| Plan or rule | Value | Gold and XP alone | Dragons ahead | Deaths |
+|---|---:|---:|---:|---:|
+| Rule: to the dragon when the way takes as long as it needs to appear, home first when hurt | **−232** | | | |
+| The same rule without the way home | −237 | | | |
+| The script | −283 | −96 | −0.14 | 0.09 |
+| Farm the middle, never the dragon | −427 | **−72** | −0.27 | 0.07 |
+| Farm for 45 s, then the dragon | −469 | −313 | −0.12 | 0.43 |
+| Farm for 20 s, then the dragon | −520 | −574 | +0.04 | 0.52 |
+| Push the middle | −562 | −232 | −0.25 | 0.16 |
+| Push for 45 s, then the dragon | −663 | −387 | −0.21 | 0.50 |
+| To the dragon at once | −852 | −738 | −0.09 | 0.66 |
+| Home, then the dragon | −863 | −923 | +0.05 | 0.32 |
+
+*The values are below zero because two thirds of the scenes send enemies to the dragon and a quarter leave our jungler elsewhere. Six more plans are in the record.*
+
+- **Pushing first does not pay here.** "Push for 45 s, then go" is worth less than "farm for 45 s, then go", and the dragon plans that push get no more dragons. The usual advice to push before an objective fails in these scenes. An earlier study with four champions gave the same picture ([macro_results.md](macro_results.md) §3).
+- **Going too early is the most expensive mistake.** Where nobody contests the dragon, going at once is 814 ±655 behind farming.
+- **Going in time pays when somebody comes.** With one or two enemies on their way, the rule is 329 ±481 ahead of farming, so the direction is not certain on these scenes.
+- Whoever picks the best plan of each scene gains **435 ±258** over the script.
+
+**Two repairs before the registration.** The first books had only 4 uncontested dragons in 72 scenes, because almost all held-out combinations had enemies in them. And scenes differed much more than repeats of one scene. So we drew the combinations that training never sees for each number of enemies, and took 288 final scenes with two displacements in place of 144 with four. We had seen values of the first validation book by then, and none of a final one.
+
+**Registered** (`mc2.py`, commit 5fbff51): the learner passes if it is above the best rule on the final scenes with an interval that leaves out zero. We gave that a chance of 25%.
 

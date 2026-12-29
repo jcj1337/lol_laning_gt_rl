@@ -7,5 +7,6 @@
 {"run": "mc1a_third", "began": "2026-12-29 06:46", "limit": 10.0, "minutes": 10.01, "episodes": 48761, "decisions": 256044, "game_hours": 1393.1},
 {"run": "mc1a_learns_from_branches", "began": "2026-12-29 06:59", "limit": 8.0, "minutes": 2.04, "decisions": 2512, "alternatives": 13168},
 {"run": "mc1b_team", "began": "2026-12-29 07:01", "limit": 20.0, "minutes": 20.01, "episodes": 27456, "decisions": 177566, "game_hours": 1373.9},
-{"run": "mc1b_own", "began": "2026-12-29 07:22", "limit": 10.0, "minutes": 10.01, "episodes": 13952, "decisions": 96090, "game_hours": 697.6}
+{"run": "mc1b_own", "began": "2026-12-29 07:22", "limit": 10.0, "minutes": 10.01, "episodes": 13952, "decisions": 96090, "game_hours": 697.6},
+{"run": "mc2_priced", "began": "2026-12-29 08:00", "limit": 20.0, "minutes": 20.03, "episodes": 26368, "decisions": 305530, "game_hours": 1318.4}
 ]

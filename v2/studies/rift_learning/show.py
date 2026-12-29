@@ -9,8 +9,9 @@ No scene is picked by eye. All final scenes are ranked by how far the learner is
 library gets the one nine tenths of the way up and the one a tenth of the way up: a good and a bad one, and neither
 the best nor the worst.
 
-    "$LANESIM_PY" studies/rift_learning/show.py --choose    # after the final evaluation: which scenes, and what each did there
-    "$LANESIM_PY" studies/rift_learning/show.py             # the replays from the record, into v2/viewer/public/replays/rift
+    "$LANESIM_PY" studies/rift_learning/show.py --choose crossroads    # after its final evaluation: which scenes, and what each did there
+    "$LANESIM_PY" studies/rift_learning/show.py --choose objective     # the same for MC2
+    "$LANESIM_PY" studies/rift_learning/show.py                        # the replays from the record, into v2/viewer/public/replays/rift
 """
 
 import argparse
@@ -65,9 +66,12 @@ def scene_of(problem: Problem, cell: int, at: int) -> Any:
     return draw_book(problem, CELLS[cell].held, count, first + 10_000 * cell, BASES)[at]
 
 
-def choose(setup: rift.RiftSetup) -> None:
-    shown = []
+def choose(setup: rift.RiftSetup, only: str) -> None:
+    """Chooses the scenes of one problem. What was chosen for the other one stays."""
+    shown = [row for row in json.loads(RECORD.read_text(encoding="utf-8"))["shown"] if row["problem"] != only] if RECORD.exists() else []
     for problem, rules, network, name, judged in SHOWN:
+        if problem.name != only:
+            continue
         kept = np.load(KEPT / f"final_{problem.name}.npz")
         plan = json.loads((RESULTS / f"{judged}.json").read_text(encoding="utf-8"))["reference"]
         points = {n: score(kept[n], price_of(problem)).mean(1) for n in (name, plan)}
@@ -116,11 +120,11 @@ def make(setup: rift.RiftSetup) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--choose", action="store_true")
+    parser.add_argument("--choose", choices=[problem.name for problem, *_ in SHOWN])
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data")
     if args.choose:
-        choose(setup)
+        choose(setup, args.choose)
     make(setup)
 
 
