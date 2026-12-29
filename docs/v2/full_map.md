@@ -10,7 +10,7 @@ One rule runs through all of it. **We build what makes a strategy valuable, and 
 
 ## 2. The map
 
-The positions come from the reference game's map file, through `v2/tools/build_rift_map.py`: 30 structures, 16 camps, the minion paths of three lanes, walls, river and brush. The ground is a grid of cells of 100 units.
+The positions come from the reference game's map file, through `v2/tools/build_rift_map.py`: 30 structures, 16 camps, the minion paths of three lanes, walls, river and brush. The ground is a grid of 297 by 297 cells of 50 units.
 
 | | Units | Seconds for a champion without boots |
 |---|---:|---:|
@@ -46,7 +46,7 @@ Everything is in `v2/data/rift/rules.toml`, one table for each group of values, 
 
 Every part can be switched off by an override such as `game.jungle = 0`. Cheap experiments stay cheap that way, and a study can ask what one part does.
 
-**Two values that this map measures and nobody set.** A scripted jungler who takes the camps in the best of all 720 orders finishes at 3:03. Guides give 3:15 to 3:30 for a real champion. A dragon at 6:00 takes one champion of level 6 with one item 27 s and costs it 42% of its HP, and four champions 14 s.
+**Two checks.** A scripted jungler who takes the camps in the best of all 720 orders finishes at 3:03. Guides give 3:15 to 3:30 for a real champion. This is no independent check, because one number was fitted to it (section 4). The dragon was not fitted to anything. At 6:00 it takes one champion of level 6 with one item 27 s and costs it 42% of its HP, and four champions 14 s.
 
 ## 4. Roles
 
@@ -95,7 +95,7 @@ The work is split in two. `plan` gives each of the five a **job**: rest, farm a 
 
 A script reads the state but uses only what its team can know. A test plays the same position with everything hidden changed and expects the same orders. It decides about four times a second and has no memory.
 
-In eight games of at most an hour, seven ended, after 43 to 60 minutes, three to four in wins between the sides. Every kind of objective was taken at least once. Laners took 5 to 7 minions a minute. These games are **longer than real ones**. We think that scripts seldom convert a won fight into a structure, and that gold loses its use after 20 minutes, but we have not measured which of the two it is.
+In 96 games of at most an hour, 85 ended, after 47 minutes in the median and between 32 and 60. Blue won 39 and red 46, which is within chance. In the first eight games every kind of objective was taken at least once, and laners took 5 to 7 minions a minute. These games are **longer than real ones**. We think that scripts seldom convert a won fight into a structure, and that gold loses its use after 20 minutes, but we have not measured which of the two it is.
 
 ## 8. The learning interface
 

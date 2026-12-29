@@ -2,22 +2,22 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-28, at the end of F1.5.
+Last updated: 2026-12-29, at the end of the unattended session that built the full map.
 
 ## Where we are
 
-- **F1 and F1.5 are finished, on the branch `v2/f0-checkpoint-a`. Stop here for the owner's review. Do not begin several lanes, river access or objectives, train further or merge into `main`.**
-- The owner accepted F0 and Checkpoint D, and authorized both stages at once (D-138).
-- **F1: one ability, the Orb** (mechanics version 5, [walkthroughs/f1.md](walkthroughs/f1.md)). It moves five of eight decisions with scripts. One self-play pilot learned to use it in 10.6 minutes of training and stopped at its pass line ([f1_orb.md](f1_orb.md)).
-- **F1.5: gold buys eight items at home** (mechanics version 6, [walkthroughs/f1_5.md](walkthroughs/f1_5.md)). A full purse raises the value of going home. A shop moves few other decisions within five minutes. The gate for training was not met, so nothing was trained ([f1_5_economy.md](f1_5_economy.md)).
-- **Going home now at 30% HP is worth 210 to 290 discounted gold.** Scripts and the trained agent agree on that, and the Orb is the cause. On trades and contested last hits they still disagree about the sign.
-- **The roadmap has two dimensions now:** mechanical fidelity (F) and strategic environment (E).
-- Training used 10.6 of the 120 authorized minutes. The final evaluation book is unread.
-- S0 to S3 are committed on `main`. Reviews H0 and H3 and the comparison of S2 with real play are still open, and no tag exists.
+- **The full map runs, on the branch `v2/full-map`. Stop here for the owner's review. Do not start substantial training on it and do not merge into `main`.** The owner accepted F1 and F1.5 for exploratory feasibility and asked for this step (D-146).
+- **What is there:** three lanes, bases with towers, inhibitors and a Nexus, walls, brush, river, the jungle, dragons, grubs, Herald and Baron, sight with wards, gold for structures and objectives, ten champions with roles, and an end ([full_map.md](full_map.md)). Scripts play whole games, and a viewer page shows them.
+- **The lane is untouched.** Its ruleset hash, its golden digests and its speed are the same. Both worlds are compiled from one text of the shared rules (D-147, [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md)).
+- **Rewards:** ±W for the win and gold + 0.42 XP as a potential for whole games, the plain difference only for scenarios without a winner ([rewards.md](rewards.md), D-155).
+- **Macro values by script:** 14 situations. Ten answers are the same for every way of playing on. Eight of our 14 expectations were wrong. A lead in gold and XP did not mean more wins where a dragon was the price ([macro_results.md](macro_results.md)).
+- **One learning pilot** passed: a jungler's next camp, 1.9% behind the exact best on two seeds, once a decision lasted until the camp was gone ([macro_curriculum.md](macro_curriculum.md)). Training that night: 12 of 30 authorized minutes.
+- **Speed:** 46,000 to 62,000 ticks a second on one core, 214,000 agent transitions a second on eight threads, on a busy machine. The learner is the limit ([rift_benchmark.md](rift_benchmark.md)).
+- Nothing on the full map was compared with real games. The final evaluation books are unread. S0 to S3 are on `main`, F0 to F1.5 on `v2/f0-checkpoint-a`.
 
-## What V2 is, in four sentences
+## What V2 is
 
-V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated minions, towers, projectiles and two champions. Agents control a champion through the engine's own low-level orders, see a delayed view of the game, and are rewarded only for the earned-gold difference. The engine is C++20, with Python bindings through pybind11 for training and a WebAssembly build through Emscripten for a browser sandbox. The aim is a simulator faithful enough to evaluate laning decisions by counterfactual simulation, reached by measuring at each level of fidelity what this machine can simulate and learn.
+V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated minions, towers, projectiles and two champions. On the lane, agents control a champion through the engine's own low-level orders, see a delayed view of the game, and are rewarded only for the earned-gold difference. The engine is C++20, with Python bindings through pybind11 for training and a WebAssembly build through Emscripten for a browser sandbox. Since 2026-12-29 the full map with ten champions stands beside the lane. The aim is a simulator faithful enough to evaluate macro decisions by counterfactual simulation, reached by measuring at each level of fidelity what this machine can simulate and learn.
 
 ## The environment on this machine
 
@@ -31,20 +31,29 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The owner's review of F1 and F1.5 and the answer to O-78.** We recommend environment level E2 with one neutral objective: ground beside the lane, a place that is worth going to at known times, no jungler and no sight yet.
-2. If approved: list the engine's one-lane assumptions that it touches (roadmap.md, "Two dimensions"), write the rules with their sources, build, then value decisions with scripts. Train only if a gate written before the values passes.
-3. A cheap addition whenever recalls are studied again: a script that goes home after its wave has crashed. Our present one walks home at once and gains nothing from it.
+1. **The owner's review.** Watch the replays first (`studies/rift_map/make_replays.py`, then `/rift.html` in the viewer), then read full_map.md §5, rewards.md §1 and macro_results.md.
+2. If approved: **experiment 1 of macro_curriculum.md** (O-80). One learner names jobs among nine scripts, a job is held until it is done, one seed, at most an hour. Write the situations and the pass line before training.
+3. Before it, or beside it: a second script that chases, defends an invaded jungler and groups after a won fight (O-83, O-84). Macro values and learners both need another opponent.
+4. A benchmark in the dedicated profile on a quiet machine.
 
 ## Waiting on the owner
 
-- **O-78: what comes after F1.5.**
-- **The review of D-139 to D-145,** and of D-126 to D-137.
+- **The review of D-147 to D-156** and the answers to **O-79 to O-85**: the merge, the first experiment, one kit for ten, more items, the length of scripted games, a second script, the observation delay.
+- **The values of the full map** (`v2/data/rift/rules.toml`): 11 tables are `assumed`. rift_reference.md lists the sources of the rest.
+- **The review of D-126 to D-145,** and of D-73 to D-119.
 - **The item values** were read through a summarizing tool. They need a check by eye, with the rest of review H0.
-- **The research framework:** the thresholds (O-64), the decision set (O-65), the 20-gold margin (O-66), how decision values are checked against real play (O-67).
-- **Older items:** the pilots' `assumed` thresholds (O-72), D-73 to D-119, open questions O-35 to O-62, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
+- **The research framework:** the thresholds (O-64), the decision set (O-65), the margin (O-66), how decision values are checked against real play (O-67).
+- **Older items:** O-35 to O-62, O-72, reviews H0, H2 and H3, and the tags `v1-final`, `v2-s1`, `v2-s2`, `v2-s3`.
 
 ## Things a new session should know
 
+- **On the full map:**
+  - The sandbox tool that clears a camp does not tell the team. A start state must let somebody look at the empty camp for 30 ticks.
+  - `RiftVecEnv` seats play orders, jobs or the script. A job is best held until it is done. `lasting_gae` in `studies/rift_pilot/next_camp.py` counts the length of a decision.
+  - Seats 0 to 4 are blue top, jungle, mid, carry, support, and 5 to 9 red. A half turn swaps top and bottom.
+  - Values of a decision about an objective need the winner. A difference of five points takes about 700 pairs of whole games, some 15 minutes.
+  - An enumeration, a trace and the viewer each found a fault that tests had missed. Use them on every new rule.
+  - `size_t` differs between native and WebAssembly. A struct whose bytes enter a digest uses fixed widths.
 - "V2" means this simulator. `GameConfig.v2()` in `lanegame` is an unrelated V1 preset.
 - V2 code must not import `lanegame` or `experiments`. Production code never includes `v2/spikes/`.
 - The owner is learning C++. Write plain code, and explain new language features in each walkthrough.
@@ -92,3 +101,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-28 | Checkpoint C. The owner settled the mechanical questions, and kill gold and experience were built. Self-play from scratch failed and was paused. A second run from the B2 agent met C1. |
 | 2026-12-28 | Checkpoint C accepted. Checkpoint D: ten decisions valued under seven ways to play on, F0 closed out, a minimal F1 proposed (O-77). No training. Old build folders and temporary browser profiles of this project removed. |
 | 2026-12-28 | Checkpoint D and F0 accepted. F1: the Orb, eight situations with scripts, one pilot that passed. F1.5: eight items, eleven situations and six purses with scripts, no training. The roadmap got its second dimension. O-78 opened. |
+| 2026-12-29 | F1 and F1.5 accepted. One unattended night: the full map, its scripts, interface and viewer page, the reward layers and their mathematics, 14 macro situations, a benchmark, one small pilot. D-146 to D-156, O-79 to O-85. |

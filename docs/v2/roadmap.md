@@ -1,6 +1,6 @@
 # V2 roadmap
 
-Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the benchmark was measured in both profiles, and criteria B1 and B2 passed. At Checkpoint B2 one agent learned to farm the lane alone at the level of the timed scripted last-hitter, in 13 minutes of training. Checkpoint C added minimal self-play and Checkpoint D a first decision evaluation, both on 2026-12-28. The owner accepted F0 the same day and authorized F1 and F1.5 together.
+Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the benchmark was measured in both profiles, and criteria B1 and B2 passed. At Checkpoint B2 one agent learned to farm the lane alone at the level of the timed scripted last-hitter, in 13 minutes of training. Checkpoint C added minimal self-play and Checkpoint D a first decision evaluation, both on 2026-12-28. The owner accepted F0 the same day and authorized F1 and F1.5 together. Both are finished and accepted for exploratory feasibility. On the evening of 2026-12-28 the owner asked for the whole map at once (D-146). It was built on the branch `v2/full-map` in one session and waits for the owner's review.
 
 This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today. [learning_interface.md](learning_interface.md) holds the F0 design, its success criteria and the benchmark protocol. [research_framework.md](research_framework.md) holds the questions every stage answers, the rules for comparisons, and the criteria to continue, simplify or abandon a stage. [f0_pilots.md](f0_pilots.md) holds the F0 pilots.
 
@@ -27,16 +27,18 @@ This is the owner's direction and is agreed (D-138). The destination is a simula
 |---|---|---|---|---|---|---|
 | F0 | Movement, basic attacks, towers | done | | E0 | One lane, gold as a score | done |
 | F1 | Mana, a cooldown, one delayed area | done | | E1 | Gold buys items at home | done |
-| F2 | Skillshots, dodging | proposed | | E2 | A way out of the lane: river access, sight, leaving and what it costs | proposed next |
-| F3 | A full kit, crowd control | proposed | | E3 | Something to leave for: an external objective, an enemy who may arrive | proposed |
-| F4 | Several champions | proposed | | E4 | Several lanes, more than one champion on a side | proposed |
-| | | | | E5 | The whole map: objectives, towers and gold that connect the lanes | proposed |
+| F2 | Skillshots, dodging | proposed | | E2 | A way out of the lane: river access, sight, leaving and what it costs | built as part of E5 |
+| F3 | A full kit, crowd control | proposed | | E3 | Something to leave for: an external objective, an enemy who may arrive | built as part of E5 |
+| F4 | Several champions | proposed | | E4 | Several lanes, more than one champion on a side | built as part of E5 |
+| | | | | E5 | The whole map: objectives, towers and gold that connect the lanes | built 2026-12-29, awaiting review |
 
-**The order after F1.5.** The owner will consider E2 and E3 before F2 to F4. A deeper champion is added when a decision under study depends on it.
+**The order after F1.5.** E2 to E5 were built together (D-146), with one kit for all ten champions. [full_map.md](full_map.md) says what is there and what is simpler than the reference game. A deeper champion is added when a decision under study depends on it.
+
+**Learning inside the map has an order of its own.** The macro curriculum MC0 to MC7 goes from one champion who allocates its time to the whole game ([macro_curriculum.md](macro_curriculum.md)). MC0 is built. MC1 has an exact study and a pilot of two minutes. First scripted values exist for MC1 to MC4 and MC6 ([macro_results.md](macro_results.md)). The next step is the owner's choice of the first learning experiment (O-80).
 
 **What this changes below.** The stage called F3 held the kit and the economy, and F5 held the jungle, vision and roaming. The economy is now E1, except plates, tower gold, the pushing advantage and Homeguard. F5 is now E2 to E5. The older text of those sections stays as the list of their contents.
 
-**What the engine assumes today,** so that a later step can be priced and nothing is built early:
+**What the lane's engine assumes,** as listed before the full map was built. The full map answers every row of this table in a second state and leaves the lane as it is (D-147):
 
 | Assumption | Where | What a later level needs |
 |---|---|---|
@@ -76,7 +78,7 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 | F2 | Skillshots and dodging | proposed |
 | F3 | The full kit | proposed |
 | F4 | Champion archetypes and asymmetric matchups | proposed |
-| E2 to E5 | River access, objectives, jungle, more lanes, the whole map (F5 of the first version) | proposed. The owner considers E2 and E3 next. |
+| E2 to E5 | River access, objectives, jungle, more lanes, the whole map (F5 of the first version) | built on 2026-12-29 on `v2/full-map`, awaiting the owner's review |
 | C | Pre-registered campaigns | proposed. One may follow any F stage whose game the owner declares frozen. |
 | A | Counterfactual evaluation of decisions | The primary long-term objective. Proposed. A first small experiment is done, F0 Checkpoint D. |
 | X2, X3 | Human vs Agent, Human vs Human | not started |
@@ -89,9 +91,9 @@ flowchart TD
     F0["F0 Learning on the<br/>basic-attack lane"]
     F1["F1 Mana, a cooldown,<br/>a first area ability"]
     E1["F1.5 (E1) Items<br/>bought at home"]
-    E2["E2 River access,<br/>sight, leaving the lane"]
-    E3["E3 External objectives,<br/>jungle arrivals"]
-    E4["E4 and E5 Several lanes,<br/>the whole map"]
+    E2["E2 River access,<br/>sight, leaving the lane<br/>(built with E5)"]
+    E3["E3 External objectives,<br/>jungle arrivals<br/>(built with E5)"]
+    E4["E4 and E5 Several lanes,<br/>the whole map, built,<br/>then MC0 to MC7 inside it"]
     F2["F2 Skillshots, projectile<br/>blocking, dodging"]
     F3["F3 The full kit,<br/>crowd control"]
     F4["F4 Champion archetypes,<br/>asymmetric matchups"]
@@ -250,6 +252,8 @@ A champion is a set of base statistics and a kit of such rows. Identical mages a
 **Scope.** Ganks as simulated arrivals, wards and sight, leaving the lane and what it costs, per design.md §17. This stage changes what an observation hides, so memory begins to matter beyond cooldowns.
 
 **Contains from the first plan.** X1.
+
+**Built on 2026-12-29** as one step ([full_map.md](full_map.md)). Ganks are real arrivals of the other nine champions. What is left out, such as sweepers, control wards and crowd control, is listed there in §5.
 
 ### C: pre-registered campaigns
 

@@ -26,6 +26,8 @@ seldom gives. The starts are corrected, and two runs separate the causes. Writte
   Both have 8,000 episodes, that is the same game time, one seed, and the pass line above.
   Expected     without holding it still misses, and with holding it passes.
 
+Both came out as expected (60% and 1.9% lost). A second seed of `--hold yes` then asks whether the pass was luck.
+
     "$LANESIM_PY" studies/rift_pilot/next_camp.py --best            # the starts and their exact best, no training
     "$LANESIM_PY" studies/rift_pilot/next_camp.py --hold yes        # trains, then evaluates once, about five minutes
 """
@@ -287,11 +289,12 @@ def main() -> None:
     if args.best:
         return
     hold = args.hold == "yes"
+    name = f"hold_{args.hold}" + (f"_seed_{args.seed}" if args.seed else "")
     untrained = evaluate(setup, layers(CAMPS, 0.01), held_out, hold)
     actor, log, seconds = train(setup, starts, args.seed, hold)
     values = evaluate(setup, actor, held_out, hold)
     KEPT.mkdir(parents=True, exist_ok=True)
-    torch.save(actor.state_dict(), KEPT / f"hold_{args.hold}.pt")
+    torch.save(actor.state_dict(), KEPT / f"{name}.pt")
     lost |= {"untrained": float((best - untrained).mean() / best.mean()), "agent": float((best - values).mean() / best.mean())}
     behind = best - values
     against = column["nearest"] - values
@@ -299,7 +302,7 @@ def main() -> None:
     print(f"agent loses {lost['agent']:.1%} of the best on held-out starts (worst start {behind.max() / best.mean():.1%}), {int((values > best + 1e-6).sum())} starts above the best fixed order. "
           f"Against the nearest camp first: {-against.mean():+.2f} ±{1.96 * against.std(ddof=1) / np.sqrt(len(against)):.2f}. {'PASS' if passed else 'MISS'}, {log[-1]['transitions']:,} transitions in {seconds:.0f} s")
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"hold_{args.hold}.json").write_text(json.dumps({"ruleset": setup.hash.hex(), "seed": args.seed, "episodes": log[-1]["episodes"], "transitions": log[-1]["transitions"], "training_seconds": round(seconds), "passed": passed, "best": round(float(best.mean()), 3),
+    (RESULTS / f"{name}.json").write_text(json.dumps({"ruleset": setup.hash.hex(), "seed": args.seed, "episodes": log[-1]["episodes"], "transitions": log[-1]["transitions"], "training_seconds": round(seconds), "passed": passed, "best": round(float(best.mean()), 3),
                                   "lost": {k: round(v, 4) for k, v in lost.items()}, "starts": [{**{k: round(v, 3) for k, v in j.items()}, "agent": round(float(v), 3)} for j, v in zip(judged, values, strict=True)],
                                   "curve": log[4::5]}, indent=1), encoding="utf-8", newline="\n")
 

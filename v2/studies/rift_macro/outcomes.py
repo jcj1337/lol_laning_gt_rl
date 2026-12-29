@@ -2,6 +2,7 @@
 
     "$LANESIM_PY" studies/rift_macro/outcomes.py            # from v2/, 240 variants, about 20 minutes
     "$LANESIM_PY" studies/rift_macro/outcomes.py --read     # the tables again
+    "$LANESIM_PY" studies/rift_macro/outcomes.py --again    # 480 fresh variants of one comparison, about seven minutes
 
 The tables of run.py say what an alternative earns within some minutes. Only the winner says whether
 the score measures the right thing. A dragon is worth nothing in any score we have, so the two
@@ -11,6 +12,9 @@ teams play on by script.
 Written before the first run. We expect the win share to follow the lead in gold and XP: "leave it"
 wins at least as often as "go at once", and "fight for it" most often of its four. We expect
 differences of less than ten points, because scripts seldom turn a lead into a win.
+
+Added after the first run, which had "leave it" behind "go at once" by nine points with an interval
+of nine: `--again` plays only these two, on variants 240 to 719, and keeps its result apart from the first.
 """
 
 import argparse
@@ -57,18 +61,18 @@ def play_out(setup: rift.RiftSetup, state: bytes, situation, option: str) -> tup
     return np.array(leads), 0.5 if game.winner is None else float(game.winner == 0), game.tick / MINUTE
 
 
-def play_all(setup: rift.RiftSetup, variants: int, threads: int) -> None:
+def play_all(setup: rift.RiftSetup, variants: range, threads: int, options: dict[int, tuple[str, ...]], target: Path) -> None:
     began = time.perf_counter()
-    todo = [(k, o, n) for n in range(variants) for k, s in enumerate(CHOSEN) for o in s.options]
+    todo = [(k, o, n) for n in variants for k in options for o in options[k]]
     with ThreadPoolExecutor(threads) as pool:
-        bases = list(pool.map(lambda n: base_state(setup, n), range(variants)))
+        bases = dict(zip(variants, pool.map(lambda n: base_state(setup, n), variants), strict=True))
         done = []
         for result in pool.map(lambda b: play_out(setup, situation_state(setup, CHOSEN[b[0]], bases[b[2]], b[2]), CHOSEN[b[0]], b[1]), todo):
             done.append(result)
             if len(done) % 200 == 0:
                 print(f"  {len(done):,} of {len(todo):,} games after {time.perf_counter() - began:.0f} s", flush=True)
-    RAW.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(RAW, leads=np.array([d[0] for d in done]), won=[d[1] for d in done], minutes=[d[2] for d in done], situation=[t[0] for t in todo], option=[t[1] for t in todo],
+    target.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(target, leads=np.array([d[0] for d in done]), won=[d[1] for d in done], minutes=[d[2] for d in done], situation=[t[0] for t in todo], option=[t[1] for t in todo],
                         variant=[t[2] for t in todo], ruleset=setup.hash.hex())
 
 
@@ -76,17 +80,20 @@ def half(values: np.ndarray) -> float:
     return float(1.96 * values.std(ddof=1) / np.sqrt(len(values)))
 
 
-def read() -> None:
-    raw = np.load(RAW)
+def read(source: Path, target: Path) -> None:
+    raw = np.load(source)
     out: dict = {"ruleset": str(raw["ruleset"]), "situations": []}
     for k, s in enumerate(CHOSEN):
         at = {o: (raw["situation"] == k) & (raw["option"] == o) for o in s.options}
+        at = {o: w for o, w in at.items() if w.any()}
+        if not at:
+            continue
         won = {o: raw["won"][w] for o, w in at.items()}
         gain = {o: raw["leads"][w][:, MARKS.index(300)] - raw["leads"][w][:, 0] for o, w in at.items()}
         best = max(won, key=lambda o: won[o].mean())
         print(f"\n{s.name}, {len(won[best])} games each, median length {np.median(raw['minutes'][raw['situation'] == k]):.0f} minutes, {int((raw['won'][raw['situation'] == k] == 0.5).sum())} without an end")
         rows = []
-        for o in s.options:
+        for o in at:
             behind = won[best] - won[o]
             row = {"option": o, "won": round(float(won[o].mean()), 3), "half_interval": round(half(won[o]), 3), "behind_the_best": round(float(behind.mean()), 3), "half_interval_of_that": round(half(behind), 3),
                    "gold_xp_after_300_s": round(float(gain[o][:, MEASURES.index("gold_xp")].mean())), "dragons_after_300_s": round(float(gain[o][:, MEASURES.index("dragons")].mean()), 2)}
@@ -100,18 +107,22 @@ def read() -> None:
         cells = {name: round(rank_agreement(raw["leads"][decided, m, i], raw["won"][decided] == 1.0), 3) for i, name in enumerate(MEASURES[:-1])}
         out["agreement"][str(mark)] = cells
         print(f"  after {mark:3d} s: " + ", ".join(f"{n} {v:.2f}" for n, v in cells.items()))
-    SUMMARY.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
+    target.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--read", action="store_true")
+    parser.add_argument("--again", action="store_true")
     parser.add_argument("--variants", type=int, default=240)
     parser.add_argument("--threads", type=int, default=7)
     args = parser.parse_args()
+    raw, summary = (RAW.with_name("outcomes_again.npz"), SUMMARY.with_name("outcomes_again.json")) if args.again else (RAW, SUMMARY)
     if not args.read:
-        play_all(rift.load_setup(V2 / "data"), args.variants, args.threads)
-    read()
+        variants = range(240, 720) if args.again else range(args.variants)
+        options = {0: ("go at once", "leave it")} if args.again else {k: tuple(s.options) for k, s in enumerate(CHOSEN)}
+        play_all(rift.load_setup(V2 / "data"), variants, args.threads, options, raw)
+    read(raw, summary)
 
 
 if __name__ == "__main__":

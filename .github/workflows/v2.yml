@@ -74,7 +74,7 @@ jobs:
       - name: Lint
         # The probe fails if the installed clang-tidy does not know the float lint's option.
         run: |
-          clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/gcc-release" engine/core/*.cpp engine/bots/*.cpp engine/env/*.cpp apps/*.cpp
+          clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/gcc-release" engine/core/*.cpp engine/rift/*.cpp engine/bots/*.cpp engine/env/*.cpp apps/*.cpp
           reports=$(clang-tidy --quiet engine/tests/lint_probe.cpp -- -std=c++20 2>/dev/null | grep -c "bugprone-unsafe-functions" || true)
           test "$reports" = 6 || { echo "the float lint reported $reports of 6 banned calls"; exit 1; }
 
@@ -83,6 +83,8 @@ jobs:
           mkdir -p "$LANESIM_BUILD_ROOT/cross-build"
           "$LANESIM_BUILD_ROOT/gcc-release/lanesim_replay" record data/ruleset.toml "$LANESIM_BUILD_ROOT/cross-build/native_gcc.lsreplay" 36000
           node bindings/wasm/check.mjs "$LANESIM_BUILD_ROOT/wasm-release/bindings/wasm/lanesim.wasm" data/ruleset.toml record "$LANESIM_BUILD_ROOT/cross-build"
+          "$LANESIM_BUILD_ROOT/gcc-release/lanesim_rift" play data 1 15 "$LANESIM_BUILD_ROOT/cross-build/full_map_gcc.rift"
+          node bindings/wasm/check.mjs "$LANESIM_BUILD_ROOT/wasm-release/bindings/wasm/lanesim.wasm" data/ruleset.toml rift "$LANESIM_BUILD_ROOT/cross-build"
       - name: Python package and tests
         run: |
           python -m pip install ./
@@ -91,6 +93,9 @@ jobs:
           LANESIM_CROSS_BUILD_DIR="$LANESIM_BUILD_ROOT/cross-build" python -m pytest -q -rs
           python studies/s2_waves/run_book.py --check
           python studies/s3_lane/run_lane_book.py --check
+          python tools/gen_rift_values.py --check
+          python studies/rift_map/measure.py --check
+          python studies/rift_macro/routes.py --check
       - name: Replays, verified by GCC and by the browser module
         run: |
           for file in "$LANESIM_BUILD_ROOT"/cross-build/*.lsreplay; do "$LANESIM_BUILD_ROOT/gcc-release/lanesim_replay" verify "$file"; done
@@ -103,7 +108,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: replays-linux
-          path: build/cross-build/*.lsreplay
+          path: |
+            build/cross-build/*.lsreplay
+            build/cross-build/*.rift
 
   windows:
     needs: linux
@@ -149,3 +156,5 @@ jobs:
           done
           ../build/msvc/Release/lanesim_replay.exe record data/ruleset.toml ../replays/native_msvc.lsreplay 36000
           cmp ../replays/native_msvc.lsreplay ../replays/native_gcc.lsreplay
+          ../build/msvc/Release/lanesim_rift.exe verify ../replays/full_map_gcc.rift
+          ../build/clang/lanesim_rift.exe verify ../replays/full_map_gcc.rift

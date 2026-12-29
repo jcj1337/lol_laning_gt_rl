@@ -1,6 +1,6 @@
 # V2 architecture in diagrams
 
-Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Stage S2 (2026-12-14) implemented phases 3 to 8 of the tick for minions and towers (2.1), towers, projectiles and the minion fields for fighting (2.2), the minion state machine (2.3), and lane positions from the game's map data (2.7). Stage S3 (2026-12-15, decisions D-75 to D-88, and D-89 for the answers to its audit) implemented two champions with basic attacks. It added the scripted controllers (1.1), champion records in the render view (1.4), steps 1 to 9 of the tick with kill credit (2.1), the champion and the new tower and projectile fields of the state (2.2), champions in a minion's choice of target and the call for help (2.3), the champion's orders (2.4), and the gold and experience a champion earns from minions, with levels, death, recall and the fountain (2.6). S3 moved the observation module, the single command buffer, homeguard and the search-based last-hit oracle to later stages (D-87). F0 Checkpoint A (2026-12-27, decisions D-90 to D-100) implemented the learning interface in `v2/engine/env`, batched stepping, a first trainer and the benchmark program: the whole project (1.1), the simulator's layers after the change of direction (1.5), the two observations (1.4), the interaction loop (3.1), the path from state to action (3.2) and the first form of the training pipeline (3.3). It also added the research progression (4.2). F0 Checkpoint A.1 (2026-12-28, decisions D-102 to D-107 and D-110 to D-119) added start books, the snapshot of a whole batch, controllers with an agent's timing, the pilot studies and the native interface benchmark (1.1, 1.5, 3.1, 3.3). It also replaced the questions of the research progression (4.2). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
+Status: each diagram carries its own status line. Stage S1 (2026-12-14) implemented the build pipeline (1.3), four phases of the tick (2.1) and the first part of the state (2.2). Stage S2 (2026-12-14) implemented phases 3 to 8 of the tick for minions and towers (2.1), towers, projectiles and the minion fields for fighting (2.2), the minion state machine (2.3), and lane positions from the game's map data (2.7). Stage S3 (2026-12-15, decisions D-75 to D-88, and D-89 for the answers to its audit) implemented two champions with basic attacks. It added the scripted controllers (1.1), champion records in the render view (1.4), steps 1 to 9 of the tick with kill credit (2.1), the champion and the new tower and projectile fields of the state (2.2), champions in a minion's choice of target and the call for help (2.3), the champion's orders (2.4), and the gold and experience a champion earns from minions, with levels, death, recall and the fountain (2.6). S3 moved the observation module, the single command buffer, homeguard and the search-based last-hit oracle to later stages (D-87). F0 Checkpoint A (2026-12-27, decisions D-90 to D-100) implemented the learning interface in `v2/engine/env`, batched stepping, a first trainer and the benchmark program: the whole project (1.1), the simulator's layers after the change of direction (1.5), the two observations (1.4), the interaction loop (3.1), the path from state to action (3.2) and the first form of the training pipeline (3.3). It also added the research progression (4.2). F0 Checkpoint A.1 (2026-12-28, decisions D-102 to D-107 and D-110 to D-119) added start books, the snapshot of a whole batch, controllers with an agent's timing, the pilot studies and the native interface benchmark (1.1, 1.5, 3.1, 3.3). It also replaced the questions of the research progression (4.2). The full map (2026-12-29, decisions D-146 to D-156) added the second world beside the lane (1.6), its tick (2.8) and the layers of the reward (3.5). Everything else shows the **proposed** design of 2026-12-12. When a stage lands, the session that lands it changes the diagram's status line to "implemented at stage ..." and corrects the diagram to match the code.
 
 This page is the visual companion to [design.md](design.md). Each diagram names the design section that explains it. The diagrams here cover the system, the simulation and the learning loop at a high level. Detailed diagrams for a module are added in the stage that builds it.
 
@@ -123,7 +123,7 @@ Only the authoritative state is ever advanced. The other three are read-only pro
 
 ### 1.5 The simulator after the change of direction
 
-Status: the left half is built. Of the other parts, one delayed area (F1) and the items (F1.5) are built, and the rest is proposed (D-91 to D-93). Explained in [roadmap.md](roadmap.md), "The revised sequence".
+Status: the left half is built. Of the other parts, one delayed area (F1) and the items (F1.5) are built. Sight, the jungle, plates and tower gold are built as part of the full map, which is a second world beside this one (section 1.6). The rest is proposed (D-91 to D-93). Explained in [roadmap.md](roadmap.md), "The revised sequence".
 
 ```mermaid
 flowchart TD
@@ -160,6 +160,48 @@ flowchart TD
 ```
 
 A mechanic is switched by what the data holds, never by a flag in the tick (D-92): a champion whose kit lacks an ability cannot cast it, and a cost of zero makes a resource inert. That is what lets one stage's game be compared with the same game minus one mechanic. The parts are physical. None of them names a tactic.
+
+### 1.6 The full map beside the lane
+
+Status: implemented on 2026-12-29 on the branch `v2/full-map` (D-146). Explained in [full_map.md](full_map.md) §6 and [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md).
+
+```mermaid
+flowchart TD
+    subgraph Rules["Data"]
+        LR["ruleset.toml<br/>minions, champion, Orb, items"]
+        RR["rift/rules.toml<br/>roles, structures, camps, sight, gold"]
+        MAP["rift/map.toml, terrain.txt<br/>places, paths, walls, brush"]
+    end
+    subgraph Shared["Written once: function templates in engine/core"]
+        PH["Phases of a tick<br/>targeting, movement, attacks, projectiles,<br/>areas, damage, deaths, upkeep"]
+    end
+    subgraph Lane["The lane, engine/core"]
+        S1["State, Tuning"]
+        W1["lane_world.hpp<br/>answers of the lane"]
+        T1["tick.cpp"]
+    end
+    subgraph Rift["The full map, engine/rift"]
+        S2["RiftState, RiftTuning, RiftMap"]
+        W2["rift_world.hpp<br/>answers of the full map"]
+        T2["rift_tick.cpp<br/>and what only this map has:<br/>monsters, sight, structures, wards"]
+    end
+    LR --> S1
+    LR --> S2
+    RR --> S2
+    MAP --> S2
+    W1 --> PH
+    W2 --> PH
+    PH -->|"compiled for State"| T1
+    PH -->|"compiled for RiftState"| T2
+    S1 --> T1
+    S2 --> T2
+    T1 --> E1["VecEnv, two seats"]
+    T2 --> E2["RiftVecEnv, ten seats"]
+    T2 --> V["Browser viewer, replays"]
+    T1 --> V
+```
+
+There is no common base class and no switch in the tick. The compiler makes one version of each phase for each world. The lane pays nothing for the map: its digests and its speed are what they were before.
 
 ## 2. The simulation
 
@@ -510,6 +552,34 @@ Status: the lane geometry is implemented as ruleset values (`v2/data/ruleset.tom
 
 `python docs/v2/figures/make_figures.py` regenerates both figures.
 
+### 2.8 One tick of the full map
+
+Status: implemented on 2026-12-29 in `advance` of `v2/engine/rift/rift_tick.cpp`, in the order drawn. Blue steps are the shared phases of section 2.1. White steps exist only on this map. Explained in [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md).
+
+```mermaid
+flowchart TD
+    A["1. Commands, one row per champion<br/>Smite is a hit of this tick"] --> B["2. Waves, camps and champions that are due"]
+    B --> C["3. Minions and towers choose targets"]
+    C --> C2["3. Monsters choose targets<br/>leash and calls to the camp"]
+    C2 --> D["4. Champions walk, around walls<br/>then minions along their lane"]
+    D --> D2["4. Monsters walk or go home"]
+    D2 --> E["5. Windups end in hits and launches"]
+    E --> E2["5. Monster attacks"]
+    E2 --> F["6. Projectiles fly, marked areas land"]
+    F --> G["7. All damage at once, gold for last hits"]
+    G --> G2["7. Damage to monsters, Baron's and<br/>the Elder's effects"]
+    G2 --> H["8. Deaths of minions"]
+    H --> H2["8. Structures fall, one opens the next<br/>a Nexus ends the game"]
+    H2 --> I["8. Champion deaths, kill and assist gold"]
+    I --> J["9. Levels, recall, regeneration"]
+    J --> J2["9. Smite and ward charges, buffs,<br/>plates, inhibitors return"]
+    J2 --> K["10. Every fourth tick:<br/>what each team sees"]
+    classDef shared fill:#dbe9ff,stroke:#5b7fb5,color:#111
+    class C,D,E,F,G,H,I,J shared
+```
+
+Sight comes last, so that a player decides on what was visible when the tick ended. It is refreshed every fourth tick, which is often enough for eyes and costs about a tenth of a tick.
+
 ## 3. Learning
 
 ### 3.1 The interaction loop
@@ -625,6 +695,34 @@ flowchart LR
 ```
 
 Both branches start from identical bytes, including each agent's delay buffer and recurrent state, and use the same seeds. The difference between them is then caused by the plan alone. A passing result shows that the agent's choice is consistent with best play against the tested alternatives. It does not show why the agent acts.
+
+On the full map the same method values macro decisions, with scripts in place of trained agents and a list of jobs in place of a plan ([macro_results.md](macro_results.md)).
+
+### 3.5 From facts to an objective
+
+Status: implemented on 2026-12-29 in `v2/engine/env/rift_record.cpp` and `v2/python/lanesim/rift/rewards.py`. No trainer uses the two dashed boxes yet. A small win model exists as a study (`signals.py`). Explained in [rewards.md](rewards.md).
+
+```mermaid
+flowchart LR
+    ST["RiftState"] --> F["Facts<br/>34 numbers per champion,<br/>27 per team, no fog"]
+    ST --> O["Observation<br/>887 numbers, only what<br/>the team can know"]
+    F --> S["Score<br/>a weighted sum of facts,<br/>one number per champion"]
+    S --> R["Reward<br/>its difference, or γφ(s′) − φ(s)<br/>against the other team,<br/>shared by team spirit"]
+    F --> W["Win, loss"]
+    W --> J["Objective<br/>reward, discount, horizon"]
+    R --> J
+    J --> T["Trainer"]
+    O --> P["Policy"]
+    P --> T
+    F --> M["Metrics for people"]
+    F --> C["Values of counterfactual branches"]
+    T -.-> V["Critic: expected shaped return"]
+    F -.-> WP["Win probability model"]
+    classDef todo stroke-dasharray: 5 5
+    class V,WP todo
+```
+
+Each layer can be recomputed from the one before it, so a recorded game can be scored again with another reward. **The four outputs on the right are different things.** A critic's value is in units of shaped return and is no win probability. A win probability is learned from winners alone. A counterfactual value is measured by playing on. The advisor will show the last two and never the first.
 
 ## 4. Research method
 

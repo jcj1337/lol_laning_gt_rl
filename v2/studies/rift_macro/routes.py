@@ -5,10 +5,12 @@ on the map: 720 orders. Each is played once and the running total is kept, so on
 question for every deadline: what is the best order if the jungler has to be somewhere else at 2:30,
 at 3:00 or at 3:30? Simple rules are then judged against the exact best.
 
-    "$LANESIM_PY" studies/rift_macro/routes.py            # from v2/, about ten seconds
+    "$LANESIM_PY" studies/rift_macro/routes.py            # from v2/, about twenty seconds
+    "$LANESIM_PY" studies/rift_macro/routes.py --check    # compares with the record instead of writing it
 """
 
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from itertools import permutations
 from pathlib import Path
@@ -105,6 +107,10 @@ def main() -> None:
     out["rules"] = {name: show(o) for name, o in rules.items()}
     out["by_deadline"] = table
     target = V2 / "studies" / "rift_macro" / "results" / "routes.json"
+    if "--check" in sys.argv:
+        same = json.loads(json.dumps(out)) == json.loads(target.read_text(encoding="utf-8"))
+        print("every number is the one on record" if same else f"FAILED: the numbers differ from {target.name}")
+        sys.exit(0 if same else 1)
     target.parent.mkdir(exist_ok=True)
     target.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     for name, order in rules.items():

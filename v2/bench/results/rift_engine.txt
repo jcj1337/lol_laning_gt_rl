@@ -1,0 +1,19 @@
+one core, 5 runs of each. A state has 26616 bytes. Ticks per second in thousands: median (slowest to fastest)
+scene                          ticks  minions champions  monsters  engine alone             with scripted players
+one lane, 2 champions          36000     14.1       2.0       0.0     215 (187 to 220)      169 (164 to 177)
+three lanes, 2 champions       36000     55.6       2.0       0.0      74 (66 to 91)       61 (43 to 72)
+three lanes, 10 champions      36000     51.0       9.9       0.0      48 (40 to 51)       41 (31 to 43)
+with jungle and objectives     36000     51.1       9.9       8.5      54 (47 to 55)       33 (30 to 36)
+all rules                      36000     52.1       9.9      11.3      46 (41 to 60)       29 (25 to 39)
+a whole game                   95693     51.1       9.5      10.7      56 (52 to 62)       37 (32 to 39)
+ten champions in one fight      9000     63.1      10.0      23.5      59 (50 to 65)       52 (50 to 69)
+
+parts, in microseconds for one call, over 120 states
+  copy a state                                   0.65   to branch a game
+  copy a state and refresh sight                 7.79   every fourth tick
+  observation and mask of one seat               5.22   ten per environment step
+  record of all champions and teams              0.80   one per environment step
+  scripted plan and orders of one team          47.78   every eighth tick
+  where to walk next, between two champions     19.00   one per walking champion and tick
+  digest of a state                             52.35   replays only
+  (sum of the work, to keep it: 1.29841e+10)

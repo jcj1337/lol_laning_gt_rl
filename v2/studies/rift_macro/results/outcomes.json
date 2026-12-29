@@ -6,30 +6,30 @@
    "options": [
     {
      "option": "push, then go",
-     "won": 0.75,
-     "half_interval": 0.49,
-     "behind_the_best": 0.0,
-     "half_interval_of_that": 0.0,
-     "gold_xp_after_300_s": -826,
-     "dragons_after_300_s": 1.0
+     "won": 0.429,
+     "half_interval": 0.063,
+     "behind_the_best": 0.037,
+     "half_interval_of_that": 0.085,
+     "gold_xp_after_300_s": -1116,
+     "dragons_after_300_s": 0.6
     },
     {
      "option": "go at once",
-     "won": 0.75,
-     "half_interval": 0.49,
+     "won": 0.467,
+     "half_interval": 0.063,
      "behind_the_best": 0.0,
      "half_interval_of_that": 0.0,
-     "gold_xp_after_300_s": -1697,
-     "dragons_after_300_s": 1.0
+     "gold_xp_after_300_s": -907,
+     "dragons_after_300_s": 0.92
     },
     {
      "option": "leave it",
-     "won": 0.5,
-     "half_interval": 0.566,
-     "behind_the_best": 0.25,
-     "half_interval_of_that": 0.938,
-     "gold_xp_after_300_s": -163,
-     "dragons_after_300_s": -0.75
+     "won": 0.375,
+     "half_interval": 0.061,
+     "behind_the_best": 0.092,
+     "half_interval_of_that": 0.089,
+     "gold_xp_after_300_s": 324,
+     "dragons_after_300_s": -0.44
     }
    ]
   },
@@ -38,38 +38,38 @@
    "options": [
     {
      "option": "fight for it",
-     "won": 0.75,
-     "half_interval": 0.49,
+     "won": 0.542,
+     "half_interval": 0.063,
      "behind_the_best": 0.0,
      "half_interval_of_that": 0.0,
-     "gold_xp_after_300_s": 496,
-     "dragons_after_300_s": 1.0
+     "gold_xp_after_300_s": 1174,
+     "dragons_after_300_s": 0.94
     },
     {
      "option": "take the grubs",
-     "won": 0.25,
-     "half_interval": 0.49,
-     "behind_the_best": 0.5,
-     "half_interval_of_that": 0.566,
-     "gold_xp_after_300_s": -440,
+     "won": 0.396,
+     "half_interval": 0.062,
+     "behind_the_best": 0.146,
+     "half_interval_of_that": 0.084,
+     "gold_xp_after_300_s": -128,
      "dragons_after_300_s": -1.0
     },
     {
      "option": "push the lanes",
-     "won": 0.25,
-     "half_interval": 0.49,
-     "behind_the_best": 0.5,
-     "half_interval_of_that": 0.566,
-     "gold_xp_after_300_s": -266,
+     "won": 0.463,
+     "half_interval": 0.063,
+     "behind_the_best": 0.079,
+     "half_interval_of_that": 0.087,
+     "gold_xp_after_300_s": -482,
      "dragons_after_300_s": -1.0
     },
     {
      "option": "farm",
-     "won": 0.25,
-     "half_interval": 0.49,
-     "behind_the_best": 0.5,
-     "half_interval_of_that": 0.98,
-     "gold_xp_after_300_s": 662,
+     "won": 0.508,
+     "half_interval": 0.063,
+     "behind_the_best": 0.033,
+     "half_interval_of_that": 0.089,
+     "gold_xp_after_300_s": 305,
      "dragons_after_300_s": -1.0
     }
    ]
@@ -77,44 +77,44 @@
  ],
  "agreement": {
   "0": {
-   "gold": 0.571,
-   "gold_xp": 0.5,
-   "territory": 0.571,
-   "openai_five": 0.5,
-   "kills": 0.607,
+   "gold": 0.543,
+   "gold_xp": 0.544,
+   "territory": 0.544,
+   "openai_five": 0.551,
+   "kills": 0.54,
    "towers": 0.5,
    "dragons": 0.5,
    "pit": 0.5
   },
   "60": {
-   "gold": 0.449,
-   "gold_xp": 0.418,
-   "territory": 0.408,
-   "openai_five": 0.449,
-   "kills": 0.605,
+   "gold": 0.541,
+   "gold_xp": 0.544,
+   "territory": 0.543,
+   "openai_five": 0.551,
+   "kills": 0.542,
    "towers": 0.5,
-   "dragons": 0.724,
-   "pit": 0.48
+   "dragons": 0.51,
+   "pit": 0.485
   },
   "300": {
-   "gold": 0.505,
-   "gold_xp": 0.413,
-   "territory": 0.378,
-   "openai_five": 0.449,
-   "kills": 0.671,
+   "gold": 0.561,
+   "gold_xp": 0.563,
+   "territory": 0.561,
+   "openai_five": 0.569,
+   "kills": 0.554,
    "towers": 0.5,
-   "dragons": 0.742,
-   "pit": 0.492
+   "dragons": 0.53,
+   "pit": 0.501
   },
   "600": {
-   "gold": 0.5,
-   "gold_xp": 0.449,
-   "territory": 0.378,
-   "openai_five": 0.439,
-   "kills": 0.852,
-   "towers": 0.37,
-   "dragons": 0.76,
-   "pit": 0.556
+   "gold": 0.589,
+   "gold_xp": 0.595,
+   "territory": 0.587,
+   "openai_five": 0.595,
+   "kills": 0.572,
+   "towers": 0.515,
+   "dragons": 0.551,
+   "pit": 0.504
   }
  }
 }

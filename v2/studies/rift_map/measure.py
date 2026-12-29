@@ -4,9 +4,11 @@ These numbers check the map against the reference game and tell a reader how lar
 sets a rule.
 
     "$LANESIM_PY" studies/rift_map/measure.py             # from v2/, about a minute
+    "$LANESIM_PY" studies/rift_map/measure.py --check     # compares with the record instead of writing it
 """
 
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -145,6 +147,10 @@ def main() -> None:
     print("Two hours with open bases")
     long_game(out)
     target = V2 / "studies" / "rift_map" / "results.json"
+    if "--check" in sys.argv:
+        same = json.loads(json.dumps(out)) == json.loads(target.read_text(encoding="utf-8"))
+        print("every number is the one on record" if same else f"FAILED: the numbers differ from {target.name}")
+        sys.exit(0 if same else 1)
     target.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
 
 

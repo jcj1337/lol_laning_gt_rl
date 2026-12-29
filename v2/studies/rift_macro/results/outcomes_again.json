@@ -1,0 +1,70 @@
+{
+ "ruleset": "61e9d76c9f38e1fe9accdd73937e30af96cd2f17433522681d2823e3732d7185",
+ "situations": [
+  {
+   "name": "push_or_go__dragon_in_60_s",
+   "options": [
+    {
+     "option": "go at once",
+     "won": 0.459,
+     "half_interval": 0.045,
+     "behind_the_best": 0.007,
+     "half_interval_of_that": 0.06,
+     "gold_xp_after_300_s": -879,
+     "dragons_after_300_s": 0.91
+    },
+    {
+     "option": "leave it",
+     "won": 0.467,
+     "half_interval": 0.045,
+     "behind_the_best": 0.0,
+     "half_interval_of_that": 0.0,
+     "gold_xp_after_300_s": 347,
+     "dragons_after_300_s": -0.42
+    }
+   ]
+  }
+ ],
+ "agreement": {
+  "0": {
+   "gold": 0.502,
+   "gold_xp": 0.497,
+   "territory": 0.498,
+   "openai_five": 0.5,
+   "kills": 0.497,
+   "towers": 0.5,
+   "dragons": 0.5,
+   "pit": 0.5
+  },
+  "60": {
+   "gold": 0.504,
+   "gold_xp": 0.499,
+   "territory": 0.5,
+   "openai_five": 0.493,
+   "kills": 0.485,
+   "towers": 0.5,
+   "dragons": 0.5,
+   "pit": 0.5
+  },
+  "300": {
+   "gold": 0.495,
+   "gold_xp": 0.484,
+   "territory": 0.481,
+   "openai_five": 0.493,
+   "kills": 0.498,
+   "towers": 0.501,
+   "dragons": 0.524,
+   "pit": 0.5
+  },
+  "600": {
+   "gold": 0.545,
+   "gold_xp": 0.546,
+   "territory": 0.546,
+   "openai_five": 0.548,
+   "kills": 0.512,
+   "towers": 0.497,
+   "dragons": 0.547,
+   "pit": 0.517
+  }
+ }
+}
