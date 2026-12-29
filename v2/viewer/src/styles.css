@@ -185,6 +185,11 @@ body {
   width: 0;
 }
 
+/* What was just clicked stands first, above the taller panels. */
+.side-right .inspector {
+  order: -1;
+}
+
 .side-card {
   flex: none;
   padding: 10px 12px;
@@ -347,6 +352,11 @@ p {
 
 .session-bad {
   border-color: var(--bad);
+}
+
+.page-link {
+  align-self: center;
+  padding: 0 8px;
 }
 
 .views {
@@ -992,6 +1002,32 @@ select option {
   gap: 7px;
 }
 
+.shop summary {
+  cursor: pointer;
+}
+
+.shop-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.shop-items button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 6px;
+  height: auto;
+  padding: 3px 8px;
+  text-align: left;
+}
+
+.hud-items {
+  margin: 0;
+  max-width: 330px;
+}
+
 .hud {
   display: flex;
   flex-wrap: wrap;
@@ -1027,7 +1063,7 @@ select option {
 }
 
 .hud-line > .quiet {
-  width: 20px;
+  width: 36px;
 }
 
 .hud-bar {

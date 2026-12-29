@@ -1,0 +1,25 @@
+p1c_held_out_stopping: 32 starts, 8 phase seeds, ten minutes each. Mean and standard error over starts.
+player                         creep score         by seed    gold  capture  deaths  games with a death
+agent, greedy                52.91 +- 0.67    51.5 to 53.9    1004      52%    0.25                 23%
+agent, sampled               45.46 +- 0.43    43.7 to 46.9     868      47%    0.69                 54%
+last-hitter, timed           52.45 +- 0.55    50.8 to 53.9    1019      47%    0.00                  0%
+Pusher, timed                44.54 +- 0.41    43.9 to 46.1     779      42%    1.68                100%
+agent, greedy, from 0:00     53.34 +- 0.28    52.4 to 54.1    1027      54%    0.00                  0%
+agent, greedy, minus last-hitter, timed, paired by start: 0.46 +- 0.86
+agent, greedy, minus Pusher, timed, paired by start: 8.37 +- 0.69
+
+creep score gained in each minute
+player                         1     2     3     4     5     6     7     8     9    10
+agent, greedy                3.9   6.4   5.0   5.3   6.1   5.0   5.7   5.6   5.0   4.9
+agent, sampled               2.9   6.3   4.3   4.9   5.1   4.6   4.7   4.6   4.3   3.6
+last-hitter, timed           3.5   4.9   4.9   6.9   5.5   5.4   5.8   6.1   5.1   4.3
+Pusher, timed                2.0   4.6   5.1   4.5   3.8   5.2   5.5   5.3   4.3   4.2
+agent, greedy, from 0:00     1.0   7.9   5.0   6.2   7.1   6.4   5.7   6.1   4.6   3.4
+
+deaths gained in each minute
+player                         1     2     3     4     5     6     7     8     9    10
+agent, greedy               0.22  0.00  0.00  0.01  0.00  0.02  0.00  0.00  0.00  0.00
+agent, sampled              0.29  0.00  0.00  0.03  0.08  0.07  0.06  0.06  0.06  0.03
+last-hitter, timed          0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00
+Pusher, timed               0.00  0.00  0.08  0.33  0.40  0.06  0.07  0.16  0.14  0.43
+agent, greedy, from 0:00    0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00

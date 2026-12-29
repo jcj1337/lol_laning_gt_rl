@@ -13,9 +13,9 @@ VERDICT: dict[str, str] = {
     "farm-mirror": ("The mirror is exact, which it could not fail to be: 34 minions and 614 gold on both sides, and the fight at x = 0 to the "
                     "end. The clause that could fail is missed: 34 is 7 more than the 27 of the empty-lane run. With both champions "
                     "last-hitting, the fight stays at the lane, where both can reach every minion."),
-    "lasthit-vs-push": ("The wave part is met: team 1's wave stood in team 0's tower range at 1:20. The share part is met: 20 of 51, 39%, "
+    "lasthit-vs-push": ("The wave part is met: team 1's wave stood in team 0's tower range at 1:20. The share part is met: 21 of 51, 41%, "
                         "against 54% in the empty lane. The third clause is missed: the audit found the tower shooting team 1's champion with no "
-                        "team 1 minion in its reach. Team 1's champion died once, to minions, and still ended with more gold, 461 against 328."),
+                        "team 1 minion in its reach. Team 1's champion died once, to minions, and still ended with more gold, 461 against 342."),
     "under-tower": "Met: 6 of 12, all six of them melee minions.",
     "hold-1-lasthit": ("H-2 is missed. The fight entered the tower's reach at 0:14, against 0:46 with no champion. Team 0's three melee minions "
                        "died within the same second. The enemy melee minions then had no minion inside their 500 search range, took the champion "

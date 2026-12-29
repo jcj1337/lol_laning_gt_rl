@@ -1,31 +1,284 @@
 # V2 roadmap
 
-Status: in progress, 2026-12-15. The owner reviewed the specification and the S0 spikes, agreed with the direction, and chose C++20 for the engine (decision D-40). The S0 feasibility gates passed. Stages S1 and S2 are committed. The owner accepted review H1 for progression and approved review H2 provisionally on 2026-12-15, with the comparison against real play still to be done. Stage S3 is built on the branch `v2/s3`, uncommitted, and has passed its acceptance checks on the reference machine. It waits for the owner's review H3.
+Status: revised 2026-12-28. The owner changed the direction of V2 on 2026-12-27: learning moves forward and runs at every level of mechanical fidelity, in place of waiting for the complete simulator. On 2026-12-28 the owner set the research priority below. Stages S0 to S3 are built and committed on `main`. The first stage of the new sequence, F0, reached its Checkpoint A on 2026-12-27: the learning interface, a small trainer and the benchmark program are built. Checkpoint A.1 was built on 2026-12-28, and the owner approved it for progression the same day. At Checkpoint B1 the benchmark was measured in both profiles, and criteria B1 and B2 passed. At Checkpoint B2 one agent learned to farm the lane alone at the level of the timed scripted last-hitter, in 13 minutes of training. Checkpoint C added minimal self-play and Checkpoint D a first decision evaluation, both on 2026-12-28. The owner accepted F0 the same day and authorized F1 and F1.5 together. Both are finished and accepted for exploratory feasibility. On the evening of 2026-12-28 the owner asked for the whole map at once (D-146). It was built on the branch `v2/full-map` in one session. The owner accepted it for exploratory progression on 2026-12-29, and it was merged into `main` with F0, F1 and F1.5 as the milestone `full-map`.
 
-This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today.
+This page orders the work. [design.md](design.md) says what is built and why. [decisions.md](decisions.md) holds the decisions this page refers to by id. [handoff.md](handoff.md) says where the work stands today. [learning_interface.md](learning_interface.md) holds the F0 design, its success criteria and the benchmark protocol. [research_framework.md](research_framework.md) holds the questions every stage answers, the rules for comparisons, and the criteria to continue, simplify or abandon a stage. [f0_pilots.md](f0_pilots.md) holds the F0 pilots.
 
-Stages named S build the simulator. Stages named R are reinforcement learning. Stages named X are extensions. (V1 used M1 to M6, so V2 avoids the letter M.)
+Stages named S built the simulator up to the basic-attack lane. Stages named F are the fidelity stages that follow: each adds mechanics and then learns on them. The stages named R and X of the first plan are kept below for their content and are mapped onto the F stages. (V1 used M1 to M6, so V2 avoids the letter M.)
+
+## The research priority, set on 2026-12-28
+
+This is the owner's direction and is agreed (D-102). **The primary long-term objective is macro decision evaluation and counterfactual post-game analysis.** The progressive-fidelity investigation determines how much micro we can reasonably keep while pursuing it.
+
+Mechanical emergence is independently interesting. We do not become attached to detailed mechanical simulation or mechanical RL if their computational or engineering costs become disproportionate to their strategic contribution. Scripted mechanical execution, hierarchical RL, configurable abstractions and other cheaper alternatives stay open at every stage. Explicit criteria say when to continue, simplify or abandon a fidelity level. They are proposed in [research_framework.md](research_framework.md) §7 and wait for the owner.
+
+**Every learning experiment uses the minimum necessary compute.** The owner agreed this on 2026-12-28 as well (D-120). A budget is a ceiling, competency is defined before training, a run stops as soon as it shows it, and exploratory work begins with one seed. An experiment above two hours per seed needs a written justification and the owner's approval. Mechanical RL is an exploratory feasibility investigation, and a scripted executor is the alternative when it costs too much. The rules are in research_framework.md §1.1.
+
+The section below records the change of the day before. The priority sharpens it and does not replace it: the fidelity stages stay, and each is now judged first by whether it changes a macro decision.
+
+## Two dimensions, set on 2026-12-28
+
+This is the owner's direction and is agreed (D-138). The destination is a simulator of several lanes and the whole map, for counterfactual decision analysis and the review of games after they are played. The way there has two dimensions, and **a step on one does not wait for a step on the other.**
+
+- **Mechanical fidelity** is how a fight is carried out: abilities, projectiles, crowd control, champions that differ.
+- **Strategic environment** is what there is to decide about: what gold buys, where a champion can go, what is worth contesting, who else may arrive.
+
+| Level | Mechanical fidelity | State | | Level | Strategic environment | State |
+|---|---|---|---|---|---|---|
+| F0 | Movement, basic attacks, towers | done | | E0 | One lane, gold as a score | done |
+| F1 | Mana, a cooldown, one delayed area | done | | E1 | Gold buys items at home | done |
+| F2 | Skillshots, dodging | proposed | | E2 | A way out of the lane: river access, sight, leaving and what it costs | built as part of E5 |
+| F3 | A full kit, crowd control | proposed | | E3 | Something to leave for: an external objective, an enemy who may arrive | built as part of E5 |
+| F4 | Several champions | proposed | | E4 | Several lanes, more than one champion on a side | built as part of E5 |
+| | | | | E5 | The whole map: objectives, towers and gold that connect the lanes | built and accepted for exploratory progression 2026-12-29 |
+
+**The order after F1.5.** E2 to E5 were built together (D-146), with one kit for all ten champions. [full_map.md](full_map.md) says what is there and what is simpler than the reference game. A deeper champion is added when a decision under study depends on it.
+
+**Learning inside the map has an order of its own.** The macro curriculum MC0 to MC7 goes from one champion who allocates its time to the whole game ([macro_curriculum.md](macro_curriculum.md)). MC0 is built. MC1 has an exact study and a pilot of two minutes. First scripted values exist for MC1 to MC4 and MC6 ([macro_results.md](macro_results.md)). The next step is the owner's choice of the first learning experiment (O-80).
+
+**What this changes below.** The stage called F3 held the kit and the economy, and F5 held the jungle, vision and roaming. The economy is now E1, except plates, tower gold, the pushing advantage and Homeguard. F5 is now E2 to E5. The older text of those sections stays as the list of their contents.
+
+**What the lane's engine assumes,** as listed before the full map was built. The full map answers every row of this table in a second state and leaves the lane as it is (D-147):
+
+| Assumption | Where | What a later level needs |
+|---|---|---|
+| Two teams with one champion each | `State::champions`, one row per team. Commands name a team. | E4: a champion number in commands, and rows per champion |
+| One lane along x, and a position is its distance on it | `Tuning`, spawner, the scripts | E2: ground beside the lane with its own bounds. E4: a path per lane and a lane number on waves and towers. |
+| Two towers per team | `TOWERS_PER_TEAM` | E4: a table of towers in the ruleset |
+| Everything is seen | `observation.cpp` | E2: sight, which the interface applies and the core supplies |
+| One area per team | `State::areas` | F2: a list |
+
+Items, waves and constants are rows of the ruleset already. Units, damage, gold and purchases do not ask where a lane is.
+
+## What changed on 2026-12-27, and why
+
+The first plan built the whole simulator (S4 abilities, S5 economy), froze the ruleset, and only then ran self-play (R2, R3). It put learning last because a claim about rediscovered strategies needs a frozen and validated game (design rule 6, decision D-35).
+
+The owner's new direction keeps that rule for claims and drops it for learning:
+
+- **The long-run aim is wider.** We want a simulator that can evaluate strategic decisions by counterfactual simulation, and in time support a post-game macro advisor. We are also interested in whether agents discover mechanical behaviour: spacing, tethering, trading on a last hit, dodging, ability sequencing and punishing cooldowns.
+- **Fidelity is not given up on an assumption.** Design.md §4.1 assumed that compute decides how much mechanical detail can be learned. That was a guess. We now measure it: at each level of fidelity we find out what this machine (an RTX 3060 with 12 GB, nights of 6 to 8 hours) can simulate and learn.
+- **Learning comes forward.** Each fidelity stage ends with benchmarks and training on that stage's game, so a problem with the trainer or the compute shows up at the cheapest stage and not after the last.
+
+What stays the same: the engine has no concept of a strategy, every constant has a provenance, validation outcomes never set a value, each ruleset is hash-frozen before the first self-play run that uses it, and nothing enters `docs/findings.md` without a pre-registration and an independent audit. Results from the fidelity stages are feasibility results about the simulator and the method. They are labelled exploratory.
+
+Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the choices that follow from it.
 
 ## Status
 
 | Stage | Name | Status |
 |---|---|---|
-| S0 | Foundations and feasibility gates | Engineering done. All three gates passed on 2026-12-12. On 2026-12-14 the owner agreed D-35 and D-41 to D-46 and answered O-20 and O-21, the continuous integration workflows were written, and S1 delivered the `lanesim` package and the viewer app. Left, all with the owner: the dossier review H0 (D-14 is kept provisionally, unverified), the first push that runs continuous integration, and the `v1-final` tag. |
-| S1 | Walking skeleton | Built 2026-12-14 and committed to `main`. The owner accepted review H1 for progression. Continuous integration has run twice and failed twice (the Windows Clang step, then a GCC-only error in two tests). Both are fixed and neither fix has run there yet. Not yet done: the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
-| S2 | Waves and towers | Built 2026-12-14 and committed to `main`. The owner approved review H2 provisionally on 2026-12-15 after looking at the viewer. Closed out the same day on the branch `v2/s3`: the GCC errors, the three open findings of audit A1 (D-73, D-74), and a review of minion targeting ([targeting_review.md](targeting_review.md)). Not yet done, all with the owner: the comparison with real play (no value has been measured in the reference game, and the validation targets are not supplied), a green continuous integration run, the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
-| S3 | Champion basics and farming | Built 2026-12-15 on the branch `v2/s3`, uncommitted. `v2/tools/accept_s3.sh` passes on Windows and in a Linux container. An independent audit ran and is answered (D-89). Four parts of the scope are moved to later stages (D-87). Not yet done: the owner's review H3, the owner's decision on the audit's open item (O-53), a continuous integration run, the merge and the tag. See [walkthroughs/s3.md](walkthroughs/s3.md) and [lane_results.md](lane_results.md). |
-| S4 | Abilities | not started |
-| S5 | Economy, full lane, and what the game rewards | not started |
-| R0 | Learning interface | not started |
-| R1 | Trainer and feasibility gate | not started |
-| R2 | Full-lane pilots and pre-registration | not started |
-| R3 | Baseline campaign and emergence analysis | not started |
-| R4 | Robustness and architecture experiments | not started |
-| X1 | Jungle and vision | not started |
-| X2 | Human vs Agent in the browser | not started |
-| X3 | Human vs Human | not started |
+| S0 | Foundations and feasibility gates | Engineering done. All three gates passed on 2026-12-12. Left with the owner: the dossier review H0 (D-14 is kept provisionally, unverified) and the `v1-final` tag. |
+| S1 | Walking skeleton | Built 2026-12-14, committed to `main`. The owner accepted review H1 for progression. Not yet done: the tag. See [walkthroughs/s1.md](walkthroughs/s1.md). |
+| S2 | Waves and towers | Built 2026-12-14, committed to `main`, closed out 2026-12-15. The owner approved review H2 provisionally. Not yet done, all with the owner: the comparison with real play, the tag. See [walkthroughs/s2.md](walkthroughs/s2.md) and [wave_results.md](wave_results.md). |
+| S3 | Champion basics and farming | Built 2026-12-15, committed to `main`. `v2/tools/accept_s3.sh` passes on Windows and in a Linux container. Continuous integration ran on it once: Linux passed, Windows failed while unpacking Clang. That is fixed on the F0 branch, where both jobs pass. The closeout investigation of 2026-12-27 is in [s3_closeout.md](s3_closeout.md). Not yet done, all with the owner: review H3, the decisions of s3_closeout.md §6, the tag. See [walkthroughs/s3.md](walkthroughs/s3.md) and [lane_results.md](lane_results.md). |
+| F0 | Learning on the basic-attack lane | **Checkpoint A reached 2026-12-27** on the branch `v2/f0-checkpoint-a`: learning interface, trainer, benchmark program, tests. **Checkpoint A.1 built on 2026-12-28**: start books, saved games, diagnostics, controllers with an agent's timing, the full benchmark suite, the pilot plan. **Checkpoint B1, 2026-12-28**: the benchmark is measured in both profiles. **Checkpoint B2, 2026-12-28**: pilots P1a and P1b passed, and the agent of P1b met the line of P1c without training. **Checkpoint C, 2026-12-28**: self-play from that agent met C1 on one seed. **Checkpoint D, 2026-12-28**: ten decisions valued, and F0 closed out for review. See [walkthroughs/f0.md](walkthroughs/f0.md). |
+| F1 | Resources and a first area ability | **Done on 2026-12-28.** The Orb moves five of eight decisions, and one self-play pilot learned to use it. See [f1_orb.md](f1_orb.md) and [walkthroughs/f1.md](walkthroughs/f1.md). |
+| F1.5 | A minimal economy (environment level E1) | **Done on 2026-12-28.** Eight items. A full purse raises the value of going home, a shop moves few other decisions, and nothing was trained because the gate was not met. See [f1_5_economy.md](f1_5_economy.md) and [walkthroughs/f1_5.md](walkthroughs/f1_5.md). |
+| F2 | Skillshots and dodging | proposed |
+| F3 | The full kit | proposed |
+| F4 | Champion archetypes and asymmetric matchups | proposed |
+| E2 to E5 | River access, objectives, jungle, more lanes, the whole map (F5 of the first version) | Built on 2026-12-29, accepted by the owner for exploratory progression the same day, on `main` since the tag `milestone/full-map` |
+| C | Pre-registered campaigns | proposed. One may follow any F stage whose game the owner declares frozen. |
+| A | Counterfactual evaluation of decisions | The primary long-term objective. Proposed. A first small experiment is done, F0 Checkpoint D. |
+| X2, X3 | Human vs Agent, Human vs Human | not started |
 
-## Dependencies
+## The revised sequence
+
+```mermaid
+flowchart TD
+    S3["S0 to S3, built<br/>waves, towers, a champion<br/>with basic attacks"]
+    F0["F0 Learning on the<br/>basic-attack lane"]
+    F1["F1 Mana, a cooldown,<br/>a first area ability"]
+    E1["F1.5 (E1) Items<br/>bought at home"]
+    E2["E2 River access,<br/>sight, leaving the lane<br/>(built with E5)"]
+    E3["E3 External objectives,<br/>jungle arrivals<br/>(built with E5)"]
+    E4["E4 and E5 Several lanes,<br/>the whole map, built,<br/>then MC0 to MC7 inside it"]
+    F2["F2 Skillshots, projectile<br/>blocking, dodging"]
+    F3["F3 The full kit,<br/>crowd control"]
+    F4["F4 Champion archetypes,<br/>asymmetric matchups"]
+    CAMP["C Pre-registered campaign<br/>on a frozen game"]
+    ADV["A Counterfactual evaluation<br/>of decisions, toward a<br/>post-game advisor"]
+    X2["X2 Human vs Agent"]
+
+    S3 --> F0 --> F1 --> E1 --> E2 --> E3 --> E4
+    F1 -.->|"when a decision needs it"| F2 --> F3 --> F4
+    F0 -. "the trainer, the benchmarks and<br/>the policies carry forward" .-> F1
+    F3 --> CAMP
+    E3 --> CAMP
+    F0 -. "small tests of the method,<br/>from Checkpoint D" .-> ADV
+    E1 --> ADV
+    E4 --> ADV
+    F3 --> X2
+
+    G{{"After every stage: the owner's review.<br/>Continue, simplify or abandon."}}
+    F0 -.- G
+    E1 -.- G
+    E2 -.- G
+    E3 -.- G
+```
+
+These are proposed stages. The boundaries below are our engineering judgment and the owner may move them.
+
+### The fidelity loop: what every F stage does
+
+```mermaid
+flowchart LR
+    B["1 Build the mechanics<br/>as data-driven parts,<br/>with tests and a walkthrough"]
+    R["2 Owner's review in the viewer.<br/>Exploit audit of the new rules."]
+    Z["3 Freeze the stage's ruleset<br/>by hash"]
+    M["4 Benchmarks:<br/>ticks, steps and transitions<br/>per second, memory"]
+    T["5 Small tasks with known optima,<br/>then self-play pilots. Each stops<br/>at competency or at its ceiling"]
+    Q["6 Answer the persistent questions<br/>PQ-1 to PQ-7<br/>and the stage's own questions"]
+    D{"7 Checkpoint with the owner"}
+
+    B --> R --> Z --> M --> T --> Q --> D
+    D -->|"continue"| NEXT["Next stage,<br/>at full fidelity"]
+    D -->|"simplify"| ABS["Give the mechanic to a script,<br/>a hierarchy or an abstraction,<br/>as a named variant,<br/>and measure what is lost"]
+    D -->|"abandon"| DROP["Next stage,<br/>without the mechanic"]
+    D -->|"an exploit carries the result"| FIX["Owner's decision on the rule,<br/>with reference evidence"]
+    ABS --> M
+    FIX --> B
+```
+
+**The questions.** Every stage answers the same persistent questions in writing, PQ-1 to PQ-7: decision relevance, cost, learnability, behaviour, transfer, substitutability and evaluation validity. [research_framework.md](research_framework.md) §2 defines them, and its §2.3 maps the six questions that stood here. The answers go into the longitudinal matrix of its §6. Each stage also answers questions of its own, listed under "What becomes testable" in its section below. Behaviours are stated as hypotheses in advance and checked first against the stage's exploit list.
+
+**The outcome.** The checkpoint ends in continue, simplify or abandon, by the proposed criteria of research_framework.md §7. The owner decides.
+
+**Approaches we may try at any stage, none of them a commitment.** Scripted mechanical execution, hierarchical policies and configurable abstractions are standing alternatives. The criteria can select them at any checkpoint, and none is a last resort after learning has failed. PQ-6 tests whether they give the same decision values as learned play.
+
+| Approach | The question it answers | When it would be tried |
+|---|---|---|
+| Curriculum: starts beside the wave, a single task before the lane, a weaker opponent first | Is exploration, not capacity, the obstacle? | When a random policy never earns the first reward |
+| Parameter sharing: one network for both seats, and from F4 one network for every champion with the champion as an input | Does shared experience speed learning, and does it blur matchups? | From F0 (seats) and F4 (champions) |
+| Transfer between stages: warm starts with new inputs and outputs initialized to do nothing | PQ-5 | At every stage from F1 |
+| Hierarchical policies: a slow policy that picks an intent and a fast one that executes | PQ-6. Does credit over minutes need a slower clock? | A standing alternative: when a checkpoint selects simplify, or when wave-level behaviour pays in scripted studies and does not appear in training |
+| Scripted mechanical execution under a learned policy, for example a scripted last-hit executor | PQ-6. Can macro decisions be learned and evaluated without learned mechanics? It removes mechanical discovery, so it says nothing about PQ-4 for that mechanic. | A standing alternative: when a checkpoint selects simplify, or earlier if the test is cheap. Always a named variant outside the base interface (D-97). |
+| Configurable abstractions: a mechanic replaced by a simpler rule, chosen in data | PQ-6. Which decisions survive the simpler rule? | A standing alternative, on the same terms. An abstraction may remove computation and may not remove a decision (design rule 8). |
+| Opponent sampling from past snapshots, and methods that aim at an equilibrium | Does self-play cycle? | When exploitability is high |
+
+### Modularity and controlled comparisons
+
+PQ-1 needs mechanics that can be switched off without a second code path. Research_framework.md §4 holds the rules for a comparison and the short list we foresee. Decision D-92 sets the rule for the engine:
+
+- A mechanic is switched by data, never by a flag in the tick. An ability that is not in a champion's kit does not exist for that game. A resource with a cost of zero is inert.
+- Each stage has its own ruleset file with its own hash. A stage's comparison variant is a ruleset file too, labelled `intervention` (design rule 3).
+- Earlier stages stay runnable from the current engine only where that falls out of the data. We do not keep old code paths alive for them. Reproducing an old stage exactly means checking out its tag (design.md §4.9).
+
+### Champions as data, abilities as reusable parts
+
+The first plan had one champion with four hand-written abilities. From F1 an ability is a row of data built from a small set of parts (decision D-93):
+
+| Part | Choices |
+|---|---|
+| Cast | Target: a point, a direction, a unit, or none. Range, cast time, mana cost, cooldown, whether a windup can be cancelled. |
+| Delivery | At once. After a delay at a marked area. A projectile that follows its target. A projectile that flies in a line and stops at the first unit it meets. A cone. |
+| Shape | Circle, line with a width, cone. |
+| Effect | Damage, slow, stun, knockback, a dash of the caster, an object left on the ground. |
+
+A champion is a set of base statistics and a kit of such rows. Identical mages are the first controlled setting, and nothing in the engine assumes them. The parts are physical: none of them names a tactic. The engine code for a part is written when the first ability needs it, not before.
+
+### F0: learning on the basic-attack lane
+
+**Objective.** Find out what it costs to simulate and learn the S3 game, and whether farming, spacing and wave contact are learned from the gold difference alone.
+
+**Scope.** The S3 engine, unchanged. The learning interface, the trainer, the benchmark program, scripted opponents through the interface, the measures of competence.
+
+**Exclusions.** No new mechanic. No claim about trading, diving or kills: a death costs only time at S3 and a tower can be dodged for free ([s3_closeout.md](s3_closeout.md) §5).
+
+**Checkpoints.** The criteria are in learning_interface.md §8. The pilots of B and C are in [f0_pilots.md](f0_pilots.md), and the experiments of D are in research_framework.md §3.
+
+| Checkpoint | Content | State |
+|---|---|---|
+| A | Design, interface, trainer, benchmark program, tests | Reached 2026-12-27 |
+| A.1 | Review items that come before any long run: running games saved in checkpoints (O-63), larger benchmark batches, a separate measurement of the interface's overhead, start variation and held-out evaluation scenarios, diagnostics, fair comparisons with the scripted controllers, the F0 walkthrough ([walkthroughs/f0.md](walkthroughs/f0.md)) | Built on 2026-12-28. Approved for progression by the owner the same day. |
+| B1 | Benchmarks in both profiles, the rules of minimum necessary compute, and a recommendation for the first three pilots (f0_pilots.md §10.8) | Measured on 2026-12-28 in both profiles. Approved by the owner the same day. |
+| B2 | Farming alone against the scripted last-hitter's score: pilots P1a, P1b and P1c, one seed each | Done on 2026-12-28, waiting for the owner's review. P1a missed, was repaired and passed. P1b passed. P1c was met by the agent of P1b without training (f0_pilots.md §10.9 and §10.10). |
+| C | Self-play pilots: competence against the scripted controllers, exploitability, the artifact check, the cost estimate for F1 | Done on 2026-12-28, one seed. Accepted by the owner for exploratory feasibility ([f0_selfplay.md](f0_selfplay.md)). C1 met from the agent of B2, and not from scratch. C2 not run. C3: no exploit carries the result. |
+| D | Small exploratory counterfactual decision experiments on a handful of saved states. They test the evaluation method (PQ-7) and give the reference values for F1. They make no claim about the game. | Done on 2026-12-28, waiting for the owner's review ([f0_decisions.md](f0_decisions.md)). The method works. Its weak part is the policy that plays on. |
+
+**Owner decisions it depends on.** The ones of s3_closeout.md §6. The owner settled O-53, O-56 and O-58 before Checkpoint C (D-131).
+
+### F1: resources and a first area ability
+
+**Built smaller than the scope below** ([f0_decisions.md](f0_decisions.md) §14, D-136 and D-138): the Orb, mana and a cooldown, valued with scripts before anything was trained. The buffered command and general spell entities were not needed. Results are in [f1_orb.md](f1_orb.md).
+
+**Scope.** Mana and its regeneration, cooldowns, ability ranks on a fixed order, the ability parts for a delayed area (the Orb of design.md §9.3), the one buffered command (D-87), spell entities in the state.
+
+**Kill gold and kill experience are built.** The owner moved them ahead of self-play and of any ability (D-131), so F1 begins from a game that has them.
+
+**What becomes testable.** Spending a resource on the wave or on the enemy, aiming at where a target will be, mana held back for a threat.
+
+**Comparisons.** F1 with the ability on and off, which answers PQ-1 for the ability. F1 with mana free runs only if the ability changes a decision. Details and costs are in research_framework.md §4.
+
+**Contains from the first plan.** S4a.
+
+### F1.5: a minimal economy (E1)
+
+**Built.** Starting and passive gold, eight items at the fountain, components that count toward the finished item, six places in the bag ([walkthroughs/f1_5.md](walkthroughs/f1_5.md), D-142). A recall has no reward of its own.
+
+**What became testable.** Recall timing around a purchase, and whether being ahead in gold turns into being ahead in fights. Results are in [f1_5_economy.md](f1_5_economy.md).
+
+**Left for later.** Plates, tower gold, the pushing advantage, Homeguard, selling, potions.
+
+### F2: skillshots and dodging
+
+**Scope.** A projectile that flies in a line, hits the first unit in its path and can be blocked by minions. Champion movement during enemy cast times. This is where the observation delay and the aim resolution matter most, so the comparison of a finer grid, a continuous angle and "a unit plus an offset" runs here (O-10).
+
+**What becomes testable.** Dodging by reaction and by prediction, standing behind minions, casting when the target is committed to a windup.
+
+**Not in the first plan.** The mage's kit had no line skillshot. It enters as a general part because most champions of the reference game have one.
+
+### F3: the full kit
+
+**Scope, first half.** Several abilities on one champion: a cone with knockback, a stun through an object, a slow, a unit-targeted burst gated by level. Crowd control as states of a champion.
+
+**Scope, second half.** Items from a fixed list bought at the fountain, plates, tower gold, the minion pushing advantage, homeguard. The viewer's scenario editor and replay branching.
+
+**What becomes testable.** Ability sequences, punishing a cooldown seen earlier (hypothesis H-7), burst thresholds, recall timing around purchases.
+
+**Contains from the first plan.** S4b to S4d and S5, with S5's studies of which strategies a script can perform and whether they pay (levels L1 and L2 of design.md §15.1). The owner moved the economy to directly after F1 (O-59, D-138). The research priority adds a second reason, because we expect recall decisions to change most when gold buys items (research_framework.md §2.2).
+
+### F4: champion archetypes and asymmetric matchups
+
+**Scope.** Two or three further champions built from the same parts, chosen to differ in range, mobility and damage pattern. One policy with the champion as an input, against one policy per champion.
+
+**What becomes testable.** Whether learned spacing and trading change with the matchup, whether a policy trained in one matchup transfers to another.
+
+**A future research link.** Our separate drafting project learns champion representations and matchup associations from game data. They may later serve here in two ways: as an input that tells a shared policy which champion it plays and faces, and as a guide to which archetypes are worth building. That is recorded as an opportunity (O-60). V2 takes no dependency on that project, and a predictive association from match data never becomes a rule or a value of the simulator: the provenance classes of design rule 3 do not include it.
+
+### E2 to E5: river access, objectives, jungle, more lanes (F5 of the first version)
+
+**Scope.** Ganks as simulated arrivals, wards and sight, leaving the lane and what it costs, per design.md §17. This stage changes what an observation hides, so memory begins to matter beyond cooldowns.
+
+**Contains from the first plan.** X1.
+
+**Built on 2026-12-29** as one step ([full_map.md](full_map.md)). Ganks are real arrivals of the other nine champions. What is left out, such as sweepers, control wards and crowd control, is listed there in §5.
+
+### C: pre-registered campaigns
+
+A campaign is how a result becomes a finding. It needs a game the owner has declared frozen, the scripted studies of that game, detectors fixed in advance, a hashed pre-registration and an independent audit. The content of the first plan's R2 and R3 applies unchanged. A campaign can follow F3 (the mirror lane, complete) or a later stage.
+
+### A: counterfactual evaluation of decisions
+
+The primary long-term objective. A snapshot of a game is branched, one side follows an alternative plan for a set time, and the paired difference in outcome values the decision (architecture.md §3.4). With trained agents as the players of both branches, this is the core of a post-game advisor: "from this state, recalling was worth this much more than staying". It needs a game faithful enough that the answer means something, which is what the fidelity stages measure. The application is not scheduled. Its method is tested in small from F0 Checkpoint D, and the same decision set is repeated at each later stage (research_framework.md §3).
+
+## How the first plan maps onto the new one
+
+| First plan | Now |
+|---|---|
+| S4a Orb | F1 |
+| S4b to S4d | F3, first half |
+| S5 economy, the L1 and L2 studies, the ruleset freeze | F3, second half. A freeze now happens at every stage, for that stage's ruleset. |
+| R0 learning interface | F0, Checkpoint A. Built. |
+| R1 trainer and feasibility gate | F0, Checkpoints A and B. The gate G1 is criterion B1 to B4 of learning_interface.md. |
+| R2 pilots and pre-registration | The pilots run at every F stage. The pre-registration belongs to a campaign, C. |
+| R3 baseline campaign | C |
+| R4 robustness and architectures | Within each F stage (PQ-1, PQ-5 and PQ-6) and within a campaign |
+| X1 jungle and vision | E2 and E3 |
+| X2, X3 | Unchanged, after F3 |
+
+The first plan's dependency graph, for the record:
 
 ```mermaid
 flowchart TD
@@ -67,7 +320,7 @@ flowchart TD
     R3 -.- A4
 ```
 
-R0 and R1 depend on S3, not on S5. The learning interface and the trainer can be built on a lane with basic attacks only, while S4 and S5 proceed. R1 trains on single-agent tasks only. No self-play on the lane runs before the ruleset freeze at S5 (decision D-35, agreed by the owner on 2026-12-14).
+The sections of the first plan follow, unchanged except for corrections of fact, because their scopes, validation lists and risks still describe the work each F stage contains.
 
 ## Rules for every stage
 
@@ -234,11 +487,11 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 - Viewer v1 has everything the scope lists, and a scenario library on top, which the owner asked for.
 - The benchmark scene has 43 minions and 15 projectiles and steps at about 177,000 ticks per second on one core, measured on a machine in use.
 - The audit A1 ran. Its report is `artifacts/v2/s2/audit_a1_2026-12-14.md`. It found no critical defect and no tuned value, and it corrected how the wave study was reported. The walkthrough lists each finding with its answer. Three are open.
-- The Linux checks and continuous integration did not run on S2.
+- The Linux checks and continuous integration did not run on S2 at the time. Continuous integration first passed its Linux job on 2026-12-15, on the commit that holds S3.
 
 **Closed out (2026-12-15).** The owner approved H2 provisionally after looking at the viewer, so that S3 could start. What that approval does not cover is recorded here so that it is not lost: nothing in the ruleset has been measured in the reference game, the owner's wave-level validation targets have not been supplied, and the practice-mode checks of handoff.md are open.
 
-- Continuous integration failed on the S2 commit because GCC rejects an int added to a size_t in two tests. Both are fixed. The three GCC presets, ThreadSanitizer and the Python module under AddressSanitizer pass in a `gcc:14` container. The fix has not run in continuous integration.
+- Continuous integration failed on the S2 commit because GCC rejects an int added to a size_t in two tests. Both are fixed. The three GCC presets, ThreadSanitizer and the Python module under AddressSanitizer pass in a `gcc:14` container. It passed there on the commit that holds S3.
 - The three open findings of audit A1 are closed: tests for the two rules that survived mutation, the wave book inside the acceptance script in a mode that writes nothing, and a decision entry for the small constants in code (D-73, D-74).
 - [targeting_review.md](targeting_review.md) compares the engine's target selection with what is documented about the reference, including a 2016 developer post the first collection did not have. It changes no rule. It adds ten open questions (O-35 to O-44) and a measurement for each. The main one: no source says which enemy the three casters of a later wave shoot, and the wave results rest on focused fire.
 
@@ -278,7 +531,7 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 
 **Risks.** Feel is subjective. The review produces a written list, and each item ends as a correction, a calibration, a simplification or "matches the reference".
 
-**Result (2026-12-15).** Built with these differences from the scope above, each recorded in decisions.md (D-75 to D-89).
+**Result (2026-12-15).** Built with these differences from the scope above, each recorded in decisions.md (D-75 to D-89). Committed to `main` on the same day. The closeout investigation of 2026-12-27 is in [s3_closeout.md](s3_closeout.md).
 
 - Built: the four orders, champion basic attacks with windup, cancel and missile, kill credit and gold, experience and levels, minions and towers that target champions with the call for help, the tower switch and the damage ramp, death, respawn, the fountain, regeneration and recall, four scripted controllers in `engine/bots`, viewer v2 with manual control, a heads-up display and a scripted opponent, and thirteen scenarios with champions.
 - Moved to later stages (D-87): the observation module with visibility and the delay buffer (R0), the single command buffer (S4a), homeguard (S5), the search-based last-hit oracle (R1). The viewer has its own "agent timing" option, which is an approximation and says so.
@@ -286,13 +539,15 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 - "The level-1 last-hit window on each minion type" has no scenario of its own. The attack timings it would rest on are pinned by tests. "Kill credit on a shared tick" has three tests and has not been checked against the reference (O-18). "The tower shots a champion can take at level 1" is three, by test. Respawn and recall times are tested.
 - "No command sequence attacks faster than attack speed" is checked on random order streams, as a bound on each gap between two launches. Drift over many attacks is pinned separately for a champion that attacks without pause.
 - The last-hitter's creep score is a regression value in the acceptance script. It is not a fraction of an oracle's, because the oracle is not built.
-- Hypothesis H-2 is not supported: in the two scenarios that test it the fight entered the tower's reach after 14 s and 11 s.
+- Hypothesis H-2 is not supported: in the two scenarios that test it the fight entered the tower's reach after 14 s and 11 s. The closeout found the cause in the scripted controller and the scenario, not in the mechanics: another controller held the same start for 221 s (s3_closeout.md §4).
 - Symmetry and determinism with two scripted champions hold, by test, on every build. The native and browser builds replay each other's games with champions.
 - An independent audit ran, on a different model from the builder. It found one defect in the engine that matters to the research question, of which one half is corrected (champions now move before minions, so a faster minion can hit a champion that walks away) and the other half waits for the owner (O-53: a caster's attack is cancelled when its target leaves the search range, so drawing casters costs a moving champion nothing). It also corrected how the results were reported. D-89 lists every answer and what was not done.
 - The acceptance criterion "the owner has played ten minutes against a scripted opponent" is review H3 and is open. The scripted opponents are weak: neither attacking controller looks at its own HP.
 - The benchmark scenes now include two scripted champions. They do not include observation building, which is not built. The numbers are in the walkthrough.
 
 ## S4: abilities
+
+First plan. Now F1 (S4a) and F3 (S4b to S4d).
 
 **Objective.** The four abilities, introduced one at a time in the order of design.md §9.4.
 
@@ -320,6 +575,8 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 **Risks.** Ability details that the dossier marks unclear (the Grasp grab range, the Repel stun-line width).
 
 ## S5: economy, full lane, and what the game rewards
+
+First plan. Now the second half of F3.
 
 **Objective.** The complete game of design.md, playable from 0:00 to 20:00, and the first evidence about which strategies it supports. No learning on the lane yet. The ruleset is frozen at the end of this stage.
 
@@ -361,6 +618,8 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 
 ## R0: learning interface
 
+First plan. Built at F0, Checkpoint A, with the differences listed in learning_interface.md §3.3 and §11. The aiming coverage table and the viewer's display of an agent's view are not built.
+
 **Objective.** Observation encoding, actions and batched stepping, ready for a trainer.
 
 **Scope.** The canonical observation and the flatten adapter. The action heads, masks and the decode to commands. Decision phases. Batched stepping across engine-owned threads with shared arrays, the final observation at a cut, per-game failure handling. The scripted controllers running through this interface. The agent snapshot for branching.
@@ -383,6 +642,8 @@ The validation table and the measured speed are in [walkthroughs/s1.md](walkthro
 
 ## R1: trainer and feasibility gate
 
+First plan. Now F0, Checkpoints A and B. The trainer is built. The small tasks with searched optima are replaced at F0 by one farming task measured against the scripted last-hitter, because the search is not built.
+
 **Objective.** A PPO trainer that solves the small tasks of design.md §14.4, and a measured answer to whether this hardware can train the lane.
 
 **Scope.** The trainer in `lanesim` (recurrent policy, factored actions, sequence batches, GPU, per-game random streams for sampling). The ported V1 pieces. The health monitor. The small tasks with their searched optima. A check that the network exports to ONNX. No self-play on the lane.
@@ -403,6 +664,8 @@ If the gate fails, the options are recorded and the owner chooses: a smaller gam
 
 ## R2: full-lane pilots and pre-registration
 
+First plan. The pilots now run at every F stage. The pre-registration belongs to a campaign.
+
 **Objective.** Settle the remaining training choices by criteria fixed in advance, and freeze the plan for the baseline campaign.
 
 **Scope.**
@@ -420,6 +683,8 @@ If the gate fails, the options are recorded and the owner chooses: a smaller gam
 
 ## R3: baseline campaign and emergence analysis
 
+First plan. Now a campaign, C.
+
 **Objective.** The first answer to the research question on V2.
 
 **Scope.** The pre-registered campaign on several seeds. Detectors and counterfactuals on the trained agents (level L3). Attackers against the final agents. The argmax-versus-sampled gap. Cross-play against the snapshot pool. The report and the findings.
@@ -430,6 +695,8 @@ If the gate fails, the options are recorded and the owner chooses: a smaller gam
 
 ## R4: robustness and architecture experiments
 
+First plan. Now part of each F stage and of a campaign.
+
 **Objective.** Level L4, and the architecture questions the proposal lists.
 
 **Scope.** Retraining under perturbed ruleset values, starting with the values the S2 sweep found influential. Held-out opponents. Entity attention, image encoders and recurrent variants compared on matched budgets, each as its own pre-registered study. Memory for image observations must be budgeted before that study: a 64 by 64 image per sample is about 20 times the flat observation.
@@ -437,6 +704,8 @@ If the gate fails, the options are recorded and the owner chooses: a smaller gam
 **Dependencies.** R3.
 
 ## X1: jungle and vision
+
+First plan. Now F5.
 
 **Objective.** Ganks as simulated arrivals and wards as sight, per design.md §17.
 

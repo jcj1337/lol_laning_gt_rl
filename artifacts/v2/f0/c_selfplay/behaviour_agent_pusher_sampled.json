@@ -1,0 +1,372 @@
+{
+ "agent vs PUSHER": {
+  "gold lead per 10 min": {
+   "value": 655.2206045787954,
+   "low": 545.4149533229606,
+   "high": 748.0174761058013
+  },
+  "creep score per 10 min": {
+   "value": 40.58401867081574,
+   "low": 38.83300455656813,
+   "high": 42.360038341853745
+  },
+  "enemy creep score per 10 min": {
+   "value": 38.30851300288953,
+   "low": 36.407465547899534,
+   "high": 40.035146699266505
+  },
+  "enemy experience per 10 min": {
+   "value": 4718.914897755057,
+   "low": 4570.954298871971,
+   "high": 4870.5533764447655
+  },
+  "kills per 10 min": {
+   "value": 2.025450100022227,
+   "low": 1.6997527228272948,
+   "high": 2.3255167815070017
+  },
+  "deaths per 10 min": {
+   "value": 0.10002222716159147,
+   "low": 0.025005556790397867,
+   "high": 0.20004445432318294
+  },
+  "executions per 10 min (no recent champion hit)": {
+   "value": 0.10002222716159147,
+   "low": 0.025005556790397867,
+   "high": 0.20004445432318294
+  },
+  "HP share 5 s before an execution": {
+   "value": null
+  },
+  "recalls per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "recalls begun per 10 min": {
+   "value": 68.41520337852856,
+   "low": 65.91402256056902,
+   "high": 70.94138975327851
+  },
+  "HP share at a recall": {
+   "value": null
+  },
+  "waits with a killable minion in reach (share)": {
+   "value": 0.6178341202595778,
+   "low": 0.6020261509058374,
+   "high": 0.6305439379727084
+  },
+  "waits with no killable minion in reach (share)": {
+   "value": 0.9042225104481914,
+   "low": 0.9012377218047491,
+   "high": 0.9071509581253817
+  },
+  "minutes near the enemy champion per 10 min": {
+   "value": 7.263391864858857,
+   "low": 7.103035049455436,
+   "high": 7.430805804067571
+  },
+  "attacks on the champion per minute near it": {
+   "value": 1.538879368382398,
+   "low": 1.3979726275853745,
+   "high": 1.6933028933491567
+  },
+  "attacks on the champion that land (share)": {
+   "value": 0.9395973154362416,
+   "low": 0.917954809418224,
+   "high": 0.9606998177487459
+  },
+  "cancelled attacks on the champion per 10 min": {
+   "value": 39.25872416092465,
+   "low": 37.18263780840187,
+   "high": 41.584866081351414
+  },
+  "begins an attack when it could, enemy winding up on a minion (per s)": {
+   "value": 0.5532492415775188,
+   "low": 0.5131333099945364,
+   "high": 0.5927267019194199
+  },
+  "begins an attack when it could, enemy not winding up (per s)": {
+   "value": 0.5124056544764606,
+   "low": 0.4843050342443607,
+   "high": 0.5408099524177602
+  },
+  "the same with the enemy's timing shifted, winding up (per s)": {
+   "value": 0.5434401437776706,
+   "low": 0.5124996333941166,
+   "high": 0.57673523714251
+  },
+  "the same with the enemy's timing shifted, not (per s)": {
+   "value": 0.5167441562388236,
+   "low": 0.4933652234109605,
+   "high": 0.5427462934830378
+  },
+  "melee minions called at an attack": {
+   "value": 0.1610738255033557,
+   "low": 0.11509804625127829,
+   "high": 0.20001101321585904
+  },
+  "melee minions called on average when it could attack": {
+   "value": 0.5096407900273874,
+   "low": 0.4779763407788667,
+   "high": 0.5417549954024458
+  },
+  "minion-seconds of attention per 10 min": {
+   "value": 250.8032340520116,
+   "low": 238.4221076905979,
+   "high": 262.93961852633925
+  },
+  "HP lost per 10 min": {
+   "value": 1588.5037508335188,
+   "low": 1482.9126924038676,
+   "high": 1692.3992387197154
+  },
+  "HP lost in ticks with a champion's hit per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "in reach of the enemy, its attack ready (share)": {
+   "value": 0.15528398201036112,
+   "low": 0.14551331298481815,
+   "high": 0.1654428444806154
+  },
+  "in reach of the enemy, its attack spent (share)": {
+   "value": 0.43416476834038426,
+   "low": 0.419229025575469,
+   "high": 0.4499619515658275
+  },
+  "distance behind the leading allied minion": {
+   "value": 208.94074908990672,
+   "low": 199.19195629488155,
+   "high": 218.28444513065153
+  },
+  "where the waves meet (above 0: enemy half)": {
+   "value": -275.679464909828,
+   "low": -335.3964473654488,
+   "high": -217.37431898246317
+  },
+  "waves meet at the enemy tower (share)": {
+   "value": 0.14618062351460925,
+   "low": 0.13329459679218708,
+   "high": 0.15836612083404153
+  },
+  "waves meet at the own tower (share)": {
+   "value": 0.23575422899482734,
+   "low": 0.21985434273638801,
+   "high": 0.2513208290894652
+  },
+  "seconds in the enemy tower's reach per 10 min": {
+   "value": 16.647866192487218,
+   "low": 13.053129862191597,
+   "high": 20.32299538786397
+  },
+  "seconds as the tower's target per 10 min": {
+   "value": 0.6784841075794621,
+   "low": 0.3775422316070237,
+   "high": 1.0160799622138252
+  },
+  "seconds behind the enemy outer tower per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "seconds behind the enemy spawn per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "hits on the champion fired inside the tower's reach per 10 min": {
+   "value": 0.025005556790397867,
+   "low": 0.0,
+   "high": 0.0750166703711936
+  },
+  "of those, landed from outside it (tower dodges) per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  }
+ },
+ "PUSHER vs agent": {
+  "gold lead per 10 min": {
+   "value": -655.2206045787954,
+   "low": -761.8205434541009,
+   "high": -546.2507640586798
+  },
+  "creep score per 10 min": {
+   "value": 38.30851300288953,
+   "low": 36.50686263614137,
+   "high": 40.20893531895977
+  },
+  "enemy creep score per 10 min": {
+   "value": 40.58401867081574,
+   "low": 38.73235719048678,
+   "high": 42.234385418982
+  },
+  "enemy experience per 10 min": {
+   "value": 6845.33268504112,
+   "low": 6740.8729280117805,
+   "high": 6946.0904319015335
+  },
+  "kills per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "deaths per 10 min": {
+   "value": 3.6758168481884863,
+   "low": 3.4507668370749056,
+   "high": 3.8758613025116695
+  },
+  "executions per 10 min (no recent champion hit)": {
+   "value": 1.6503667481662592,
+   "low": 1.3252945098910869,
+   "high": 1.9504334296510337
+  },
+  "HP share 5 s before an execution": {
+   "value": 0.16785619852201034,
+   "low": 0.13790806149214885,
+   "high": 0.19786905989305392
+  },
+  "recalls per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "recalls begun per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "HP share at a recall": {
+   "value": null
+  },
+  "waits with a killable minion in reach (share)": {
+   "value": 0.1271532184950136,
+   "low": 0.11976563211257886,
+   "high": 0.13431563408985525
+  },
+  "waits with no killable minion in reach (share)": {
+   "value": 0.1397400858943611,
+   "low": 0.13657320939505888,
+   "high": 0.14290937876708804
+  },
+  "minutes near the enemy champion per 10 min": {
+   "value": 7.263391864858857,
+   "low": 7.088921149144254,
+   "high": 7.436869304289841
+  },
+  "attacks on the champion per minute near it": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "attacks on the champion that land (share)": {
+   "value": null
+  },
+  "cancelled attacks on the champion per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "begins an attack when it could, enemy winding up on a minion (per s)": {
+   "value": null
+  },
+  "begins an attack when it could, enemy not winding up (per s)": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "the same with the enemy's timing shifted, winding up (per s)": {
+   "value": null
+  },
+  "the same with the enemy's timing shifted, not (per s)": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "melee minions called at an attack": {
+   "value": null
+  },
+  "melee minions called on average when it could attack": {
+   "value": 1.4233166320420383,
+   "low": 1.3418431759575706,
+   "high": 1.5049594786179517
+  },
+  "minion-seconds of attention per 10 min": {
+   "value": 431.62008224049794,
+   "low": 413.01615636808185,
+   "high": 449.3289133696377
+  },
+  "HP lost per 10 min": {
+   "value": 4062.5580406757053,
+   "low": 3922.0996089408754,
+   "high": 4206.870397588354
+  },
+  "HP lost in ticks with a champion's hit per 10 min": {
+   "value": 509.7517781729274,
+   "low": 456.72346910424545,
+   "high": 568.158820015559
+  },
+  "in reach of the enemy, its attack ready (share)": {
+   "value": 0.35448597828494355,
+   "low": 0.3393661301940116,
+   "high": 0.3695801530277651
+  },
+  "in reach of the enemy, its attack spent (share)": {
+   "value": 0.5773137091242655,
+   "low": 0.5607264663052147,
+   "high": 0.5954800492068358
+  },
+  "distance behind the leading allied minion": {
+   "value": 150.43529883487744,
+   "low": 135.87333424466763,
+   "high": 165.3455396281642
+  },
+  "where the waves meet (above 0: enemy half)": {
+   "value": 275.679464909828,
+   "low": 217.87876296151333,
+   "high": 334.10483439201096
+  },
+  "waves meet at the enemy tower (share)": {
+   "value": 0.23575422899482734,
+   "low": 0.22071728277220035,
+   "high": 0.25272527924755567
+  },
+  "waves meet at the own tower (share)": {
+   "value": 0.14618062351460925,
+   "low": 0.1335040303792089,
+   "high": 0.15864260814262934
+  },
+  "seconds in the enemy tower's reach per 10 min": {
+   "value": 30.69515447877306,
+   "low": 26.34914703267393,
+   "high": 34.9187388864192
+  },
+  "seconds as the tower's target per 10 min": {
+   "value": 1.3586352522782839,
+   "low": 1.1776992109357634,
+   "high": 1.535466214714381
+  },
+  "seconds behind the enemy outer tower per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "seconds behind the enemy spawn per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "hits on the champion fired inside the tower's reach per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "of those, landed from outside it (tower dodges) per 10 min": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  }
+ }
+}

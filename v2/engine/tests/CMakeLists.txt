@@ -6,37 +6,61 @@ FetchContent_Declare(doctest
   SOURCE_SUBDIR no-cmake-here)
 FetchContent_MakeAvailable(doctest)
 
-add_executable(lanesim_tests
-  main.cpp
+set(TEST_SOURCES
   test_bots.cpp
   test_champions.cpp
   test_combat.cpp
   test_commands.cpp
   test_determinism.cpp
+  test_env.cpp
   test_float_env.cpp
   test_golden.cpp
+  test_items.cpp
   test_movement.cpp
+  test_orb.cpp
   test_properties.cpp
   test_replay.cpp
+  test_rift_bots.cpp
+  test_rift_edges.cpp
+  test_rift_env.cpp
+  test_rift_game.cpp
+  test_rift_map.cpp
+  test_rift_rules.cpp
+  test_rift_view.cpp
   test_ruleset.cpp
   test_snapshot.cpp
   test_symmetry.cpp
   test_targeting.cpp
   test_towers.cpp
   test_waves.cpp)
+if(NOT EMSCRIPTEN)
+  list(APPEND TEST_SOURCES test_threads.cpp test_vec_env.cpp)
+endif()
+add_executable(lanesim_tests main.cpp rift_support.cpp ${TEST_SOURCES})
 target_include_directories(lanesim_tests SYSTEM PRIVATE ${doctest_SOURCE_DIR})
-target_compile_definitions(lanesim_tests PRIVATE LANESIM_RULESET_PATH="${PROJECT_SOURCE_DIR}/data/ruleset.toml")
-target_link_libraries(lanesim_tests PRIVATE lanesim_core lanesim_bots lanesim_flags)
+target_compile_definitions(lanesim_tests PRIVATE
+  LANESIM_RULESET_PATH="${PROJECT_SOURCE_DIR}/data/ruleset.toml"
+  LANESIM_DATA_PATH="${PROJECT_SOURCE_DIR}/data")
+target_link_libraries(lanesim_tests PRIVATE lanesim_core lanesim_bots lanesim_env lanesim_flags)
 if(EMSCRIPTEN)
   # Node runs the test program, so it may read the ruleset file from disk.
   # Memory may grow: the sanitizer build keeps freed memory aside and needs more than the fixed default.
   target_link_options(lanesim_tests PRIVATE -sNODERAWFS=1 -sSTACK_SIZE=1MB -sALLOW_MEMORY_GROWTH=1)
 else()
   find_package(Threads REQUIRED)
-  target_sources(lanesim_tests PRIVATE test_threads.cpp)
   target_link_libraries(lanesim_tests PRIVATE Threads::Threads)
 endif()
-add_test(NAME lanesim_tests COMMAND lanesim_tests)
+# One CTest entry per source file, so that CTest can run them side by side.
+foreach(source IN LISTS TEST_SOURCES)
+  cmake_path(GET source STEM name)
+  add_test(NAME ${name} COMMAND lanesim_tests --source-file=*${source} "--test-case-exclude=random rulesets*,*keeps every invariant for*")
+endforeach()
+# These games are most of the time under the sanitizers, so each has an entry of its own.
+add_test(NAME standard_game COMMAND lanesim_tests "--test-case=the standard game keeps every invariant for*")
+add_test(NAME scripted_scene COMMAND lanesim_tests "--test-case=the scripted scene keeps every invariant for*")
+foreach(part 1 2 3 4)
+  add_test(NAME random_games_${part} COMMAND lanesim_tests "--test-case=random rulesets*part ${part}")
+endforeach()
 
 # The canary commits one deliberate error per mode. CTest passes only if the program is stopped.
 add_executable(safety_canary safety_canary.cpp)

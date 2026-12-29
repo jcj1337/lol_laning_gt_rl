@@ -5,9 +5,12 @@
 #include "tick.hpp"
 
 #include <algorithm>
+#include <array>
 #include <limits>
 
+#include "lane_world.hpp"
 #include "phases.hpp"
+#include "rift_world.hpp"
 
 namespace lanesim {
 namespace {
@@ -15,27 +18,60 @@ namespace {
 constexpr Team TEAM_A = 0;
 constexpr Team TEAM_B = 1;
 
-// Puts a minion into the team's first empty slot. Fails the game when there is none.
-bool spawn_minion(State& s, const Tuning& t, Team team, MinionKind kind, Vec2 pos, std::uint8_t upgrades) {
-    if (s.next_serial[team] == std::numeric_limits<std::uint32_t>::max()) {
-        s.failure = Failure::SerialExhausted;
-        return false;
+// What the death of champion `team` gives the enemy champion. The gold goes with the credit:
+// the enemy champion damaged it within the credit time, whoever dealt the last blow, and
+// being dead or far away does not matter. An execution pays no gold. The experience goes
+// with the credit too, and also to a living enemy champion that is near.
+void reward_kill(const std::array<Champion, TEAMS>& before, Champion& paid, const Tuning& t, Team team, std::uint32_t now) {
+    const Champion& victim = before[team];
+    const Champion& enemy = before[enemy_of(team)];
+    const bool credited = t.kill_credit != 0 && victim.champion_hit_at != 0 && now - victim.champion_hit_at <= t.kill_credit;
+    const bool near = enemy.alive == 1 && distance_squared(victim.pos, enemy.pos) <= t.kill_xp_range * t.kill_xp_range;
+    if (credited) {
+        paid.kills += 1;
+        paid.gold = saturating_add(paid.gold, kill_gold(t.values, victim.level));
     }
-    for (Minion& slot : s.minions[team]) {
-        if (slot.alive == 0) {
-            slot = Minion{};
-            slot.pos = pos;
-            slot.serial = s.next_serial[team];
-            slot.hp = t.stats[static_cast<std::size_t>(kind)][upgrades].max_hp;
-            slot.alive = 1;
-            slot.kind = kind;
-            slot.upgrades = upgrades;
-            s.next_serial[team] += 1;
-            return true;
+    if (credited || near) {
+        paid.xp = saturating_add(paid.xp, kill_xp(t.values, exact_level(victim, t), exact_level(enemy, t)));
+    }
+}
+
+void kill_champions(State& s, const Tuning& t) {
+    const std::uint32_t now = now_subticks(s);
+    std::array<bool, TEAMS> dies{};
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        const Champion& c = s.champions[team];
+        // The enemy fountain kills a champion that enters it (decision D-13).
+        const float r = t.fountain_radius;
+        const bool in_enemy_fountain = distance_squared(c.pos, fountain_position(t, enemy_of(static_cast<Team>(team)))) <= r * r;
+        dies[team] = c.alive == 1 && (c.hp <= 0 || in_enemy_fountain);
+    }
+    // Both rewards come from the state in which both champions still stand, so two champions
+    // that kill each other in one tick are paid alike.
+    const std::array<Champion, TEAMS> before = s.champions;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        if (dies[team]) {
+            reward_kill(before, s.champions[1 - team], t, static_cast<Team>(team), now);
         }
     }
-    s.failure = Failure::MinionCapacity;
-    return false;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        if (dies[team]) {
+            Champion& c = s.champions[team];
+            die(c, fountain_position(t, static_cast<Team>(team)), now + t.champion[c.level].respawn);
+        }
+    }
+}
+
+// Phase 8. Units at zero HP leave the lane.
+void remove_dead(State& s, const Tuning& t) {
+    remove_dead_minions(s, t);
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        Tower& outer = s.towers[team][OUTER_TOWER];
+        if (outer.alive == 1 && outer.hp <= 0) {
+            outer = Tower{};
+        }
+    }
+    kill_champions(s, t);
 }
 
 Minion* minion_with_serial(State& s, Team team, std::uint32_t serial) {
@@ -52,11 +88,11 @@ Minion* minion_with_serial(State& s, Team team, std::uint32_t serial) {
 bool apply_commands(State& s, const Tuning& t, std::span<const Command> commands) {
     for (const Command& c : commands) {
         if (is_champion_order(c.tag) || c.tag == CommandTag::PlaceChampion || c.tag == CommandTag::SetChampionLevel) {
-            apply_champion_command(s, t, c);
+            apply_champion_order(s, t, c.team, 0, {.tag = c.tag, .pos = c.pos, .amount = c.amount, .target = command_target(s, c)});
             continue;
         }
         if (c.tag == CommandTag::PlaceMinion) {
-            if (!spawn_minion(s, t, c.team, c.kind, c.pos, upgrades_at(t, now_subticks(s)))) {
+            if (!spawn_minion(s, t, c.team, 0, c.kind, c.pos, upgrades_at(t, now_subticks(s)))) {
                 return false;
             }
             continue;
@@ -76,64 +112,24 @@ bool apply_commands(State& s, const Tuning& t, std::span<const Command> commands
     return true;
 }
 
-MinionKind kind_in_wave(const WaveSpawner& w) {
-    if (w.wave_spawned < w.wave_melee) {
-        return MinionKind::Melee;
-    }
-    if (w.wave_has_siege == 1 && w.wave_spawned == w.wave_melee) {
-        return MinionKind::Siege;
-    }
-    return MinionKind::Caster;
-}
-
 // Phase 2. A wave is due at an exact sub-tick time and its minions follow at an exact
 // spacing. A minion appears on the first tick at or after its due time, and the next due
 // time is counted from the exact one, so the fraction is carried and never lost.
 bool spawn_waves(State& s, const Tuning& t) {
     const std::uint32_t now = now_subticks(s);
     WaveSpawner& w = s.spawner;
-
-    if (w.wave_size == 0 && w.next_wave_due <= now) {
-        const std::uint32_t wave_time = w.next_wave_due;
-        w.waves_started += 1;
-        w.waves_since_siege += 1;
-        const bool late = wave_time >= t.late_siege_from;
-        w.wave_has_siege = w.waves_since_siege >= (late ? t.late_siege_every : t.siege_every) ? 1 : 0;
-        if (w.wave_has_siege == 1) {
-            w.waves_since_siege = 0;
-        }
-        // From the late time on, a wave with a siege minion has fewer melee minions.
-        w.wave_melee = late && w.wave_has_siege == 1 ? t.late_siege_melee_count : t.melee_count;
-        w.wave_size = static_cast<std::uint8_t>(w.wave_melee + t.caster_count + w.wave_has_siege);
-        w.wave_spawned = 0;
-        w.wave_upgrades = upgrades_at(t, wave_time);
-        w.next_minion_due = wave_time;
-        w.next_wave_due = wave_time + (wave_time >= t.late_interval_from ? t.late_wave_interval : t.wave_interval);
-    }
-
+    start_wave(w, t, now);
     while (w.wave_spawned < w.wave_size && w.next_minion_due <= now) {
         const MinionKind kind = kind_in_wave(w);
-        if (!spawn_minion(s, t, TEAM_A, kind, {-t.spawn_x, 0.0f}, w.wave_upgrades) ||
-            !spawn_minion(s, t, TEAM_B, kind, {t.spawn_x, 0.0f}, w.wave_upgrades)) {
+        if (!spawn_minion(s, t, TEAM_A, 0, kind, {-t.spawn_x, 0.0f}, w.wave_upgrades) ||
+            !spawn_minion(s, t, TEAM_B, 0, kind, {t.spawn_x, 0.0f}, w.wave_upgrades)) {
             return false;
         }
         w.wave_spawned += 1;
         w.next_minion_due += t.minion_spacing;
     }
-    if (w.wave_spawned == w.wave_size) {
-        w.wave_size = 0;
-        w.wave_spawned = 0;
-        w.wave_has_siege = 0;
-        w.wave_melee = 0;
-        w.wave_upgrades = 0;
-    }
+    finish_wave(w);
     return true;
-}
-
-std::uint32_t subticks(std::int32_t milliseconds) { return static_cast<std::uint32_t>(milliseconds) * SUBTICKS_PER_MS; }
-
-float per_tick(std::int32_t units_per_second) {
-    return static_cast<float>(units_per_second) / static_cast<float>(TICKS_PER_SECOND);
 }
 
 KindTuning kind_tuning(const RulesetValues& v, MinionKind kind) {
@@ -152,6 +148,79 @@ KindTuning kind_tuning(const RulesetValues& v, MinionKind kind) {
 }
 
 }  // namespace
+
+template <class S, class T>
+bool spawn_minion(S& s, const T& t, Team team, std::uint8_t lane, MinionKind kind, Vec2 pos, std::uint8_t upgrades) {
+    if (s.next_serial[team] == std::numeric_limits<std::uint32_t>::max()) {
+        s.failure = Failure::SerialExhausted;
+        return false;
+    }
+    for (Minion& slot : s.minions[team]) {
+        if (slot.alive == 0) {
+            slot = Minion{};
+            slot.pos = pos;
+            slot.serial = s.next_serial[team];
+            slot.hp = t.stats[static_cast<std::size_t>(kind)][upgrades].max_hp;
+            slot.alive = 1;
+            slot.kind = kind;
+            slot.upgrades = upgrades;
+            slot.lane = lane;
+            s.next_serial[team] += 1;
+            return true;
+        }
+    }
+    s.failure = Failure::MinionCapacity;
+    return false;
+}
+template bool spawn_minion(State&, const Tuning&, Team, std::uint8_t, MinionKind, Vec2, std::uint8_t);
+template bool spawn_minion(RiftState&, const RiftTuning&, Team, std::uint8_t, MinionKind, Vec2, std::uint8_t);
+
+MinionKind kind_in_wave(const WaveSpawner& w) {
+    if (w.wave_spawned < w.wave_melee) {
+        return MinionKind::Melee;
+    }
+    if (w.wave_has_siege == 1 && w.wave_spawned == w.wave_melee) {
+        return MinionKind::Siege;
+    }
+    return MinionKind::Caster;
+}
+
+void start_wave(WaveSpawner& w, const Tuning& t, std::uint32_t now) {
+    if (w.wave_size != 0 || w.next_wave_due > now) {
+        return;
+    }
+    const std::uint32_t wave_time = w.next_wave_due;
+    w.waves_started += 1;
+    w.waves_since_siege += 1;
+    const bool late = wave_time >= t.late_siege_from;
+    w.wave_has_siege = w.waves_since_siege >= (late ? t.late_siege_every : t.siege_every) ? 1 : 0;
+    if (w.wave_has_siege == 1) {
+        w.waves_since_siege = 0;
+    }
+    // From the late time on, a wave with a siege minion has fewer melee minions.
+    w.wave_melee = late && w.wave_has_siege == 1 ? t.late_siege_melee_count : t.melee_count;
+    w.wave_size = static_cast<std::uint8_t>(w.wave_melee + t.caster_count + w.wave_has_siege);
+    w.wave_spawned = 0;
+    w.wave_upgrades = upgrades_at(t, wave_time);
+    w.next_minion_due = wave_time;
+    w.next_wave_due = wave_time + (wave_time >= t.late_interval_from ? t.late_wave_interval : t.wave_interval);
+}
+
+void finish_wave(WaveSpawner& w) {
+    if (w.wave_spawned == w.wave_size) {
+        w.wave_size = 0;
+        w.wave_spawned = 0;
+        w.wave_has_siege = 0;
+        w.wave_melee = 0;
+        w.wave_upgrades = 0;
+    }
+}
+
+std::uint32_t subticks(std::int32_t milliseconds) { return static_cast<std::uint32_t>(milliseconds) * SUBTICKS_PER_MS; }
+
+float per_tick(std::int32_t units_per_second) { return static_cast<float>(units_per_second) / static_cast<float>(TICKS_PER_SECOND); }
+
+ChampionStats champion_stats(const Tuning& t, const Champion& c) { return with_items(t.champion[c.level], t.values, c.items); }
 
 Tuning::Tuning(const RulesetValues& v)
     : spawn_x(static_cast<float>(v.lane_minion_spawn_x)),
@@ -196,7 +265,6 @@ Tuning::Tuning(const RulesetValues& v)
       fountain_radius(static_cast<float>(v.lane_fountain_radius)),
       champion_radius(static_cast<float>(v.champion_radius)),
       champion_attack_range(static_cast<float>(v.champion_attack_range)),
-      champion_move_per_tick(per_tick(v.champion_move_speed)),
       champion_missile_per_tick(per_tick(v.champion_missile_speed)),
       xp_range(static_cast<float>(v.champion_xp_range)),
       help_range(static_cast<float>(v.minion_help_range)),
@@ -204,8 +272,14 @@ Tuning::Tuning(const RulesetValues& v)
       recall_time(subticks(v.champion_recall_ms)),
       fountain_heal_interval(subticks(v.champion_fountain_heal_interval_ms)),
       help_duration(subticks(v.minion_help_duration_ms)),
+      kill_credit(subticks(v.champion_kill_credit_ms)),
+      kill_xp_range(static_cast<float>(v.champion_kill_xp_range)),
       tower_ramp_reset(subticks(v.tower_ramp_reset_ms)),
       fountain_heal_share(v.champion_fountain_heal_share),
+      fountain_mana_share(v.champion_fountain_mana_share),
+      orb_range(static_cast<float>(v.orb_range)),
+      orb_radius(static_cast<float>(v.orb_radius)),
+      orb_delay(subticks(v.orb_delay_ms)),
       minion_champion_damage_share(v.minion_champion_damage_share),
       tower_ramp_share(v.tower_ramp_share),
       tower_ramp_max_steps(v.tower_ramp_max_steps),
@@ -246,17 +320,19 @@ void advance(State& s, const Tuning& t, std::span<const Command> commands) {
         return;
     }
     respawn_champions(s, t);
-    select_targets(s, t);                   //  3. minions and towers choose targets
+    const Rosters<State> rosters = living_minions(s);
+    select_targets(s, t, rosters);          //  3. minions and towers choose targets
     // Champions first: a minion that chases a champion then closes in on where the champion
     // is now. In the other order it would stop at the edge of its reach of where the champion
     // was, and a champion that keeps walking could never be hit (audit of S3, finding M-1).
     move_champions(s, t);                   //  4. champions walk, then minions walk and push apart
-    move_minions(s, t);
-    Damage damage;
+    move_minions(s, t, rosters);
+    Damage<State> damage;
     if (!run_attacks(s, t, damage)) {       //  5. windups end in hits and launches, new windups begin
         return;
     }
-    fly_projectiles(s, t, damage);          //  6. projectiles fly and hit
+    fly_projectiles(s, t, damage);          //  6. projectiles fly and hit, then marked areas land
+    land_areas(s, t, damage);
     apply_damage(s, t, damage);             //  7. the tick's damage, all at once, and the gold for kills
     remove_dead(s, t);                      //  8. deaths, and the experience they give
     champion_upkeep(s, t);                  //  9. levels, recall, regeneration, the fountain

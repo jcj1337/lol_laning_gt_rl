@@ -1,0 +1,19 @@
+{
+ "ruleset": "2cbec1a88e4c79f99872468e619f4554fe93385a1700b6ad49383c98f733a4a4",
+ "pairs": 720,
+ "go_at_once_won": 0.456,
+ "leave_it_won": 0.477,
+ "leaving_ahead_by": 0.022,
+ "half_interval": 0.05,
+ "pairs_for_five_points_at_80_percent": 1482,
+ "after_300_s": {
+  "leaving_ahead_in_gold_xp": 1225,
+  "half_interval": 92,
+  "winner_had_the_larger_lead": 0.517
+ },
+ "after_600_s": {
+  "leaving_ahead_in_gold_xp": 1457,
+  "half_interval": 156,
+  "winner_had_the_larger_lead": 0.561
+ }
+}

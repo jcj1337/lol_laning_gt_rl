@@ -1,0 +1,754 @@
+# The full map's own rules. The lane's ruleset (v2/data/ruleset.toml) holds everything the two
+# share: minions, the champion, the Orb, items, tower shots. Loaded by engine/rift/rift_rules.cpp.
+#
+# One table is one group of values with one provenance and one source, as for items in the lane's
+# file (docs/v2/design.md section 3). Units: HP, damage, gold and experience are hundredths, armor
+# and magic resistance thousandths, shares ten-thousandths, times milliseconds, distances units.
+#
+#   reference       read from the game's data files, Riot's patch notes or the wiki
+#   assumed         our own number, because no source gives one
+#   simplification  a rule of our own that stands in for a more complicated one
+#
+# "Dossier" is docs/v2/rift_reference.md, which lists every source and what could not be found.
+
+[game]
+champion_top = 1
+champion_jungle = 1
+champion_mid = 1
+champion_carry = 1
+champion_support = 1
+lane_top = 1
+lane_mid = 1
+lane_bot = 1
+jungle = 1
+objectives = 1
+fog = 1
+wards = 1
+provenance = "simplification"
+source = "What is switched on. A scenario overrides these to study one part of the map alone (docs/v2/full_map.md)."
+
+[rewards]
+first_blood_gold = 10000
+assist_share = 5000
+minion_xp_share_1 = 10000
+minion_xp_share_2 = 6500
+minion_xp_share_3 = 4330
+minion_xp_share_4 = 3250
+minion_xp_share_5 = 2600
+provenance = "reference"
+source = "Dossier: E18a, E18b, A6b. Kill gold and experience by level are the lane's. The assist pool is half the kill's gold."
+
+[rewards_assumed]
+assist_window_ms = 10000
+shared_kill_xp_share = 9000
+provenance = "assumed"
+source = "How long a hit counts for an assist, and how much of a solo kill's experience a shared one gives in all. The wiki gives 27.97 to 891 shared against 42 to 990 alone."
+
+[death]
+step_ms = 30000
+from_1_ms = 900000
+step_1_share = 425
+from_2_ms = 1800000
+step_2_share = 300
+from_3_ms = 2700000
+step_3_share = 1450
+most_share = 50000
+provenance = "reference"
+source = "Dossier: D12c to D12f. After 15:00 a death takes longer by this share for each half minute that has passed. In hundred-thousandths."
+
+[structures]
+inner_hp = 500000
+inhibitor_tower_hp = 475000
+nexus_tower_hp = 350000
+inhibitor_hp = 400000
+nexus_hp = 550000
+base_armor = 20000
+inhibitor_radius = 214
+nexus_radius = 304
+inhibitor_respawn_ms = 300000
+inhibitor_regen_per_5s = 7500
+nexus_regen_per_5s = 10000
+outer_gold = 5000
+inner_gold = 2500
+inhibitor_tower_gold = 2500
+nexus_tower_gold = 5000
+inhibitor_gold = 5000
+first_tower_gold = 30000
+plate_gold = 12000
+plate_gold_decay_per_minute = 1000
+plate_gold_decay_from_ms = 660000
+plate_gold_decay_max = 4000
+plate_1_missing = 1000
+plate_2_missing = 2500
+plate_3_missing = 4500
+plate_4_missing = 7000
+plate_5_missing = 10000
+share_range = 1200
+backdoor_share = 8000
+provenance = "reference"
+source = "Dossier: E13a, E14, E15a, E16b, I1 to I4, N1, N2. Radii are pathfinding radii, the only ones in the files. Tower gold goes to every champion of the team. An inhibitor's goes to the champions near it in equal parts, a simplification of the last hit. Only the plates of outer towers lose worth."
+
+[structures_assumed]
+backdoor_range = 1350
+provenance = "assumed"
+source = "How near an enemy minion must be to lift the 80% protection of a structure. The wiki says nearby."
+
+[super]
+radius = 65
+collision_radius = 56
+attack_range = 170
+acquisition_range = 500
+attack_period_ms = 1176
+attack_windup_ms = 408
+hp = 160000
+hp_per_upgrade = 9800
+hp_max = 750000
+ad = 18000
+ad_per_upgrade = 500
+ad_max = 48000
+armor = 100000
+gold = 5000
+gold_per_upgrade = 100
+xp = 7500
+tower_shot_share = 700
+tower_damage_share = 6000
+base_damage_share = 1250
+provenance = "reference"
+source = "Dossier: U1, A2d, A4e, A4i, A4j, A5a. Growth is a straight line through the wiki's range over 60 upgrades. The aura and the negative magic resistance are left out. base_damage_share is against inhibitors and the Nexus."
+
+[homeguard]
+start_share = 8000
+end_share = 4000
+decay_ms = 4000
+late_from_ms = 840000
+late_start_share = 15000
+late_end_share = 6500
+provenance = "reference"
+source = "Dossier: B7b, B7c. The bonus right after leaving the fountain, what it falls to, and both after 14:00."
+
+[homeguard_assumed]
+reach = 7500
+provenance = "assumed"
+source = "It ends this far from the own fountain, which is short of the outer towers, or in combat. The reference end point moves with the lane's towers."
+
+[vision]
+champion = 1350
+structure = 1350
+minion = 1200
+ward = 900
+reveal_ms = 2000
+ward_range = 625
+ward_charges = 2
+ward_recharge_ms = 210000
+ward_recharge_per_level_ms = 7059
+ward_ms = 90000
+ward_per_level_ms = 1765
+provenance = "reference"
+source = "Dossier: F18a to F19d. Radii between centres. An attacker is revealed for 2 s."
+
+[camps]
+first_ms = 55000
+first_outer_ms = 67000
+respawn_ms = 135000
+buff_respawn_ms = 300000
+scuttle_first_ms = 175000
+scuttle_respawn_ms = 150000
+leash = 650
+gromp_leash = 450
+reset_heal_per_s = 600
+buff_ms = 120000
+blue_haste = 10
+blue_regen = 2500
+blue_regen_share = 500
+red_damage = 1500
+red_damage_per_level = 265
+red_regen_share = 100
+shrine_ms = 90000
+shrine_radius = 525
+provenance = "reference"
+source = "Dossier: B8a, B8b, B9, B12, C13, L1, L7. A camp's level is the average level of the champions when it appears."
+
+[camps_simplified]
+return_speed_share = 12000
+provenance = "simplification"
+source = "A monster that has lost patience walks home at this share of its speed and takes no notice of anybody. The reference counts patience down."
+
+[smite]
+range = 500
+damage = 60000
+damage_2 = 100000
+damage_3 = 140000
+kills_2 = 15
+kills_3 = 35
+recharge_ms = 90000
+first_ms = 48000
+charges = 2
+provenance = "reference"
+source = "Dossier: M1, M2, M3. True damage to a monster or a minion. The second and third size come with large monsters killed."
+
+[pet]
+damage = 2000
+damage_per_level = 765
+heal = 600
+heal_per_level = 177
+large_heal = 7000
+large_heal_per_level = 2000
+large_heal_max = 25000
+damage_taken_share = 5000
+large_xp = 8000
+first_xp = 15000
+large_mana = 1500
+large_mana_per_level = 400
+minion_xp_share = 3000
+minion_xp_full_ms = 1200000
+provenance = "reference"
+source = "Dossier: M6 to M9, M11, B10h, E21a. True damage and healing per second while the jungler attacks monsters, what a large monster gives beside its own reward, and the share of minion experience a jungler gets at the start, which rises to all of it."
+
+[dragon]
+first_ms = 300000
+respawn_ms = 300000
+to_soul = 4
+elder_ms = 360000
+slayer_share = 1500
+slayer_max = 6000
+infernal_share = 300
+mountain_share = 500
+ocean_missing_share = 200
+cloud_share = 500
+hextech_attack_speed = 500
+hextech_haste = 5
+soul_infernal_damage = 10000
+soul_infernal_ms = 3000
+soul_mountain_block = 22000
+soul_mountain_ms = 5000
+soul_ocean_heal = 15000
+soul_ocean_ms = 4000
+soul_cloud_share = 1500
+soul_hextech_damage = 2500
+soul_hextech_damage_per_level = 147
+soul_hextech_ms = 8000
+elder_buff_ms = 150000
+elder_burn = 7500
+elder_burn_max = 22500
+elder_burn_from_ms = 1500000
+elder_burn_until_ms = 2700000
+elder_execute_share = 2000
+provenance = "reference"
+source = "Dossier: D1 to D9, D40 to D48, and the table of stacks. Shares are per stack. The Elder's burn grows between two times. The parts of the souls that grow with attributes are left out."
+
+[dragon_assumed]
+leash = 900
+provenance = "assumed"
+source = "How far the dragon follows. The file has a ring for it, and no source gives its size."
+
+[pit]
+grubs_ms = 480000
+grubs_leave_ms = 885000
+herald_ms = 900000
+herald_leave_ms = 1185000
+baron_ms = 1200000
+baron_respawn_ms = 360000
+grub_burn_1 = 200
+grub_burn_2 = 600
+grub_burn_3 = 800
+eye_ms = 240000
+charge_damage = 300000
+charge_decay = 6667
+charge_cost = 6600
+baron_buff_ms = 180000
+baron_ad = 1200
+baron_ad_max = 4800
+baron_ap = 2000
+baron_ap_max = 8000
+baron_from_ms = 1200000
+baron_until_ms = 2400000
+baron_recall_ms = 4000
+baron_aura = 1450
+baron_minion_melee_range = 75
+baron_minion_caster_range = 100
+baron_minion_siege_range = 750
+baron_minion_caster_ad = 2000
+baron_minion_siege_ad = 5000
+baron_minion_melee_guard = 8500
+baron_minion_champion_guard = 5000
+herald_leash = 1200
+baron_reach = 1200
+provenance = "reference"
+source = "Dossier: G1, G2, G20 to G23, H1, H11, H20 to H24, B1, B20 to B30. Grubs, then the Herald, then the Baron."
+
+[pit_assumed]
+grub_leash = 900
+provenance = "assumed"
+source = "How far a grub follows, and a guard on the Baron's sight of champions behind the pit wall. No source."
+
+[herald_minion]
+radius = 110
+attack_range = 250
+acquisition_range = 750
+move_speed = 425
+attack_period_ms = 2000
+attack_windup_ms = 500
+hp = 250000
+hp_growth = 27000
+ad = 4800
+ad_growth = 800
+armor = 87900
+gold = 2500
+provenance = "reference"
+source = "Dossier: H20 to H26. The Herald that a champion calls into a lane. She walks as a minion does and charges at the first structure she reaches."
+
+[herald_minion_assumed]
+collision_radius = 80
+tower_shot_share = 450
+provenance = "assumed"
+source = "A tower shot takes this share of her maximum HP. She takes ordinary damage in the reference, which is about this much."
+
+# How the ordinary camps grow with their level, 1 to 18.
+[camp_growth]
+hp = [10000, 10000, 12000, 13000, 14000, 15000, 16000, 17000, 18000, 19000, 20000, 20500, 21000, 21500, 22000, 22500, 23000, 23500]
+ad = [10000, 10000, 11000, 11500, 12000, 12500, 13500, 14500, 15500, 16500, 18000, 19500, 21000, 22500, 24000, 26000, 28000, 30000]
+xp = [10000, 10000, 12500, 13000, 13500, 14000, 14500, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000]
+provenance = "reference"
+source = "Dossier: S3, S5, S6 (wiki, Template:Jungle_monster_stat)."
+
+# growth 0: the table above. 1: the table above, with HP from level 3 at 1000 per level (the two buff
+# monsters). 2: the champion formula, base + per_level * (L - 1) * (0.7025 + 0.0175 * (L - 1)), which
+# epic monsters use. 3: the scuttler's, 1000 per level to 9 and 2000 per level after.
+[monster.blue]
+hp = 230000
+hp_per_level = 0
+ad = 6600
+ad_per_level = 0
+armor = 42000
+armor_per_level = 0
+magic_resist = 42000
+magic_resist_per_level = 0
+attack_period_ms = 2028
+attack_windup_ms = 567
+attack_range = 200
+move_speed = 275
+radius = 131
+gold = 9000
+xp = 9500
+team_gold = 0
+team_xp = 0
+on_hit_share = 500
+growth = 1
+min_level = 1
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1. The attack range is the Red Brambleback's: the field is absent."
+
+[monster.gromp]
+hp = 205000
+hp_per_level = 0
+ad = 7000
+ad_per_level = 0
+armor = 42000
+armor_per_level = 0
+magic_resist = 42000
+magic_resist_per_level = 0
+attack_period_ms = 2353
+attack_windup_ms = 600
+attack_range = 150
+move_speed = 330
+radius = 120
+gold = 8000
+xp = 12000
+team_gold = 0
+team_xp = 0
+on_hit_share = 500
+growth = 0
+min_level = 1
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1. His damage is magic in the reference and physical here."
+
+[monster.greater_wolf]
+hp = 160000
+hp_per_level = 0
+ad = 3000
+ad_per_level = 0
+armor = 42000
+armor_per_level = 0
+magic_resist = 42000
+magic_resist_per_level = 0
+attack_period_ms = 1600
+attack_windup_ms = 500
+attack_range = 175
+move_speed = 525
+radius = 80
+gold = 5500
+xp = 5000
+team_gold = 0
+team_xp = 0
+on_hit_share = 300
+growth = 0
+min_level = 1
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1."
+
+[monster.wolf]
+hp = 63000
+hp_per_level = 0
+ad = 1000
+ad_per_level = 0
+armor = 20000
+armor_per_level = 0
+magic_resist = 20000
+magic_resist_per_level = 0
+attack_period_ms = 1600
+attack_windup_ms = 500
+attack_range = 175
+move_speed = 525
+radius = 50
+gold = 1500
+xp = 1500
+team_gold = 0
+team_xp = 0
+on_hit_share = 0
+growth = 0
+min_level = 1
+large = 0
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1. Attack damage from the wiki."
+
+[monster.crimson_raptor]
+hp = 120000
+hp_per_level = 0
+ad = 1700
+ad_per_level = 0
+armor = 42000
+armor_per_level = 0
+magic_resist = 42000
+magic_resist_per_level = 0
+attack_period_ms = 1500
+attack_windup_ms = 300
+attack_range = 200
+move_speed = 450
+radius = 75
+gold = 3500
+xp = 2000
+team_gold = 0
+team_xp = 0
+on_hit_share = 300
+growth = 0
+min_level = 1
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1."
+
+[monster.raptor]
+hp = 50000
+hp_per_level = 0
+ad = 700
+ad_per_level = 0
+armor = 20000
+armor_per_level = 0
+magic_resist = 20000
+magic_resist_per_level = 0
+attack_period_ms = 1000
+attack_windup_ms = 400
+attack_range = 125
+move_speed = 525
+radius = 50
+gold = 800
+xp = 1000
+team_gold = 0
+team_xp = 0
+on_hit_share = 0
+growth = 0
+min_level = 1
+large = 0
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1."
+
+[monster.red]
+hp = 230000
+hp_per_level = 0
+ad = 6600
+ad_per_level = 0
+armor = 42000
+armor_per_level = 0
+magic_resist = 42000
+magic_resist_per_level = 0
+attack_period_ms = 2028
+attack_windup_ms = 530
+attack_range = 200
+move_speed = 275
+radius = 120
+gold = 9000
+xp = 9500
+team_gold = 0
+team_xp = 0
+on_hit_share = 500
+growth = 1
+min_level = 1
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1."
+
+[monster.ancient_krug]
+hp = 140000
+hp_per_level = 0
+ad = 5700
+ad_per_level = 0
+armor = 42000
+armor_per_level = 0
+magic_resist = 42000
+magic_resist_per_level = 0
+attack_period_ms = 1631
+attack_windup_ms = 600
+attack_range = 150
+move_speed = 250
+radius = 100
+gold = 7100
+xp = 7900
+team_gold = 0
+team_xp = 0
+on_hit_share = 300
+growth = 0
+min_level = 1
+large = 1
+provenance = "simplification"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1. Its gold and experience include the four mini krugs it splits into, which are left out."
+
+[monster.krug]
+hp = 65000
+hp_per_level = 0
+ad = 2000
+ad_per_level = 0
+armor = 20000
+armor_per_level = 0
+magic_resist = 20000
+magic_resist_per_level = 0
+attack_period_ms = 1631
+attack_windup_ms = 600
+attack_range = 110
+move_speed = 400
+radius = 50
+gold = 3800
+xp = 4200
+team_gold = 0
+team_xp = 0
+on_hit_share = 0
+growth = 0
+min_level = 1
+large = 0
+provenance = "simplification"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1. Its gold and experience include its two mini krugs."
+
+[monster.scuttler]
+hp = 155000
+hp_per_level = 0
+ad = 0
+ad_per_level = 0
+armor = 42000
+armor_per_level = 0
+magic_resist = 42000
+magic_resist_per_level = 0
+attack_period_ms = 1567
+attack_windup_ms = 500
+attack_range = 0
+move_speed = 0
+radius = 50
+gold = 5500
+xp = 10000
+team_gold = 0
+team_xp = 0
+on_hit_share = 0
+growth = 3
+min_level = 1
+large = 1
+provenance = "simplification"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 5.1, L14, L15. It never attacks. Here it stands still, where the reference one walks the river and flees."
+
+[monster.dragon]
+hp = 362500
+hp_per_level = 37500
+ad = 7000
+ad_per_level = 0
+armor = 34000
+armor_per_level = 8000
+magic_resist = 32000
+magic_resist_per_level = 4000
+attack_period_ms = 2000
+attack_windup_ms = 800
+attack_range = 500
+move_speed = 330
+radius = 125
+gold = 7500
+xp = 16000
+team_gold = 0
+team_xp = 0
+on_hit_share = 500
+growth = 2
+min_level = 6
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 1.2: the values four of the six elements share. Splash and chains are left out."
+
+[monster.elder]
+hp = 1150000
+hp_per_level = 57500
+ad = 15000
+ad_per_level = 0
+armor = 34000
+armor_per_level = 8000
+magic_resist = 32000
+magic_resist_per_level = 4000
+attack_period_ms = 2000
+attack_windup_ms = 800
+attack_range = 500
+move_speed = 330
+radius = 125
+gold = 10000
+xp = 0
+team_gold = 15000
+team_xp = 65000
+on_hit_share = 500
+growth = 2
+min_level = 6
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 1.2. The on-hit share is the wiki's."
+
+[monster.grub]
+hp = 130000
+hp_per_level = 20000
+ad = 1200
+ad_per_level = 200
+armor = 34000
+armor_per_level = 8000
+magic_resist = 32000
+magic_resist_per_level = 4000
+attack_period_ms = 2000
+attack_windup_ms = 600
+attack_range = 500
+move_speed = 350
+radius = 70
+gold = 3000
+xp = 6500
+team_gold = 0
+team_xp = 0
+on_hit_share = 0
+growth = 2
+min_level = 7
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 2. The attack period is the wiki's 0.5 attacks per second, the raw field reads 1.0. The mites it calls are left out."
+
+[monster.herald]
+hp = 700000
+hp_per_level = 70000
+ad = 6000
+ad_per_level = 1000
+armor = 34000
+armor_per_level = 8000
+magic_resist = 32000
+magic_resist_per_level = 4000
+attack_period_ms = 2500
+attack_windup_ms = 500
+attack_range = 250
+move_speed = 325
+radius = 110
+gold = 10000
+xp = 24000
+team_gold = 0
+team_xp = 0
+on_hit_share = 2000
+growth = 2
+min_level = 9
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 3. The eye on her back is left out."
+
+[monster.baron]
+hp = 1630000
+hp_per_level = 17000
+ad = 17500
+ad_per_level = 2000
+armor = 34000
+armor_per_level = 8000
+magic_resist = 32000
+magic_resist_per_level = 4000
+attack_period_ms = 1600
+attack_windup_ms = 283
+attack_range = 900
+move_speed = 0
+radius = 105
+gold = 10000
+xp = 0
+team_gold = 15000
+team_xp = 65000
+on_hit_share = 0
+growth = 2
+min_level = 11
+large = 1
+provenance = "reference"
+source = "Community Dragon 16.24, CharacterRecords. Dossier section 4. The abilities, which come every sixth attack, are left out."
+
+# What tells the five champions of a team apart. They share one kit (docs/v2/full_map.md section 4). These
+# numbers are small on purpose. The jungler's share of damage to monsters was set so that a scripted
+# first clear ends near the 3:15 to 3:30 that guides give. That range is from before patch 26.1 and probably
+# 35 s too late today (open question O-86).
+[role.top]
+hp_share = 11000
+ad_share = 10000
+orb_share = 9500
+attack_range = 500
+monster_share = 10000
+smite = 0
+pet = 0
+income = 0
+provenance = "assumed"
+source = "A little more HP for the lane that is alone the longest."
+
+[role.jungle]
+hp_share = 10500
+ad_share = 10000
+orb_share = 9500
+attack_range = 450
+monster_share = 22000
+smite = 1
+pet = 1
+income = 0
+provenance = "assumed"
+source = "The jungler alone has Smite and the pet, and deals more to monsters."
+
+[role.mid]
+hp_share = 10000
+ad_share = 10000
+orb_share = 10000
+attack_range = 550
+monster_share = 10000
+smite = 0
+pet = 0
+income = 0
+provenance = "assumed"
+source = "The lane game's champion, unchanged."
+
+[role.carry]
+hp_share = 9500
+ad_share = 13000
+orb_share = 6000
+attack_range = 575
+monster_share = 10000
+smite = 0
+pet = 0
+income = 0
+provenance = "assumed"
+source = "Attacks count for more and the Orb for less."
+
+[role.support]
+hp_share = 10000
+ad_share = 9000
+orb_share = 7500
+attack_range = 550
+monster_share = 10000
+smite = 0
+pet = 0
+income = 1300
+provenance = "assumed"
+source = "Weaker in a fight, with the income of the support item line (Dossier E20b, E20g: 13 per 10 s) in place of minion gold."

@@ -1,0 +1,361 @@
+{
+ "ruleset": "7479da53340f7930c3248ef0f1a984fde00cbddb583a1d5f07c2c1ab6b5b7706",
+ "seed": 0,
+ "transitions": 192000,
+ "training_seconds": 175,
+ "passed": false,
+ "best": 5.889,
+ "lost": {
+  "median_order": 0.1648,
+  "nearest": 0.035,
+  "script": -0.08,
+  "untrained": 0.8022,
+  "agent": 0.5298
+ },
+ "starts": [
+  {
+   "best": 7.162,
+   "best_total": 8.996,
+   "median_order": 5.534,
+   "nearest": 5.702,
+   "script": 7.449,
+   "agent": 4.36
+  },
+  {
+   "best": 4.361,
+   "best_total": 5.285,
+   "median_order": 4.266,
+   "nearest": 4.361,
+   "script": 5.18,
+   "agent": 1.848
+  },
+  {
+   "best": 7.24,
+   "best_total": 8.996,
+   "median_order": 5.562,
+   "nearest": 6.882,
+   "script": 7.56,
+   "agent": 4.36
+  },
+  {
+   "best": 6.895,
+   "best_total": 8.442,
+   "median_order": 5.485,
+   "nearest": 6.882,
+   "script": 7.039,
+   "agent": 4.356
+  },
+  {
+   "best": 6.257,
+   "best_total": 7.474,
+   "median_order": 5.301,
+   "nearest": 6.169,
+   "script": 7.294,
+   "agent": 0.0
+  },
+  {
+   "best": 4.864,
+   "best_total": 5.721,
+   "median_order": 4.676,
+   "nearest": 4.864,
+   "script": 5.972,
+   "agent": 1.947
+  },
+  {
+   "best": 4.65,
+   "best_total": 5.427,
+   "median_order": 4.488,
+   "nearest": 4.65,
+   "script": 5.721,
+   "agent": 1.992
+  },
+  {
+   "best": 6.973,
+   "best_total": 8.741,
+   "median_order": 5.592,
+   "nearest": 6.96,
+   "script": 6.783,
+   "agent": 4.36
+  },
+  {
+   "best": 5.397,
+   "best_total": 6.807,
+   "median_order": 5.205,
+   "nearest": 5.392,
+   "script": 5.18,
+   "agent": 3.056
+  },
+  {
+   "best": 6.895,
+   "best_total": 8.442,
+   "median_order": 5.483,
+   "nearest": 5.698,
+   "script": 6.968,
+   "agent": 4.356
+  },
+  {
+   "best": 6.792,
+   "best_total": 8.442,
+   "median_order": 5.374,
+   "nearest": 6.791,
+   "script": 6.744,
+   "agent": 4.35
+  },
+  {
+   "best": 7.24,
+   "best_total": 8.996,
+   "median_order": 5.338,
+   "nearest": 6.895,
+   "script": 7.535,
+   "agent": 4.323
+  },
+  {
+   "best": 5.919,
+   "best_total": 7.219,
+   "median_order": 4.687,
+   "nearest": 5.919,
+   "script": 6.954,
+   "agent": 1.888
+  },
+  {
+   "best": 4.957,
+   "best_total": 5.726,
+   "median_order": 4.781,
+   "nearest": 4.957,
+   "script": 6.018,
+   "agent": 2.024
+  },
+  {
+   "best": 4.65,
+   "best_total": 5.427,
+   "median_order": 4.504,
+   "nearest": 4.65,
+   "script": 5.678,
+   "agent": 2.024
+  },
+  {
+   "best": 6.138,
+   "best_total": 7.474,
+   "median_order": 4.867,
+   "nearest": 6.138,
+   "script": 7.245,
+   "agent": 0.0
+  },
+  {
+   "best": 3.334,
+   "best_total": 3.787,
+   "median_order": 3.271,
+   "nearest": 3.334,
+   "script": 5.142,
+   "agent": 1.947
+  },
+  {
+   "best": 6.86,
+   "best_total": 8.442,
+   "median_order": 5.502,
+   "nearest": 6.858,
+   "script": 6.954,
+   "agent": 4.441
+  },
+  {
+   "best": 5.704,
+   "best_total": 6.807,
+   "median_order": 5.333,
+   "nearest": 5.704,
+   "script": 5.779,
+   "agent": 3.197
+  },
+  {
+   "best": 4.557,
+   "best_total": 5.285,
+   "median_order": 4.336,
+   "nearest": 4.533,
+   "script": 5.301,
+   "agent": 1.78
+  },
+  {
+   "best": 4.796,
+   "best_total": 5.579,
+   "median_order": 4.66,
+   "nearest": 4.796,
+   "script": 5.567,
+   "agent": 1.852
+  },
+  {
+   "best": 6.0,
+   "best_total": 7.219,
+   "median_order": 4.72,
+   "nearest": 6.0,
+   "script": 6.034,
+   "agent": 1.815
+  },
+  {
+   "best": 7.013,
+   "best_total": 8.996,
+   "median_order": 4.683,
+   "nearest": 5.573,
+   "script": 5.763,
+   "agent": 1.874
+  },
+  {
+   "best": 6.679,
+   "best_total": 8.442,
+   "median_order": 4.393,
+   "nearest": 6.679,
+   "script": 6.774,
+   "agent": 4.31
+  }
+ ],
+ "curve": [
+  {
+   "transitions": 7680,
+   "earned": 0.668,
+   "entropy": 1.603,
+   "critic_fit": 0.173
+  },
+  {
+   "transitions": 15360,
+   "earned": 1.376,
+   "entropy": 1.308,
+   "critic_fit": 0.624
+  },
+  {
+   "transitions": 23040,
+   "earned": 2.191,
+   "entropy": 1.068,
+   "critic_fit": 0.58
+  },
+  {
+   "transitions": 30720,
+   "earned": 2.332,
+   "entropy": 0.756,
+   "critic_fit": 0.652
+  },
+  {
+   "transitions": 38400,
+   "earned": 2.614,
+   "entropy": 0.665,
+   "critic_fit": 0.747
+  },
+  {
+   "transitions": 46080,
+   "earned": 2.59,
+   "entropy": 0.78,
+   "critic_fit": 0.77
+  },
+  {
+   "transitions": 53760,
+   "earned": 2.648,
+   "entropy": 0.762,
+   "critic_fit": 0.783
+  },
+  {
+   "transitions": 61440,
+   "earned": 2.673,
+   "entropy": 0.714,
+   "critic_fit": 0.832
+  },
+  {
+   "transitions": 69120,
+   "earned": 2.585,
+   "entropy": 0.729,
+   "critic_fit": 0.797
+  },
+  {
+   "transitions": 76800,
+   "earned": 2.638,
+   "entropy": 0.92,
+   "critic_fit": 0.83
+  },
+  {
+   "transitions": 84480,
+   "earned": 2.526,
+   "entropy": 0.969,
+   "critic_fit": 0.769
+  },
+  {
+   "transitions": 92160,
+   "earned": 2.515,
+   "entropy": 1.068,
+   "critic_fit": 0.795
+  },
+  {
+   "transitions": 99840,
+   "earned": 2.634,
+   "entropy": 1.041,
+   "critic_fit": 0.802
+  },
+  {
+   "transitions": 107520,
+   "earned": 2.624,
+   "entropy": 0.953,
+   "critic_fit": 0.836
+  },
+  {
+   "transitions": 115200,
+   "earned": 2.646,
+   "entropy": 0.985,
+   "critic_fit": 0.838
+  },
+  {
+   "transitions": 122880,
+   "earned": 2.624,
+   "entropy": 0.966,
+   "critic_fit": 0.845
+  },
+  {
+   "transitions": 130560,
+   "earned": 2.62,
+   "entropy": 0.917,
+   "critic_fit": 0.808
+  },
+  {
+   "transitions": 138240,
+   "earned": 2.527,
+   "entropy": 0.889,
+   "critic_fit": 0.819
+  },
+  {
+   "transitions": 145920,
+   "earned": 2.495,
+   "entropy": 0.957,
+   "critic_fit": 0.816
+  },
+  {
+   "transitions": 153600,
+   "earned": 2.563,
+   "entropy": 0.85,
+   "critic_fit": 0.838
+  },
+  {
+   "transitions": 161280,
+   "earned": 2.555,
+   "entropy": 0.86,
+   "critic_fit": 0.832
+  },
+  {
+   "transitions": 168960,
+   "earned": 2.498,
+   "entropy": 0.933,
+   "critic_fit": 0.828
+  },
+  {
+   "transitions": 176640,
+   "earned": 2.492,
+   "entropy": 1.028,
+   "critic_fit": 0.822
+  },
+  {
+   "transitions": 184320,
+   "earned": 2.552,
+   "entropy": 0.974,
+   "critic_fit": 0.831
+  },
+  {
+   "transitions": 192000,
+   "earned": 2.568,
+   "entropy": 0.961,
+   "critic_fit": 0.817
+  }
+ ]
+}

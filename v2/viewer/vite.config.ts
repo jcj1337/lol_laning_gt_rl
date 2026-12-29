@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react()],
   server: { port: 5183, strictPort: true },
   preview: { port: 5184, strictPort: true },
-  build: { outDir: 'dist', sourcemap: false },
+  // Two pages: index.html for the lane, rift.html for the full map.
+  build: { outDir: 'dist', sourcemap: false, rollupOptions: { input: ['index.html', 'rift.html'] } },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });

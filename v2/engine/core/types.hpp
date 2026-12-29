@@ -1,6 +1,7 @@
 // Constants and small types that every part of the engine shares.
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -9,7 +10,10 @@ namespace lanesim {
 // Changes whenever a rule in code changes. Each change needs an entry in docs/v2/decisions.md.
 // 1: stage S1, waves spawn and walk. 2: stage S2, minions and towers fight (D-59).
 // 3: stage S3, champions that move, attack, earn gold and experience, die and recall (D-75).
-inline constexpr std::uint32_t MECHANICS_VERSION = 3;
+// 4: stage F0, a champion kill pays gold and experience (D-131).
+// 5: stage F1, the Orb, mana and magic resistance (D-139).
+// 6: stage F1.5, gold that can be spent on items (D-142).
+inline constexpr std::uint32_t MECHANICS_VERSION = 6;
 
 inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 
@@ -19,6 +23,14 @@ inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 inline constexpr std::uint32_t SUBTICKS_PER_TICK = 1000;
 inline constexpr std::uint32_t SUBTICKS_PER_MS = 30;
 
+// Whether bit `n` of a set of flags is on.
+constexpr bool has_bit(std::uint32_t bits, std::size_t n) { return ((bits >> n) & 1U) != 0; }
+// The flags with bit `n` switched on or off.
+constexpr std::uint8_t with_bit(std::uint8_t bits, std::size_t n, bool on) {
+    const std::uint32_t bit = 1U << n;
+    return static_cast<std::uint8_t>(on ? bits | bit : bits & ~bit);
+}
+
 // A game stops with Failure::TickLimit here, about 37 hours of game time. The bound keeps
 // every sub-tick timer inside 32 bits (ruleset.cpp checks the other half of that sum).
 inline constexpr std::uint32_t MAX_TICK = 4'000'000;
@@ -26,10 +38,19 @@ inline constexpr std::uint32_t MAX_TICK = 4'000'000;
 inline constexpr std::size_t TEAMS = 2;
 inline constexpr std::size_t MINIONS_PER_TEAM = 48;
 inline constexpr std::size_t MINION_KINDS = 3;
+// The full map (engine/rift) adds two kinds. Tables that both worlds use have room for them.
+inline constexpr std::size_t MINION_KIND_SLOTS = 5;
 inline constexpr std::size_t TOWERS_PER_TEAM = 2;
 inline constexpr std::size_t PROJECTILES_PER_TEAM = 64;
 // One champion per team. A champion's level runs from 1 to this.
 inline constexpr std::uint8_t CHAMPION_MAX_LEVEL = 18;
+// An ability's rank runs from 0, not learned yet, to this.
+inline constexpr std::uint8_t ORB_MAX_RANK = 5;
+
+// The items on sale. An item is named by its place in ITEM_KEYS (ruleset.hpp), from 0.
+inline constexpr std::size_t ITEMS = 8;
+// How many of each item a champion owns.
+using ItemCounts = std::array<std::uint8_t, ITEMS>;
 
 // Minion stats rise in steps. A minion remembers how many steps had passed when it spawned.
 inline constexpr std::int32_t MAX_UPGRADES = 255;
@@ -43,7 +64,8 @@ inline constexpr std::int32_t SHARE_SCALE = 10'000;
 // Team 0 has its base at negative x and marches toward positive x. Team 1 is its mirror image.
 using Team = std::uint8_t;
 
-enum class MinionKind : std::uint8_t { Melee = 0, Caster = 1, Siege = 2 };
+// Super minions and the summoned Herald walk on the full map only.
+enum class MinionKind : std::uint8_t { Melee = 0, Caster = 1, Siege = 2, Super = 3, Herald = 4 };
 
 // A team's towers, from the lane outward to its base.
 inline constexpr std::size_t OUTER_TOWER = 0;
@@ -67,12 +89,13 @@ struct Vec2 {
 // What an attacker is aiming at. A reference always names a unit of the other team, so it
 // does not store a team. `serial` makes a stale reference detectable: when the minion dies
 // and its slot is reused, the new minion has another serial (decision D-47).
-enum class RefKind : std::uint8_t { None = 0, Minion = 1, Tower = 2, Champion = 3 };
+// Monsters are on the full map only. They belong to neither team.
+enum class RefKind : std::uint8_t { None = 0, Minion = 1, Tower = 2, Champion = 3, Monster = 4 };
 
 struct EntityRef {
-    std::uint32_t serial;  // the minion's serial. 0 for a tower, a champion and None.
+    std::uint32_t serial;  // the minion's or the monster's serial. 0 for a tower, a champion and None.
     RefKind kind;
-    std::uint8_t slot;     // the minion slot, or OUTER_TOWER or INNER_TOWER. 0 for a champion.
+    std::uint8_t slot;     // the unit's place in its team's array. 0 for the lane's one champion.
     std::uint16_t reserved;  // always 0
 };
 

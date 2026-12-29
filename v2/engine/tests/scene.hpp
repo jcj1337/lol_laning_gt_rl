@@ -83,6 +83,18 @@ inline lanesim::Command attack_champion(lanesim::Team team) {
 inline lanesim::Command stop(lanesim::Team team) { return champion_command(lanesim::CommandTag::Stop, team); }
 inline lanesim::Command recall(lanesim::Team team) { return champion_command(lanesim::CommandTag::Recall, team); }
 
+inline lanesim::Command cast_orb(lanesim::Team team, float x, float y) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::CastOrb, team);
+    c.pos = {x, y};
+    return c;
+}
+
+inline lanesim::Command buy(lanesim::Team team, std::int32_t item) {
+    lanesim::Command c = champion_command(lanesim::CommandTag::BuyItem, team);
+    c.amount = item;
+    return c;
+}
+
 inline lanesim::Command place_champion(lanesim::Team team, float x, float y) {
     lanesim::Command c = champion_command(lanesim::CommandTag::PlaceChampion, team);
     c.pos = {x, y};
@@ -100,7 +112,8 @@ inline lanesim::Command set_level(lanesim::Team team, std::int32_t level) {
 inline lanesim::Command mirrored_command(const lanesim::Command& c) {
     lanesim::Command out = c;
     out.team = static_cast<lanesim::Team>(1 - c.team);
-    if (c.tag == lanesim::CommandTag::PlaceMinion || c.tag == lanesim::CommandTag::Move || c.tag == lanesim::CommandTag::PlaceChampion) {
+    if (c.tag == lanesim::CommandTag::PlaceMinion || c.tag == lanesim::CommandTag::Move || c.tag == lanesim::CommandTag::PlaceChampion ||
+        c.tag == lanesim::CommandTag::CastOrb) {
         out.pos = {-c.pos.x, -c.pos.y};
     }
     return out;
@@ -150,17 +163,39 @@ inline std::vector<lanesim::Command> random_hand_tool(Rng& rng, const lanesim::S
     return {removes ? remove(team, serial) : damage(team, serial, amount)};
 }
 
+// The purchase of an item, or nothing when the champion cannot make it under the standard
+// ruleset. The gold is a little less than it has, and the price is the one without parts.
+inline std::vector<lanesim::Command> random_purchase(const lanesim::State& state, lanesim::Team team, std::int32_t item) {
+    constexpr std::array<std::int32_t, lanesim::ITEMS> COSTS{40'000, 30'000, 40'000, 30'000, 40'000, 120'000, 120'000, 275'000};
+    constexpr std::array<bool, lanesim::ITEMS> ONLY_ONE{false, false, false, true, true, false, false, true};
+    const lanesim::Champion& me = state.champions[team];
+    const auto place = static_cast<std::size_t>(item);
+    const std::int64_t steady = std::int64_t{state.tick > 1950 ? state.tick - 1950 : 0} * 68 / 10;
+    const std::int64_t gold = 50'000 + steady + me.gold - me.gold_spent;
+    std::int32_t owned = 0;
+    for (const std::uint8_t count : me.items) {
+        owned += count;
+    }
+    const float from_fountain = me.pos.x - (team == 0 ? -9800.0f : 9800.0f);
+    const bool shops = me.alive == 0 || (from_fountain > -900.0f && from_fountain < 900.0f && me.pos.y > -10.0f && me.pos.y < 10.0f);
+    if (!shops || owned >= 6 || COSTS[place] > gold || (ONLY_ONE[place] && me.items[place] > 0)) {
+        return {};
+    }
+    return {buy(team, item)};
+}
+
 // A random order for one team's living champion: mostly a walk to a point near the middle of
-// the lane or an attack on a living enemy unit, now and then a stop or a recall. Empty when
-// the champion it picked is dead.
+// the lane, an attack on a living enemy unit or a cast, now and then a stop, a recall or a
+// purchase. Empty when the champion it picked cannot carry out the order it picked.
 inline std::vector<lanesim::Command> random_champion_order(Rng& rng, const lanesim::State& state, std::int32_t max_x = 2600, std::int32_t max_y = 500) {
     const auto team = static_cast<lanesim::Team>(rng.between(0, 1));
-    const std::int32_t choice = rng.between(0, 19);
+    const std::int32_t choice = rng.between(0, 30);
+    const std::int32_t item = rng.between(0, static_cast<std::int32_t>(lanesim::ITEMS) - 1);
     const float x = static_cast<float>(rng.between(-max_x * 8, max_x * 8)) / 8.0f;
     const float y = static_cast<float>(rng.between(-max_y * 8, max_y * 8)) / 8.0f;
     const std::uint32_t serial = random_living_serial(rng, state, static_cast<lanesim::Team>(1 - team));
-    if (state.champions[team].alive == 0) {
-        return {};
+    if (choice >= 28 || state.champions[team].alive == 0) {
+        return random_purchase(state, team, item);
     }
     if (choice < 8) {
         return {move(team, x, y)};
@@ -179,6 +214,19 @@ inline std::vector<lanesim::Command> random_champion_order(Rng& rng, const lanes
     }
     if (choice == 17) {
         return {attack_tower(team, state.towers[1 - team][lanesim::OUTER_TOWER].alive == 1 ? lanesim::OUTER_TOWER : lanesim::INNER_TOWER)};
+    }
+    if (choice >= 20) {
+        const lanesim::Champion& me = state.champions[team];
+        const float cast_x = me.pos.x + x / 5.0f;
+        const float cast_y = me.pos.y + y;
+        const float dx = cast_x - me.pos.x;
+        const float dy = cast_y - me.pos.y;
+        // Within the standard ruleset's range, field and largest cost.
+        const bool fits = dx * dx + dy * dy < 790.0f * 790.0f && cast_y > -600.0f && cast_y < 600.0f && cast_x > -9000.0f && cast_x < 9000.0f;
+        if (!fits || me.mana < 6000 || me.orb_ready_at > state.tick * lanesim::SUBTICKS_PER_TICK) {
+            return {};
+        }
+        return {cast_orb(team, cast_x, cast_y)};
     }
     return {choice == 18 ? stop(team) : recall(team)};
 }

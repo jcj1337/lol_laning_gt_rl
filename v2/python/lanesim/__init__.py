@@ -3,15 +3,31 @@
 The engine is C++ (v2/engine/core). This package is its Python face: one game that can be
 stepped, snapshotted and restored, a recorder that saves replays, and a player that checks them.
 
-A game is read through four NumPy structured arrays: `champions()`, `minions()`,
-`towers()` and `projectiles()`. HP and damage are whole hundredths of a point (`HP_SCALE`), and timers are
+A game is read through five NumPy structured arrays: `champions()`, `minions()`,
+`towers()`, `projectiles()` and `areas()`. HP and damage are whole hundredths of a point (`HP_SCALE`), and timers are
 sub-ticks (`SUBTICKS_PER_TICK` to a tick).
+
+`VecEnv` is the learning interface: many games stepped together, read as flat observation
+arrays (docs/v2/learning_interface.md). `lanesim.rl` holds the trainer, which needs PyTorch.
 """
 
 from lanesim._core import (
+    ACTION_HEADS,
+    HEAD_SIZES,
+    INFO_SIZE,
+    MASK_SIZE,
+    OBS_SIZE,
+    REWARD_GOLD_SCALE,
+    SEATS,
+    EpisodeEnd,
+    VecEnv,
+    Verb,
+    info_fields,
+    obs_sections,
     HP_SCALE,
     INNER_TOWER,
     MAX_TICK,
+    ITEM_KEYS,
     MECHANICS_VERSION,
     MINIONS_PER_TEAM,
     OUTER_TOWER,
@@ -38,6 +54,8 @@ from lanesim._core import (
     attack_champion,
     attack_minion,
     attack_tower,
+    buy_item,
+    cast_orb,
     damage_minion,
     move,
     place_champion,
@@ -50,6 +68,18 @@ from lanesim._core import (
 from lanesim.files import load_ruleset, read_replay, read_ruleset_text, verify_replay, write_replay
 
 __all__ = [
+    "ACTION_HEADS",
+    "HEAD_SIZES",
+    "INFO_SIZE",
+    "MASK_SIZE",
+    "OBS_SIZE",
+    "REWARD_GOLD_SCALE",
+    "SEATS",
+    "EpisodeEnd",
+    "VecEnv",
+    "Verb",
+    "info_fields",
+    "obs_sections",
     "HP_SCALE",
     "INNER_TOWER",
     "MAX_TICK",
@@ -79,6 +109,9 @@ __all__ = [
     "attack_champion",
     "attack_minion",
     "attack_tower",
+    "ITEM_KEYS",
+    "buy_item",
+    "cast_orb",
     "damage_minion",
     "load_ruleset",
     "move",

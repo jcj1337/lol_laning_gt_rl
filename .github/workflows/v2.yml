@@ -1,14 +1,16 @@
 # Continuous integration for V2 (docs/v2/decisions.md, D-58).
 #
-# Status: two runs so far, both failed. On 2026-12-14 the Linux job passed and the Windows
+# Status: green for the first time on 2026-12-27, on the branch v2/f0-checkpoint-a. Its history: On 2026-12-14 the Linux job passed and the Windows
 # job failed in its Clang step: the runner image's own Clang was 20.1.8, and the Microsoft
 # standard library on the same image refuses any Clang older than 22. The job now downloads
 # the Clang release that the reference machine uses. On 2026-12-15 the Linux job failed in
-# its first step: GCC rejects an int added to a size_t in two tests, which Clang and the
-# Microsoft compiler accept. Both tests are fixed, and the three GCC presets pass in a
-# gcc:14 container on the reference machine. Neither fix has run here yet, so the Windows
-# job has still never run past its first step. This file does not run the viewer's headless
-# page check (v2/viewer/scripts/check-page.mjs), which the acceptance script runs on Windows.
+# its first step: GCC rejects an int added to a size_t in two tests. The third run, on the
+# commit that holds stage S3, passed on Linux and passed the Microsoft compiler on Windows,
+# then failed while unpacking the downloaded Clang: RUNNER_TEMP is a Windows path, and GNU
+# tar reads the "D:" in it as the name of a remote host. The step now converts the path
+# first. The fourth run failed on Linux in the Python module: GCC's -Wshadow rejects a lambda
+# parameter with the name of an outer local. The fifth passed both jobs. This file does not run the viewer's headless page check
+# (v2/viewer/scripts/check-page.mjs), which the acceptance script runs on Windows.
 #
 # The Linux job is the complete one: three GCC presets (optimized, AddressSanitizer with
 # UndefinedBehaviorSanitizer, ThreadSanitizer), both WebAssembly presets, the lint, the
@@ -58,12 +60,12 @@ jobs:
           version: ${{ env.EMSDK_VERSION }}
 
       - name: GCC, optimized
-        run: cmake --preset gcc-release && cmake --build --preset gcc-release && ctest --preset gcc-release
+        run: cmake --preset gcc-release && cmake --build --preset gcc-release -- -k 0 && ctest --preset gcc-release
       - name: GCC, AddressSanitizer and UndefinedBehaviorSanitizer
-        run: cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
+        run: cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize -- -k 0 && ctest --preset gcc-sanitize
       - name: GCC, ThreadSanitizer
         # setarch -R gives the fixed memory layout that ThreadSanitizer needs.
-        run: cmake --preset gcc-tsan && cmake --build --preset gcc-tsan && setarch "$(uname -m)" -R ctest --preset gcc-tsan
+        run: cmake --preset gcc-tsan && cmake --build --preset gcc-tsan -- -k 0 && setarch "$(uname -m)" -R ctest --preset gcc-tsan
       - name: WebAssembly, optimized
         run: cmake --preset wasm-release && cmake --build --preset wasm-release && ctest --preset wasm-release
       - name: WebAssembly, sanitizers
@@ -72,7 +74,7 @@ jobs:
       - name: Lint
         # The probe fails if the installed clang-tidy does not know the float lint's option.
         run: |
-          clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/gcc-release" engine/core/*.cpp engine/bots/*.cpp apps/*.cpp
+          clang-tidy --quiet -p "$LANESIM_BUILD_ROOT/gcc-release" engine/core/*.cpp engine/rift/*.cpp engine/bots/*.cpp engine/env/*.cpp apps/*.cpp
           reports=$(clang-tidy --quiet engine/tests/lint_probe.cpp -- -std=c++20 2>/dev/null | grep -c "bugprone-unsafe-functions" || true)
           test "$reports" = 6 || { echo "the float lint reported $reports of 6 banned calls"; exit 1; }
 
@@ -81,12 +83,19 @@ jobs:
           mkdir -p "$LANESIM_BUILD_ROOT/cross-build"
           "$LANESIM_BUILD_ROOT/gcc-release/lanesim_replay" record data/ruleset.toml "$LANESIM_BUILD_ROOT/cross-build/native_gcc.lsreplay" 36000
           node bindings/wasm/check.mjs "$LANESIM_BUILD_ROOT/wasm-release/bindings/wasm/lanesim.wasm" data/ruleset.toml record "$LANESIM_BUILD_ROOT/cross-build"
+          "$LANESIM_BUILD_ROOT/gcc-release/lanesim_rift" play data 1 15 "$LANESIM_BUILD_ROOT/cross-build/full_map_gcc.rift"
+          node bindings/wasm/check.mjs "$LANESIM_BUILD_ROOT/wasm-release/bindings/wasm/lanesim.wasm" data/ruleset.toml rift "$LANESIM_BUILD_ROOT/cross-build"
       - name: Python package and tests
         run: |
           python -m pip install ./
+          # The CPU build of PyTorch, so that the trainer's tests run here and are not skipped.
+          python -m pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
           LANESIM_CROSS_BUILD_DIR="$LANESIM_BUILD_ROOT/cross-build" python -m pytest -q -rs
           python studies/s2_waves/run_book.py --check
           python studies/s3_lane/run_lane_book.py --check
+          python tools/gen_rift_values.py --check
+          python studies/rift_map/measure.py --check
+          python studies/rift_macro/routes.py --check
       - name: Replays, verified by GCC and by the browser module
         run: |
           for file in "$LANESIM_BUILD_ROOT"/cross-build/*.lsreplay; do "$LANESIM_BUILD_ROOT/gcc-release/lanesim_replay" verify "$file"; done
@@ -99,7 +108,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: replays-linux
-          path: build/cross-build/*.lsreplay
+          path: |
+            build/cross-build/*.lsreplay
+            build/cross-build/*.rift
 
   windows:
     needs: linux
@@ -126,9 +137,11 @@ jobs:
         # path of the later steps, ahead of the Clang that the runner image ships.
         run: |
           archive="clang+llvm-${LLVM_VERSION}-x86_64-pc-windows-msvc"
-          curl -sSfL -o "$RUNNER_TEMP/llvm.tar.xz" "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/${archive}.tar.xz"
-          tar -xf "$RUNNER_TEMP/llvm.tar.xz" -C "$RUNNER_TEMP"
-          cygpath -w "$RUNNER_TEMP/${archive}/bin" >> "$GITHUB_PATH"
+          # GNU tar takes "D:\a\_temp" for a file on a host named D, so it gets the POSIX form.
+          temp="$(cygpath -u "$RUNNER_TEMP")"
+          curl -sSfL -o "$temp/llvm.tar.xz" "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/${archive}.tar.xz"
+          tar -xf "$temp/llvm.tar.xz" -C "$temp"
+          cygpath -w "$temp/${archive}/bin" >> "$GITHUB_PATH"
       - name: Clang
         run: |
           clang++ --version | grep -F "clang version ${LLVM_VERSION}"
@@ -143,3 +156,5 @@ jobs:
           done
           ../build/msvc/Release/lanesim_replay.exe record data/ruleset.toml ../replays/native_msvc.lsreplay 36000
           cmp ../replays/native_msvc.lsreplay ../replays/native_gcc.lsreplay
+          ../build/msvc/Release/lanesim_rift.exe verify ../replays/full_map_gcc.rift
+          ../build/clang/lanesim_rift.exe verify ../replays/full_map_gcc.rift

@@ -702,7 +702,7 @@ TEST_CASE("restore refuses a snapshot with a damaged champion") {
     CHECK(restore_edited(game, [](State& s) { s.champions[0].hp = 0; }) != "");
     CHECK(restore_edited(game, [](State& s) { s.champions[0].gold = -1; }) != "");
     CHECK(restore_edited(game, [](State& s) { s.champions[0].pos.x = 9801.0f; }) != "");
-    CHECK(restore_edited(game, [](State& s) { s.champions[0].reserved[1] = 1; }) != "");
+    CHECK(restore_edited(game, [](State& s) { s.champions[0].champion_hit_at = s.tick * SUBTICKS_PER_TICK + 1; }) != "");
     CHECK(restore_edited(game, [](State& s) { s.champions[0].order = static_cast<Order>(4); }) != "");
     CHECK(restore_edited(game, [](State& s) { s.champions[0].order = Order::None; }) != "");
     CHECK(restore_edited(game, [](State& s) { s.champions[0].target = {}; }) != "");
@@ -832,4 +832,122 @@ TEST_CASE("the ruleset refuses champion values whose attack period at level 18 i
     std::string error;
     CHECK_FALSE(Ruleset::from_values(v, error).has_value());
     CHECK(error.find("attack period") != std::string::npos);
+}
+
+// Decision D-131, the owner's four statements about a tower and a champion that harasses.
+TEST_CASE("a tower does not remember an attacker that was out of its range when the damage landed") {
+    Game game(support::rules_from(quiet_and_durable()));
+    // Team 0's outer tower at (-1864, 321) reaches a champion at 815. It has a minion to shoot.
+    // Team 1's champion attacks from just inside that reach and steps out behind its missile.
+    const float inside = -1864.0f + 805.0f;
+    support::step_with(game, {support::place(1, M, -1500.0f, 321.0f), support::place_champion(1, inside, 321.0f), support::place_champion(0, inside - 670.0f, 321.0f)});
+    support::run(game, 90);
+    const auto attacks_champion = [&game] { return game.state().towers[0][OUTER_TOWER].target.kind == RefKind::Champion; };
+    support::step_with(game, {support::attack_champion(1)});
+    run_until(game, 60, [&game] { return champion_missiles(game, 1) == 1; });
+    REQUIRE(champion_missiles(game, 1) == 1);
+    support::step_with(game, {support::move(1, inside + 200.0f, 321.0f)});
+    run_until(game, 60, [&game] { return champion(game, 0).hp < 58'300; });
+    REQUIRE(champion(game, 0).hp < 58'300);
+
+    // It comes straight back inside, and the tower keeps shooting the minion.
+    support::step_with(game, {support::move(1, inside - 20.0f, 321.0f)});
+    for (int t = 0; t < 40; ++t) {
+        support::run(game, 1);
+        CHECK_FALSE(attacks_champion());
+    }
+    // New damage while it stands inside calls the tower on the next tick.
+    const std::int32_t hp = champion(game, 0).hp;
+    support::step_with(game, {support::attack_champion(1)});
+    run_until(game, 60, [&game, hp] { return champion(game, 0).hp < hp; });
+    support::run(game, 1);
+    CHECK(attacks_champion());
+}
+
+TEST_CASE("a champion that leaves a tower's range before the shot avoids it, and a shot already fired lands") {
+    const auto shots_in_flight = [](const Game& game) { return support::living_projectiles(game.state(), 0); };
+    for (const bool leaves_before_the_shot : {true, false}) {
+        CAPTURE(leaves_before_the_shot);
+        Game game(support::rules_from(quiet()));
+        support::step_with(game, {support::place_champion(1, -1864.0f + 814.0f, 321.0f)});
+        run_until(game, 30, [&] { return leaves_before_the_shot ? game.state().towers[0][OUTER_TOWER].action == Action::WindingUp : shots_in_flight(game) == 1; });
+        support::step_with(game, {support::move(1, 0.0f, 321.0f)});
+        support::run(game, 60);
+        CHECK(shots_in_flight(game) == 0);
+        CHECK(champion(game, 1).hp == (leaves_before_the_shot ? 58'300 : 58'300 - 14'560));
+    }
+}
+
+TEST_CASE("a champion kill pays gold and experience, whoever deals the last blow, if the enemy champion hit the victim in time") {
+    // Team 1's champion has 60 HP left and one attack of 43.2 does not kill it. A caster
+    // beside team 0's champion does the rest, soon or late.
+    for (const bool in_time : {true, false}) {
+        CAPTURE(in_time);
+        RulesetValues v = quiet();
+        v.caster_ad = in_time ? 3'000 : 100;  // 14.4 and 0.48 HP a hit after armor and the share
+        v.champion_kill_credit_ms = 5'000;
+        Game game(support::rules_from(v));
+        support::step_with(game, {support::place_champion(0, 0.0f, 0.0f), support::place_champion(1, 500.0f, 0.0f), support::place(0, C, 100.0f, 0.0f)});
+        REQUIRE(restore_edited(game, [](State& s) { s.champions[1].hp = 6'000; }) == "");
+        support::step_with(game, {support::attack_champion(0)});
+        run_until(game, 60, [&game] { return champion_missiles(game, 0) == 1; });
+        support::step_with(game, {support::stop(0)});
+        run_until(game, 4000, [&game] { return champion(game, 1).alive == 0; });
+        REQUIRE(champion(game, 1).alive == 0);
+        CHECK(champion(game, 0).kills == (in_time ? 1U : 0U));
+        CHECK(champion(game, 0).gold == (in_time ? 30'000 : 0));
+        CHECK(champion(game, 0).xp == 4'200);  // near the death, so it gets the experience either way
+        CHECK(champion(game, 1).champion_hit_at == 0);
+    }
+}
+
+TEST_CASE("a champion executed by a tower pays no gold, and experience only to an enemy champion within 1600") {
+    for (const float distance : {1'500.0f, 1'700.0f}) {
+        CAPTURE(distance);
+        RulesetValues v = quiet();
+        v.tower_ad = v.tower_ad_max = 100'000;
+        Game game(support::rules_from(v));
+        support::step_with(game, {support::place_champion(1, -1864.0f, 100.0f), support::place_champion(0, -1864.0f - distance, 100.0f)});
+        run_until(game, 200, [&game] { return champion(game, 1).alive == 0; });
+        REQUIRE(champion(game, 1).alive == 0);
+        CHECK(champion(game, 0).kills == 0);
+        CHECK(champion(game, 0).gold == 0);
+        CHECK(champion(game, 0).xp == (distance < 1'600.0f ? 4'200 : 0));
+    }
+}
+
+TEST_CASE("two champions that kill each other on one tick are both paid, and the experience waits for the respawn") {
+    RulesetValues v = quiet();
+    v.champion_kill_xp_level_1 = 30'000;  // more than the 280 a champion needs for level 2
+    Game game(support::rules_from(v));
+    support::step_with(game, {support::place_champion(0, -200.0f, 0.0f), support::place_champion(1, 200.0f, 0.0f)});
+    REQUIRE(restore_edited(game, [](State& s) { s.champions[0].hp = s.champions[1].hp = 1'000; }) == "");
+    support::step_with(game, {support::attack_champion(0), support::attack_champion(1)});
+    run_until(game, 90, [&game] { return champion(game, 0).alive == 0; });
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        CAPTURE(team);
+        CHECK(champion(game, team).alive == 0);
+        CHECK(champion(game, team).kills == 1);
+        CHECK(champion(game, team).gold == 30'000);
+        CHECK(champion(game, team).xp == 30'000);
+        CHECK(champion(game, team).level == 2);
+        CHECK(champion(game, team).hp == 0);
+    }
+    CHECK(state_error(game.state(), game.rules()) == "");
+    run_until(game, 400, [&game] { return champion(game, 0).alive == 1; });
+    CHECK(champion(game, 0).hp == champion_level_stats(v, 2).max_hp);
+}
+
+TEST_CASE("what a kill pays follows the victim's level and the difference in levels") {
+    const RulesetValues v = support::standard_rules().values();
+    CHECK(kill_gold(v, 1) == 30'000);
+    CHECK(kill_gold(v, 6) == 30'000);
+    CHECK(kill_gold(v, 7) == 31'000);
+    CHECK(kill_gold(v, 18) == 42'000);
+    const std::int32_t at_5 = v.champion_kill_xp_level_5;
+    CHECK(kill_xp(v, 50'000, 50'000) == at_5);
+    CHECK(kill_xp(v, 50'000, 60'000) == at_5);           // one level of difference changes nothing
+    CHECK(kill_xp(v, 50'000, 65'000) == at_5 / 10 * 9);  // half a level beyond it: 10% less
+    CHECK(kill_xp(v, 50'000, 110'000) == at_5 / 10 * 4);  // the reduction stops at 60%
+    CHECK(kill_xp(v, 50'000, 30'000) == at_5 / 10 * 12);
 }

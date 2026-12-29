@@ -1,0 +1,43 @@
+# Written by v2/tools/build_rift_map.py from the game's map file. Do not edit by hand.
+# Units relative to the centre of the map, x to the right and y up. Team 0's side only:
+# team 1's is the same turned by half a turn, so its top lane is the image of team 0's bottom lane.
+provenance = "reference"
+source = "Community Dragon 16.22, base_srx.materials.bin.json. Each point is averaged with the half turn of its counterpart."
+
+fountain = [-6973, -6965]
+
+# Slots 0 to 8: outer, inner and inhibitor tower of the top, middle and bottom lane. 9 and 10: the
+# Nexus towers, on the side of the top lane first. 11 to 13: the inhibitors. 14: the Nexus.
+structures = [
+  [-6442, 2968],  # top outer
+  [-5908, -764],  # top inner
+  [-6228, -3142],  # top inhibitor tower
+  [-1554, -1057],  # mid outer
+  [-2360, -2650],  # mid inner
+  [-3742, -3756],  # mid inhibitor tower
+  [3093, -6423],  # bot outer
+  [-512, -5964],  # bot inner
+  [-3100, -6198],  # bot inhibitor tower
+  [-5652, -5171],  # Nexus tower, top side
+  [-5217, -5638],  # Nexus tower, bottom side
+  [-6213, -3868],  # top inhibitor
+  [-4191, -4226],  # mid inhibitor
+  [-3904, -6213],  # bot inhibitor
+  [-5846, -5787],  # Nexus
+]
+
+# The way team 0's minions walk, from where they appear to the enemy Nexus.
+path_top = [[-6305, -5377], [-5872, -3868], [-5991, -2565], [-6263, -946], [-6252, 305], [-6256, 1630], [-6233, 2816], [-6010, 3954], [-5516, 4916], [-4787, 5594], [-3973, 6000], [-3074, 6148], [-1683, 6198], [-654, 6208], [594, 6251], [2522, 6004], [3938, 5878], [5383, 6287], [5846, 5787]]
+path_mid = [[-5384, -5352], [-4428, -4002], [-3483, -3238], [-2660, -2447], [-2125, -1977], [-1663, -1588], [-1174, -1140], [-658, -579], [0, 0], [658, 579], [1174, 1140], [1663, 1588], [2125, 1977], [2660, 2447], [3483, 3238], [4428, 4002], [5384, 5352], [5846, 5787]]
+path_bot = [[-5383, -6287], [-3938, -5878], [-2522, -6004], [-594, -6251], [654, -6208], [1683, -6198], [3074, -6148], [3973, -6000], [4787, -5594], [5516, -4916], [6010, -3954], [6233, -2816], [6256, -1630], [6252, -305], [6263, 946], [5991, 2565], [5872, 3868], [6305, 5377], [5846, 5787]]
+
+# The camps of team 0's jungle, and the river: the scuttler and the pit of the lower half. The upper
+# scuttler and the Baron's pit are their images.
+camp_blue = [-3569, 439]
+camp_gromp = [-5224, 998]
+camp_wolves = [-3583, -945]
+camp_raptors = [-446, -2076]
+camp_red = [332, -3440]
+camp_krugs = [970, -4762]
+scuttle = [3050, -2215]
+pit = [2415, -3037]

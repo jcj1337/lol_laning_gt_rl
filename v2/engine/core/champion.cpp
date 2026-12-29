@@ -5,15 +5,15 @@
 // picks a target on its own. The champion's attacks are in combat.cpp with every other
 // unit's, because they follow the same windup, launch and timer rules.
 #include <algorithm>
+#include <array>
 #include <cmath>
 
+#include "lane_world.hpp"
 #include "phases.hpp"
+#include "rift_world.hpp"
 
 namespace lanesim {
-namespace {
 
-// An attack that was winding up does not happen, and the attack timer goes back to where
-// the attack began: a cancelled attack costs nothing and gains nothing.
 void cancel_windup(Champion& c) {
     if (c.action == Action::WindingUp) {
         c.attack_ready_at = c.windup_began_at;
@@ -30,70 +30,55 @@ void clear_order(Champion& c) {
     c.recall_ends_at = 0;
 }
 
-bool same_target(EntityRef a, EntityRef b) { return a.kind == b.kind && a.slot == b.slot && a.serial == b.serial; }
-
-void die(Champion& c, const Tuning& t, Team team, std::uint32_t now) {
-    const std::uint8_t level = c.level;
+void die(Champion& c, Vec2 fountain, std::uint32_t respawn_at) {
     cancel_windup(c);
     clear_order(c);
     c.alive = 0;
     c.hp = 0;
-    c.pos = fountain_position(t, team);
-    c.respawn_at = now + t.champion[level].respawn;
+    c.mana = 0;
+    c.pos = fountain;
+    c.respawn_at = respawn_at;
     c.fountain_heal_at = 0;
     c.help_until = 0;
     c.regen_carry = 0;
-    c.hit_champion = 0;
+    c.mana_regen_carry = 0;
+    c.champion_hit_at = 0;
 }
 
-}  // namespace
-
-EntityRef command_target(const State& s, const Command& command) {
-    const Team enemy = enemy_of(command.team);
-    if (command.target_kind == RefKind::Minion) {
-        for (std::size_t slot = 0; slot < MINIONS_PER_TEAM; ++slot) {
-            const Minion& m = s.minions[enemy][slot];
-            if (m.alive == 1 && m.serial == command.serial) {
-                return {.serial = m.serial, .kind = RefKind::Minion, .slot = static_cast<std::uint8_t>(slot), .reserved = 0};
-            }
-        }
-        return {};
+std::int32_t exact_level(const Champion& c, const Tuning& t) {
+    if (c.level == CHAMPION_MAX_LEVEL) {
+        return c.level * SHARE_SCALE;
     }
-    if (command.target_kind == RefKind::Tower && command.serial < TOWERS_PER_TEAM && tower_is_exposed(s, enemy, command.serial)) {
-        return {.serial = 0, .kind = RefKind::Tower, .slot = static_cast<std::uint8_t>(command.serial), .reserved = 0};
-    }
-    if (command.target_kind == RefKind::Champion && command.serial == 0 && s.champions[enemy].alive == 1) {
-        return {.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
-    }
-    return {};
+    const std::int64_t reached = c.level == 1 ? 0 : t.champion[c.level - 1U].xp_for_next;
+    const std::int64_t part = (c.xp - reached) * SHARE_SCALE / (t.champion[c.level].xp_for_next - reached);
+    return static_cast<std::int32_t>(std::int64_t{c.level} * SHARE_SCALE + std::clamp<std::int64_t>(part, 0, SHARE_SCALE - 1));
 }
 
-void apply_champion_command(State& s, const Tuning& t, const Command& command) {
-    Champion& c = s.champions[command.team];
+template <class S, class T>
+void apply_champion_order(S& s, const T& t, Team team, std::size_t i, const ChampionOrder& order) {
+    Champion& c = champions_of(s, team)[i];
     // command_error has refused a command for a dead champion. This guards a caller that skipped it.
-    if (c.alive == 0) {
+    if (c.alive == 0 && order.tag != CommandTag::BuyItem) {
         return;
     }
     const std::uint32_t now = now_subticks(s);
-    switch (command.tag) {
+    switch (order.tag) {
         case CommandTag::Move:
             cancel_windup(c);
             clear_order(c);
             c.order = Order::Move;
-            c.destination = command.pos;
+            c.destination = order.pos;
             break;
-        case CommandTag::Attack: {
-            const EntityRef target = command_target(s, command);
+        case CommandTag::Attack:
             // The same order again changes nothing, so repeating it does not cancel a windup.
-            if (target.kind == RefKind::None || (c.order == Order::Attack && same_target(c.target, target))) {
+            if (order.target.kind == RefKind::None || (c.order == Order::Attack && same_target(c.target, order.target))) {
                 break;
             }
             cancel_windup(c);
             clear_order(c);
             c.order = Order::Attack;
-            c.target = target;
+            c.target = order.target;
             break;
-        }
         case CommandTag::Stop:
             cancel_windup(c);
             clear_order(c);
@@ -103,121 +88,177 @@ void apply_champion_command(State& s, const Tuning& t, const Command& command) {
                 cancel_windup(c);
                 clear_order(c);
                 c.order = Order::Recall;
-                c.recall_ends_at = now + t.recall_time;
+                c.recall_ends_at = now + recall_time_of(s, t, team, i);
             }
             break;
         case CommandTag::PlaceChampion:
             cancel_windup(c);
             clear_order(c);
-            c.pos = command.pos;
+            c.pos = order.pos;
             break;
         case CommandTag::SetChampionLevel: {
-            const auto level = static_cast<std::uint8_t>(command.amount);
+            const auto level = static_cast<std::uint8_t>(order.amount);
             cancel_windup(c);
             c.level = level;
             c.xp = level == 1 ? 0 : t.champion[level - 1].xp_for_next;
-            c.hp = t.champion[level].max_hp;
+            const ChampionStats stats = stats_of(s, t, team, i);
+            c.hp = stats.max_hp;
+            c.mana = stats.max_mana;
+            break;
+        }
+        case CommandTag::CastOrb: {
+            const ChampionStats stats = stats_of(s, t, team, i);
+            // As above: command_error has refused a cast that cannot be made.
+            if (stats.orb_rank == 0 || c.mana < stats.orb_mana || c.orb_ready_at > now) {
+                break;
+            }
+            if (c.order == Order::Recall) {
+                clear_order(c);
+            }
+            c.mana -= stats.orb_mana;
+            c.orb_ready_at = now + stats.orb_cooldown;
+            areas_of(s, team)[i] = {.pos = order.pos, .lands_at = now + t.orb_delay, .cast_at = now, .damage = stats.orb_damage, .alive = 1};
+            break;
+        }
+        case CommandTag::BuyItem: {
+            const ChampionStats was = stats_of(s, t, team, i);
+            const Purchase bought = purchase(t.values, c.items, static_cast<std::size_t>(order.amount));
+            c.gold_spent = saturating_add(c.gold_spent, bought.price);
+            c.items = bought.items;
+            if (c.alive == 1) {
+                // As with a level, new HP and mana come filled. Using up a component can also take some away.
+                const ChampionStats is = stats_of(s, t, team, i);
+                c.hp = std::min(c.hp + std::max(is.max_hp - was.max_hp, 0), is.max_hp);
+                c.mana = std::min(c.mana + std::max(is.max_mana - was.max_mana, 0), is.max_mana);
+            }
             break;
         }
         case CommandTag::PlaceMinion:
         case CommandTag::RemoveMinion:
         case CommandTag::DamageMinion:
-            break;
+            break;  // not a champion's
     }
 }
 
-void respawn_champions(State& s, const Tuning& t) {
+template <class S, class T>
+void respawn_champions(S& s, const T& t) {
     const std::uint32_t now = now_subticks(s);
-    for (std::size_t team = 0; team < TEAMS; ++team) {
-        Champion& c = s.champions[team];
-        if (c.alive == 0 && c.respawn_at <= now) {
-            c.alive = 1;
-            c.respawn_at = 0;
-            c.hp = t.champion[c.level].max_hp;
-            c.pos = fountain_position(t, static_cast<Team>(team));
+    for (std::size_t side = 0; side < TEAMS; ++side) {
+        const Team team = static_cast<Team>(side);
+        for (std::size_t i = 0; i < S::CHAMPIONS; ++i) {
+            Champion& c = champions_of(s, team)[i];
+            if (c.alive == 0 && c.respawn_at <= now) {
+                c.alive = 1;
+                c.respawn_at = 0;
+                const ChampionStats stats = stats_of(s, t, team, i);
+                c.hp = stats.max_hp;
+                c.mana = stats.max_mana;
+                c.pos = champion_spawn(t, team, i);
+            }
         }
     }
 }
 
-void move_champions(State& s, const Tuning& t) {
-    const State before = s;
-    for (std::size_t team = 0; team < TEAMS; ++team) {
-        Champion& c = s.champions[team];
-        if (c.alive == 0) {
-            continue;
-        }
-        if (c.order == Order::Attack) {
-            const TargetSpot target = locate_target(before, t, static_cast<Team>(team), c.target);
-            if (!target.found) {
-                // The target died or can no longer be attacked. The order ends, and so does
-                // an attack that was winding up on it.
-                cancel_windup(c);
-                clear_order(c);
+template <class S, class T>
+void move_champions(S& s, const T& t) {
+    // Where every champion stands after this phase. A champion that chases another reads
+    // where that one stood when the phase began.
+    std::array<std::array<Vec2, S::CHAMPIONS>, TEAMS> walked{};
+    for (std::size_t side = 0; side < TEAMS; ++side) {
+        const Team team = static_cast<Team>(side);
+        for (std::size_t i = 0; i < S::CHAMPIONS; ++i) {
+            Champion& c = champions_of(s, team)[i];
+            Vec2& pos = walked[team][i];
+            pos = c.pos;
+            if (c.alive == 0 || (c.order != Order::Attack && c.order != Order::Move)) {
                 continue;
             }
-            if (c.action == Action::WindingUp) {
-                continue;
-            }
-            const float reach = t.champion_attack_range + t.champion_radius + target.radius;
-            const float dx = target.pos.x - c.pos.x;
-            const float dy = target.pos.y - c.pos.y;
-            const float distance = std::sqrt(dx * dx + dy * dy);
-            if (distance > reach) {
-                // Stops half a unit inside its range, as a minion does (decision D-73).
-                const float move = std::min(t.champion_move_per_tick, distance - reach + 0.5f);
-                c.pos = {c.pos.x + dx / distance * move, c.pos.y + dy / distance * move};
-            }
-        } else if (c.order == Order::Move) {
-            const float dx = c.destination.x - c.pos.x;
-            const float dy = c.destination.y - c.pos.y;
-            const float distance = std::sqrt(dx * dx + dy * dy);
-            if (distance <= t.champion_move_per_tick) {
-                c.pos = c.destination;
-                clear_order(c);
+            const float step = per_tick(stats_of(s, t, team, i).move_speed);
+            if (c.order == Order::Attack) {
+                const TargetSpot target = locate_target(s, t, team, c.target);
+                if (!target.found || !can_see_target(s, team, c.target)) {
+                    // The target died or can no longer be attacked. The order ends, and so does
+                    // an attack that was winding up on it.
+                    cancel_windup(c);
+                    clear_order(c);
+                    continue;
+                }
+                if (c.action == Action::WindingUp) {
+                    continue;
+                }
+                const float reach = attack_range_of(s, t, team, i) + t.champion_radius + target.radius;
+                float dx = target.pos.x - c.pos.x;
+                float dy = target.pos.y - c.pos.y;
+                float distance = std::sqrt(dx * dx + dy * dy);
+                if (distance > reach) {
+                    // Stops half a unit inside its range, as a minion does (decision D-73).
+                    float move = std::min(step, distance - reach + 0.5f);
+                    const Vec2 next = way_to(s, t, team, i, target.pos);
+                    if (next.x != target.pos.x || next.y != target.pos.y) {  // a wall is in the way
+                        dx = next.x - c.pos.x;
+                        dy = next.y - c.pos.y;
+                        distance = std::sqrt(dx * dx + dy * dy);
+                        move = std::min(step, distance);
+                    }
+                    if (distance > 0.0f) {
+                        pos = {c.pos.x + dx / distance * move, c.pos.y + dy / distance * move};
+                    }
+                }
             } else {
-                c.pos = {c.pos.x + dx / distance * t.champion_move_per_tick, c.pos.y + dy / distance * t.champion_move_per_tick};
+                const Vec2 next = way_to(s, t, team, i, c.destination);
+                const float dx = next.x - c.pos.x;
+                const float dy = next.y - c.pos.y;
+                const float distance = std::sqrt(dx * dx + dy * dy);
+                if (distance > step) {
+                    pos = {c.pos.x + dx / distance * step, c.pos.y + dy / distance * step};
+                } else {
+                    pos = next;
+                    if (next.x == c.destination.x && next.y == c.destination.y) {
+                        clear_order(c);
+                    }
+                }
             }
         }
-        // A champion may leave the minions' part of the lane and walk on to a fountain.
-        c.pos.x = std::clamp(c.pos.x, -t.fountain_x, t.fountain_x);
-        c.pos.y = std::clamp(c.pos.y, -t.half_width, t.half_width);
     }
-}
-
-void kill_champions(State& s, const Tuning& t) {
-    const std::uint32_t now = now_subticks(s);
-    for (std::size_t team = 0; team < TEAMS; ++team) {
-        Champion& c = s.champions[team];
-        if (c.alive == 0) {
-            continue;
-        }
-        // The enemy fountain kills a champion that enters it (decision D-13).
-        const float r = t.fountain_radius;
-        const bool in_enemy_fountain = distance_squared(c.pos, fountain_position(t, enemy_of(static_cast<Team>(team)))) <= r * r;
-        if (c.hp <= 0 || in_enemy_fountain) {
-            die(c, t, static_cast<Team>(team), now);
+    for (std::size_t side = 0; side < TEAMS; ++side) {
+        const Team team = static_cast<Team>(side);
+        for (std::size_t i = 0; i < S::CHAMPIONS; ++i) {
+            Champion& c = champions_of(s, team)[i];
+            if (c.alive == 1) {
+                c.pos = keep_champion_inside(t, c.pos, walked[team][i]);
+            }
         }
     }
 }
 
-void champion_upkeep(State& s, const Tuning& t) {
+template <class S, class T>
+void champion_upkeep(S& s, const T& t) {
     const std::uint32_t now = now_subticks(s);
-    for (std::size_t team = 0; team < TEAMS; ++team) {
-        Champion& c = s.champions[team];
-        if (c.alive == 0) {
-            continue;
-        }
-        // Levels. A new level adds its HP to the champion's current HP as well.
+    for (std::size_t n = 0; n < TEAMS * S::CHAMPIONS; ++n) {
+        const Team team = static_cast<Team>(n / S::CHAMPIONS);
+        const std::size_t i = n % S::CHAMPIONS;
+        Champion& c = champions_of(s, team)[i];
+        // Levels. A new level adds its HP and mana to what the champion has as well. A dead
+        // champion can gain one from a kill, and comes back with that level's HP and mana.
         while (c.level < CHAMPION_MAX_LEVEL && c.xp >= t.champion[c.level].xp_for_next) {
-            c.hp += t.champion[c.level + 1].max_hp - t.champion[c.level].max_hp;
+            const ChampionStats was = stats_of(s, t, team, i);
             c.level += 1;
+            if (c.alive == 1) {
+                const ChampionStats is = stats_of(s, t, team, i);
+                c.hp += is.max_hp - was.max_hp;
+                c.mana += is.max_mana - was.max_mana;
+            }
         }
-        const ChampionStats& stats = t.champion[c.level];
+        if (c.alive == 0) {
+            continue;
+        }
+        const ChampionStats stats = stats_of(s, t, team, i);
 
         // A recall that was not interrupted ends at the fountain.
         if (c.order == Order::Recall && c.recall_ends_at <= now) {
             clear_order(c);
-            c.pos = fountain_position(t, static_cast<Team>(team));
+            c.pos = champion_spawn(t, team, i);
+            note_recall(s, t, team, i);
         }
 
         // Regeneration is given per five seconds. The remainder of each tick's share is
@@ -226,21 +267,36 @@ void champion_upkeep(State& s, const Tuning& t) {
         c.regen_carry += static_cast<std::uint32_t>(stats.regen_per_5s);
         c.hp += static_cast<std::int32_t>(c.regen_carry / TICKS_PER_FIVE_SECONDS);
         c.regen_carry %= TICKS_PER_FIVE_SECONDS;
+        c.mana_regen_carry += static_cast<std::uint32_t>(stats.mana_regen_per_5s);
+        c.mana += static_cast<std::int32_t>(c.mana_regen_carry / TICKS_PER_FIVE_SECONDS);
+        c.mana_regen_carry %= TICKS_PER_FIVE_SECONDS;
 
         const float r = t.fountain_radius;
-        if (distance_squared(c.pos, fountain_position(t, static_cast<Team>(team))) <= r * r) {
+        if (distance_squared(c.pos, fountain_position(t, team)) <= r * r) {
             if (c.fountain_heal_at == 0) {
                 c.fountain_heal_at = now + t.fountain_heal_interval;
             } else if (c.fountain_heal_at <= now) {
                 const std::int64_t healed = c.hp + std::int64_t{stats.max_hp} * t.fountain_heal_share / SHARE_SCALE;
                 c.hp = static_cast<std::int32_t>(std::min<std::int64_t>(healed, stats.max_hp));
+                const std::int64_t refilled = c.mana + std::int64_t{stats.max_mana} * t.fountain_mana_share / SHARE_SCALE;
+                c.mana = static_cast<std::int32_t>(std::min<std::int64_t>(refilled, stats.max_mana));
                 c.fountain_heal_at += t.fountain_heal_interval;
             }
         } else {
             c.fountain_heal_at = 0;
         }
         c.hp = std::min(c.hp, stats.max_hp);
+        c.mana = std::min(c.mana, stats.max_mana);
     }
 }
+
+template void apply_champion_order(State&, const Tuning&, Team, std::size_t, const ChampionOrder&);
+template void apply_champion_order(RiftState&, const RiftTuning&, Team, std::size_t, const ChampionOrder&);
+template void respawn_champions(State&, const Tuning&);
+template void respawn_champions(RiftState&, const RiftTuning&);
+template void move_champions(State&, const Tuning&);
+template void move_champions(RiftState&, const RiftTuning&);
+template void champion_upkeep(State&, const Tuning&);
+template void champion_upkeep(RiftState&, const RiftTuning&);
 
 }  // namespace lanesim

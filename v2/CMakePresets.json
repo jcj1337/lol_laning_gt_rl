@@ -113,13 +113,13 @@
     { "name": "gcc-tsan", "configurePreset": "gcc-tsan" }
   ],
   "testPresets": [
-    { "name": "clang-release", "configurePreset": "clang-release", "output": { "outputOnFailure": true } },
-    { "name": "clang-sanitize", "configurePreset": "clang-sanitize", "output": { "outputOnFailure": true } },
-    { "name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release", "output": { "outputOnFailure": true } },
-    { "name": "wasm-release", "configurePreset": "wasm-release", "output": { "outputOnFailure": true } },
-    { "name": "wasm-sanitize", "configurePreset": "wasm-sanitize", "output": { "outputOnFailure": true } },
-    { "name": "gcc-release", "configurePreset": "gcc-release", "output": { "outputOnFailure": true } },
-    { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize", "output": { "outputOnFailure": true } },
-    { "name": "gcc-tsan", "configurePreset": "gcc-tsan", "output": { "outputOnFailure": true } }
+    { "name": "clang-release", "configurePreset": "clang-release", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } },
+    { "name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } },
+    { "name": "wasm-release", "configurePreset": "wasm-release", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } },
+    { "name": "wasm-sanitize", "configurePreset": "wasm-sanitize", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } },
+    { "name": "gcc-release", "configurePreset": "gcc-release", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } },
+    { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } },
+    { "name": "gcc-tsan", "configurePreset": "gcc-tsan", "output": { "outputOnFailure": true }, "execution": { "jobs": 4 } }
   ]
 }

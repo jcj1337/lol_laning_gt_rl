@@ -1,0 +1,206 @@
+{
+ "walks": [
+  {
+   "from": "fountain",
+   "to": "middle of the top lane",
+   "units": 13403,
+   "seconds": 32.1
+  },
+  {
+   "from": "fountain",
+   "to": "middle of the mid lane",
+   "units": 9856,
+   "seconds": 23.1
+  },
+  {
+   "from": "fountain",
+   "to": "middle of the bottom lane",
+   "units": 11840,
+   "seconds": 29.1
+  },
+  {
+   "from": "middle of the mid lane",
+   "to": "middle of the bottom lane",
+   "units": 7724,
+   "seconds": 23.3
+  },
+  {
+   "from": "middle of the mid lane",
+   "to": "middle of the top lane",
+   "units": 7724,
+   "seconds": 23.3
+  },
+  {
+   "from": "middle of the mid lane",
+   "to": "dragon",
+   "units": 4427,
+   "seconds": 12.9
+  },
+  {
+   "from": "middle of the mid lane",
+   "to": "pit",
+   "units": 4427,
+   "seconds": 12.9
+  },
+  {
+   "from": "middle of the bottom lane",
+   "to": "dragon",
+   "units": 4859,
+   "seconds": 14.6
+  },
+  {
+   "from": "middle of the top lane",
+   "to": "pit",
+   "units": 4859,
+   "seconds": 14.6
+  },
+  {
+   "from": "middle of the top lane",
+   "to": "dragon",
+   "units": 11800,
+   "seconds": 35.7
+  },
+  {
+   "from": "own red camp",
+   "to": "dragon",
+   "units": 5173,
+   "seconds": 15.9
+  },
+  {
+   "from": "own blue camp",
+   "to": "pit",
+   "units": 3921,
+   "seconds": 11.4
+  },
+  {
+   "from": "own blue camp",
+   "to": "own red camp",
+   "units": 7167,
+   "seconds": 21.9
+  },
+  {
+   "from": "own red camp",
+   "to": "middle of the bottom lane",
+   "units": 5883,
+   "seconds": 17.8
+  }
+ ],
+ "lanes": {
+  "top": 22558,
+  "mid": 15892,
+  "bottom": 22492
+ },
+ "waves": {
+  "meet_at": {
+   "top": 60.5,
+   "mid": 51.0,
+   "bottom": 60.5
+  },
+  "most_minions": [
+   [
+    17,
+    12,
+    17
+   ],
+   [
+    17,
+    12,
+    17
+   ]
+  ],
+  "structures_lost_in_an_hour": 0,
+  "failure": "0"
+ },
+ "objectives": [
+  {
+   "camp": "dragon",
+   "champions": 1,
+   "minute": 6,
+   "level": 6,
+   "gold": 1500,
+   "hp": 5106,
+   "killed": true,
+   "seconds": 26.7,
+   "died": 0,
+   "hp_left": 0.58
+  },
+  {
+   "camp": "dragon",
+   "champions": 2,
+   "minute": 6,
+   "level": 6,
+   "gold": 1500,
+   "hp": 5106,
+   "killed": true,
+   "seconds": 20.3,
+   "died": 0,
+   "hp_left": 0.82
+  },
+  {
+   "camp": "dragon",
+   "champions": 4,
+   "minute": 6,
+   "level": 6,
+   "gold": 1500,
+   "hp": 5106,
+   "killed": true,
+   "seconds": 13.9,
+   "died": 0,
+   "hp_left": 0.93
+  },
+  {
+   "camp": "pit",
+   "champions": 3,
+   "minute": 9,
+   "level": 8,
+   "gold": 2500,
+   "hp": 7365,
+   "killed": true,
+   "seconds": 12.3,
+   "died": 0,
+   "hp_left": 1.0
+  },
+  {
+   "camp": "pit",
+   "champions": 3,
+   "minute": 16,
+   "level": 10,
+   "gold": 5000,
+   "hp": 12418,
+   "killed": true,
+   "seconds": 32.8,
+   "died": 1,
+   "hp_left": 0.59
+  },
+  {
+   "camp": "pit",
+   "champions": 5,
+   "minute": 21,
+   "level": 13,
+   "gold": 8000,
+   "hp": 18162,
+   "killed": true,
+   "seconds": 43.7,
+   "died": 2,
+   "hp_left": 0.44
+  },
+  {
+   "camp": "pit",
+   "champions": 5,
+   "minute": 30,
+   "level": 16,
+   "gold": 11000,
+   "hp": 18761,
+   "killed": true,
+   "seconds": 39.5,
+   "died": 2,
+   "hp_left": 0.58
+  }
+ ],
+ "long_game": {
+  "minutes": 14.310555555555556,
+  "most_minions_of_a_team": 67,
+  "failure": "0",
+  "winner": 0
+ }
+}

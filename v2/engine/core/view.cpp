@@ -1,5 +1,8 @@
 #include "view.hpp"
 
+#include <algorithm>
+#include <limits>
+
 namespace lanesim {
 
 std::size_t collect_minions(const State& state, const RulesetValues& v, MinionViews& out) {
@@ -81,10 +84,28 @@ std::size_t collect_projectiles(const State& state, ProjectileViews& out) {
     return count;
 }
 
+std::size_t collect_areas(const State& state, const RulesetValues& v, AreaViews& out) {
+    std::size_t count = 0;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        const Area& area = state.areas[team];
+        if (area.alive == 1) {
+            out[count] = {.x = area.pos.x,
+                          .y = area.pos.y,
+                          .radius = static_cast<float>(v.orb_radius),
+                          .lands_at = area.lands_at,
+                          .damage = area.damage,
+                          .team = static_cast<std::uint32_t>(team)};
+            count += 1;
+        }
+    }
+    return count;
+}
+
 std::size_t collect_champions(const State& state, const RulesetValues& v, ChampionViews& out) {
     for (std::size_t team = 0; team < TEAMS; ++team) {
         const Champion& c = state.champions[team];
-        const ChampionStats stats = champion_level_stats(v, c.level);
+        const ChampionStats stats = with_items(champion_level_stats(v, c.level), v, c.items);
+        const std::int64_t spendable = spendable_gold(state, v, static_cast<Team>(team));
         out[team] = {.x = c.pos.x,
                      .y = c.pos.y,
                      .destination_x = c.destination.x,
@@ -105,6 +126,16 @@ std::size_t collect_champions(const State& state, const RulesetValues& v, Champi
                      .respawn_at = c.respawn_at,
                      .recall_ends_at = c.recall_ends_at,
                      .help_until = c.help_until,
+                     .mana = c.mana,
+                     .max_mana = stats.max_mana,
+                     .orb_ready_at = c.orb_ready_at,
+                     .orb_damage = stats.orb_damage,
+                     .orb_mana = stats.orb_mana,
+                     .orb_cooldown = stats.orb_cooldown,
+                     .ability_power = stats.ability_power,
+                     .move_speed = stats.move_speed,
+                     .spendable_gold = static_cast<std::int32_t>(std::min<std::int64_t>(spendable, std::numeric_limits<std::int32_t>::max())),
+                     .items = c.items,
                      .team = static_cast<std::uint8_t>(team),
                      .alive = c.alive,
                      .level = c.level,
@@ -112,7 +143,7 @@ std::size_t collect_champions(const State& state, const RulesetValues& v, Champi
                      .action = static_cast<std::uint8_t>(c.action),
                      .target_kind = static_cast<std::uint8_t>(c.target.kind),
                      .target_slot = c.target.slot,
-                     .reserved = 0};
+                     .orb_rank = stats.orb_rank};
     }
     return TEAMS;
 }

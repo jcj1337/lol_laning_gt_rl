@@ -1,0 +1,315 @@
+{
+ "machine": {
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz",
+  "physical_cores": 6,
+  "logical_cores": 12,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source": "windows api"
+ },
+ "before": {
+  "time": 1798530042.7562275,
+  "cpu_utilization_percent": 59.185380636137744,
+  "available_ram_gb": 4.047031402587891,
+  "cpu_frequency_mhz": 4614.576682387115,
+  "cpu_frequency_max_mhz": 3912.0,
+  "gpus": [
+   {
+    "name": "NVIDIA GeForce RTX 3060",
+    "utilization_percent": 35.0,
+    "memory_used_gb": 0.84375,
+    "memory_total_gb": 12.0,
+    "temperature_c": 50.0,
+    "power_w": 54.81,
+    "throttle_reasons": 1
+   }
+  ]
+ },
+ "smoke": false,
+ "kb_per_game": 98.1,
+ "obs_size": 887,
+ "state_bytes": 26616,
+ "env": [
+  {
+   "games": 64,
+   "threads": 1,
+   "control": "ORDERS",
+   "environment_steps_per_s": {
+    "median": 3744.672253313542,
+    "least": 3331.083405608882,
+    "most": 4640.822684356772
+   },
+   "cores_used": 0.9,
+   "orders": 158846,
+   "masked": 0,
+   "refused": 1408,
+   "other_programs": 60.26904822589633
+  },
+  {
+   "games": 64,
+   "threads": 2,
+   "control": "ORDERS",
+   "environment_steps_per_s": {
+    "median": 7176.924841859031,
+    "least": 5909.59429051391,
+    "most": 9872.812963099734
+   },
+   "cores_used": 1.5,
+   "orders": 158846,
+   "masked": 0,
+   "refused": 1408,
+   "other_programs": 21.03577269312391
+  },
+  {
+   "games": 64,
+   "threads": 4,
+   "control": "ORDERS",
+   "environment_steps_per_s": {
+    "median": 13963.829330478498,
+    "least": 8494.735141624513,
+    "most": 16333.551471848072
+   },
+   "cores_used": 3.0,
+   "orders": 158846,
+   "masked": 0,
+   "refused": 1408,
+   "other_programs": 20.89647625335932
+  },
+  {
+   "games": 64,
+   "threads": 6,
+   "control": "ORDERS",
+   "environment_steps_per_s": {
+    "median": 18962.869338945664,
+    "least": 18673.128360822924,
+    "most": 19998.00019280451
+   },
+   "cores_used": 5.0,
+   "orders": 158846,
+   "masked": 0,
+   "refused": 1408,
+   "other_programs": 23.319021155645135
+  },
+  {
+   "games": 64,
+   "threads": 8,
+   "control": "ORDERS",
+   "environment_steps_per_s": {
+    "median": 22664.50803060234,
+    "least": 19383.43514068469,
+    "most": 24300.13704968811
+   },
+   "cores_used": 5.4,
+   "orders": 158846,
+   "masked": 0,
+   "refused": 1408,
+   "other_programs": 26.550632659081664
+  },
+  {
+   "games": 64,
+   "threads": 12,
+   "control": "ORDERS",
+   "environment_steps_per_s": {
+    "median": 24090.943367767733,
+    "least": 21682.45700230357,
+    "most": 25891.853055899028
+   },
+   "cores_used": 5.4,
+   "orders": 158846,
+   "masked": 0,
+   "refused": 1408,
+   "other_programs": 18.95793772338933
+  },
+  {
+   "games": 256,
+   "threads": 6,
+   "control": "ORDERS",
+   "environment_steps_per_s": {
+    "median": 20995.242861508214,
+    "least": 19759.001923315278,
+    "most": 22030.45336329477
+   },
+   "cores_used": 5.1,
+   "orders": 634155,
+   "masked": 0,
+   "refused": 6087,
+   "other_programs": 29.293013385080858
+  },
+  {
+   "games": 64,
+   "threads": 6,
+   "control": "SCRIPT",
+   "environment_steps_per_s": {
+    "median": 18106.733531327798,
+    "least": 17002.796587561978,
+    "most": 19784.34032341183
+   },
+   "cores_used": 5.2,
+   "orders": 0,
+   "masked": 0,
+   "refused": 0,
+   "other_programs": 21.806580483596672
+  },
+  {
+   "games": 64,
+   "threads": 6,
+   "control": "JOB",
+   "environment_steps_per_s": {
+    "median": 15117.9138303626,
+    "least": 14553.679586242255,
+    "most": 16022.605242872856
+   },
+   "cores_used": 5.1,
+   "orders": 0,
+   "masked": 0,
+   "refused": 0,
+   "other_programs": 25.654720978461988
+  }
+ ],
+ "networks": [
+  {
+   "width": 128,
+   "device": "cuda",
+   "rows": 640,
+   "parameters": 433341,
+   "acting_transitions_per_s": {
+    "median": 147219.84532341931,
+    "least": 136121.26705127396,
+    "most": 151089.14024968052
+   },
+   "one_pass_update_transitions_per_s": {
+    "median": 292423.75463750196,
+    "least": 280263.4585405032,
+    "most": 307097.3527147664
+   },
+   "gpu_memory_gb": 0.32
+  },
+  {
+   "width": 256,
+   "device": "cuda",
+   "rows": 640,
+   "parameters": 1259837,
+   "acting_transitions_per_s": {
+    "median": 210565.33526452442,
+    "least": 195874.99493277905,
+    "most": 229858.63677679977
+   },
+   "one_pass_update_transitions_per_s": {
+    "median": 190692.1201737921,
+    "least": 180937.82870208187,
+    "most": 201286.84014493797
+   },
+   "gpu_memory_gb": 0.36
+  },
+  {
+   "width": 512,
+   "device": "cuda",
+   "rows": 640,
+   "parameters": 4092477,
+   "acting_transitions_per_s": {
+    "median": 194116.64804802564,
+    "least": 187356.37233060293,
+    "most": 199402.41588829868
+   },
+   "one_pass_update_transitions_per_s": {
+    "median": 117927.78764682553,
+    "least": 114942.49646986215,
+    "most": 118195.08942661992
+   },
+   "gpu_memory_gb": 0.54
+  },
+  {
+   "width": 1024,
+   "device": "cuda",
+   "rows": 640,
+   "parameters": 14476349,
+   "acting_transitions_per_s": {
+    "median": 126791.67536323692,
+    "least": 113876.70711178832,
+    "most": 134348.59816338916
+   },
+   "one_pass_update_transitions_per_s": {
+    "median": 43914.50652130003,
+    "least": 42087.56803697247,
+    "most": 45353.96968386743
+   },
+   "gpu_memory_gb": 0.97
+  },
+  {
+   "width": 256,
+   "device": "cpu",
+   "rows": 640,
+   "parameters": 1259837,
+   "acting_transitions_per_s": {
+    "median": 63562.8570359173,
+    "least": 40241.946317724956,
+    "most": 71982.4453004145
+   },
+   "one_pass_update_transitions_per_s": {
+    "median": 16396.314944852267,
+    "least": 16212.571511332502,
+    "most": 16782.233678623346
+   },
+   "gpu_memory_gb": 0.0
+  }
+ ],
+ "projections": [
+  {
+   "width": 128,
+   "threads": 12,
+   "transitions_per_s": 56234,
+   "millions_per_hour": 202,
+   "games_of_40_minutes_per_hour": 2249,
+   "share_simulating": 0.23,
+   "share_acting": 0.38,
+   "share_learning": 0.38
+  },
+  {
+   "width": 256,
+   "threads": 12,
+   "transitions_per_s": 51578,
+   "millions_per_hour": 186,
+   "games_of_40_minutes_per_hour": 2063,
+   "share_simulating": 0.21,
+   "share_acting": 0.24,
+   "share_learning": 0.54
+  },
+  {
+   "width": 512,
+   "threads": 12,
+   "transitions_per_s": 38078,
+   "millions_per_hour": 137,
+   "games_of_40_minutes_per_hour": 1523,
+   "share_simulating": 0.16,
+   "share_acting": 0.2,
+   "share_learning": 0.65
+  },
+  {
+   "width": 1024,
+   "threads": 12,
+   "transitions_per_s": 17367,
+   "millions_per_hour": 63,
+   "games_of_40_minutes_per_hour": 695,
+   "share_simulating": 0.07,
+   "share_acting": 0.14,
+   "share_learning": 0.79
+  }
+ ],
+ "after": {
+  "time": 1798530105.3264792,
+  "cpu_utilization_percent": 56.51958646558457,
+  "available_ram_gb": 2.836223602294922,
+  "cpu_frequency_mhz": 4614.06195472722,
+  "cpu_frequency_max_mhz": 3912.0,
+  "gpus": [
+   {
+    "name": "NVIDIA GeForce RTX 3060",
+    "utilization_percent": 40.0,
+    "memory_used_gb": 1.0498046875,
+    "memory_total_gb": 12.0,
+    "temperature_c": 50.0,
+    "power_w": 49.1,
+    "throttle_reasons": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+ 1024 rows, a game ends never            update 0.295 s (0.294 to 0.334)
+ 1024 rows, a game ends every 64 step(s) update 0.307 s (0.297 to 0.319)
+ 1024 rows, a game ends every 5 step(s)  update 0.401 s (0.395 to 0.413)
+ 1024 rows, a game ends every 1 step(s)  update 0.884 s (0.865 to 0.891)
+ 1792 rows, a game ends never            update 0.399 s (0.394 to 0.418)
+ 1792 rows, a game ends every 64 step(s) update 0.408 s (0.404 to 0.422)
+ 1792 rows, a game ends every 5 step(s)  update 0.553 s (0.551 to 0.561)
+ 1792 rows, a game ends every 1 step(s)  update 1.249 s (1.244 to 1.254)

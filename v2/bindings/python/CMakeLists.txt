@@ -3,8 +3,8 @@
 # with the engine's warnings and seen by clang-tidy.
 find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
 find_package(pybind11 3 CONFIG REQUIRED)
-pybind11_add_module(lanesim_python module.cpp)
-target_link_libraries(lanesim_python PRIVATE lanesim_core lanesim_bots lanesim_flags)
+pybind11_add_module(lanesim_python module.cpp rift_module.cpp)
+target_link_libraries(lanesim_python PRIVATE lanesim_core lanesim_bots lanesim_env lanesim_flags)
 set_target_properties(lanesim_python PROPERTIES OUTPUT_NAME _core)
 install(TARGETS lanesim_python DESTINATION lanesim)
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND LANESIM_SANITIZE)

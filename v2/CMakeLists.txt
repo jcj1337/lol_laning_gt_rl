@@ -41,6 +41,11 @@ else()
     -ffp-contract=off
     # Lets sqrt compile to the single hardware instruction with no call to set errno.
     -fno-math-errno)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND LANESIM_SANITIZE)
+    # With a sanitizer, GCC 14 believes that copying a vector of one element reads past its end.
+    # Its manual advises against -Werror there. The optimized build keeps the warning as an error.
+    target_compile_options(lanesim_flags INTERFACE -Wno-error=array-bounds)
+  endif()
 endif()
 # Bounds-checked standard containers in every build, optimized ones included (decision D-44).
 # One definition per standard library: Microsoft's, LLVM's libc++, GNU's libstdc++.
@@ -86,18 +91,43 @@ add_library(lanesim_core STATIC
   engine/core/state.cpp
   engine/core/targeting.cpp
   engine/core/tick.cpp
-  engine/core/view.cpp)
-target_include_directories(lanesim_core PUBLIC engine/core)
+  engine/core/view.cpp
+  # The full map. It is a part of the core, because both run the same phases.
+  engine/rift/rift_game.cpp
+  engine/rift/rift_map.cpp
+  engine/rift/rift_monsters.cpp
+  engine/rift/rift_replay.cpp
+  engine/rift/rift_rules.cpp
+  engine/rift/rift_state.cpp
+  engine/rift/rift_tick.cpp
+  engine/rift/rift_view.cpp
+  engine/rift/rift_vision.cpp
+  engine/rift/rift_world.cpp)
+target_include_directories(lanesim_core PUBLIC engine/core engine/rift)
 # SYSTEM: warnings inside the parser's header are not ours to fix.
 target_include_directories(lanesim_core SYSTEM PRIVATE ${tomlplusplus_SOURCE_DIR}/include)
 target_link_libraries(lanesim_core PRIVATE lanesim_flags blake3)
 set_target_properties(lanesim_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # The scripted controllers, outside the core (design.md section 5.1).
-add_library(lanesim_bots STATIC engine/bots/bots.cpp)
+add_library(lanesim_bots STATIC engine/bots/bots.cpp engine/bots/rift_bots.cpp)
 target_include_directories(lanesim_bots PUBLIC engine/bots)
 target_link_libraries(lanesim_bots PUBLIC lanesim_core PRIVATE lanesim_flags)
 set_target_properties(lanesim_bots PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# The learning interface, outside the core: observations, actions, episodes, and many
+# games stepped together (docs/v2/learning_interface.md). The browser build has no threads,
+# so it leaves the batch out.
+add_library(lanesim_env STATIC
+  engine/env/observation.cpp engine/env/lane_env.cpp engine/env/rift_observation.cpp engine/env/rift_record.cpp)
+if(NOT EMSCRIPTEN)
+  find_package(Threads REQUIRED)
+  target_sources(lanesim_env PRIVATE engine/env/worker_pool.cpp engine/env/vec_env.cpp engine/env/rift_env.cpp)
+  target_link_libraries(lanesim_env PUBLIC Threads::Threads)
+endif()
+target_include_directories(lanesim_env PUBLIC engine/env)
+target_link_libraries(lanesim_env PUBLIC lanesim_core lanesim_bots PRIVATE lanesim_flags)
+set_target_properties(lanesim_env PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(LANESIM_BUILD_TESTS)
   enable_testing()
@@ -106,11 +136,20 @@ if(LANESIM_BUILD_TESTS)
   add_executable(lanesim_replay apps/replay_tool.cpp)
   target_include_directories(lanesim_replay PRIVATE engine/tests)
   target_link_libraries(lanesim_replay PRIVATE lanesim_core lanesim_flags)
+  add_executable(lanesim_rift apps/rift_tool.cpp)
+  target_link_libraries(lanesim_rift PRIVATE lanesim_core lanesim_bots lanesim_flags)
   if(EMSCRIPTEN)
     target_link_options(lanesim_replay PRIVATE -sNODERAWFS=1)
+    target_link_options(lanesim_rift PRIVATE -sNODERAWFS=1 -sSTACK_SIZE=1MB -sALLOW_MEMORY_GROWTH=1)
   else()
     add_executable(lanesim_bench apps/bench.cpp)
     target_link_libraries(lanesim_bench PRIVATE lanesim_core lanesim_bots lanesim_flags)
+    # What the learning interface costs beside the tick (criterion B2 of learning_interface.md).
+    add_executable(lanesim_env_bench apps/env_bench.cpp)
+    target_link_libraries(lanesim_env_bench PRIVATE lanesim_env lanesim_flags)
+    # The full map, scene by scene (docs/v2/rift_benchmark.md).
+    add_executable(lanesim_rift_bench apps/rift_bench.cpp)
+    target_link_libraries(lanesim_rift_bench PRIVATE lanesim_env lanesim_flags)
   endif()
 endif()
 

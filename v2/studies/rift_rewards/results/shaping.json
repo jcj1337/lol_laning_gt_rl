@@ -1,0 +1,294 @@
+{
+ "exact": [
+  {
+   "half_life": 60.0,
+   "reward": "win alone",
+   "finish": "from a lead of 1",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + potential, 0.5 per point of lead",
+   "finish": "from a lead of 1",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + potential, a random potential",
+   "finish": "from a lead of 1",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + potential, the exact value itself",
+   "finish": "from a lead of 1",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + 0.1 per point of lead, by its difference",
+   "finish": "from a lead of 6",
+   "same_policy": false,
+   "share_of_best": 0.9755
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + 0.5 per point of lead, by its difference",
+   "finish": "from a lead of 13",
+   "same_policy": false,
+   "share_of_best": 0.6008
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + 1.0 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.2827
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + 2.0 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.2827
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + potential with discount 1 inside",
+   "finish": "never",
+   "same_policy": false,
+   "share_of_best": 0.0
+  },
+  {
+   "half_life": 60.0,
+   "reward": "win + potential, not 0 at the end",
+   "finish": "from a lead of 6",
+   "same_policy": false,
+   "share_of_best": 0.9755
+  },
+  {
+   "half_life": 60.0,
+   "reward": "only the lead, by its difference",
+   "finish": "never",
+   "same_policy": false,
+   "share_of_best": 0.0
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win alone",
+   "finish": "from a lead of 8",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + potential, 0.5 per point of lead",
+   "finish": "from a lead of 8",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + potential, a random potential",
+   "finish": "from a lead of 8",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + potential, the exact value itself",
+   "finish": "from a lead of 8",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + 0.1 per point of lead, by its difference",
+   "finish": "from a lead of 10",
+   "same_policy": false,
+   "share_of_best": 0.9893
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + 0.5 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.7527
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + 1.0 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.7527
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + 2.0 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.7527
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + potential with discount 1 inside",
+   "finish": "never",
+   "same_policy": false,
+   "share_of_best": 0.0
+  },
+  {
+   "half_life": 180.0,
+   "reward": "win + potential, not 0 at the end",
+   "finish": "from a lead of 15",
+   "same_policy": false,
+   "share_of_best": 0.8874
+  },
+  {
+   "half_life": 180.0,
+   "reward": "only the lead, by its difference",
+   "finish": "never",
+   "same_policy": false,
+   "share_of_best": 0.0
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win alone",
+   "finish": "from a lead of 9",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + potential, 0.5 per point of lead",
+   "finish": "from a lead of 9",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + potential, a random potential",
+   "finish": "from a lead of 9",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + potential, the exact value itself",
+   "finish": "from a lead of 9",
+   "same_policy": true,
+   "share_of_best": 1.0
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + 0.1 per point of lead, by its difference",
+   "finish": "from a lead of 13",
+   "same_policy": false,
+   "share_of_best": 0.9724
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + 0.5 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.8589
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + 1.0 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.8589
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + 2.0 per point of lead, by its difference",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.8589
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + potential with discount 1 inside",
+   "finish": "never",
+   "same_policy": false,
+   "share_of_best": 0.0
+  },
+  {
+   "half_life": 300.0,
+   "reward": "win + potential, not 0 at the end",
+   "finish": "from a lead of 20",
+   "same_policy": false,
+   "share_of_best": 0.8589
+  },
+  {
+   "half_life": 300.0,
+   "reward": "only the lead, by its difference",
+   "finish": "never",
+   "same_policy": false,
+   "share_of_best": 0.0
+  }
+ ],
+ "learner": [
+  {
+   "trace": 0.95,
+   "potential": "no potential",
+   "updates_to_90": 35.0,
+   "at_20": 0.84,
+   "at_the_end": 0.961
+  },
+  {
+   "trace": 0.95,
+   "potential": "0.25 per point of lead",
+   "updates_to_90": 35.0,
+   "at_20": 0.846,
+   "at_the_end": 0.991
+  },
+  {
+   "trace": 0.95,
+   "potential": "the exact value",
+   "updates_to_90": 27.5,
+   "at_20": 0.861,
+   "at_the_end": 0.975
+  },
+  {
+   "trace": 0.95,
+   "potential": "the exact value, wrong sign",
+   "updates_to_90": 45.0,
+   "at_20": 0.836,
+   "at_the_end": 0.963
+  },
+  {
+   "trace": 0.5,
+   "potential": "no potential",
+   "updates_to_90": 67.5,
+   "at_20": 0.809,
+   "at_the_end": 0.96
+  },
+  {
+   "trace": 0.5,
+   "potential": "0.25 per point of lead",
+   "updates_to_90": 25.0,
+   "at_20": 0.875,
+   "at_the_end": 0.992
+  },
+  {
+   "trace": 0.5,
+   "potential": "the exact value",
+   "updates_to_90": 25.0,
+   "at_20": 0.885,
+   "at_the_end": 0.993
+  },
+  {
+   "trace": 0.5,
+   "potential": "the exact value, wrong sign",
+   "updates_to_90": 185.0,
+   "at_20": 0.799,
+   "at_the_end": 0.911
+  }
+ ],
+ "warm_start_gap": 1.73749903353837e-14
+}

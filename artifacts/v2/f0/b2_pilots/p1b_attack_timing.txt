@@ -1,0 +1,65 @@
+p1b_held_out_stopping, 54 starts, one draw of the phases. HP is in attacks of the champion.
+player                     CS  capture   attacks  last hit  HP at it   killable    held, none   held, some  deaths
+                                          landed     share    median  at launch      killable     killable
+agent, greedy            5.46      57%      10.4       53%      1.31        32%           81%          45%    0.00
+agent, sampled           5.00      56%       9.4       53%      1.05        48%           83%          42%    0.00
+last-hitter, timed       4.61      52%       6.3       72%      0.50       100%          100%          42%    0.00
+Pusher, timed            3.96      35%      24.2       16%      3.85        17%           13%          11%    0.00
+  update 19, greedy      3.33      30%      22.0       15%      3.99        15%           30%          57%    0.00
+  update 38, greedy      1.43      35%       7.6       19%      2.83        17%           31%          12%    0.00
+  update 57, greedy      1.06      44%       3.2       33%      1.73        36%           57%          26%    0.00
+  update 76, greedy      1.37      51%       3.0       45%      1.18        44%           62%          24%    0.00
+  update 95, greedy      2.63      43%       6.6       40%      1.25        43%           53%          11%    0.00
+  update 114, greedy     4.11      49%       9.6       42%      1.57        27%           60%          16%    0.00
+  update 133, greedy     3.57      43%       9.6       37%      1.75        25%           50%          11%    0.00
+  update 152, greedy     3.85      45%      10.1       38%      1.75        27%           77%          35%    0.00
+  update 171, greedy     5.19      57%       9.8       53%      1.27        36%           84%          43%    0.00
+  update 190, greedy     3.87      43%      10.3       38%      1.71        19%           77%          27%    0.00
+  update 209, greedy     3.56      43%       9.9       36%      1.74        28%           50%           8%    0.00
+  update 228, greedy     3.69      41%      10.5       35%      1.74        28%           67%          20%    0.00
+  update 247, greedy     4.69      52%      10.4       45%      1.46        26%           76%          36%    0.00
+
+start 0: {'wave': 1, 'siege': False, 'ticks_after_contact': 120, 'front_x': -34.0, 'tick': 1679, 'champion_x': -598.0, 'champion_y': 77.3}
+  agent, greedy
+      0.9 s  melee  at  15% HP,  1.3 attacks from death: LAST HIT
+      6.2 s  melee  at   6% HP,  0.5 attacks from death: LAST HIT
+      9.3 s  melee  at  54% HP,  4.7 attacks from death: no
+     10.8 s  melee  at  16% HP,  1.4 attacks from death: LAST HIT
+     15.5 s  caster at  22% HP,  1.1 attacks from death: no
+     22.8 s  caster at  23% HP,  1.2 attacks from death: no
+     33.4 s  melee  at  11% HP,  0.9 attacks from death: LAST HIT
+     36.5 s  melee  at  18% HP,  1.5 attacks from death: no
+     39.5 s  caster at  39% HP,  2.0 attacks from death: LAST HIT
+  last-hitter, timed
+      1.4 s  melee  at  10% HP,  0.9 attacks from death: LAST HIT
+      6.9 s  melee  at   8% HP,  0.7 attacks from death: LAST HIT
+     13.6 s  melee  at   6% HP,  0.5 attacks from death: LAST HIT
+     26.0 s  caster at  15% HP,  0.8 attacks from death: LAST HIT
+     31.8 s  melee  at   5% HP,  0.4 attacks from death: LAST HIT
+     37.4 s  melee  at  10% HP,  0.8 attacks from death: LAST HIT
+  Pusher, timed
+      0.4 s  melee  at  29% HP,  2.5 attacks from death: no
+      1.9 s  melee  at  87% HP,  7.5 attacks from death: no
+      3.4 s  melee  at  41% HP,  3.6 attacks from death: no
+      4.9 s  melee  at   6% HP,  0.5 attacks from death: LAST HIT
+      6.4 s  melee  at  91% HP,  7.9 attacks from death: no
+      8.0 s  melee  at  44% HP,  3.8 attacks from death: no
+      9.5 s  melee  at   8% HP,  0.7 attacks from death: LAST HIT
+     11.6 s  caster at  94% HP,  5.0 attacks from death: no
+     13.1 s  caster at  37% HP,  1.9 attacks from death: no
+     14.6 s  caster at  94% HP,  5.0 attacks from death: no
+     16.2 s  caster at  46% HP,  2.4 attacks from death: no
+     17.7 s  caster at  10% HP,  0.5 attacks from death: LAST HIT
+     19.2 s  caster at  68% HP,  3.6 attacks from death: no
+     20.7 s  caster at  23% HP,  1.2 attacks from death: no
+     23.7 s  melee  at 100% HP,  8.6 attacks from death: no
+     25.2 s  melee  at  45% HP,  3.9 attacks from death: no
+     26.7 s  melee  at  17% HP,  1.5 attacks from death: no
+     28.6 s  melee  at 100% HP,  8.3 attacks from death: no
+     30.1 s  melee  at  58% HP,  4.8 attacks from death: no
+     31.6 s  melee  at  12% HP,  1.0 attacks from death: LAST HIT
+     33.1 s  melee  at  50% HP,  4.2 attacks from death: no
+     35.3 s  caster at 100% HP,  5.1 attacks from death: no
+     36.8 s  caster at  31% HP,  1.6 attacks from death: LAST HIT
+     38.3 s  caster at  88% HP,  4.5 attacks from death: no
+     39.8 s  caster at  10% HP,  0.5 attacks from death: no

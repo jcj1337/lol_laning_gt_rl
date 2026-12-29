@@ -1,8 +1,8 @@
 // Commands: the only way anything outside the engine changes a game.
 //
 // Two families. Champion orders are what a player or an agent issues: move, attack, stop,
-// recall. "Continue" is the absence of a command. Sandbox tools build scenes: place, remove
-// or damage a minion, place a champion, set its level. Casts join this type at stage S4.
+// recall, cast, buy. "Continue" is the absence of a command. Sandbox tools build scenes: place, remove
+// or damage a minion, place a champion, set its level.
 #pragma once
 
 #include <cstdint>
@@ -24,11 +24,18 @@ enum class CommandTag : std::uint8_t {
     Stop = 6,          // `team`'s champion drops its order and stands still
     Recall = 7,        // `team`'s champion stands still, and returns to its fountain unless interrupted
     PlaceChampion = 8,     // sandbox: put `team`'s champion at `pos`
-    SetChampionLevel = 9,  // sandbox: give `team`'s champion level `amount`, with full HP
+    SetChampionLevel = 9,  // sandbox: give `team`'s champion level `amount`, with full HP and mana
+    // `team`'s champion casts the Orb at `pos`, which must be in range now. A cast takes no time
+    // and leaves the order and an attack that is winding up as they are, except that it ends a recall.
+    CastOrb = 10,
+    // `team`'s champion buys item `amount`, counted from 0, in its own fountain or while dead. It
+    // takes no time and leaves the order as it is.
+    BuyItem = 11,
 };
 
 inline bool is_champion_order(CommandTag tag) {
-    return tag == CommandTag::Move || tag == CommandTag::Attack || tag == CommandTag::Stop || tag == CommandTag::Recall;
+    return tag == CommandTag::Move || tag == CommandTag::Attack || tag == CommandTag::Stop || tag == CommandTag::Recall ||
+           tag == CommandTag::CastOrb || tag == CommandTag::BuyItem;
 }
 
 struct Command {
@@ -36,11 +43,11 @@ struct Command {
     Team team;
     MinionKind kind;        // PlaceMinion only, otherwise Melee (0)
     RefKind target_kind;    // Attack only: what the target is. Otherwise None (0).
-    Vec2 pos;               // PlaceMinion, Move and PlaceChampion only, otherwise 0
+    Vec2 pos;               // PlaceMinion, Move, PlaceChampion and CastOrb only, otherwise 0
     // RemoveMinion and DamageMinion: the minion's serial. Attack: the enemy minion's serial,
     // or the enemy tower's slot, or 0 for the enemy champion. Otherwise 0.
     std::uint32_t serial;
-    std::int32_t amount;    // DamageMinion: hundredths of HP. SetChampionLevel: the level. Otherwise 0.
+    std::int32_t amount;    // DamageMinion: hundredths of HP. SetChampionLevel: the level. BuyItem: the item. Otherwise 0.
 };
 
 static_assert(sizeof(Command) == 20 && alignof(Command) == 4);

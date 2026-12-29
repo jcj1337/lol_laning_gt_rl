@@ -1,0 +1,34 @@
+{
+ "first": "agent",
+ "second": "p1b",
+ "sampled": false,
+ "games": 40,
+ "gold": {
+  "first": 957.625,
+  "second": 898.65,
+  "lead": 58.975,
+  "low": 9.625,
+  "high": 108.5424999999999
+ },
+ "creep_score": {
+  "first": 50.825,
+  "second": 46.675,
+  "lead": 4.15,
+  "low": 1.8,
+  "high": 6.550624999999997
+ },
+ "kills": {
+  "first": 0.0,
+  "second": 0.0,
+  "lead": 0.0,
+  "low": 0.0,
+  "high": 0.0
+ },
+ "xp": {
+  "first": 5983.15,
+  "second": 5849.85,
+  "lead": 133.3,
+  "low": 99.525,
+  "high": 170.82812499999997
+ }
+}

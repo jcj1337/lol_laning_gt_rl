@@ -62,8 +62,8 @@ struct Tuning {
     std::int32_t grace_hp_share;
     std::int32_t grace_max_damage;
 
-    std::array<KindTuning, MINION_KINDS> kinds;
-    std::array<std::array<MinionStats, MAX_UPGRADES + 1>, MINION_KINDS> stats;  // by [kind][upgrades]
+    std::array<KindTuning, MINION_KIND_SLOTS> kinds;  // the lane ruleset sets the first MINION_KINDS
+    std::array<std::array<MinionStats, MAX_UPGRADES + 1>, MINION_KIND_SLOTS> stats;  // by [kind][upgrades]
 
     float tower_radius;
     float tower_attack_range;  // to the target's edge
@@ -81,7 +81,6 @@ struct Tuning {
     float fountain_radius;
     float champion_radius;
     float champion_attack_range;  // between the edges of attacker and target
-    float champion_move_per_tick;
     float champion_missile_per_tick;
     float xp_range;
     float help_range;
@@ -89,13 +88,27 @@ struct Tuning {
     std::uint32_t recall_time;
     std::uint32_t fountain_heal_interval;
     std::uint32_t help_duration;
+    std::uint32_t kill_credit;  // sub-ticks, 0 when kills pay nothing
+    float kill_xp_range;
     std::uint32_t tower_ramp_reset;
     std::int32_t fountain_heal_share;
+    std::int32_t fountain_mana_share;
+    float orb_range;   // from the champion's centre to the centre of the area
+    float orb_radius;
+    std::uint32_t orb_delay;     // sub-ticks from the cast to the damage
     std::int32_t minion_champion_damage_share;
     std::int32_t tower_ramp_share;
     std::int32_t tower_ramp_max_steps;
-    std::array<ChampionStats, CHAMPION_MAX_LEVEL + 1> champion;  // by level. Entry 0 is unused.
+    std::array<ChampionStats, CHAMPION_MAX_LEVEL + 1> champion;  // by level, without items. Entry 0 is unused.
 };
+
+// What this champion has now: its level's statistics and what its items add. Items add
+// nothing to attacks, armor, magic resistance and timers, so code that needs only those
+// reads Tuning::champion.
+ChampionStats champion_stats(const Tuning& t, const Champion& c);
+
+float per_tick(std::int32_t units_per_second);
+std::uint32_t subticks(std::int32_t milliseconds);
 
 // How many stat upgrades a minion that appears at `time` (sub-ticks) has.
 std::uint8_t upgrades_at(const Tuning& t, std::uint32_t time);

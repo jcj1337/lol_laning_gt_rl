@@ -8,10 +8,12 @@ import {
   Engine,
   KIND_NAMES,
   TEAMS,
+  type Area,
   type AttackTarget,
   type BotKind,
   type Champion,
   type Frame,
+  type Item,
   type Minion,
   type MinionKind,
   type PlaybackStatus,
@@ -58,6 +60,10 @@ export interface ChampionRules {
   missilePerTick: number;
   /** Sub-ticks a recall is channelled for. */
   recall: number;
+  /** From the caster's centre to the centre of the circle. */
+  orbRange: number;
+  /** Sub-ticks from the cast to the landing. */
+  orbDelay: number;
 }
 
 export interface Lane {
@@ -94,7 +100,9 @@ export type OrderRequest =
   | { op: 'move'; x: number; y: number }
   | { op: 'attack'; target: AttackTarget; serial: number }
   | { op: 'stop' }
-  | { op: 'recall' };
+  | { op: 'recall' }
+  | { op: 'cast'; x: number; y: number }
+  | { op: 'buy'; item: number };
 
 /** What an Attack order from a point on the lane would name. */
 export interface OrderTarget {
@@ -201,6 +209,7 @@ export interface DrawFrame {
   minions: Minion[];
   towers: readonly Tower[];
   projectiles: readonly Projectile[];
+  areas: readonly Area[];
   champions: readonly [Champion, Champion];
   queued: readonly Placement[];
 }
@@ -237,6 +246,8 @@ export function laneFromRules(rules: Map<string, number>, ticksPerSecond: number
       movePerTick: rule(rules, 'champion.move_speed') / ticksPerSecond,
       missilePerTick: rule(rules, 'champion.missile_speed') / ticksPerSecond,
       recall: rule(rules, 'champion.recall_ms') * subticksPerMs,
+      orbRange: rule(rules, 'orb.range'),
+      orbDelay: rule(rules, 'orb.delay_ms') * subticksPerMs,
     },
     kinds,
     tower: {
@@ -303,11 +314,18 @@ function describeOrder(order: OrderRequest): string {
         ? `attack the ${order.serial === 0 ? 'outer' : 'inner'} tower`
         : 'attack the champion';
   }
+  if (order.op === 'cast') {
+    return `cast the Orb at x ${Math.round(order.x)}, y ${Math.round(order.y)}`;
+  }
+  if (order.op === 'buy') {
+    return `buy item ${order.item}`;
+  }
   return order.op;
 }
 
 export class Simulation {
   rules: Map<string, number> = new Map();
+  items: readonly Item[] = [];
   lane: Lane;
   readonly history: History;
 
@@ -366,6 +384,11 @@ export class Simulation {
 
   getStatus = (): Status => this.status;
 
+  /** Whether a champion can buy now: it is in its own fountain, or dead. */
+  atShop(c: Champion): boolean {
+    return !c.alive || Math.hypot(c.x - (c.team === 0 ? -1 : 1) * this.lane.fountainX, c.y) <= this.lane.fountainRadius;
+  }
+
   /** The scenario of the session, or null in free play and in a playback. */
   scenario(): Scenario | null {
     return this.source.kind === 'scenario' ? this.source.scenario : null;
@@ -394,6 +417,7 @@ export class Simulation {
       minions: blend(this.previous, shown.minions, alpha),
       towers: shown.towers,
       projectiles: shown.projectiles,
+      areas: shown.areas,
       champions: blendChampions(this.previousChampions, shown.champions, alpha, this.lane.champion.movePerTick),
       queued: this.queued,
     };
@@ -836,6 +860,10 @@ export class Simulation {
         return engine.championStop(command.team);
       case 'recall':
         return engine.championRecall(command.team);
+      case 'cast':
+        return engine.championCast(command.team, command.x, command.y);
+      case 'buy':
+        return engine.championBuy(command.team, command.item);
     }
   }
 
@@ -968,6 +996,7 @@ export class Simulation {
   /** Reads what a session that has just started at tick 0 is made of. */
   private readSession(): Lane {
     this.rules = this.engine.rules();
+    this.items = this.engine.items();
     this.queued = [];
     this.pendingHand = 0;
     this.current = this.engine.frame();
@@ -978,6 +1007,8 @@ export class Simulation {
     this.control = scenario?.playAs ?? null;
     this.botChoice = [scenario?.bots[0] ?? null, scenario?.bots[1] ?? null];
     if (this.engine.mode() === 'live') {
+      // The scenarios of stage S3 were made before there was a shop, and their controllers do not use it.
+      this.engine.letBotsShop(this.source.kind === 'free');
       this.setControllers();
     }
     this.waveDue = this.engine.nextWaveDue();

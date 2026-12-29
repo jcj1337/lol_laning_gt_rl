@@ -1,0 +1,9 @@
+p1c_held_out_stopping: 32 starts at 4 saved moments, 8 phase seeds, episodes of 600 s. Creep score per episode, mean and standard error over saved moments.
+  LAST_HITTER untimed  60.25 +- 2.17
+  LAST_HITTER timed    52.45 +- 0.66
+  PUSHER      untimed  44.06 +- 1.34
+  PUSHER      timed    44.54 +- 0.72
+  uniform random       0.18 +- 0.02
+  LAST_HITTER minus PUSHER, timed, paired by saved moment: 7.90 +- 0.71
+  LAST_HITTER minus PUSHER, untimed, paired by saved moment: 16.19 +- 0.90
+  LAST_HITTER, untimed minus timed, paired by saved moment: 7.80 +- 2.45

@@ -1,0 +1,387 @@
+{
+ "ruleset": "7479da53340f7930c3248ef0f1a984fde00cbddb583a1d5f07c2c1ab6b5b7706",
+ "seed": 1,
+ "episodes": 8000,
+ "transitions": 70403,
+ "training_seconds": 116,
+ "passed": true,
+ "best": 5.901,
+ "lost": {
+  "median_order": 0.166,
+  "nearest": 0.0345,
+  "script": -0.1,
+  "untrained": 0.8023,
+  "agent": 0.0187
+ },
+ "starts": [
+  {
+   "best": 7.088,
+   "best_total": 8.996,
+   "median_order": 5.511,
+   "nearest": 5.702,
+   "script": 7.527,
+   "agent": 6.96
+  },
+  {
+   "best": 4.361,
+   "best_total": 5.285,
+   "median_order": 4.266,
+   "nearest": 4.361,
+   "script": 5.061,
+   "agent": 4.328
+  },
+  {
+   "best": 7.338,
+   "best_total": 8.996,
+   "median_order": 5.566,
+   "nearest": 6.987,
+   "script": 7.56,
+   "agent": 7.205
+  },
+  {
+   "best": 6.987,
+   "best_total": 8.442,
+   "median_order": 5.474,
+   "nearest": 6.987,
+   "script": 7.044,
+   "agent": 6.987
+  },
+  {
+   "best": 6.257,
+   "best_total": 7.474,
+   "median_order": 5.301,
+   "nearest": 6.169,
+   "script": 7.294,
+   "agent": 6.257
+  },
+  {
+   "best": 4.887,
+   "best_total": 5.721,
+   "median_order": 4.666,
+   "nearest": 4.887,
+   "script": 5.972,
+   "agent": 4.884
+  },
+  {
+   "best": 4.65,
+   "best_total": 5.427,
+   "median_order": 4.488,
+   "nearest": 4.65,
+   "script": 5.716,
+   "agent": 4.601
+  },
+  {
+   "best": 6.973,
+   "best_total": 8.741,
+   "median_order": 5.628,
+   "nearest": 6.96,
+   "script": 6.815,
+   "agent": 6.96
+  },
+  {
+   "best": 5.417,
+   "best_total": 6.807,
+   "median_order": 5.284,
+   "nearest": 5.392,
+   "script": 5.221,
+   "agent": 5.397
+  },
+  {
+   "best": 6.895,
+   "best_total": 8.442,
+   "median_order": 5.481,
+   "nearest": 5.698,
+   "script": 6.968,
+   "agent": 6.895
+  },
+  {
+   "best": 6.792,
+   "best_total": 8.442,
+   "median_order": 5.397,
+   "nearest": 6.791,
+   "script": 6.904,
+   "agent": 6.791
+  },
+  {
+   "best": 7.24,
+   "best_total": 8.996,
+   "median_order": 5.393,
+   "nearest": 6.895,
+   "script": 7.535,
+   "agent": 6.96
+  },
+  {
+   "best": 5.919,
+   "best_total": 7.219,
+   "median_order": 4.687,
+   "nearest": 5.919,
+   "script": 7.037,
+   "agent": 5.919
+  },
+  {
+   "best": 4.968,
+   "best_total": 5.726,
+   "median_order": 4.783,
+   "nearest": 4.968,
+   "script": 6.037,
+   "agent": 3.491
+  },
+  {
+   "best": 4.65,
+   "best_total": 5.427,
+   "median_order": 4.504,
+   "nearest": 4.65,
+   "script": 5.716,
+   "agent": 4.65
+  },
+  {
+   "best": 6.153,
+   "best_total": 7.474,
+   "median_order": 4.867,
+   "nearest": 6.138,
+   "script": 7.253,
+   "agent": 6.103
+  },
+  {
+   "best": 3.334,
+   "best_total": 3.787,
+   "median_order": 3.271,
+   "nearest": 3.334,
+   "script": 5.432,
+   "agent": 3.028
+  },
+  {
+   "best": 6.86,
+   "best_total": 8.442,
+   "median_order": 5.501,
+   "nearest": 6.858,
+   "script": 6.954,
+   "agent": 6.764
+  },
+  {
+   "best": 5.737,
+   "best_total": 6.807,
+   "median_order": 5.36,
+   "nearest": 5.737,
+   "script": 6.789,
+   "agent": 5.737
+  },
+  {
+   "best": 4.557,
+   "best_total": 5.285,
+   "median_order": 4.336,
+   "nearest": 4.533,
+   "script": 5.569,
+   "agent": 4.557
+  },
+  {
+   "best": 4.796,
+   "best_total": 5.579,
+   "median_order": 4.66,
+   "nearest": 4.796,
+   "script": 5.733,
+   "agent": 4.741
+  },
+  {
+   "best": 6.077,
+   "best_total": 7.219,
+   "median_order": 4.678,
+   "nearest": 6.077,
+   "script": 7.087,
+   "agent": 6.075
+  },
+  {
+   "best": 7.013,
+   "best_total": 8.996,
+   "median_order": 4.682,
+   "nearest": 5.573,
+   "script": 5.793,
+   "agent": 7.013
+  },
+  {
+   "best": 6.679,
+   "best_total": 8.442,
+   "median_order": 4.332,
+   "nearest": 6.679,
+   "script": 6.774,
+   "agent": 6.679
+  }
+ ],
+ "curve": [
+  {
+   "episodes": 320,
+   "transitions": 2893,
+   "earned": 5.746,
+   "entropy": 1.778,
+   "critic_fit": 0.861
+  },
+  {
+   "episodes": 640,
+   "transitions": 5862,
+   "earned": 5.491,
+   "entropy": 1.688,
+   "critic_fit": 0.882
+  },
+  {
+   "episodes": 960,
+   "transitions": 9026,
+   "earned": 5.831,
+   "entropy": 1.56,
+   "critic_fit": 0.9
+  },
+  {
+   "episodes": 1280,
+   "transitions": 12127,
+   "earned": 5.894,
+   "entropy": 1.489,
+   "critic_fit": 0.891
+  },
+  {
+   "episodes": 1600,
+   "transitions": 15131,
+   "earned": 6.397,
+   "entropy": 1.353,
+   "critic_fit": 0.921
+  },
+  {
+   "episodes": 1920,
+   "transitions": 18107,
+   "earned": 6.489,
+   "entropy": 1.177,
+   "critic_fit": 0.932
+  },
+  {
+   "episodes": 2240,
+   "transitions": 21027,
+   "earned": 6.6,
+   "entropy": 1.039,
+   "critic_fit": 0.952
+  },
+  {
+   "episodes": 2560,
+   "transitions": 23828,
+   "earned": 6.76,
+   "entropy": 0.936,
+   "critic_fit": 0.95
+  },
+  {
+   "episodes": 2880,
+   "transitions": 26641,
+   "earned": 6.818,
+   "entropy": 0.826,
+   "critic_fit": 0.952
+  },
+  {
+   "episodes": 3200,
+   "transitions": 29455,
+   "earned": 6.899,
+   "entropy": 0.741,
+   "critic_fit": 0.943
+  },
+  {
+   "episodes": 3520,
+   "transitions": 32220,
+   "earned": 6.942,
+   "entropy": 0.74,
+   "critic_fit": 0.948
+  },
+  {
+   "episodes": 3840,
+   "transitions": 34960,
+   "earned": 6.986,
+   "entropy": 0.687,
+   "critic_fit": 0.968
+  },
+  {
+   "episodes": 4160,
+   "transitions": 37701,
+   "earned": 7.198,
+   "entropy": 0.559,
+   "critic_fit": 0.963
+  },
+  {
+   "episodes": 4480,
+   "transitions": 40433,
+   "earned": 7.263,
+   "entropy": 0.491,
+   "critic_fit": 0.973
+  },
+  {
+   "episodes": 4800,
+   "transitions": 43123,
+   "earned": 7.238,
+   "entropy": 0.493,
+   "critic_fit": 0.967
+  },
+  {
+   "episodes": 5120,
+   "transitions": 45751,
+   "earned": 7.208,
+   "entropy": 0.438,
+   "critic_fit": 0.973
+  },
+  {
+   "episodes": 5440,
+   "transitions": 48322,
+   "earned": 7.227,
+   "entropy": 0.45,
+   "critic_fit": 0.966
+  },
+  {
+   "episodes": 5760,
+   "transitions": 50988,
+   "earned": 7.251,
+   "entropy": 0.443,
+   "critic_fit": 0.955
+  },
+  {
+   "episodes": 6080,
+   "transitions": 53683,
+   "earned": 7.226,
+   "entropy": 0.489,
+   "critic_fit": 0.969
+  },
+  {
+   "episodes": 6400,
+   "transitions": 56421,
+   "earned": 7.167,
+   "entropy": 0.365,
+   "critic_fit": 0.968
+  },
+  {
+   "episodes": 6720,
+   "transitions": 59214,
+   "earned": 7.187,
+   "entropy": 0.411,
+   "critic_fit": 0.979
+  },
+  {
+   "episodes": 7040,
+   "transitions": 61986,
+   "earned": 7.195,
+   "entropy": 0.465,
+   "critic_fit": 0.984
+  },
+  {
+   "episodes": 7360,
+   "transitions": 64772,
+   "earned": 7.167,
+   "entropy": 0.491,
+   "critic_fit": 0.983
+  },
+  {
+   "episodes": 7680,
+   "transitions": 67602,
+   "earned": 7.204,
+   "entropy": 0.516,
+   "critic_fit": 0.982
+  },
+  {
+   "episodes": 8000,
+   "transitions": 70403,
+   "earned": 7.131,
+   "entropy": 0.402,
+   "critic_fit": 0.978
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 # Viewer v2
 
-The viewer for the V2 lane simulator (roadmap stage S3). It runs the C++ engine in the browser as WebAssembly. No
+The viewer for the V2 lane simulator (roadmap stage S3), and a second page for recorded games of the full map (see
+"The full map" below). It runs the C++ engine in the browser as WebAssembly. No
 server simulates anything: the page, the engine module, the ruleset and the scenario files are static files. The
 viewer draws what the engine reports and never computes a game rule itself. Since stage S3 a person can control a
 champion in it and test the laning mechanics by hand.
@@ -20,11 +21,58 @@ npm run build        # typecheck, then build into dist/
 npm test             # vitest: the real engine module under Node, champions, the scenario runner, the loop, the camera
 npm run preview      # serve dist/ on http://localhost:5184
 npm run check:page   # headless Edge walks the served page and writes screenshots to runs/v2/s3/viewer/
+npm run check:rift   # the same for the full map's page, into runs/v2/rift/viewer/. It needs a replay in its library.
 ```
 
 `dev`, `build` and `test` run `sync` first. `sync` reads the build root from `LANESIM_BUILD_ROOT` and falls back to
 `~/.cache/lanesim-build/engine`. `check:page` takes a base URL and an output folder as arguments, and plays back the
 replay named by `LANESIM_PYTHON_REPLAY` when that variable is set.
+
+## The full map
+
+`rift.html` plays recorded games of the full map: three lanes, ten champions, the jungle, the objectives and the fog.
+It only plays back. Nobody controls a champion there. "Full map" and "Lane viewer" in the top bars lead from one page
+to the other.
+
+**Replays.** The page lists the games of `public/replays/rift/index.json`, and a file can also be opened by hand or
+dropped onto the page. The command that records the games writes the folder. It is not committed.
+
+```json
+[
+  {"file": "game_1.rift", "title": "Pushers against farmers", "description": "What to watch.",
+   "start_tick": 9000, "focus": {"team": 0, "champion": 1}}
+]
+```
+
+`start_tick` is where the page starts to play. `focus` is what it shows first: a champion (0 top, 1 jungle, 2 mid,
+3 carry, 4 support), which it selects, or a point `{"x": 0, "y": 0}`, which it zooms in on. Both are optional.
+
+**Links.** `rift.html?replay=FILE` opens a file of the folder. `&tick=N` starts there, `&paused=1` starts paused,
+`&speed=N` sets the speed, `&fog=0` or `&fog=1` shows what that team sees, `&theme=light` or `&theme=dark` sets the
+colours.
+
+| Input | What it does |
+|---|---|
+| Drag, wheel | Pan and zoom |
+| Click | Selects a champion, a structure, a monster or a minion. The inspector follows it. |
+| Click on the timeline | Goes to that time. Marks above the line are team 0's kills, structures and monsters, below it team 1's. |
+| Space, `.` and `,` | Play or pause, one tick on, one tick back |
+| Left and right arrow, `+` and `-` | Five seconds back or on, speed (0.25 to 64 times) |
+| V | Fog: off, team 0's sight, team 1's sight |
+| F, M, Esc | Follow the selected champion, the whole map, select nothing |
+| 1 to 5, 6 to 0 | Selects a champion of team 0 or team 1 |
+
+**Drawn.** Champions are discs with the letter of their role (T, J, M, C, S) and their level at the health bar. Melee
+minions are small discs, casters triangles, siege minions squares. Towers are squares with a hole, inhibitors diamonds,
+each Nexus a hexagon, monsters violet discs. A ring around a champion is a recall (light blue) or a buff. Notches on a
+tower's bar show where its plates break. With the fog on, the ground that the team does not see is dark, what it
+does not see is not drawn, and an enemy champion it lost sight of stands as a faint disc at its last place with the
+time since then. The dark ground is computed on a grid of 100 units. Whether a unit is drawn is the engine's own
+answer, so an enemy can stand on dark ground: the engine reveals a champion that attacks for two seconds. The
+scoreboard, the inspector and the health of structures show the truth whatever the fog shows.
+
+**Verified.** The page compares the state with the digests in the file, first in the background for the whole game. When
+one differs it says so, and it plays the recorded orders to the end all the same.
 
 ## Links
 
@@ -155,7 +203,8 @@ loads and stops with a message that names the entry it cannot read. An id may be
   `"still"`, `"passive"`, `"last_hitter"` or `"pusher"`.
 - `play_as` is optional. It is `0`, `1` or `null`: the champion the person at the page controls when the scenario
   starts. That team's controller is off until the person gives control back.
-- `place_champion` and `level` are sandbox commands. `move`, `attack`, `stop` and `recall` are champion orders.
+- `place_champion` and `level` are sandbox commands. `move`, `attack`, `stop`, `recall`, `cast` (`x`, `y`) and `buy` (`item`, a number from 0 in the order of the ruleset) are champion orders.
+- In free play the shop stands in the play panel. You can buy in your own fountain or while dead, and the scripted controllers buy too. In a saved scenario they do not.
   The `target` of an attack is `"minion"`, `"tower"` or `"champion"`, always on the other team. Its `serial` is the
   minion's serial, the tower's slot (0 outer, 1 inner), or 0 for the champion.
 - The session runs silently to `start_s` and then plays. `duration_s` sets the length of the plot's time axis when
@@ -191,6 +240,10 @@ minion. The verdicts "matches" and "differs" are coloured, and any other text is
 | `src/camera.ts` | Camera arithmetic: fit, zoom around a point, clamp, distance marks |
 | `src/scene.ts` | The canvas renderer and pointer input, for the main view and the overview strip |
 | `src/plot.ts` | The canvas renderer of the wave-position plot |
+| `src/rift/engine.ts` | Typed wrapper over the full map's C interface in `v2/bindings/wasm/rift_exports.cpp`, with the records of `v2/engine/rift/rift_view.hpp` |
+| `src/rift/playback.ts` | The loop of the full map's page: speeds, stepping, going to a tick, the background scan for events |
+| `src/rift/scene.ts`, `src/rift/camera.ts` | The full map's canvas, pointer input, camera and picture of the ground |
+| `src/rift/main.tsx`, `src/rift/*.tsx`, `src/rift/library.ts` | The page, its panels and the replay library |
 | `src/App.tsx`, `src/ui/` | Panels, controls and readouts. `ui/PlayPanel.tsx` and `ui/ChampionHud.tsx` belong to the play tool |
 | `scripts/sync.mjs` | Copies the engine module and the data files into `public/` |
-| `scripts/check-page.mjs` | Drives the real page over the DevTools protocol |
+| `scripts/check-page.mjs`, `scripts/check-rift-page.mjs` | Drive the real pages over the DevTools protocol. `scripts/browser.mjs` holds what both need |

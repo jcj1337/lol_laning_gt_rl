@@ -1153,3 +1153,406 @@ value = 52500
 unit = "ms"
 provenance = "reference"
 source = "Wiki, Death page, through a summarizing tool: the respawn time at level 18. The time factor after 15:00 is not modelled."
+
+# Kill economics (decision D-131).
+
+[champion.kill_gold]
+value = 30000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Kill page, through a summarizing tool: 300 gold for a champion with no recent kills or deaths. Bounties and the reduction for repeated deaths are not modelled."
+
+[champion.kill_gold_per_level]
+value = 1000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Kill page, through a summarizing tool: 10 more gold per level of the victim above 6, 420 at level 18."
+
+[champion.kill_gold_flat_levels]
+value = 6
+unit = "count"
+provenance = "reference"
+source = "Wiki, Kill page, through a summarizing tool: the victim's level up to which the gold does not rise."
+
+[champion.kill_credit_ms]
+value = 15000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Kill page, through a summarizing tool: a champion that damaged the victim within the last 15 seconds gets the kill, whoever dealt the last blow. An older revision said 13 seconds."
+
+[champion.kill_xp_level_1]
+value = 4200
+unit = "hundredths"
+provenance = "reference"
+source = "Dot Esports on patch 13.4, through a summarizing tool: a level 1 champion is worth 42 experience."
+
+[champion.kill_xp_level_2]
+value = 11400
+unit = "hundredths"
+provenance = "reference"
+source = "Dot Esports on patch 13.4, through a summarizing tool: a level 2 champion is worth 114 experience."
+
+[champion.kill_xp_level_3]
+value = 14400
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_4]
+value = 17400
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_5]
+value = 20400
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_6]
+value = 23400
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_7]
+value = 30800
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_8]
+value = 39200
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_9]
+value = 48600
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_10]
+value = 59000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_11]
+value = 64000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_12]
+value = 69000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_13]
+value = 74000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_14]
+value = 79000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_15]
+value = 84000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_16]
+value = 89000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_17]
+value = 94000
+unit = "hundredths"
+provenance = "assumed"
+source = "Recalled from the wiki's table, not read this time. The ends of the table, 42 and 990, are confirmed (decision D-131)."
+
+[champion.kill_xp_level_18]
+value = 99000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Experience (champion), through a summarizing tool: champion kills give 42 to 990 experience by the victim's level."
+
+[champion.kill_xp_range]
+value = 1600
+unit = "units"
+provenance = "reference"
+source = "Wiki, Experience (champion), through a summarizing tool: enemies within 1600 units of a champion's death share its experience. The champion credited with the kill gets it at any distance."
+
+[champion.kill_xp_level_share]
+value = 2000
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Experience (champion), through a summarizing tool: 20 percent less or more for each full level of difference beyond the first."
+
+[champion.kill_xp_least_share]
+value = 4000
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Experience (champion), through a summarizing tool: the reduction for a killer that is ahead stops at 60 percent."
+
+[champion.mana]
+value = 48000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.mana_per_level]
+value = 4000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.mana_regen]
+value = 800
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Per 5 s."
+
+[champion.mana_regen_per_level]
+value = 80
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. Per 5 s."
+
+[champion.magic_resist]
+value = 30000
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.magic_resist_per_level]
+value = 1300
+unit = "thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[champion.fountain_mana_share]
+value = 250
+unit = "ten_thousandths"
+provenance = "reference"
+source = "Wiki, Fountain page, through a summarizing tool: 2.5% of maximum mana every 0.25 s."
+
+[orb.range]
+value = 800
+unit = "units"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.radius]
+value = 210
+unit = "units"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.delay_ms]
+value = 600
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.cooldown_ms]
+value = 7000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_1_level]
+value = 1
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_2_level]
+value = 4
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_3_level]
+value = 5
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_4_level]
+value = 7
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_5_level]
+value = 9
+unit = "level"
+provenance = "assumed"
+source = "The usual order of learning a first ability: at levels 1, 4, 5, 7 and 9. A guide says that this ability goes first and does not list the levels (decision D-139)."
+
+[orb.rank_1_damage]
+value = 9000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_2_damage]
+value = 12500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_3_damage]
+value = 16000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_4_damage]
+value = 19500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_5_damage]
+value = 23000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye."
+
+[orb.rank_1_mana]
+value = 4000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_2_mana]
+value = 4500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_3_mana]
+value = 5000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_4_mana]
+value = 5500
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.rank_5_mana]
+value = 6000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.ability_power_share]
+value = 7000
+unit = "ten-thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Dark Sphere has a 70% ability power ratio at every rank."
+
+[economy.starting_gold]
+value = 50000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Gold page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[economy.passive_gold]
+value = 2040
+unit = "hundredths_per_10_s"
+provenance = "reference"
+source = "Wiki, Gold page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[economy.passive_gold_start_ms]
+value = 65000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Gold page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[economy.item_slots]
+value = 6
+unit = "count"
+provenance = "reference"
+source = "Wiki, Item page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. 0 closes the shop, which is how a study plays the same game without an economy."
+
+# Items. A field that an item leaves out is 0. Units: cost, hp, mana and ability_power in hundredths,
+# mana_regen in hundredths per five seconds, haste in points, move_speed in units per second. A
+# component is named by its place in this list, counted from 1.
+
+[item.amplifying_tome]
+cost = 40000
+ability_power = 2000
+provenance = "reference"
+source = "Wiki, Amplifying Tome page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.sapphire_crystal]
+cost = 30000
+mana = 30000
+provenance = "reference"
+source = "Wiki, Sapphire Crystal page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.ruby_crystal]
+cost = 40000
+hp = 15000
+provenance = "reference"
+source = "Wiki, Ruby Crystal page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.boots]
+cost = 30000
+move_speed = 25
+most_owned = 1
+provenance = "reference"
+source = "Wiki, Boots page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.dorans_ring]
+cost = 40000
+hp = 9000
+ability_power = 1800
+mana_regen = 500
+most_owned = 1
+provenance = "reference"
+source = "Wiki, Doran's Ring page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Left out: the second mana point per second after hitting a champion, and 5 damage on hit against minions."
+
+[item.lost_chapter]
+cost = 120000
+ability_power = 4000
+haste = 10
+mana = 30000
+component_1 = 1
+component_2 = 2
+provenance = "reference"
+source = "Wiki, Lost Chapter page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Left out: the mana given at a level-up, and Glowing Mote as a third component."
+
+[item.needlessly_large_rod]
+cost = 120000
+ability_power = 6500
+provenance = "reference"
+source = "Wiki, Needlessly Large Rod page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.ludens_echo]
+cost = 275000
+ability_power = 10000
+haste = 10
+mana = 60000
+component_1 = 6
+component_2 = 1
+most_owned = 1
+provenance = "reference"
+source = "Wiki, Luden's Echo page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Left out: the item's own damage. Its second component is an Amplifying Tome here, where the source has Hextech Alternator."

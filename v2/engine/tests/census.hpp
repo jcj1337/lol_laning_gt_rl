@@ -32,11 +32,18 @@ public:
                     return "a minion that had gone is back";
                 }
             }
-            // A minion never dies in the step that creates it: nothing is aimed at it yet.
+            // A minion dies in the step that creates it only when it appears where an enemy Orb
+            // lands in that step. No attack is aimed at it yet.
+            const Area& area = before.areas[1 - team];
+            const bool orb_lands = area.alive == 1 && area.lands_at <= before.tick * SUBTICKS_PER_TICK;
             for (std::uint32_t serial = before.next_serial[team]; serial < after.next_serial[team]; ++serial) {
-                if (!contains(are, serial)) {
+                if (contains(are, serial)) {
+                    continue;
+                }
+                if (!orb_lands) {
                     return "a minion was created and is not on the lane";
                 }
+                departed_ += 1;
             }
             for (const std::uint32_t serial : were) {
                 if (contains(are, serial)) {
@@ -64,8 +71,8 @@ public:
                 is.creep_score - was.creep_score > enemy_gone) {
                 return "a champion lost gold, experience or a level, or was credited with a minion that did not die";
             }
-            if ((is.gold > was.gold) != (is.creep_score > was.creep_score)) {
-                return "a champion's gold and creep score did not rise together";
+            if ((is.gold > was.gold) != (is.creep_score > was.creep_score || is.kills > was.kills)) {
+                return "a champion was paid without a kill, or killed without pay";
             }
             // An attack is released when the windup ends in a launch. The next one comes no
             // sooner than one attack period later, less the tick a release is rounded to.

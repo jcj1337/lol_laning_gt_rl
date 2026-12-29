@@ -1,0 +1,4 @@
+The last-hitting script at one seat for 300 s from the 64 variants of wave_even, both seats, against each greedy agent. Its lead, with 95% intervals.
+40M greedy: gold 16.82 ± 20.06, xp 17.38 ± 24.40, deaths -0.03 ± 0.03, creep_score 1.49 ± 1.11, own_hp 0.99 ± 0.00
+60M greedy: gold 7.45 ± 18.66, xp 14.29 ± 16.85, deaths 0.00 ± 0.00, creep_score 0.09 ± 0.89, own_hp 0.99 ± 0.00
+P1b greedy: gold -23.48 ± 16.52, xp 29.05 ± 22.81, deaths -0.01 ± 0.02, creep_score -0.13 ± 0.86, own_hp 1.00 ± 0.00

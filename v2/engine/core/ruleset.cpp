@@ -6,14 +6,22 @@
 #include <span>
 
 namespace lanesim {
+
+// The Orb's cooldown in sub-ticks. The reference game's rule: haste h lets a champion cast
+// (100 + h) / 100 times as often, and haste above 500 counts as 500.
+std::uint32_t cooldown_with_haste(const RulesetValues& v, std::int32_t haste) {
+    constexpr std::int32_t MOST_HASTE = 500;
+    return static_cast<std::uint32_t>(std::int64_t{v.orb_cooldown_ms} * SUBTICKS_PER_MS * 100 / (100 + std::min(haste, MOST_HASTE)));
+}
+
 namespace {
 
 std::string canonical_text_of(const RulesetValues& values) {
     std::string text = "lanesim-ruleset\n";
-    for (const RulesetField& field : RULESET_FIELDS) {
-        text += field.key;
+    for (std::size_t index = 0; index < RULE_COUNT; ++index) {
+        text += rule_key(index);
         text += '=';
-        text += std::to_string(values.*field.member);
+        text += std::to_string(rule_value(values, index));
         text += '\n';
     }
     return text;
@@ -30,6 +38,25 @@ constexpr std::array<std::int32_t RulesetValues::*, CHAMPION_MAX_LEVEL> RESPAWN_
     &RulesetValues::champion_respawn_level_10_ms, &RulesetValues::champion_respawn_level_11_ms, &RulesetValues::champion_respawn_level_12_ms,
     &RulesetValues::champion_respawn_level_13_ms, &RulesetValues::champion_respawn_level_14_ms, &RulesetValues::champion_respawn_level_15_ms,
     &RulesetValues::champion_respawn_level_16_ms, &RulesetValues::champion_respawn_level_17_ms, &RulesetValues::champion_respawn_level_18_ms};
+
+constexpr std::array<std::int32_t RulesetValues::*, CHAMPION_MAX_LEVEL> KILL_XP{
+    &RulesetValues::champion_kill_xp_level_1, &RulesetValues::champion_kill_xp_level_2, &RulesetValues::champion_kill_xp_level_3,
+    &RulesetValues::champion_kill_xp_level_4, &RulesetValues::champion_kill_xp_level_5, &RulesetValues::champion_kill_xp_level_6,
+    &RulesetValues::champion_kill_xp_level_7, &RulesetValues::champion_kill_xp_level_8, &RulesetValues::champion_kill_xp_level_9,
+    &RulesetValues::champion_kill_xp_level_10, &RulesetValues::champion_kill_xp_level_11, &RulesetValues::champion_kill_xp_level_12,
+    &RulesetValues::champion_kill_xp_level_13, &RulesetValues::champion_kill_xp_level_14, &RulesetValues::champion_kill_xp_level_15,
+    &RulesetValues::champion_kill_xp_level_16, &RulesetValues::champion_kill_xp_level_17, &RulesetValues::champion_kill_xp_level_18};
+
+// The Orb by rank, from rank 1: the champion level that gives the rank, its damage and its cost.
+constexpr std::array<std::int32_t RulesetValues::*, ORB_MAX_RANK> ORB_LEVEL{
+    &RulesetValues::orb_rank_1_level, &RulesetValues::orb_rank_2_level, &RulesetValues::orb_rank_3_level,
+    &RulesetValues::orb_rank_4_level, &RulesetValues::orb_rank_5_level};
+constexpr std::array<std::int32_t RulesetValues::*, ORB_MAX_RANK> ORB_DAMAGE{
+    &RulesetValues::orb_rank_1_damage, &RulesetValues::orb_rank_2_damage, &RulesetValues::orb_rank_3_damage,
+    &RulesetValues::orb_rank_4_damage, &RulesetValues::orb_rank_5_damage};
+constexpr std::array<std::int32_t RulesetValues::*, ORB_MAX_RANK> ORB_MANA{
+    &RulesetValues::orb_rank_1_mana, &RulesetValues::orb_rank_2_mana, &RulesetValues::orb_rank_3_mana,
+    &RulesetValues::orb_rank_4_mana, &RulesetValues::orb_rank_5_mana};
 
 // What `levels_gained` levels add to a statistic that grows by `per_level`: the reference
 // game's formula per_level * n * (0.7025 + 0.0175 * n). At 17 levels the bracket is exactly 1.
@@ -86,6 +113,32 @@ std::string_view cross_field_error(const RulesetValues& v) {
     if (last.attack_period < SUBTICKS_PER_TICK) {
         return "a champion's attack period at its last level is shorter than one tick";
     }
+    for (std::size_t rank = 1; rank < ORB_MAX_RANK; ++rank) {
+        if (v.*ORB_LEVEL[rank] < v.*ORB_LEVEL[rank - 1]) {
+            return "a rank of the orb is learned before the rank below it";
+        }
+    }
+    for (std::size_t item = 0; item < ITEMS; ++item) {
+        std::int64_t parts = 0;
+        for (const std::int32_t part : {v.items[item].component_1, v.items[item].component_2}) {
+            if (part > static_cast<std::int32_t>(item)) {
+                return "an item is built from one that does not come before it";
+            }
+            parts += part == 0 ? 0 : v.items[static_cast<std::size_t>(part - 1)].cost;
+        }
+        if (v.items[item].cost < parts) {
+            return "an item costs less than its components";
+        }
+    }
+    // The state holds one marked area per champion, so an area must land in a tick before
+    // the one in which the next cast can come, whatever the caster owns.
+    std::int32_t most_haste = 0;
+    for (const ItemValues& item : v.items) {
+        most_haste = std::max(most_haste, item.haste * v.economy_item_slots);
+    }
+    if (std::int64_t{cooldown_with_haste(v, most_haste)} < std::int64_t{v.orb_delay_ms} * SUBTICKS_PER_MS + SUBTICKS_PER_TICK) {
+        return "the orb's cooldown must be longer than its delay by at least one tick";
+    }
     for (const MinionKind kind : ALL_KINDS) {
         if (minion_gold(v, kind, 0) > minion_gold(v, kind, MAX_UPGRADES)) {
             return "a minion's starting gold is above its maximum";
@@ -95,6 +148,22 @@ std::string_view cross_field_error(const RulesetValues& v) {
 }
 
 }  // namespace
+
+std::string rule_key(std::size_t index) {
+    if (index < RULESET_FIELDS.size()) {
+        return std::string(RULESET_FIELDS[index].key);
+    }
+    const std::size_t past = index - RULESET_FIELDS.size();
+    return "item." + std::string(ITEM_KEYS[past / ITEM_FIELDS.size()]) + "." + std::string(ITEM_FIELDS[past % ITEM_FIELDS.size()].key);
+}
+
+std::int32_t rule_value(const RulesetValues& v, std::size_t index) {
+    if (index < RULESET_FIELDS.size()) {
+        return v.*RULESET_FIELDS[index].member;
+    }
+    const std::size_t past = index - RULESET_FIELDS.size();
+    return v.items[past / ITEM_FIELDS.size()].*ITEM_FIELDS[past % ITEM_FIELDS.size()].member;
+}
 
 MinionKindValues kind_values(const RulesetValues& v, MinionKind kind) {
     switch (kind) {
@@ -164,6 +233,9 @@ MinionKindValues kind_values(const RulesetValues& v, MinionKind kind) {
                 .tower_shot_share = v.siege_tower_shot_share,
                 .tower_damage_share = v.siege_tower_damage_share,
             };
+        case MinionKind::Super:
+        case MinionKind::Herald:
+            break;  // the full map's own rules hold their values (engine/rift)
     }
     return {};
 }
@@ -192,6 +264,9 @@ std::int32_t minion_gold(const RulesetValues& v, MinionKind kind, std::int32_t u
             return static_cast<std::int32_t>(std::min<std::int64_t>(v.caster_gold + n * v.caster_gold_per_upgrade, v.caster_gold_max));
         case MinionKind::Siege:
             return static_cast<std::int32_t>(std::min<std::int64_t>(v.siege_gold + n * v.siege_gold_per_upgrade, v.siege_gold_max));
+        case MinionKind::Super:
+        case MinionKind::Herald:
+            break;
     }
     return 0;
 }
@@ -204,6 +279,9 @@ std::int32_t minion_xp(const RulesetValues& v, MinionKind kind) {
             return v.caster_xp;
         case MinionKind::Siege:
             return v.siege_xp;
+        case MinionKind::Super:
+        case MinionKind::Herald:
+            break;
     }
     return 0;
 }
@@ -223,6 +301,10 @@ ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level) {
             xp_for_next += v.champion_xp_first_level + (n - 1) * v.champion_xp_level_step;
         }
     }
+    std::uint8_t rank = 0;
+    while (rank < ORB_MAX_RANK && level >= v.*ORB_LEVEL[rank]) {
+        rank += 1;
+    }
     return {.max_hp = static_cast<std::int32_t>(v.champion_hp + level_growth(v, v.champion_hp_per_level, gained)),
             .attack_damage = static_cast<std::int32_t>(v.champion_ad + level_growth(v, v.champion_ad_per_level, gained)),
             .armor = static_cast<std::int32_t>(v.champion_armor + level_growth(v, v.champion_armor_per_level, gained)),
@@ -230,7 +312,106 @@ ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level) {
             .xp_for_next = static_cast<std::int32_t>(xp_for_next),
             .attack_period = static_cast<std::uint32_t>(period),
             .attack_windup = static_cast<std::uint32_t>(period * v.champion_attack_windup_share / SHARE_SCALE),
-            .respawn = static_cast<std::uint32_t>(v.*RESPAWN_MS[static_cast<std::size_t>(level - 1)]) * SUBTICKS_PER_MS};
+            .respawn = static_cast<std::uint32_t>(v.*RESPAWN_MS[static_cast<std::size_t>(level - 1)]) * SUBTICKS_PER_MS,
+            .max_mana = static_cast<std::int32_t>(v.champion_mana + level_growth(v, v.champion_mana_per_level, gained)),
+            .mana_regen_per_5s = static_cast<std::int32_t>(v.champion_mana_regen + level_growth(v, v.champion_mana_regen_per_level, gained)),
+            .magic_resist = static_cast<std::int32_t>(v.champion_magic_resist + level_growth(v, v.champion_magic_resist_per_level, gained)),
+            .orb_rank = rank,
+            .orb_damage = rank == 0 ? 0 : v.*ORB_DAMAGE[rank - 1U],
+            .orb_mana = rank == 0 ? 0 : v.*ORB_MANA[rank - 1U],
+            .orb_cooldown = cooldown_with_haste(v, 0),
+            .ability_power = 0,
+            .move_speed = v.champion_move_speed};
+}
+
+ChampionStats with_items(ChampionStats stats, const RulesetValues& v, const ItemCounts& items) {
+    std::int32_t haste = 0;
+    for (std::size_t item = 0; item < ITEMS; ++item) {
+        const std::int32_t count = items[item];
+        const ItemValues& gives = v.items[item];
+        stats.max_hp += count * gives.hp;
+        stats.max_mana += count * gives.mana;
+        stats.mana_regen_per_5s += count * gives.mana_regen;
+        stats.ability_power += count * gives.ability_power;
+        stats.move_speed += count * gives.move_speed;
+        haste += count * gives.haste;
+    }
+    if (stats.orb_rank > 0) {
+        stats.orb_damage += static_cast<std::int32_t>(std::int64_t{stats.ability_power} * v.orb_ability_power_share / SHARE_SCALE);
+    }
+    stats.orb_cooldown = cooldown_with_haste(v, haste);
+    return stats;
+}
+
+std::int32_t largest_orb_damage(const RulesetValues& v) {
+    std::int32_t base = 0;
+    for (const auto damage : ORB_DAMAGE) {
+        base = std::max(base, v.*damage);
+    }
+    std::int64_t power = 0;
+    for (const ItemValues& item : v.items) {
+        power = std::max<std::int64_t>(power, item.ability_power);
+    }
+    return static_cast<std::int32_t>(base + power * v.economy_item_slots * v.orb_ability_power_share / SHARE_SCALE);
+}
+
+std::int64_t given_gold(const RulesetValues& v, std::uint32_t time) {
+    constexpr std::int64_t TEN_SECONDS = std::int64_t{10} * TICKS_PER_SECOND * SUBTICKS_PER_TICK;
+    const std::int64_t paid_for = std::int64_t{time} - std::int64_t{v.economy_passive_gold_start_ms} * SUBTICKS_PER_MS;
+    return v.economy_starting_gold + std::max<std::int64_t>(paid_for, 0) * v.economy_passive_gold / TEN_SECONDS;
+}
+
+Purchase purchase(const RulesetValues& v, const ItemCounts& items, std::size_t item) {
+    Purchase result{.price = v.items[item].cost, .items = items, .fits = false};
+    // The parts still to look for, as item numbers from 1. Taking a part off the list puts at
+    // most two on it, and each of those comes earlier among the items, so the list stays short.
+    std::array<std::int32_t, ITEMS + 2> wanted{};
+    std::size_t count = 0;
+    const auto want_parts_of = [&wanted, &count, &v](std::size_t whole) {
+        for (const std::int32_t part : {v.items[whole].component_1, v.items[whole].component_2}) {
+            if (part != 0) {
+                wanted[count++] = part;
+            }
+        }
+    };
+    want_parts_of(item);
+    while (count > 0) {
+        const std::size_t part = static_cast<std::size_t>(wanted[--count] - 1);
+        if (result.items[part] > 0) {
+            result.items[part] -= 1;
+            result.price -= v.items[part].cost;
+        } else {
+            want_parts_of(part);
+        }
+    }
+    result.items[item] += 1;
+    std::int32_t owned = 0;
+    for (const std::uint8_t number : result.items) {
+        owned += number;
+    }
+    const std::int32_t most = v.items[item].most_owned;
+    result.fits = owned <= v.economy_item_slots && (most == 0 || result.items[item] <= most);
+    return result;
+}
+
+std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level) {
+    const std::int64_t above = std::max(victim_level - v.champion_kill_gold_flat_levels, 0);
+    return static_cast<std::int32_t>(v.champion_kill_gold + above * v.champion_kill_gold_per_level);
+}
+
+std::int32_t kill_xp(const RulesetValues& v, std::int32_t victim_exact_level, std::int32_t killer_exact_level) {
+    const std::int64_t base = v.*KILL_XP[static_cast<std::size_t>(victim_exact_level / SHARE_SCALE - 1)];
+    // The first level of difference changes nothing. Beyond it, a killer that is ahead gets
+    // less, down to the least share, and one that is behind gets more.
+    const std::int64_t ahead = std::int64_t{killer_exact_level} - victim_exact_level;
+    std::int64_t share = SHARE_SCALE;
+    if (ahead > SHARE_SCALE) {
+        share -= (ahead - SHARE_SCALE) * v.champion_kill_xp_level_share / SHARE_SCALE;
+        share = std::max<std::int64_t>(share, v.champion_kill_xp_least_share);
+    } else if (ahead < -SHARE_SCALE) {
+        share += (-ahead - SHARE_SCALE) * v.champion_kill_xp_level_share / SHARE_SCALE;
+    }
+    return static_cast<std::int32_t>(base * share / SHARE_SCALE);
 }
 
 std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time) {
@@ -245,11 +426,14 @@ std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::
 }
 
 std::optional<Ruleset> Ruleset::from_values(const RulesetValues& values, std::string& error) {
-    for (const RulesetField& field : RULESET_FIELDS) {
-        const std::int32_t value = values.*field.member;
-        if (value < field.min || value > field.max) {
-            error = std::string(field.key) + " = " + std::to_string(value) + " is outside " + std::to_string(field.min) +
-                    " to " + std::to_string(field.max);
+    for (std::size_t index = 0; index < RULE_COUNT; ++index) {
+        const std::int32_t value = rule_value(values, index);
+        const bool of_item = index >= RULESET_FIELDS.size();
+        const std::size_t field = of_item ? (index - RULESET_FIELDS.size()) % ITEM_FIELDS.size() : index;
+        const std::int32_t min = of_item ? ITEM_FIELDS[field].min : RULESET_FIELDS[field].min;
+        const std::int32_t max = of_item ? ITEM_FIELDS[field].max : RULESET_FIELDS[field].max;
+        if (value < min || value > max) {
+            error = rule_key(index) + " = " + std::to_string(value) + " is outside " + std::to_string(min) + " to " + std::to_string(max);
             return std::nullopt;
         }
     }

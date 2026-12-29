@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { KIND_NAMES } from '../engine';
-import { clock, count, hitPoints, seconds, units } from '../format';
+import { clock, count, hitPoints, ownedItems, seconds, units } from '../format';
 import type { EntityId, Inspection, Simulation, Status } from '../sim';
 
 function capital(text: string): string {
@@ -174,7 +174,12 @@ export function Inspector({ sim, status, inspection, damage }: Props) {
             </Row>
             <Row label="Attack damage">{hitPoints(champion.attackDamage)}</Row>
             <Row label="Armor">{(champion.armor / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 })}</Row>
-            <Row label="Gold">{(champion.gold / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}</Row>
+            <Row label="Gold earned">{(champion.gold / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}</Row>
+            <Row label="Gold to spend">{(champion.spendableGold / 100).toLocaleString('en-US', { maximumFractionDigits: 0 })}</Row>
+            <Row label="Items">{ownedItems(sim.items, champion)}</Row>
+            <Row label="Ability power, speed">
+              {hitPoints(champion.abilityPower)}, {units(champion.moveSpeed)}
+            </Row>
             <Row label="XP">
               {hitPoints(champion.xp)}, next level at {hitPoints(champion.xpForNext)}
             </Row>
@@ -191,6 +196,16 @@ export function Inspector({ sim, status, inspection, damage }: Props) {
                 : 'Free'}
             </Row>
             <Row label="Next attack">{nextAttack(champion.attackReadyAt)}</Row>
+            <Row label="Mana">
+              {hitPoints(champion.mana)} of {hitPoints(champion.maxMana)}
+            </Row>
+            <Row label="Orb">
+              {champion.orbRank === 0
+                ? 'Not learned'
+                : `Rank ${champion.orbRank}, ${hitPoints(champion.orbDamage)} damage, ${hitPoints(champion.orbMana)} mana, ${
+                    champion.orbReadyAt > now ? `ready in ${seconds(until(champion.orbReadyAt))}` : 'ready'
+                  }`}
+            </Row>
             <Row label="Attack period">{seconds(champion.attackPeriod / subticksPerSecond)}</Row>
             <Row label="Target">{target}</Row>
             {reach !== null && <Row label="Edge to edge">{reach}</Row>}

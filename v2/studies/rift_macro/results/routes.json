@@ -1,0 +1,265 @@
+{
+ "ruleset": "6317b50f532e09f4614ca67f1561953aad0075c404be9b7bf61f6a1920dc51a8",
+ "orders": 720,
+ "finished_all_six": 611,
+ "first_camp": {
+  "blue": {
+   "camp": 0,
+   "seconds": 77.6,
+   "gold": 90.0,
+   "xp": 325.0,
+   "hp": 0.7167018216682646,
+   "level": 2
+  },
+  "gromp": {
+   "camp": 1,
+   "seconds": 88.8,
+   "gold": 80.0,
+   "xp": 350.0,
+   "hp": 0.7770150207734101,
+   "level": 2
+  },
+  "wolves": {
+   "camp": 2,
+   "seconds": 73.86666666666666,
+   "gold": 85.0,
+   "xp": 310.0,
+   "hp": 0.8424672419303292,
+   "level": 2
+  },
+  "raptors": {
+   "camp": 3,
+   "seconds": 70.4,
+   "gold": 75.0,
+   "xp": 300.0,
+   "hp": 0.7718120805369127,
+   "level": 2
+  },
+  "red": {
+   "camp": 4,
+   "seconds": 77.6,
+   "gold": 90.0,
+   "xp": 325.0,
+   "hp": 0.7167913071268777,
+   "level": 2
+  },
+  "krugs": {
+   "camp": 5,
+   "seconds": 82.93333333333334,
+   "gold": 109.0,
+   "xp": 351.0,
+   "hp": 0.7865388302972195,
+   "level": 2
+  }
+ },
+ "full_clear": {
+  "fastest": "blue gromp wolves raptors red krugs",
+  "seconds": 182.66666666666666,
+  "median": 221.6,
+  "slowest": "krugs blue wolves raptors gromp red",
+  "slowest_seconds": 240.0
+ },
+ "rules": {
+  "blue side first": "blue gromp wolves raptors red krugs",
+  "red side first": "red krugs raptors wolves blue gromp",
+  "nearest next, from blue": "blue gromp wolves raptors red krugs",
+  "nearest next, from gromp": "gromp blue wolves raptors red krugs",
+  "nearest next, from wolves": "wolves blue gromp raptors red krugs",
+  "nearest next, from raptors": "raptors red krugs wolves blue gromp",
+  "nearest next, from red": "red raptors krugs wolves blue gromp",
+  "nearest next, from krugs": "krugs red raptors wolves blue gromp",
+  "the fastest full clear": "blue gromp wolves raptors red krugs"
+ },
+ "by_deadline": [
+  {
+   "seconds": 105.0,
+   "best": 419.91999999999996,
+   "camps": 2,
+   "orders_that_reach_it": 24,
+   "example": "red krugs",
+   "regret": {
+    "blue side first": 29.41999999999996,
+    "red side first": 0.0,
+    "nearest next, from blue": 29.41999999999996,
+    "nearest next, from gromp": 192.91999999999996,
+    "nearest next, from wolves": 41.21999999999997,
+    "nearest next, from raptors": 55.41999999999996,
+    "nearest next, from red": 55.41999999999996,
+    "nearest next, from krugs": 163.5,
+    "the fastest full clear": 29.41999999999996
+   },
+   "median_regret": 178.20999999999998
+  },
+  {
+   "seconds": 120.0,
+   "best": 557.9200000000001,
+   "camps": 3,
+   "orders_that_reach_it": 6,
+   "example": "raptors red krugs",
+   "regret": {
+    "blue side first": 15.220000000000027,
+    "red side first": 138.0000000000001,
+    "nearest next, from blue": 15.220000000000027,
+    "nearest next, from gromp": 167.42000000000007,
+    "nearest next, from wolves": 179.22000000000008,
+    "nearest next, from raptors": 0.0,
+    "nearest next, from red": 193.42000000000007,
+    "nearest next, from krugs": 138.0000000000001,
+    "the fastest full clear": 15.220000000000027
+   },
+   "median_regret": 179.22000000000008
+  },
+  {
+   "seconds": 135.0,
+   "best": 572.12,
+   "camps": 3,
+   "orders_that_reach_it": 18,
+   "example": "blue wolves krugs",
+   "regret": {
+    "blue side first": 29.41999999999996,
+    "red side first": 14.199999999999932,
+    "nearest next, from blue": 29.41999999999996,
+    "nearest next, from gromp": 181.62,
+    "nearest next, from wolves": 29.41999999999996,
+    "nearest next, from raptors": 14.199999999999932,
+    "nearest next, from red": 14.199999999999932,
+    "nearest next, from krugs": 14.199999999999932,
+    "the fastest full clear": 29.41999999999996
+   },
+   "median_regret": 157.85000000000002
+  },
+  {
+   "seconds": 150.0,
+   "best": 721.92,
+   "camps": 4,
+   "orders_that_reach_it": 2,
+   "example": "blue gromp raptors krugs",
+   "regret": {
+    "blue side first": 41.219999999999914,
+    "red side first": 11.799999999999955,
+    "nearest next, from blue": 41.219999999999914,
+    "nearest next, from gromp": 179.2199999999999,
+    "nearest next, from wolves": 41.219999999999914,
+    "nearest next, from raptors": 11.799999999999955,
+    "nearest next, from red": 163.9999999999999,
+    "nearest next, from krugs": 163.9999999999999,
+    "the fastest full clear": 41.219999999999914
+   },
+   "median_regret": 175.29999999999995
+  },
+  {
+   "seconds": 165.0,
+   "best": 874.12,
+   "camps": 5,
+   "orders_that_reach_it": 1,
+   "example": "blue gromp wolves raptors krugs",
+   "regret": {
+    "blue side first": 29.91999999999996,
+    "red side first": 164.0,
+    "nearest next, from blue": 29.91999999999996,
+    "nearest next, from gromp": 193.41999999999996,
+    "nearest next, from wolves": 193.41999999999996,
+    "nearest next, from raptors": 164.0,
+    "nearest next, from red": 164.0,
+    "nearest next, from krugs": 164.0,
+    "the fastest full clear": 29.91999999999996
+   },
+   "median_regret": 290.19999999999993
+  },
+  {
+   "seconds": 180.0,
+   "best": 899.62,
+   "camps": 5,
+   "orders_that_reach_it": 12,
+   "example": "blue gromp wolves red krugs",
+   "regret": {
+    "blue side first": 55.41999999999996,
+    "red side first": 26.0,
+    "nearest next, from blue": 55.41999999999996,
+    "nearest next, from gromp": 218.91999999999996,
+    "nearest next, from wolves": 55.41999999999996,
+    "nearest next, from raptors": 26.0,
+    "nearest next, from red": 26.0,
+    "nearest next, from krugs": 26.0,
+    "the fastest full clear": 55.41999999999996
+   },
+   "median_regret": 189.5
+  },
+  {
+   "seconds": 195.0,
+   "best": 1037.62,
+   "camps": 6,
+   "orders_that_reach_it": 27,
+   "example": "blue gromp wolves raptors red krugs",
+   "regret": {
+    "blue side first": 0.0,
+    "red side first": 0.0,
+    "nearest next, from blue": 0.0,
+    "nearest next, from gromp": 193.41999999999985,
+    "nearest next, from wolves": 0.0,
+    "nearest next, from raptors": 0.0,
+    "nearest next, from red": 163.9999999999999,
+    "nearest next, from krugs": 163.9999999999999,
+    "the fastest full clear": 0.0
+   },
+   "median_regret": 290.19999999999993
+  },
+  {
+   "seconds": 210.0,
+   "best": 1037.62,
+   "camps": 6,
+   "orders_that_reach_it": 141,
+   "example": "blue gromp wolves raptors red krugs",
+   "regret": {
+    "blue side first": 0.0,
+    "red side first": 0.0,
+    "nearest next, from blue": 0.0,
+    "nearest next, from gromp": 0.0,
+    "nearest next, from wolves": 0.0,
+    "nearest next, from raptors": 0.0,
+    "nearest next, from red": 0.0,
+    "nearest next, from krugs": 0.0,
+    "the fastest full clear": 0.0
+   },
+   "median_regret": 163.4999999999999
+  },
+  {
+   "seconds": 225.0,
+   "best": 1037.62,
+   "camps": 6,
+   "orders_that_reach_it": 370,
+   "example": "blue gromp wolves raptors red krugs",
+   "regret": {
+    "blue side first": 0.0,
+    "red side first": 0.0,
+    "nearest next, from blue": 0.0,
+    "nearest next, from gromp": 0.0,
+    "nearest next, from wolves": 0.0,
+    "nearest next, from raptors": 0.0,
+    "nearest next, from red": 0.0,
+    "nearest next, from krugs": 0.0,
+    "the fastest full clear": 0.0
+   },
+   "median_regret": 0.0
+  },
+  {
+   "seconds": 240.0,
+   "best": 1037.62,
+   "camps": 6,
+   "orders_that_reach_it": 611,
+   "example": "blue gromp wolves raptors red krugs",
+   "regret": {
+    "blue side first": 0.0,
+    "red side first": 0.0,
+    "nearest next, from blue": 0.0,
+    "nearest next, from gromp": 0.0,
+    "nearest next, from wolves": 0.0,
+    "nearest next, from raptors": 0.0,
+    "nearest next, from red": 0.0,
+    "nearest next, from krugs": 0.0,
+    "the fastest full clear": 0.0
+   },
+   "median_regret": 0.0
+  }
+ ]
+}

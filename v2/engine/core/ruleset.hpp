@@ -21,6 +21,23 @@ namespace lanesim {
 
 // Units: distances in world units, times in milliseconds, speeds in units per second, HP
 // and damage in hundredths, armor in thousandths, shares in ten-thousandths.
+
+// One item. It gives its statistics for as long as a champion owns it.
+struct ItemValues {
+    std::int32_t cost;           // hundredths of gold, its components included
+    std::int32_t hp;             // hundredths
+    std::int32_t mana;           // hundredths
+    std::int32_t mana_regen;     // hundredths per five seconds
+    std::int32_t ability_power;  // hundredths
+    std::int32_t haste;          // 100 of it halves a cooldown
+    std::int32_t move_speed;     // units per second
+    // The number of the item it is built from, counted from 1, or 0 for none. A component
+    // comes earlier in the list, so a chain of components always ends.
+    std::int32_t component_1;
+    std::int32_t component_2;
+    std::int32_t most_owned;  // how many a champion may own, 0 for no limit
+};
+
 struct RulesetValues {
     // [lane]
     std::int32_t lane_half_width;
@@ -313,6 +330,71 @@ struct RulesetValues {
     std::int32_t champion_respawn_level_16_ms;
     std::int32_t champion_respawn_level_17_ms;
     std::int32_t champion_respawn_level_18_ms;
+
+    // Kill economics. A credit time of zero pays nobody for a kill, and an experience range of
+    // zero leaves only the champion with the credit.
+    std::int32_t champion_kill_gold;
+    std::int32_t champion_kill_gold_per_level;
+    std::int32_t champion_kill_gold_flat_levels;
+    std::int32_t champion_kill_credit_ms;
+    std::int32_t champion_kill_xp_level_1;
+    std::int32_t champion_kill_xp_level_2;
+    std::int32_t champion_kill_xp_level_3;
+    std::int32_t champion_kill_xp_level_4;
+    std::int32_t champion_kill_xp_level_5;
+    std::int32_t champion_kill_xp_level_6;
+    std::int32_t champion_kill_xp_level_7;
+    std::int32_t champion_kill_xp_level_8;
+    std::int32_t champion_kill_xp_level_9;
+    std::int32_t champion_kill_xp_level_10;
+    std::int32_t champion_kill_xp_level_11;
+    std::int32_t champion_kill_xp_level_12;
+    std::int32_t champion_kill_xp_level_13;
+    std::int32_t champion_kill_xp_level_14;
+    std::int32_t champion_kill_xp_level_15;
+    std::int32_t champion_kill_xp_level_16;
+    std::int32_t champion_kill_xp_level_17;
+    std::int32_t champion_kill_xp_level_18;
+    std::int32_t champion_kill_xp_range;
+    std::int32_t champion_kill_xp_level_share;
+    std::int32_t champion_kill_xp_least_share;
+
+    // Stage F1: mana, magic resistance and the Orb.
+    std::int32_t champion_mana;
+    std::int32_t champion_mana_per_level;
+    std::int32_t champion_mana_regen;
+    std::int32_t champion_mana_regen_per_level;
+    std::int32_t champion_magic_resist;
+    std::int32_t champion_magic_resist_per_level;
+    std::int32_t champion_fountain_mana_share;
+    std::int32_t orb_range;
+    std::int32_t orb_radius;
+    std::int32_t orb_delay_ms;
+    std::int32_t orb_cooldown_ms;
+    std::int32_t orb_rank_1_level;
+    std::int32_t orb_rank_2_level;
+    std::int32_t orb_rank_3_level;
+    std::int32_t orb_rank_4_level;
+    std::int32_t orb_rank_5_level;
+    std::int32_t orb_rank_1_damage;
+    std::int32_t orb_rank_2_damage;
+    std::int32_t orb_rank_3_damage;
+    std::int32_t orb_rank_4_damage;
+    std::int32_t orb_rank_5_damage;
+    std::int32_t orb_rank_1_mana;
+    std::int32_t orb_rank_2_mana;
+    std::int32_t orb_rank_3_mana;
+    std::int32_t orb_rank_4_mana;
+    std::int32_t orb_rank_5_mana;
+
+    // Stage F1.5: ability power on the Orb, and money to spend.
+    std::int32_t orb_ability_power_share;
+    std::int32_t economy_starting_gold;
+    std::int32_t economy_passive_gold;
+    std::int32_t economy_passive_gold_start_ms;
+    std::int32_t economy_item_slots;
+
+    std::array<ItemValues, ITEMS> items;
 };
 
 struct RulesetField {
@@ -327,7 +409,7 @@ inline constexpr std::int32_t MAX_DURATION_MS = 3'600'000;
 // The latest time a timer can hold is the last tick plus one longest duration. It must fit in 32 bits.
 static_assert(std::uint64_t{MAX_TICK} * SUBTICKS_PER_TICK + std::uint64_t{MAX_DURATION_MS} * SUBTICKS_PER_MS < (std::uint64_t{1} << 32));
 
-inline constexpr std::array<RulesetField, 169> RULESET_FIELDS{{
+inline constexpr std::array<RulesetField, 225> RULESET_FIELDS{{
     {"lane.half_width", &RulesetValues::lane_half_width, 1, 100'000},
     {"lane.outer_tower_x", &RulesetValues::lane_outer_tower_x, 1, 1'000'000},
     {"lane.outer_tower_y", &RulesetValues::lane_outer_tower_y, 0, 100'000},
@@ -497,6 +579,86 @@ inline constexpr std::array<RulesetField, 169> RULESET_FIELDS{{
     {"champion.respawn_level_16_ms", &RulesetValues::champion_respawn_level_16_ms, 1, MAX_DURATION_MS},
     {"champion.respawn_level_17_ms", &RulesetValues::champion_respawn_level_17_ms, 1, MAX_DURATION_MS},
     {"champion.respawn_level_18_ms", &RulesetValues::champion_respawn_level_18_ms, 1, MAX_DURATION_MS},
+    {"champion.kill_gold", &RulesetValues::champion_kill_gold, 0, 100'000'000},
+    {"champion.kill_gold_per_level", &RulesetValues::champion_kill_gold_per_level, 0, 1'000'000},
+    {"champion.kill_gold_flat_levels", &RulesetValues::champion_kill_gold_flat_levels, 1, CHAMPION_MAX_LEVEL},
+    {"champion.kill_credit_ms", &RulesetValues::champion_kill_credit_ms, 0, MAX_DURATION_MS},
+    {"champion.kill_xp_level_1", &RulesetValues::champion_kill_xp_level_1, 0, 100'000'000},
+    {"champion.kill_xp_level_2", &RulesetValues::champion_kill_xp_level_2, 0, 100'000'000},
+    {"champion.kill_xp_level_3", &RulesetValues::champion_kill_xp_level_3, 0, 100'000'000},
+    {"champion.kill_xp_level_4", &RulesetValues::champion_kill_xp_level_4, 0, 100'000'000},
+    {"champion.kill_xp_level_5", &RulesetValues::champion_kill_xp_level_5, 0, 100'000'000},
+    {"champion.kill_xp_level_6", &RulesetValues::champion_kill_xp_level_6, 0, 100'000'000},
+    {"champion.kill_xp_level_7", &RulesetValues::champion_kill_xp_level_7, 0, 100'000'000},
+    {"champion.kill_xp_level_8", &RulesetValues::champion_kill_xp_level_8, 0, 100'000'000},
+    {"champion.kill_xp_level_9", &RulesetValues::champion_kill_xp_level_9, 0, 100'000'000},
+    {"champion.kill_xp_level_10", &RulesetValues::champion_kill_xp_level_10, 0, 100'000'000},
+    {"champion.kill_xp_level_11", &RulesetValues::champion_kill_xp_level_11, 0, 100'000'000},
+    {"champion.kill_xp_level_12", &RulesetValues::champion_kill_xp_level_12, 0, 100'000'000},
+    {"champion.kill_xp_level_13", &RulesetValues::champion_kill_xp_level_13, 0, 100'000'000},
+    {"champion.kill_xp_level_14", &RulesetValues::champion_kill_xp_level_14, 0, 100'000'000},
+    {"champion.kill_xp_level_15", &RulesetValues::champion_kill_xp_level_15, 0, 100'000'000},
+    {"champion.kill_xp_level_16", &RulesetValues::champion_kill_xp_level_16, 0, 100'000'000},
+    {"champion.kill_xp_level_17", &RulesetValues::champion_kill_xp_level_17, 0, 100'000'000},
+    {"champion.kill_xp_level_18", &RulesetValues::champion_kill_xp_level_18, 0, 100'000'000},
+    {"champion.kill_xp_range", &RulesetValues::champion_kill_xp_range, 0, 100'000},
+    {"champion.kill_xp_level_share", &RulesetValues::champion_kill_xp_level_share, 0, 10'000},
+    {"champion.kill_xp_least_share", &RulesetValues::champion_kill_xp_least_share, 0, 10'000},
+    {"champion.mana", &RulesetValues::champion_mana, 0, 10'000'000},
+    {"champion.mana_per_level", &RulesetValues::champion_mana_per_level, 0, 1'000'000},
+    {"champion.mana_regen", &RulesetValues::champion_mana_regen, 0, 60'000},
+    {"champion.mana_regen_per_level", &RulesetValues::champion_mana_regen_per_level, 0, 60'000},
+    {"champion.magic_resist", &RulesetValues::champion_magic_resist, 0, 10'000'000},
+    {"champion.magic_resist_per_level", &RulesetValues::champion_magic_resist_per_level, 0, 1'000'000},
+    {"champion.fountain_mana_share", &RulesetValues::champion_fountain_mana_share, 0, 10'000},
+    {"orb.range", &RulesetValues::orb_range, 0, 10'000},
+    {"orb.radius", &RulesetValues::orb_radius, 0, 5'000},
+    {"orb.delay_ms", &RulesetValues::orb_delay_ms, 0, MAX_DURATION_MS},
+    {"orb.cooldown_ms", &RulesetValues::orb_cooldown_ms, 0, MAX_DURATION_MS},
+    {"orb.rank_1_level", &RulesetValues::orb_rank_1_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_2_level", &RulesetValues::orb_rank_2_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_3_level", &RulesetValues::orb_rank_3_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_4_level", &RulesetValues::orb_rank_4_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_5_level", &RulesetValues::orb_rank_5_level, 1, CHAMPION_MAX_LEVEL + 1},
+    {"orb.rank_1_damage", &RulesetValues::orb_rank_1_damage, 0, 10'000'000},
+    {"orb.rank_2_damage", &RulesetValues::orb_rank_2_damage, 0, 10'000'000},
+    {"orb.rank_3_damage", &RulesetValues::orb_rank_3_damage, 0, 10'000'000},
+    {"orb.rank_4_damage", &RulesetValues::orb_rank_4_damage, 0, 10'000'000},
+    {"orb.rank_5_damage", &RulesetValues::orb_rank_5_damage, 0, 10'000'000},
+    {"orb.rank_1_mana", &RulesetValues::orb_rank_1_mana, 0, 10'000'000},
+    {"orb.rank_2_mana", &RulesetValues::orb_rank_2_mana, 0, 10'000'000},
+    {"orb.rank_3_mana", &RulesetValues::orb_rank_3_mana, 0, 10'000'000},
+    {"orb.rank_4_mana", &RulesetValues::orb_rank_4_mana, 0, 10'000'000},
+    {"orb.rank_5_mana", &RulesetValues::orb_rank_5_mana, 0, 10'000'000},
+    {"orb.ability_power_share", &RulesetValues::orb_ability_power_share, 0, 100'000},
+    {"economy.starting_gold", &RulesetValues::economy_starting_gold, 0, 100'000'000},
+    {"economy.passive_gold", &RulesetValues::economy_passive_gold, 0, 100'000},
+    {"economy.passive_gold_start_ms", &RulesetValues::economy_passive_gold_start_ms, 0, MAX_DURATION_MS},
+    {"economy.item_slots", &RulesetValues::economy_item_slots, 0, 6},
+}};
+
+// The items, in the order of their numbers. The ruleset file holds one table per item, such as
+// [item.dorans_ring], with the fields below. A field that a table leaves out is 0.
+inline constexpr std::array<std::string_view, ITEMS> ITEM_KEYS{"amplifying_tome", "sapphire_crystal", "ruby_crystal",
+                                                                "boots", "dorans_ring", "lost_chapter", "needlessly_large_rod", "ludens_echo"};
+
+struct ItemField {
+    std::string_view key;
+    std::int32_t ItemValues::* member;
+    std::int32_t min;
+    std::int32_t max;
+};
+inline constexpr std::array<ItemField, 10> ITEM_FIELDS{{
+    {"cost", &ItemValues::cost, 1, 100'000'000},
+    {"hp", &ItemValues::hp, 0, 10'000'000},
+    {"mana", &ItemValues::mana, 0, 10'000'000},
+    {"mana_regen", &ItemValues::mana_regen, 0, 60'000},
+    {"ability_power", &ItemValues::ability_power, 0, 1'000'000},
+    {"haste", &ItemValues::haste, 0, 100},
+    {"move_speed", &ItemValues::move_speed, 0, 500},
+    {"component_1", &ItemValues::component_1, 0, static_cast<std::int32_t>(ITEMS)},
+    {"component_2", &ItemValues::component_2, 0, static_cast<std::int32_t>(ITEMS)},
+    {"most_owned", &ItemValues::most_owned, 0, 6},
 }};
 
 // The values of one minion kind, so that code can treat the three kinds alike.
@@ -535,6 +697,12 @@ std::int32_t minion_gold(const RulesetValues& v, MinionKind kind, std::int32_t u
 // The experience a minion of a kind gives. Hundredths.
 std::int32_t minion_xp(const RulesetValues& v, MinionKind kind);
 
+// All values in one row, first those of RULESET_FIELDS and then those of each item. The key of
+// an item's value is such as "item.boots.cost".
+inline constexpr std::size_t RULE_COUNT = RULESET_FIELDS.size() + ITEMS * ITEM_FIELDS.size();
+std::string rule_key(std::size_t index);
+std::int32_t rule_value(const RulesetValues& v, std::size_t index);
+
 // What a champion has at a level, from 1 to CHAMPION_MAX_LEVEL.
 struct ChampionStats {
     std::int32_t max_hp;         // hundredths
@@ -545,14 +713,50 @@ struct ChampionStats {
     std::uint32_t attack_period;  // sub-ticks from the start of one attack to the start of the next
     std::uint32_t attack_windup;  // sub-ticks
     std::uint32_t respawn;        // sub-ticks from death to respawn
+    std::int32_t max_mana;           // hundredths
+    std::int32_t mana_regen_per_5s;  // hundredths
+    std::int32_t magic_resist;       // thousandths
+    // The Orb at the rank this level gives. Rank 0 means not learned, with no damage and no cost.
+    std::uint8_t orb_rank;
+    std::int32_t orb_damage;  // hundredths, before magic resistance
+    std::int32_t orb_mana;    // hundredths
+    std::uint32_t orb_cooldown;  // sub-ticks from one cast to the next
+    std::int32_t ability_power;  // hundredths. A level gives none.
+    std::int32_t move_speed;     // units per second
 };
 ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level);
+// The Orb's cooldown with this much ability haste, in sub-ticks.
+std::uint32_t cooldown_with_haste(const RulesetValues& v, std::int32_t haste);
+// `level_stats` with what these items add to it.
+ChampionStats with_items(ChampionStats level_stats, const RulesetValues& v, const ItemCounts& items);
+// No champion casts an Orb with more damage than this: the last level with every slot full.
+std::int32_t largest_orb_damage(const RulesetValues& v);
+
+// The gold every champion has been given by a time in sub-ticks: what it starts with, and
+// the steady income. Hundredths. What it earned by killing is not in it.
+std::int64_t given_gold(const RulesetValues& v, std::uint32_t time);
+
+// What buying an item costs a champion that owns `items`, and what it owns afterwards. An
+// owned component is used up and its price taken off, and so are the parts of a component
+// it does not own.
+struct Purchase {
+    std::int32_t price;  // hundredths
+    ItemCounts items;
+    bool fits;  // false when it would leave more items than slots, or more of this item than allowed
+};
+Purchase purchase(const RulesetValues& v, const ItemCounts& items, std::size_t item);
+// What the champion credited with a kill is paid, by the level of the champion that died. Hundredths.
+std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level);
+// The experience a champion's death gives the enemy champion. Hundredths. The levels are exact:
+// 30000 is level 3 and nothing more, 35000 is halfway from level 3 to level 4.
+std::int32_t kill_xp(const RulesetValues& v, std::int32_t victim_exact_level, std::int32_t killer_exact_level);
 
 // A tower's attack damage against champions at a time in sub-ticks. Hundredths.
 std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time);
 
-// Every member of RulesetValues has a row in RULESET_FIELDS. A member without one would never be read from a file.
-static_assert(sizeof(RulesetValues) == RULESET_FIELDS.size() * sizeof(std::int32_t));
+// Every member of RulesetValues has a row in RULESET_FIELDS, and every member of ItemValues one in ITEM_FIELDS. A member without one would never be read from a file.
+static_assert(sizeof(ItemValues) == ITEM_FIELDS.size() * sizeof(std::int32_t));
+static_assert(sizeof(RulesetValues) == RULE_COUNT * sizeof(std::int32_t));
 
 class Ruleset {
 public:

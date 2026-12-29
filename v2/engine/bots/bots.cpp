@@ -1,5 +1,6 @@
 #include "bots.hpp"
 
+#include <array>
 #include <cmath>
 
 namespace lanesim::bots {
@@ -154,12 +155,82 @@ std::optional<Command> pusher(const State& s, const RulesetValues& v, Team team)
     return tower_would_shoot(s, v, team, spot) ? std::nullopt : walk_to(me, team, spot);
 }
 
+// A cast at the place where the enemy champion stands, when the Orb is ready and it is in range.
+std::optional<Command> cast_at_champion(const State& s, const RulesetValues& v, Team team) {
+    const Champion& foe = s.champions[1 - team];
+    if (foe.alive == 0) {
+        return std::nullopt;
+    }
+    Command c = order(CommandTag::CastOrb, team);
+    c.pos = foe.pos;
+    const Champion& me = s.champions[team];
+    const ChampionStats stats = champion_level_stats(v, me.level);
+    const bool ready = stats.orb_rank > 0 && me.mana >= stats.orb_mana && me.orb_ready_at <= s.tick * SUBTICKS_PER_TICK;
+    return ready && distance(me.pos, foe.pos) <= static_cast<float>(v.orb_range) - 1.0f ? std::optional(c) : std::nullopt;
+}
+
+constexpr std::size_t DORANS_RING = 4;
+constexpr std::size_t BOOTS = 3;
+constexpr std::size_t LUDENS_ECHO = 7;
+constexpr std::size_t NEEDLESSLY_LARGE_ROD = 6;
+static_assert(ITEM_KEYS[DORANS_RING] == "dorans_ring" && ITEM_KEYS[BOOTS] == "boots" && ITEM_KEYS[LUDENS_ECHO] == "ludens_echo" &&
+              ITEM_KEYS[NEEDLESSLY_LARGE_ROD] == "needlessly_large_rod");
+constexpr std::array<std::size_t, 4> SHOPPING_LIST{DORANS_RING, LUDENS_ECHO, BOOTS, NEEDLESSLY_LARGE_ROD};
+
+// `item`, or a part of it, or a part of a part: the first that fits and can be paid for.
+std::optional<std::size_t> affordable_part(const RulesetValues& v, const ItemCounts& owned, std::int64_t gold, std::size_t item) {
+    const Purchase whole = purchase(v, owned, item);
+    if (whole.fits && whole.price <= gold) {
+        return item;
+    }
+    // A part comes earlier in the list of items than the whole, so this ends.
+    for (const std::int32_t part : {v.items[item].component_1, v.items[item].component_2}) {
+        if (part != 0 && owned[static_cast<std::size_t>(part - 1)] == 0) {
+            if (const std::optional<std::size_t> found = affordable_part(v, owned, gold, static_cast<std::size_t>(part - 1))) {
+                return found;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 }  // namespace
+
+std::optional<Command> shop(const State& state, const RulesetValues& v, Team team) {
+    if (!at_shop(state, v, team)) {
+        return std::nullopt;
+    }
+    const ItemCounts& owned = state.champions[team].items;
+    for (const std::size_t item : SHOPPING_LIST) {
+        if (owned[item] > 0) {
+            continue;
+        }
+        const std::optional<std::size_t> next = affordable_part(v, owned, spendable_gold(state, v, team), item);
+        if (!next) {
+            return std::nullopt;  // it saves for this one
+        }
+        Command c = order(CommandTag::BuyItem, team);
+        c.amount = static_cast<std::int32_t>(*next);
+        return c;
+    }
+    return std::nullopt;
+}
+
+std::optional<Command> play(BotKind kind, const State& now, const State& seen, const RulesetValues& v, Team team) {
+    const std::optional<Command> buys = kind == BotKind::Still ? std::nullopt : shop(now, v, team);
+    return buys ? buys : decide(kind, seen, v, team);
+}
 
 std::optional<Command> decide(BotKind kind, const State& state, const RulesetValues& v, Team team) {
     const Champion& me = state.champions[team];
     if (me.alive == 0) {
         return std::nullopt;
+    }
+    // A cast takes no time and disturbs neither a walk nor a windup, so it goes first.
+    if (kind == BotKind::Harasser) {
+        if (const std::optional<Command> cast = cast_at_champion(state, v, team)) {
+            return cast;
+        }
     }
     // A windup is left to finish, except under a tower with nothing else to shoot.
     if (me.action == Action::WindingUp && (kind == BotKind::Still || kind == BotKind::Passive || !leave_tower(state, v, team))) {
@@ -172,13 +243,14 @@ std::optional<Command> decide(BotKind kind, const State& state, const RulesetVal
             return walk_to(me, team, own_tower_spot(v, team));
         case BotKind::LastHitter:
         case BotKind::Pusher:
+        case BotKind::Harasser:
             if (const std::optional<Command> away = leave_tower(state, v, team)) {
                 return away;
             }
             if (state.champions[team].order == Order::Move && tower_would_shoot(state, v, team, state.champions[team].pos)) {
                 return std::nullopt;  // still walking out
             }
-            return kind == BotKind::LastHitter ? last_hitter(state, v, team) : pusher(state, v, team);
+            return kind == BotKind::Pusher ? pusher(state, v, team) : last_hitter(state, v, team);
     }
     return std::nullopt;
 }

@@ -1,0 +1,124 @@
+
+recall_low_even: 30% HP against 70%, even waves at the midpoint. A = Recall now, B = Farm the next wave, then recall
+  last-hitter  gold    13±12 open      -5±15 open     -11±17 open      -1±18 small  | disc   -24±6  B      | xp  -15.58  level    0.00  hp_share   -0.00  deaths    0.00  kills    0.00  creep_score   -0.62  front -153.51 | own-A     87 ± 18  own-B     86 ± 16
+  P1b greedy   gold   -10±11 open       4±16 small    -25±18 B        -18±19 open   | disc   -42±7  B      | xp   14.24  level    0.00  hp_share   -0.01  deaths    0.00  kills    0.00  creep_score   -2.86  front  -24.13 | own-A     71 ± 18  own-B     53 ± 18
+  40M greedy   gold   -31±9  B        -40±15 B        -42±17 B        -48±18 B      | disc   -56±6  B      | xp -107.76  level   -0.00  hp_share    0.00  deaths   -0.02  kills    0.00  creep_score   -3.73  front  -23.76 | own-A     47 ± 19  own-B     -1 ± 23
+  60M greedy   gold   -32±9  B        -16±15 open     -32±16 B        -38±18 B      | disc   -47±5  B      | xp  -30.51  level    0.00  hp_share    0.01  deaths   -0.00  kills    0.00  creep_score   -2.94  front -248.89 | own-A     82 ± 21  own-B     44 ± 21
+  P1b sampled  gold   -30±10 B        -36±13 B        -45±16 B        -40±18 B      | disc   -57±6  B      | xp  -13.16  level    0.02  hp_share   -0.00  deaths   -0.04  kills    0.00  creep_score   -3.57  front -120.66 | own-A     88 ± 19  own-B     47 ± 20
+  40M sampled  gold   -38±10 B        -40±13 B        -44±16 B        -51±19 B      | disc   -53±6  B      | xp -196.03  level   -0.08  hp_share   -0.01  deaths    0.12  kills   -0.01  creep_score   -4.18  front  -69.00 | own-A      1 ± 24  own-B    -50 ± 21
+  60M sampled  gold   -37±9  B        -34±13 B        -29±16 B        -36±16 B      | disc   -51±5  B      | xp -144.28  level   -0.01  hp_share   -0.05  deaths    0.00  kills   -0.00  creep_score   -2.48  front  -28.49 | own-A     49 ± 18  own-B     13 ± 20
+  primary policies: conditional: B in 24 of 32
+  every policy: conditional: B in 48 of 56
+
+recall_low_crash: 30% HP against 70%, our wave stands at their tower. A = Recall now, B = Farm the next wave, then recall
+  last-hitter  gold    52±7  A          6±12 small     39±17 A         52±17 A      | disc    12±3  small  | xp   25.78  level    0.14  hp_share   -0.00  deaths    0.00  kills    0.00  creep_score    3.25  front -340.66 | own-A     22 ± 17  own-B     73 ± 19
+  P1b greedy   gold    85±8  A         87±11 A         85±15 A         89±16 A      | disc    43±4  A      | xp   -8.80  level   -0.01  hp_share   -0.00  deaths    0.00  kills    0.00  creep_score    2.84  front  -57.12 | own-A     -7 ± 20  own-B     82 ± 20
+  40M greedy   gold    28±11 A         35±15 A         25±18 A         21±18 A      | disc     9±6  small  | xp  -48.53  level   -0.02  hp_share    0.01  deaths    0.00  kills   -0.00  creep_score    0.88  front  -41.27 | own-A     25 ± 19  own-B     46 ± 17
+  60M greedy   gold    43±10 A         41±15 A         41±17 A         42±17 A      | disc    18±5  open   | xp  -25.01  level    0.00  hp_share   -0.01  deaths    0.00  kills    0.00  creep_score    1.32  front   93.03 | own-A     26 ± 18  own-B     68 ± 16
+  P1b sampled  gold    51±9  A         53±13 A         54±16 A         53±17 A      | disc    24±5  A      | xp  -16.92  level    0.03  hp_share    0.01  deaths   -0.02  kills    0.00  creep_score    1.38  front   34.91 | own-A    -31 ± 17  own-B     22 ± 19
+  40M sampled  gold    42±11 A         41±14 A         49±18 A         46±21 A      | disc    22±6  A      | xp  -61.11  level   -0.04  hp_share   -0.01  deaths   -0.00  kills   -0.02  creep_score    2.52  front   18.89 | own-A    -33 ± 23  own-B     13 ± 24
+  60M sampled  gold    32±9  A         31±12 A         37±16 A         41±17 A      | disc    13±5  small  | xp  -28.22  level    0.01  hp_share   -0.01  deaths    0.00  kills    0.00  creep_score    1.37  front   82.55 | own-A     11 ± 20  own-B     52 ± 22
+  primary policies: conditional: A in 19 of 32
+  every policy: conditional: A in 39 of 56
+
+recall_half_even: 55% HP on both sides, even waves at the midpoint. A = Recall now, B = Farm the next wave, then recall
+  last-hitter  gold    34±11 A         24±15 A         25±16 A         41±18 A      | disc     2±5  small  | xp   23.35  level   -0.01  hp_share   -0.00  deaths    0.00  kills    0.00  creep_score    2.15  front -189.94 | own-A     20 ± 17  own-B     61 ± 17
+  P1b greedy   gold     2±10 small    -11±14 open      -9±15 open      -3±18 open   | disc   -18±5  open   | xp  118.82  level    0.42  hp_share    0.06  deaths   -0.02  kills    0.00  creep_score    0.61  front  196.32 | own-A    101 ± 22  own-B     98 ± 21
+  40M greedy   gold     3±11 small     -1±16 small     -4±16 open       0±20 open   | disc   -14±6  small  | xp   81.18  level    0.24  hp_share    0.02  deaths    0.02  kills    0.00  creep_score    0.36  front   86.58 | own-A     82 ± 22  own-B     83 ± 22
+  60M greedy   gold     8±11 small     12±17 open       1±19 small     12±21 open   | disc   -14±6  small  | xp   57.71  level   -0.00  hp_share   -0.01  deaths    0.00  kills    0.00  creep_score    0.91  front  150.77 | own-A    111 ± 19  own-B    123 ± 20
+  P1b sampled  gold   -14±9  open     -21±12 B        -23±13 B        -29±16 B      | disc   -28±5  B      | xp  113.41  level    0.30  hp_share    0.01  deaths   -0.07  kills    0.00  creep_score   -0.81  front  -43.43 | own-A     69 ± 19  own-B     40 ± 17
+  40M sampled  gold   -20±10 B         -9±15 open     -15±17 open     -16±24 open   | disc   -23±6  B      | xp   11.18  level   -0.07  hp_share    0.02  deaths    0.16  kills    0.02  creep_score   -1.23  front -117.50 | own-A     28 ± 23  own-B     12 ± 26
+  60M sampled  gold   -13±9  open      -8±13 open      -2±15 small     -6±16 open   | disc   -24±5  B      | xp   -2.79  level   -0.09  hp_share   -0.02  deaths    0.00  kills    0.00  creep_score   -0.04  front  -16.83 | own-A     77 ± 17  own-B     71 ± 17
+  primary policies: conditional: A in 4 of 32
+  every policy: conditional: the sign changes
+
+wave_even: 80% HP on both sides, even waves at the midpoint. A = Push, B = Last-hit only
+  last-hitter  gold   -25±10 B        -42±13 B          6±16 open     -12±17 open     -35±19 B      | disc   -19±7  open   | xp  -24.95  level    0.00  hp_share   -0.00  deaths    0.00  kills    0.00  creep_score   -2.43  front  297.61 | own-A     35 ± 19  own-B      0 ±  0
+  P1b greedy   gold    30±9  A         16±12 open       8±16 open      31±18 A         21±18 A      | disc    15±8  open   | xp  -47.47  level    0.00  hp_share   -0.02  deaths    0.00  kills    0.00  creep_score    1.14  front   -4.04 | own-A    -49 ± 17  own-B    -28 ± 20
+  40M greedy   gold    15±10 open      -6±13 small    -24±16 B         -2±17 small    -11±19 open   | disc     2±7  small  | xp  -50.88  level   -0.02  hp_share    0.05  deaths    0.00  kills    0.00  creep_score   -0.68  front   84.12 | own-A    -55 ± 20  own-B    -66 ± 19
+  60M greedy   gold    28±8  A         -5±14 small     -6±17 open      26±20 A         16±20 open   | disc     9±8  small  | xp  -42.97  level   -0.01  hp_share    0.00  deaths    0.01  kills    0.00  creep_score    0.85  front  -75.83 | own-A    -34 ± 20  own-B    -18 ± 19
+  P1b sampled  gold    21±9  A         24±11 A         25±15 A         34±17 A         26±19 A      | disc    18±7  open   | xp  -77.26  level   -0.02  hp_share    0.09  deaths    0.08  kills    0.00  creep_score    1.58  front  239.79 | own-A    -62 ± 18  own-B    -36 ± 20
+  40M sampled  gold    22±9  A         19±11 open      28±19 A         54±22 A         55±23 A      | disc    15±7  open   | xp  326.12  level    0.10  hp_share   -0.13  deaths   -0.56  kills    0.03  creep_score    2.20  front  148.60 | own-A    -96 ± 21  own-B    -41 ± 26
+  60M sampled  gold    13±10 open       9±13 open      -7±16 open      13±19 open       2±20 open   | disc     5±8  small  | xp  -98.79  level   -0.04  hp_share    0.04  deaths    0.04  kills    0.00  creep_score    0.35  front  154.33 | own-A    -53 ± 20  own-B    -51 ± 20
+  primary policies: conditional: the sign changes
+  every policy: conditional: the sign changes
+
+wave_ahead: 80% HP on both sides, three minions more for us. A = Push, B = Last-hit only
+  last-hitter  gold   -66±9  B       -107±12 B        -72±16 B        -51±17 B        -75±19 B      | disc   -54±7  B      | xp   46.98  level    0.00  hp_share    0.00  deaths    0.00  kills    0.00  creep_score   -3.41  front  528.78 | own-A     75 ± 19  own-B      0 ±  0
+  P1b greedy   gold    16±9  open      14±12 open     -16±15 open       8±18 open       8±19 open   | disc    -3±7  small  | xp  -15.60  level    0.00  hp_share    0.01  deaths   -0.01  kills    0.00  creep_score   -0.39  front  335.68 | own-A     12 ± 17  own-B     20 ± 19
+  40M greedy   gold     3±8  small    -18±12 open     -29±16 B        -14±18 open     -21±20 B      | disc   -18±6  open   | xp  -37.73  level   -0.01  hp_share   -0.03  deaths    0.01  kills    0.00  creep_score   -1.25  front   58.71 | own-A     35 ± 18  own-B     14 ± 19
+  60M greedy   gold   -31±8  B          2±11 small    -48±15 B        -17±19 open      -1±20 open   | disc   -15±6  open   | xp  -48.24  level    0.00  hp_share   -0.01  deaths   -0.01  kills    0.00  creep_score    0.52  front  369.09 | own-A     17 ± 17  own-B     16 ± 20
+  P1b sampled  gold    11±9  open      12±11 open      19±15 open      26±17 A         23±17 A      | disc     1±7  small  | xp   36.81  level    0.03  hp_share   -0.10  deaths   -0.02  kills    0.00  creep_score    0.17  front -123.84 | own-A    -26 ± 19  own-B     -4 ± 19
+  40M sampled  gold   -30±10 B        -31±13 B        -32±20 B        -23±22 B        -27±25 B      | disc   -31±8  B      | xp  -30.87  level   -0.02  hp_share    0.01  deaths    0.01  kills    0.01  creep_score   -1.78  front  156.42 | own-A    -13 ± 24  own-B    -40 ± 25
+  60M sampled  gold   -20±9  B         -0±12 small    -20±15 B         -4±18 open       1±18 small  | disc   -15±7  open   | xp  -30.46  level    0.00  hp_share   -0.01  deaths   -0.01  kills    0.00  creep_score    0.30  front  242.59 | own-A     -2 ± 17  own-B     -1 ± 19
+  primary policies: conditional: B in 15 of 40
+  every policy: conditional: the sign changes
+
+wave_behind: 80% HP on both sides, their wave stands at our tower. A = Push, B = Last-hit only
+  last-hitter  gold   -35±5  B        -57±8  B         -9±11 small     -8±15 open     -21±17 B      | disc   -29±4  B      | xp    5.33  level    0.00  hp_share    0.00  deaths    0.00  kills    0.00  creep_score   -1.34  front  297.79 | own-A     21 ± 17  own-B      0 ±  0
+  P1b greedy   gold    35±6  A         15±10 open      -2±14 small     41±16 A         18±18 open   | disc     9±5  small  | xp  -78.83  level    0.00  hp_share    0.02  deaths    0.00  kills    0.00  creep_score    0.72  front  217.27 | own-A      9 ± 17  own-B     27 ± 18
+  40M greedy   gold   -20±8  B        -34±12 B        -47±15 B        -24±18 B        -33±19 B      | disc   -27±6  B      | xp  -58.79  level   -0.06  hp_share    0.03  deaths    0.05  kills    0.00  creep_score   -1.23  front   65.79 | own-A     37 ± 19  own-B      3 ± 17
+  60M greedy   gold   -24±6  B        -29±9  B        -64±12 B        -18±18 open     -45±19 B      | disc   -27±4  B      | xp  -91.35  level    0.00  hp_share   -0.01  deaths    0.00  kills    0.00  creep_score   -1.41  front   15.77 | own-A     27 ± 20  own-B    -19 ± 19
+  P1b sampled  gold    19±7  open      18±10 open       7±14 open      23±18 A         16±20 open   | disc     6±6  small  | xp  -62.09  level   -0.04  hp_share   -0.03  deaths    0.07  kills    0.00  creep_score    0.38  front  215.20 | own-A    -19 ± 18  own-B     -3 ± 19
+  40M sampled  gold   -31±9  B        -27±12 B         -6±22 open      11±25 open       7±28 open   | disc   -22±8  B      | xp  189.88  level    0.20  hp_share   -0.11  deaths   -0.31  kills    0.02  creep_score    0.26  front  -64.46 | own-A     23 ± 23  own-B     29 ± 30
+  60M sampled  gold   -25±8  B        -19±11 open     -33±14 B         -4±17 open     -15±19 open   | disc   -22±6  B      | xp  -89.39  level   -0.05  hp_share    0.08  deaths    0.03  kills    0.00  creep_score   -0.29  front   87.15 | own-A     35 ± 19  own-B     20 ± 20
+  primary policies: conditional: the sign changes
+  every policy: conditional: the sign changes
+
+contest_healthy: 80% HP on both sides, their champion stands at the front. A = Contest, B = Concede
+  last-hitter  gold    47±6  A         72±14 A         72±15 A         70±17 A         72±20 A      | disc    57±6  A      | xp  -32.09  level    0.00  hp_share   -0.00  deaths    0.00  kills    0.00  creep_score    4.20  front   43.30 | own-A     26 ± 20  own-B     98 ± 19
+  P1b greedy   gold    83±7  A        138±12 A         84±17 A        106±19 A        130±22 A      | disc    88±7  A      | xp    6.90  level    0.00  hp_share    0.01  deaths    0.00  kills    0.00  creep_score    8.31  front  731.29 | own-A   -111 ± 19  own-B     19 ± 21
+  40M greedy   gold    26±8  A         29±14 A         31±17 A         35±18 A         45±21 A      | disc    26±7  A      | xp   -1.31  level    0.00  hp_share   -0.03  deaths    0.01  kills    0.00  creep_score    2.73  front  -58.92 | own-A    -66 ± 23  own-B    -20 ± 22
+  60M greedy   gold    18±9  open       3±17 open      21±18 A         25±18 A          3±22 open   | disc    14±8  open   | xp  -12.52  level    0.00  hp_share    0.01  deaths   -0.01  kills    0.00  creep_score    0.33  front -256.00 | own-A    -52 ± 21  own-B    -49 ± 20
+  P1b sampled  gold    65±7  A         87±13 A         73±14 A         78±15 A         86±18 A      | disc    66±6  A      | xp   46.51  level    0.01  hp_share    0.00  deaths   -0.04  kills    0.00  creep_score    5.30  front  401.58 | own-A    -77 ± 19  own-B      9 ± 18
+  40M sampled  gold    38±7  A         30±12 A         35±16 A         40±20 A         40±25 A      | disc    33±6  A      | xp   57.68  level    0.03  hp_share   -0.04  deaths   -0.07  kills    0.02  creep_score    2.31  front   -0.88 | own-A    -30 ± 24  own-B     11 ± 25
+  60M sampled  gold    30±7  A         33±12 A         25±15 A         29±18 A         31±21 A      | disc    29±6  A      | xp   -7.82  level    0.00  hp_share   -0.03  deaths    0.01  kills   -0.00  creep_score    2.00  front  135.06 | own-A    -27 ± 18  own-B      5 ± 21
+  primary policies: conditional: A in 32 of 40
+  every policy: conditional: A in 62 of 70
+
+contest_hurt: 35% HP against 90%, their champion stands at the front. A = Contest, B = Concede
+  last-hitter  gold    50±7  A         73±14 A         72±16 A         67±18 A         68±20 A      | disc    59±6  A      | xp  -29.79  level    0.00  hp_share   -0.08  deaths    0.00  kills    0.00  creep_score    4.05  front   60.95 | own-A     23 ± 22  own-B     91 ± 20
+  P1b greedy   gold    87±6  A        146±11 A         90±14 A        102±15 A        127±19 A      | disc    89±6  A      | xp   -8.11  level   -0.00  hp_share   -0.10  deaths    0.01  kills    0.00  creep_score    8.14  front  579.34 | own-A    -99 ± 21  own-B     28 ± 20
+  40M greedy   gold    29±8  A         40±14 A         37±18 A         38±18 A         37±20 A      | disc    29±7  A      | xp   16.39  level    0.00  hp_share   -0.05  deaths   -0.02  kills    0.00  creep_score    2.61  front  116.16 | own-A    -56 ± 19  own-B    -19 ± 21
+  60M greedy   gold     9±8  small    -12±14 open       8±19 open      -3±20 open     -14±23 open   | disc     3±8  small  | xp   19.75  level    0.00  hp_share   -0.06  deaths   -0.00  kills    0.00  creep_score   -0.91  front -205.10 | own-A    -26 ± 25  own-B    -40 ± 20
+  P1b sampled  gold    59±7  A         84±12 A         77±16 A         78±18 A         83±20 A      | disc    64±6  A      | xp   57.11  level    0.03  hp_share   -0.00  deaths   -0.01  kills    0.00  creep_score    5.25  front  293.88 | own-A    -92 ± 19  own-B     -8 ± 21
+  40M sampled  gold    39±7  A         35±15 A         58±19 A         61±21 A         76±23 A      | disc    38±7  A      | xp   39.42  level    0.07  hp_share   -0.01  deaths   -0.03  kills    0.05  creep_score    3.48  front  -72.69 | own-A    -61 ± 23  own-B     15 ± 22
+  60M sampled  gold    -9±16 open     -22±22 open     -30±24 B        -32±27 B        -32±30 B      | disc    -6±14 small  | xp -149.86  level   -0.06  hp_share    0.06  deaths    0.22  kills   -0.16  creep_score    1.52  front -136.75 | own-A     21 ± 27  own-B    -11 ± 21
+  primary policies: conditional: A in 30 of 40
+  every policy: conditional: the sign changes
+
+trade_ahead: 80% HP against 40%, even waves. A = Trade, B = Keep farming
+  last-hitter  gold   -38±6  B        -72±13 B        -44±15 B        -33±16 B        -74±18 B      | disc   -43±6  B      | xp   23.25  level    0.00  hp_share    0.26  deaths   -0.00  kills    0.00  creep_score   -3.33  front  407.97 | own-A     74 ± 18  own-B      0 ±  0
+  P1b greedy   gold    64±17 A         90±19 A         71±23 A         92±24 A        100±24 A      | disc    59±14 A      | xp  215.10  level    0.44  hp_share   -0.05  deaths   -0.45  kills    0.14  creep_score    2.63  front  200.95 | own-A    -39 ± 27  own-B     61 ± 18
+  40M greedy   gold    26±11 A         10±20 open      39±22 A         51±23 A         41±27 A      | disc    18±10 open   | xp  189.03  level    0.32  hp_share    0.04  deaths   -0.36  kills    0.10  creep_score    0.29  front -270.35 | own-A    -10 ± 25  own-B     31 ± 18
+  60M greedy   gold    35±7  A        -10±13 open       6±16 open      21±17 A          3±21 open   | disc    14±6  open   | xp  -39.13  level    0.01  hp_share    0.12  deaths   -0.02  kills    0.00  creep_score   -0.12  front -391.05 | own-A     68 ± 22  own-B     71 ± 23
+  P1b sampled  gold   266±17 A        276±18 A        261±20 A        263±21 A        259±23 A      | disc   225±14 A      | xp  324.90  level    0.57  hp_share   -0.08  deaths   -0.73  kills    0.77  creep_score    1.74  front  544.19 | own-A   -251 ± 27  own-B      8 ± 20
+  40M sampled  gold   346±15 A        310±15 A        288±20 A        268±22 A        259±26 A      | disc   262±12 A      | xp  -50.00  level   -0.21  hp_share    0.25  deaths   -0.30  kills    0.88  creep_score    0.20  front   55.08 | own-A   -238 ± 26  own-B     21 ± 28
+  60M sampled  gold   117±22 A        136±25 A        133±28 A        157±30 A        153±31 A      | disc   101±18 A      | xp  265.49  level    0.44  hp_share   -0.21  deaths   -0.45  kills    0.33  creep_score    3.10  front -322.10 | own-A   -136 ± 30  own-B     17 ± 19
+  primary policies: conditional: the sign changes
+  every policy: conditional: the sign changes
+
+trade_outnumbered: 60% HP on both sides, three minions fewer for us. A = Trade, B = Keep farming
+  last-hitter  gold   -39±6  B          6±10 small    -71±15 B        -73±17 B         -4±19 open   | disc   -46±6  B      | xp   -1.45  level    0.10  hp_share    0.01  deaths    0.00  kills    0.00  creep_score   -1.25  front -844.55 | own-A      4 ± 19  own-B      0 ±  0
+  P1b greedy   gold   -94±5  B       -139±10 B        -77±13 B       -103±14 B       -138±18 B      | disc   -84±4  B      | xp -179.88  level   -0.53  hp_share   -0.07  deaths    0.44  kills    0.00  creep_score   -7.39  front -688.59 | own-A     81 ± 20  own-B    -57 ± 20
+  40M greedy   gold   -59±7  B        -43±12 B        -54±16 B        -48±16 B        -42±20 B      | disc   -41±6  B      | xp    2.42  level    0.03  hp_share   -0.09  deaths   -0.02  kills   -0.00  creep_score   -2.62  front    2.20 | own-A     27 ± 19  own-B    -14 ± 20
+  60M greedy   gold  -104±9  B       -127±14 B        -91±17 B       -122±18 B       -137±20 B      | disc   -83±8  B      | xp   51.84  level    0.18  hp_share   -0.14  deaths    0.00  kills   -0.02  creep_score   -6.83  front  -65.66 | own-A    118 ± 19  own-B    -19 ± 21
+  P1b sampled  gold   -80±5  B       -118±10 B       -105±15 B       -111±17 B       -114±19 B      | disc   -77±5  B      | xp -451.62  level   -0.86  hp_share   -0.09  deaths    0.68  kills   -0.01  creep_score   -6.20  front -978.58 | own-A     92 ± 19  own-B    -22 ± 18
+  40M sampled  gold   -63±6  B       -100±14 B        -77±17 B        -93±20 B        -99±21 B      | disc   -65±6  B      | xp -249.82  level   -0.22  hp_share    0.01  deaths    0.27  kills   -0.00  creep_score   -5.55  front -500.05 | own-A     51 ± 23  own-B    -48 ± 23
+  60M sampled  gold  -141±19 B       -165±25 B       -162±26 B       -173±26 B       -181±27 B      | disc  -121±16 B      | xp -311.51  level   -0.36  hp_share    0.09  deaths    0.40  kills   -0.30  creep_score   -5.44  front   -5.68 | own-A    175 ± 30  own-B     -6 ± 18
+  primary policies: conditional: B in 38 of 40
+  every policy: conditional: B in 68 of 70
+
+What a condition does to the value of A over B, gold at 300 s (chosen after the values were read)
+  recall_low_crash against recall_low_even: last-hitter    53±24   P1b greedy   107±25   40M greedy    69±26   60M greedy    80±25   P1b sampled    93±24   40M sampled    97±29   60M sampled    78±23 
+  recall_low_even against recall_half_even: last-hitter   -42±25   P1b greedy   -15±27   40M greedy   -48±27   60M greedy   -50±27   P1b sampled   -12±24   40M sampled   -35±31   60M sampled   -30±23 
+  wave_ahead against wave_even: last-hitter   -40±27   P1b greedy   -13±26   40M greedy   -10±27   60M greedy   -17±28   P1b sampled    -3±26   40M sampled   -82±34   60M sampled    -1±27 
+  wave_behind against wave_even: last-hitter    14±25   P1b greedy    -2±25   40M greedy   -22±26   60M greedy   -61±28   P1b sampled   -10±28   40M sampled   -48±37   60M sampled   -18±28 
+  contest_hurt against contest_healthy: last-hitter    -4±28   P1b greedy    -3±29   40M greedy    -8±29   60M greedy   -17±31   P1b sampled    -3±27   40M sampled    36±34   60M sampled   -64±37 
+  trade_outnumbered against trade_ahead: last-hitter    70±26   P1b greedy  -237±30   40M greedy   -83±34   60M greedy  -140±29   P1b sampled  -373±30   40M sampled  -358±33   60M sampled  -334±41 
+
+The spread of a value between the three greedy agents, and its mean half interval
+  gold: standard deviation 15 35 8 17 15 34 65 72 49 55, mean 36. Half interval 20
+  discounted: standard deviation 7 17 3 6 8 21 40 44 25 24, mean 19. Half interval 7
+
+The same value from each half of the variants: correlation 0.96, opposite signs in 0 of the 42 pairs in which both reach the margin

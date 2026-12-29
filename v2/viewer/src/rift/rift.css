@@ -1,0 +1,422 @@
+/* What the full map's page adds to styles.css. The ground's colours are read by the canvas and must be six-digit hex. */
+:root {
+  --rift-open: #e3e4e1;
+  --rift-wall: #a9adb3;
+  --rift-rim: #8b9097;
+  --rift-river: #c3d4de;
+  --rift-brush: #b9cdb2;
+  --rift-monster: #8a3fc2;
+  --rift-outline: #ffffff;
+  --rift-bar-back: #252a33;
+  --rift-fog: #1c222c;
+  --mana: #2f8fce;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --rift-open: #2f343c;
+    --rift-wall: #15181d;
+    --rift-rim: #4a525e;
+    --rift-river: #29404f;
+    --rift-brush: #30493a;
+    --rift-monster: #c79bff;
+    --rift-outline: #0b0d11;
+    --rift-bar-back: #050608;
+    --rift-fog: #000000;
+    --mana: #6fb7e8;
+  }
+}
+
+/* The same values as the dark block above, for the ?theme=dark override on a light system. */
+:root[data-theme='dark'] {
+  --rift-open: #2f343c;
+  --rift-wall: #15181d;
+  --rift-rim: #4a525e;
+  --rift-river: #29404f;
+  --rift-brush: #30493a;
+  --rift-monster: #c79bff;
+  --rift-outline: #0b0d11;
+  --rift-bar-back: #050608;
+  --rift-fog: #000000;
+  --mana: #6fb7e8;
+}
+
+.rift .panel {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+}
+
+.rift .side-left {
+  width: min(400px, 42vw);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.rift .side-left:empty {
+  width: 0;
+}
+
+.rift .score b {
+  font-size: 18px;
+}
+
+.rift b.team-0 {
+  color: var(--team-0);
+}
+
+.rift b.team-1 {
+  color: var(--team-1);
+}
+
+.rift .swatch.team-both {
+  background: var(--quiet);
+}
+
+.rift .outcome.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.rift .outcome.good {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.rift .outcome.quiet {
+  color: var(--quiet);
+}
+
+.rift a.button,
+.rift label.file {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--control);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rift label.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.rift label.file:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+/* Scoreboard */
+
+.scoreboard > div + div {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-line);
+}
+
+.scoreboard h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.scoreboard h2 .quiet {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.scoreboard table {
+  width: 100%;
+  margin: 4px 0;
+  border-collapse: collapse;
+}
+
+.scoreboard thead th {
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.scoreboard td,
+.scoreboard th {
+  padding: 2px 4px 2px 0;
+  white-space: nowrap;
+}
+
+.scoreboard tbody tr {
+  cursor: pointer;
+}
+
+.scoreboard tbody tr:hover,
+.scoreboard tr.selected {
+  background: var(--control-on);
+}
+
+.scoreboard tr.dead td {
+  opacity: 0.65;
+}
+
+.scoreboard .role {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.scoreboard .role.team-0 {
+  background: var(--team-0);
+}
+
+.scoreboard .role.team-1 {
+  background: var(--team-1);
+}
+
+.scoreboard .role[aria-pressed='true'] {
+  outline: 2px solid var(--text);
+}
+
+.scoreboard .level {
+  font-weight: 600;
+}
+
+.scoreboard .life {
+  width: 84px;
+  min-width: 84px;
+}
+
+.scoreboard .bar {
+  display: block;
+  height: 6px;
+  border-radius: 1px;
+}
+
+.scoreboard .bar.team-0 {
+  background: var(--team-0);
+}
+
+.scoreboard .bar.team-1 {
+  background: var(--team-1);
+}
+
+.scoreboard .bar.mana {
+  height: 3px;
+  margin-top: 1px;
+  background: var(--mana);
+}
+
+.scoreboard .items span {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 0 3px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.scoreboard .items sub {
+  font-size: 8px;
+}
+
+.scoreboard .objectives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+}
+
+/* Inspector, keys and events */
+
+.rift .inspector h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rift .inspector .close {
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+}
+
+.rift .inspector h3 {
+  margin-top: 8px;
+}
+
+.facts {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.facts th {
+  width: 42%;
+  padding: 1px 8px 1px 0;
+  color: var(--quiet);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.facts td {
+  padding: 1px 0;
+}
+
+/* The inspector is long, so the switches stand above it. */
+.rift .side-right .overlays {
+  order: -2;
+}
+
+.rift .overlays .segments {
+  margin-top: 6px;
+}
+
+.rift .overlays .segments button {
+  height: 28px;
+  padding: 0 9px;
+}
+
+.events ol {
+  max-height: 300px;
+  margin: 6px 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.events li button {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  padding: 3px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: normal;
+}
+
+.events li.later {
+  opacity: 0.55;
+}
+
+/* Timeline */
+
+.rift .length {
+  margin-left: auto;
+}
+
+.mirrored {
+  display: inline-flex;
+  transform: scaleX(-1);
+}
+
+.timeline {
+  position: relative;
+  height: 46px;
+  margin: 6px 8px 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.timeline:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+.timeline .rail,
+.timeline .scanned,
+.timeline .played {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.timeline .rail {
+  right: 0;
+  background: var(--control-on);
+}
+
+.timeline .scanned {
+  background: var(--control-line);
+}
+
+.timeline .played {
+  background: var(--quiet);
+}
+
+.timeline .minute {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 11px;
+}
+
+.timeline .minute:first-of-type {
+  transform: none;
+}
+
+.timeline .head {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 34px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+.timeline .mark {
+  position: absolute;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+}
+
+.timeline .mark.team-0 {
+  top: 5px;
+  background: var(--team-0);
+}
+
+.timeline .mark.team-1 {
+  top: 22px;
+  background: var(--team-1);
+}
+
+.timeline .mark.team-both {
+  top: 13px;
+  background: var(--text);
+}
+
+.timeline .mark-kill {
+  width: 3px;
+  margin-left: -1.5px;
+}
+
+.timeline .mark-monster {
+  border-radius: 50%;
+  outline: 1.5px solid var(--rift-monster);
+}
+
+.timeline .mark-back {
+  opacity: 0.45;
+}
+
+.timeline .mark-over {
+  width: 5px;
+  height: 14px;
+}
+
+.timeline .mark-over.team-0 {
+  top: 0;
+}

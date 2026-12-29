@@ -1,4 +1,5 @@
 import { BOT_KINDS, TEAMS, type BotKind, type Team } from '../engine';
+import { hitPoints } from '../format';
 import { DECISION_INTERVAL_TICKS, OBSERVATION_DELAY_TICKS, type Simulation, type Status } from '../sim';
 
 const BOT_LABELS: Record<BotKind, string> = {
@@ -6,6 +7,7 @@ const BOT_LABELS: Record<BotKind, string> = {
   passive: 'Passive',
   last_hitter: 'Last hitter',
   pusher: 'Pusher',
+  harasser: 'Harasser',
 };
 
 const BOT_NOTES: Record<BotKind, string> = {
@@ -13,7 +15,39 @@ const BOT_NOTES: Record<BotKind, string> = {
   passive: 'Walks to its own outer tower and stays there.',
   last_hitter: 'Attacks a minion only when one attack kills it, and stands behind its own wave.',
   pusher: 'Attacks the nearest enemy minion without pause, then the tower.',
+  harasser: 'Last hits, and casts the Orb where the enemy champion stands whenever it is ready and in range.',
 };
+
+/** What the controlled champion can buy, at the price it would pay now. */
+function Shop({ sim, status, team, blocked }: { sim: Simulation; status: Status; team: Team; blocked: boolean }) {
+  const champion = status.champions[team];
+  const open = sim.atShop(champion);
+  return (
+    <details className="shop" open={open}>
+      <summary>
+        Shop, {hitPoints(Math.floor(champion.spendableGold / 100) * 100)} gold to spend
+      </summary>
+      {!open && <p className="quiet">You can buy in your own fountain or while dead.</p>}
+      <div className="shop-items">
+        {sim.items.map((item) => {
+          const price = sim.engine.price(team, item.index);
+          return (
+            <button
+              key={item.key}
+              className={`buy buy-${item.key}`}
+              disabled={blocked || !open || price === null || price > champion.spendableGold}
+              title={price === null ? `${item.gives}. You have no room for it.` : item.gives}
+              onClick={() => sim.order({ op: 'buy', item: item.index })}
+            >
+              <span>{item.name}</span>
+              <span className="quiet">{price === null ? 'full' : hitPoints(price)}</span>
+            </button>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
 
 interface Props {
   sim: Simulation;
@@ -79,6 +113,8 @@ export function PlayPanel({ sim, status, follow, onFollow }: Props) {
         );
       })}
 
+      {control !== null && <Shop sim={sim} status={status} team={control} blocked={blocked !== null} />}
+
       <label className="play-check" title="Keep your champion in the middle of the view. Dragging the lane ends it.">
         <input type="checkbox" checked={follow} disabled={control === null} onChange={(event) => onFollow(event.target.checked)} />
         Follow my champion
@@ -104,14 +140,13 @@ export function PlayPanel({ sim, status, follow, onFollow }: Props) {
         </label>
       )}
       <p className="quiet">
-        Agent timing is an approximation made in this viewer. The engine's own observation module is not built yet. With it on,
-        the lane is drawn {OBSERVATION_DELAY_TICKS} ticks late and an order waits for the next decision tick. The panels keep
+        Agent timing is an approximation made in this viewer. With it on, the lane is drawn {OBSERVATION_DELAY_TICKS} ticks late and an order waits for the next decision tick. The panels keep
         showing the current tick.
       </p>
 
       <p className="quiet">
         Right click the ground to move there. Right click an enemy minion, an enemy tower that can be attacked or the enemy
-        champion to attack it. S stops and B recalls. Each of these is one order. A champion never picks a target on its own.
+        champion to attack it. Q casts the Orb at the cursor, S stops and B recalls. Each of these is one order. A champion never picks a target on its own.
       </p>
     </section>
   );

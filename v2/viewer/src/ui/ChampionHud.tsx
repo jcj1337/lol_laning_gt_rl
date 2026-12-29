@@ -1,5 +1,5 @@
 import { TEAMS, type Champion, type Team } from '../engine';
-import { count, hitPoints, seconds, units } from '../format';
+import { count, hitPoints, ownedItems, seconds, units } from '../format';
 import type { Simulation, Status } from '../sim';
 
 /** Whole gold from the engine's hundredths. A part of a gold piece is not shown. */
@@ -39,6 +39,7 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
   const now = status.tick * engine.subticksPerTick;
   const until = (time: number) => seconds(Math.max(0, (time - now) / (engine.ticksPerSecond * engine.subticksPerTick)));
   const attack = !c.alive ? 'none' : c.windingUp ? `winding up, ${until(c.windupEndsAt)}` : c.attackReadyAt > now ? `in ${until(c.attackReadyAt)}` : 'ready';
+  const orb = c.orbRank === 0 ? 'not learned' : c.orbReadyAt > now ? `in ${until(c.orbReadyAt)}` : c.mana < c.orbMana ? 'no mana' : 'ready';
   const countdown = !c.alive ? `Respawns in ${until(c.respawnAt)}` : c.order === 'recall' ? `At the fountain in ${until(c.recallEndsAt)}` : null;
 
   return (
@@ -56,6 +57,13 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
           {hitPoints(c.hp)} of {hitPoints(c.maxHp)}
         </span>
       </div>
+      <div className="hud-line">
+        <span className="quiet">Mana</span>
+        <Bar share={c.maxMana > 0 ? c.mana / c.maxMana : 0} tone="plain" />
+        <span className="hud-mana">
+          {hitPoints(c.mana)} of {hitPoints(c.maxMana)}
+        </span>
+      </div>
       {full && (
         <div className="hud-line">
           <span className="quiet">XP</span>
@@ -68,7 +76,13 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
       <dl className="hud-values">
         <div>
           <dt>Gold</dt>
-          <dd className="hud-gold">{gold(c.gold)}</dd>
+          <dd className="hud-gold" title="Gold earned from minions and kills">
+            {gold(c.gold)}
+          </dd>
+        </div>
+        <div>
+          <dt>To spend</dt>
+          <dd className="hud-spendable">{gold(c.spendableGold)}</dd>
         </div>
         <div>
           <dt>Creep score</dt>
@@ -80,11 +94,18 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
             <dd>{attack}</dd>
           </div>
         )}
+        {full && (
+          <div>
+            <dt>Orb (Q)</dt>
+            <dd className="hud-orb">{orb}</dd>
+          </div>
+        )}
         <div>
           <dt>Order</dt>
           <dd className="hud-order">{orderText(c)}</dd>
         </div>
       </dl>
+      <p className="quiet hud-items">{ownedItems(sim.items, c)}</p>
       {countdown !== null && <p className="hud-countdown">{countdown}</p>}
     </div>
   );
