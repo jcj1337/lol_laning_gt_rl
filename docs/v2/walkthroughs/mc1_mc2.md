@@ -88,7 +88,21 @@ What it learns at one camp holds at all of them. This is called **weight sharing
 
 *The lesson:* when learning fails, copying a known solution separates two causes. If the copy fails too, the network or its input is at fault. If the copy succeeds, look at the learning.
 
-## 5. The best plan of a noisy scene
+## 5. An explanation that a test refuted
+
+With the new network the learner still missed. We looked at its choices one by one. MC1a has no luck, so a game can be played again up to a decision with another camp named there, and the difference is exact. In more than a quarter of the decisions another camp was clearly better, and there the policy gave the better camp a chance of 0.0001. It had stopped trying.
+
+**Why a policy becomes certain.** PPO adds $c$ times the entropy of the policy to what it maximizes. **Entropy** is large when many options are likely. For one decision with advantages $A_i$, the policy that maximizes $\sum_i \pi_i A_i + c \, H(\pi)$ is
+
+$$\pi_i = \frac{e^{A_i / c}}{\sum_j e^{A_j / c}}, \qquad \text{so} \qquad \frac{\pi_1}{\pi_2} = e^{(A_1 - A_2)/c}.$$
+
+PPO divides advantages by their spread, so $A_1 - A_2$ may be 0.3. With $c = 0.01$ the odds are $e^{30}$, and with $c = 0.05$ they are $e^{6} = 400$. An option with odds of $1 : e^{30}$ is never tried again.
+
+That was a good story, and it made a prediction: with a larger $c$ the learner gets better. We wrote the prediction down, ran it, and it was wrong. The policy tried more and chose as badly. Then we removed the learning altogether and *told* the network the true value of every camp at 2,512 decisions. It did not get better on new starts either.
+
+*The lesson:* a mechanism that is real need not be the one that limits you. The test was cheap because the prediction stood in the file before the run.
+
+## 6. The best plan of a noisy scene
 
 Twelve plans are played from the same scene, and one has the highest value. How good is the best plan? The plain maximum is too high. Throw twelve equal dice: the highest shows about 5.9 on average, although every die is worth 3.5.
 
@@ -100,15 +114,15 @@ for k in range(times):
 
 Each scene is played four times. We choose the plan on three of them and read its value on the fourth, and do so for each in turn. The luck that helped a plan to be chosen does not help it on the fourth. This is **cross-fitting**. For the dice it gives 3.5, which is right. When plans really differ it is a little too low, because the choice is sometimes wrong.
 
-## 6. Check yourself
+## 7. Check yourself
 
 1. A build lists an item that is made of a later one in the file. When do we find out? *(When the rules are loaded. `goods_error` names it, and no game starts.)*
 2. Two teammates hit a monster at different moments of the same tick. Does luck decide? *(No. The moment comes first in the tuple.)*
 3. $\gamma = 0.9$ for each look. A job pays 10 after four looks. What does it count? *(The pay falls into the fourth look, so $0.9^3 \cdot 10 = 7.3$.)*
-4. A copy of a rule is as good as the rule, and reinforcement learning still misses. Where do you look? *(At exploration, at the noise of the pay and at the settings of the learning. The network can express the solution.)*
+4. The bonus for entropy is $c = 0.1$, and two jobs differ by 0.2 spreads. What are the odds at the end? *($e^{0.2/0.1} = e^2$, about 7 to 1. The worse job is still tried in one of eight decisions.)*
 5. Why does a plan that was chosen by its highest value do worse when it is played again? *(It was chosen partly for its luck.)*
 
-## 7. Exercises
+## 8. Exercises
 
 1. Set `game.gear = 0` and play the same scripted game with and without it. Compare the gold in the purses at 30 minutes.
 2. In `test_rift_learning.py`, change the length of the decision in the GAE example and compute the new advantage by hand before you run it.

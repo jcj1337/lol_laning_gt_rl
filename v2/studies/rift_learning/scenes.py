@@ -45,6 +45,19 @@ class Problem:
     combination: Callable[[Any], tuple]
     """What a scene looks like in words. A fifth of the combinations never occur in training."""
     plans: Callable[[rift.RiftSetup, Sequence[Any]], dict[str, Callable[[], Chooser]]]
+    sends: Callable[[Any], tuple[int, ...]] = lambda scene: ()
+    """The seats that the scene sends to the objective (`learner.send`)."""
+
+
+@dataclass(frozen=True)
+class Built:
+    """Scenes as games to start from, and who is sent in each, shape (scenes, 10)."""
+
+    states: list[bytes]
+    sent: np.ndarray
+
+    def __len__(self) -> int:
+        return len(self.states)
 
 
 @dataclass(frozen=True)
@@ -135,17 +148,20 @@ def shaken(scenes: Sequence[Any], times: int) -> list[Any]:
     return [replace(s, shake=k) for s in scenes for k in range(times)]
 
 
-def build_all(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], bases: Sequence[bytes]) -> list[bytes]:
+def build_all(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], bases: Sequence[bytes]) -> Built:
     def one(scene: Any) -> bytes:
         game = RiftGame(setup, 1)
         game.restore(bases[scene.base])
         problem.arrange(game, setup, scene)
         return game.snapshot()
+    sent = np.zeros((len(scenes), rift.RIFT_SEATS), dtype=bool)
+    for n, scene in enumerate(scenes):
+        sent[n, list(problem.sends(scene))] = True
     with ThreadPoolExecutor(8) as pool:
-        return list(pool.map(one, scenes))
+        return Built(list(pool.map(one, scenes)), sent)
 
 
-def book_of(setup: rift.RiftSetup, problem: Problem, name: str) -> dict[str, tuple[list[Any], list[bytes]]]:
+def book_of(setup: rift.RiftSetup, problem: Problem, name: str) -> dict[str, tuple[list[Any], Built]]:
     """For each cell its scenes with their displacements, and the states."""
     count, times, first = BOOKS[name]
     bases = base_states(setup, first, 48, problem.minutes)
@@ -175,13 +191,13 @@ def dragon_lead(teams: np.ndarray) -> np.ndarray:
     return teams[..., 0, TEAM["dragons"]] - teams[..., 1, TEAM["dragons"]]
 
 
-def play_on(setup: rift.RiftSetup, problem: Problem, states: Sequence[bytes], choose: Chooser, enemy: Style, then: float = THEN) -> Played:
-    return play(setup, problem.work, states, [WINDOW] * len(states), choose, (Style.REACTIVE, enemy), then, threads=8)
+def play_on(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style, then: float = THEN) -> Played:
+    return play(setup, problem.work, built.states, [WINDOW] * len(built), choose, (Style.REACTIVE, enemy), then, threads=8, sent=built.sent)
 
 
-def measure(setup: rift.RiftSetup, problem: Problem, states: Sequence[bytes], choose: Chooser, enemy: Style) -> np.ndarray:
-    """What changed from the scene on, shape (states, MEASURES)."""
-    played, at, seat = play_on(setup, problem, states, choose, enemy), int(WINDOW / SECONDS), problem.work.seat
+def measure(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style) -> np.ndarray:
+    """What changed from the scene on, shape (scenes, MEASURES)."""
+    played, at, seat = play_on(setup, problem, built, choose, enemy), int(WINDOW / SECONDS), problem.work.seat
     team, own, dragons = team_lead(played.champions), own_worth(played.champions, seat), dragon_lead(played.teams)
     deaths, xp = played.champions[..., seat, CHAMPION["deaths"]], xp_lead(played.champions)
     return np.stack([team[-1] - team[0], own[-1] - own[0], dragons[-1] - dragons[0], deaths[-1] - deaths[0], team[at] - team[0], xp[-1] - xp[0]], axis=1)

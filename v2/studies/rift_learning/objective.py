@@ -1,9 +1,15 @@
 """The scenes of MC2: our mid laner, a wave, and a dragon that is there or comes soon (docs/v2/mc1_mc2.md section 7).
 
-The dragon appears in 0 to 90 s. Their four are at home, where they were, on the way, or at it already. Our
-jungler is near, far or at home. A wave is on its way to a tower, and the mid may be hurt or have gold to
-spend. So some scenes have an uncontested dragon (MC2a), some a contested one (MC2b), and in some it is lost,
-or worth less than something else (MC2c). `category` names them for the report. Training never sees the names.
+The dragon appears in 0 to 90 s. Our jungler goes for it when it is due, unless it is busy on the other side
+of the map. None, one, two or four enemies go for it too, from home, from close by, or from where the dragon
+is. All of them set out 25 s before it comes, and scripts fight for them. A wave is on its way to a tower. The mid may be hurt or have gold to spend. It
+is not told who goes. It sees its team, and enemies where its team sees them.
+
+So nobody contests the dragon in some scenes (MC2a), some enemies do in others (MC2b), and in some it is lost or
+the wave, the way home or another lane is worth more (MC2c). `category` names them for the report. Training never sees the names.
+
+The first draft of these scenes sent nobody. There the mid laner stood alone at the dragon and died in nine of ten
+visits, with full HP and with all enemies at home. So "the wave or the dragon" was no question for it.
 """
 
 import json
@@ -21,7 +27,8 @@ from lanesim.rift import BOT, DRAGON, MID, PIT, TOP, RiftCommand, RiftGame, Rift
 from lanesim.rift.rewards import CHAMPION
 
 MIDDLE, OUR_JUNGLER, THEIR_FOUR = 2, 1, (6, 7, 8, 9)
-WORK = Work(seat=MIDDLE, half_life=180.0, hurt=0.3, jobs=(
+"""Of theirs the jungler goes first, then the mid laner, the carry and the support."""
+WORK = Work(seat=MIDDLE, half_life=180.0, hurt=0.3, others=(OUR_JUNGLER, *THEIR_FOUR), camp=DRAGON, jobs=(
     REST, *(farm(lane) for lane in (TOP, MID, BOT)), *(push(lane) for lane in (TOP, MID, BOT)), clear(CAMP["raptors"]), clear(CAMP["wolves"]), clear(DRAGON), clear(PIT), *(hunt(enemy) for enemy in range(5))))
 """16 jobs: home, three lanes to farm or push, the two camps beside the middle, both pits, five enemies to hunt."""
 THEIR_SIDE = (3500.0, -2100.0)
@@ -36,10 +43,12 @@ class Scene:
     wave: int
     dragon: int
     """Seconds until the dragon appears, 0 when it is there."""
-    enemies: str
-    """Their jungler, mid, carry and support: at home, as they were, on the way to the dragon, or at it."""
+    foes: int
+    """How many of their four go for the dragon."""
+    place: str
+    """Where those stand now: at home, on the way, or at the dragon."""
     jungler: str
-    """Our jungler: at our red camp, at our blue camp, or at home."""
+    """Our jungler: near the dragon or at home, from where it goes for it, or busy at our blue camp."""
     raptors: int
     shake: int = 0
 
@@ -52,7 +61,7 @@ def draw(seed: int, bases: int) -> Scene:
     return Scene(
         base=int(rng.integers(bases)), stands=str(rng.choice(["behind the tower", "before the tower", "forward", "home"], p=[0.3, 0.35, 0.15, 0.2])),
         health=float(rng.choice([0.35, 0.65, 0.95], p=[0.3, 0.3, 0.4])), purse=int(rng.choice([0, 700, 1400])), wave=int(rng.choice([-10, -6, 0, 6, 10])),
-        dragon=int(rng.choice([0, 20, 40, 60, 90])), enemies=str(rng.choice(["at home", "as they were", "on the way", "at it"])), jungler=str(rng.choice(["near", "far", "at home"], p=[0.45, 0.3, 0.25])),
+        dragon=int(rng.choice([0, 20, 40, 60, 90])), foes=int(rng.choice([0, 1, 2, 4], p=[0.3, 0.25, 0.25, 0.2])), place=str(rng.choice(["at home", "on the way", "at it"])), jungler=str(rng.choice(["near", "at home", "busy"], p=[0.5, 0.25, 0.25])),
         raptors=int(rng.choice([0, 40, NEVER])))
 
 
@@ -63,24 +72,26 @@ def arrange(game: RiftGame | RiftRecorder, setup: rift.RiftSetup, scene: Scene) 
     out = [put(setup, rng, MIDDLE, home if scene.stands == "home" else along(setup, MID, SPOTS[scene.stands])), RiftCommand(RiftTag.SET_HP, 0, MIDDLE, amount=int(most[MIDDLE] * scene.health * 100))]
     if scene.purse:
         out.append(RiftCommand(RiftTag.GIVE_GOLD, 0, MIDDLE, amount=scene.purse * 100))
-    out.append(put(setup, rng, OUR_JUNGLER, {"near": setup.camps[CAMP["red"]], "far": setup.camps[CAMP["blue"]], "at home": home}[scene.jungler]))
-    if scene.enemies != "as they were":
-        spot = {"at home": setup.fountains[1], "on the way": THEIR_SIDE, "at it": setup.camps[DRAGON]}[scene.enemies]
-        out += [put(setup, rng, seat, spot) for seat in THEIR_FOUR]
+    out.append(put(setup, rng, OUR_JUNGLER, {"near": setup.camps[CAMP["red"]], "busy": setup.camps[CAMP["blue"]], "at home": home}[scene.jungler]))
+    spot = {"at home": setup.fountains[1], "on the way": THEIR_SIDE, "at it": setup.camps[DRAGON]}[scene.place]
+    out += [put(setup, rng, seat, spot) for seat in THEIR_FOUR[: scene.foes]]
     game.step(out + extra_wave(setup, MID, scene.wave))
     set_camps(game, {DRAGON: scene.dragon, CAMP["raptors"]: scene.raptors})
 
 
 def combination(s: Scene) -> tuple:
-    return s.enemies, s.dragon, int(np.sign(s.wave)), s.health < 0.5
+    return s.foes, s.place if s.foes else "", s.dragon, int(np.sign(s.wave)), s.health < 0.5
 
 
-CATEGORIES = ("nobody else near", "contested", "they are there first")
+def sends(s: Scene) -> tuple[int, ...]:
+    return (() if s.jungler == "busy" else (OUR_JUNGLER,)) + THEIR_FOUR[: s.foes]
+
+
+CATEGORIES = ("nobody contests", "one or two contest", "four contest", "our jungler is busy")
 
 
 def category(s: Scene) -> int:
-    """MC2a when their four are at home, MC2c in its plainest form when they stand at a dragon that is there, and MC2b between."""
-    return 0 if s.enemies == "at home" else 2 if s.enemies == "at it" and s.dragon == 0 else 1
+    return 3 if s.jungler == "busy" else 0 if s.foes == 0 else 1 if s.foes < 4 else 2
 
 
 @cache
@@ -144,7 +155,18 @@ def simple_rules(setup: rift.RiftSetup) -> dict[str, Chooser]:
     def healthy_and_in_time(obs: np.ndarray, left: np.ndarray, look: int) -> np.ndarray:
         return np.where((health(obs) < 0.4) & (until_it_comes(obs) > 25.0), REST, np.where(health(obs) < 0.4, farm(MID), in_time(obs, left, look)))
 
-    return {"the dragon when it is time": in_time, "the same, home when hurt": healthy_and_in_time}
+    def near_the_pit(obs: np.ndarray, rows: slice, within: float) -> np.ndarray:
+        """How many of these champions the team knows within so many units of the dragon, from the last 15 s."""
+        seen = obs[:, SECTION["champions"] : SECTION["champions"] + 130].reshape(-1, 10, 13)[:, rows]
+        there = place(obs)[:, None] + seen[:, :, 5:7] * 7000.0
+        return ((seen[:, :, 4] > 0) & (seen[:, :, 7] < 0.25) & (np.hypot(*(there - pit).transpose(2, 0, 1)) < within)).sum(1)
+
+    def with_the_numbers(obs: np.ndarray, left: np.ndarray, look: int) -> np.ndarray:
+        """It goes in time when it is healthy, our jungler is on that side, and at most two enemies are known to be there."""
+        joins = (near_the_pit(obs, slice(1, 2), 4500.0) > 0) & (near_the_pit(obs, slice(5, 10), 3500.0) <= 2)
+        return np.where(joins | (health(obs) < 0.4), healthy_and_in_time(obs, left, look), farm(MID))
+
+    return {"the dragon when it is time": in_time, "the same, home when hurt": healthy_and_in_time, "the same, with the numbers": with_the_numbers}
 
 
-PROBLEM = Problem("objective", WORK, (7.0, 14.0), draw, arrange, combination, plans)
+PROBLEM = Problem("objective", WORK, (7.0, 14.0), draw, arrange, combination, plans, sends)

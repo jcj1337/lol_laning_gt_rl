@@ -28,7 +28,6 @@ from values import price_of, score
 
 from lanesim import rift
 from lanesim.rift import RiftRecorder, Style, Task
-from lanesim.rift.rewards import CHAMPION
 
 LIBRARY = V2 / "viewer" / "public" / "replays" / "rift"
 RECORD = RESULTS / "shown.json"
@@ -50,16 +49,14 @@ def task_of(job: int) -> tuple | None:
     return task, job - first, 0.0, 0.0
 
 
-def record(setup: rift.RiftSetup, problem: Problem, number: int, scene: Any, jobs: Sequence[int], enemy: Style) -> tuple[RiftRecorder, int]:
-    """Plays base game `number` to its moment, sets the scene, and carries out one job for each look. Then scripts play on for 60 s. Returns the tick of the scene."""
+def record(setup: rift.RiftSetup, problem: Problem, number: int, scene: Any, jobs: Sequence[Sequence[int]], enemy: Style) -> tuple[RiftRecorder, int]:
+    """Plays base game `number` to its moment, sets the scene, and carries out the jobs of the ten seats for each look. Then scripts play on for 60 s. Returns the tick of the scene."""
     game = RiftRecorder(setup, 700_000 + number)
     play_to_the_moment(game, number, problem.minutes)
     problem.arrange(game, setup, scene)
-    start, seat = game.tick, problem.work.seat
-    for job in jobs:
-        everybody: list = [None] * 10
-        everybody[seat] = task_of(int(job)) if game.champions()[seat, CHAMPION["alive"]] > 0 else task_of(REST)
-        game.play(INTERVAL, everybody, styles=(Style.REACTIVE, enemy), gather=False)
+    start = game.tick
+    for everybody in jobs:
+        game.play(INTERVAL, [task_of(int(job)) for job in everybody], styles=(Style.REACTIVE, enemy), gather=False)
     game.play(60 * 30, styles=(Style.REACTIVE, enemy))
     return game, start
 
@@ -86,7 +83,7 @@ def choose(setup: rift.RiftSetup) -> None:
             for who, chooser in players.items():
                 played = play_on(setup, problem, states, chooser, CELLS[cell].enemy, AFTER)
                 shown.append({"problem": problem.name, "cell": cell, "scene": at, "who": who, "learner": who == name, "good": tenth == 9, "value": round(float(points[who][pick])), "ahead": round(float(ahead[pick])),
-                              "jobs": [int(j) for j in played.jobs[:24, 0]], "lead_at_the_end": round(float(team_lead(played.champions[-1, 0])), 1)})
+                              "jobs": played.everybody[:24, 0].tolist(), "lead_at_the_end": round(float(team_lead(played.champions[-1, 0])), 1)})
     RECORD.write_text(json.dumps({"ruleset": setup.hash.hex(), "shown": shown}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(shown)} replays chosen")
 

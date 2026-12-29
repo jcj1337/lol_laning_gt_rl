@@ -75,11 +75,29 @@ class Work:
     """Seats that stay at home, for a study of one champion alone."""
     hurt: float = 0.0
     """Below this share of its HP the learner is asked at every look, so that it can break off what it does."""
+    others: tuple[int, ...] = ()
+    """Seats that a start can send to `camp` (`send`)."""
+    camp: int = -1
 
     @property
     def discount(self) -> float:
         """For one look of 5 s."""
         return float(2.0 ** (-SECONDS / self.half_life))
+
+
+DUE = 25.0
+"""Seconds before its camp comes at which a sent seat sets out."""
+
+
+def send(work: Work, obs: np.ndarray, sent: np.ndarray, actions: np.ndarray) -> None:
+    """The seats that a start sends to the camp go there when it is there or due, while they have 30% of their HP. Until then, after it and otherwise they follow the script.
+
+    `obs` has all seats of every game, and `sent` says who is sent, shape (games, 10). Each seat goes by what its own team knows.
+    """
+    for seat in work.others:
+        row = camp_rows(obs[:, seat])[:, work.camp]
+        due = (row[:, 2] > 0) | ((row[:, 3] > 0) & (row[:, 4] * 60.0 < DUE))
+        actions[:, seat, 0] = np.where(sent[:, seat] & due & (health(obs[:, seat]) > 0.3), clear(work.camp), SCRIPT)
 
 
 class Holder:
@@ -124,7 +142,7 @@ def batch(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: S
     env = rift.RiftVecEnv(setup, games, decision_interval=INTERVAL, threads=threads, starts=list(starts), lengths=[round(s * 30) for s in seconds])
     for g in range(games):
         for seat in range(rift.RIFT_SEATS):
-            env.set_control(g, seat, rift.Control.JOB if seat in (work.seat, *work.idle) else rift.Control.SCRIPT)
+            env.set_control(g, seat, rift.Control.JOB if seat in (work.seat, *work.idle, *work.others) else rift.Control.SCRIPT)
         for team in range(2):
             env.set_style(g, team, styles[g % len(styles)][team])
     env.reset()
@@ -148,6 +166,7 @@ class Played:
     teams: np.ndarray  # (looks + 1, starts, 2, fields)
     jobs: np.ndarray  # (looks, starts), the job in each look
     asked: np.ndarray  # (looks, starts), whether it was chosen there
+    everybody: np.ndarray  # (looks, starts, 10), the job of every seat, 0 for the script's own choice
 
     def at(self, seconds: Sequence[float]) -> np.ndarray:
         """The champions of each start at its own time, shape (starts, 10, fields). The games go on until the longest one is over."""
@@ -156,8 +175,8 @@ class Played:
 
 
 def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], choose: Chooser, style: tuple[rift.Style, rift.Style] = (rift.Style.FIRST, rift.Style.FIRST),
-         then: float = 0.0, threads: int = 6) -> Played:
-    """Plays every start once. The chooser has `seconds` of each, and then the script leads the seat for `then` seconds more.
+         then: float = 0.0, threads: int = 6, sent: np.ndarray | None = None) -> Played:
+    """Plays every start once. The chooser has `seconds` of each, and then the script leads the seat for `then` seconds more. `sent` holds for the chooser's seconds.
 
     A game that ends early keeps its last record.
     """
@@ -165,14 +184,17 @@ def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Se
     env = batch(setup, work, starts, [(longest + 1) * SECONDS] * count, count, [style], threads)
     holder, own = Holder(count, home_of(setup), work.hurt), np.asarray(seconds)
     actions = no_actions(work, count)
-    champions, teams, jobs, asked = [env.champions.astype(np.float32)], [env.teams.astype(np.float32)], [], []
+    champions, teams, jobs, asked, everybody = [env.champions.astype(np.float32)], [env.teams.astype(np.float32)], [], [], []
     over = np.zeros(count, dtype=bool)
+    sent = np.zeros((count, rift.RIFT_SEATS), dtype=bool) if sent is None else sent
     for look in range(longest):
         obs = env.obs[:, work.seat].copy()
         left = own - look * SECONDS
         asks = holder.asks(obs) & (left > 0)
         job = holder.take(asks, choose(obs, left, look))
         actions[:, work.seat, 0] = np.where(left > 0, np.where(alive(obs), job, REST), SCRIPT)
+        send(work, env.obs, sent & (left > 0)[:, None], actions)
+        everybody.append(actions[:, :, 0].copy())
         env.step(actions)
         ended = np.asarray(env.ended) != int(rift.RiftEnd.NONE)
         now = np.where(ended[:, None, None], env.final_champions, env.champions), np.where(ended[:, None, None], env.final_teams, env.teams)
@@ -181,7 +203,7 @@ def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Se
         jobs.append(np.where(left > 0, job, SCRIPT))
         asked.append(asks)
         over |= ended
-    return Played(np.array(champions), np.array(teams), np.array(jobs), np.array(asked))
+    return Played(np.array(champions), np.array(teams), np.array(jobs), np.array(asked), np.array(everybody))
 
 
 def layers(inputs: int, out: int, last: float) -> nn.Sequential:
@@ -275,7 +297,7 @@ Pay = Callable[[np.ndarray, np.ndarray, np.ndarray, np.ndarray], np.ndarray]
 
 
 def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], styles: Sequence[tuple[rift.Style, rift.Style]], pay: Pay, clock: Clock, s: Settings,
-          stop: Callable[[nn.Module, int], bool] | None = None, check_every: float = 2.0, tail: float = 0.0, actor: nn.Module | None = None, critic: nn.Module | None = None) -> tuple[nn.Module, nn.Module, list[dict]]:
+          stop: Callable[[nn.Module, int], bool] | None = None, check_every: float = 2.0, tail: float = 0.0, actor: nn.Module | None = None, critic: nn.Module | None = None, sent: np.ndarray | None = None) -> tuple[nn.Module, nn.Module, list[dict]]:
     """Trains until `stop` says that the criterion is met, asked every `check_every` minutes, or until the clock is over.
 
     Checks count as training time. The learner decides for `seconds` of each start. Then the script leads its
@@ -291,6 +313,7 @@ def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: S
     env = batch(setup, work, starts, [t + tail for t in seconds], s.games, styles, s.threads)
     holder, jobs_of = Holder(s.games, home_of(setup), work.hurt), np.array(work.jobs)
     lengths = np.asarray(seconds)
+    sent = np.zeros((len(starts), rift.RIFT_SEATS), dtype=bool) if sent is None else sent
     start_of = np.arange(s.games) % len(starts)
     left = lengths[start_of].astype(float)
     actions = no_actions(work, s.games)
@@ -310,6 +333,7 @@ def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: S
                 value = critic(x)[:, 0].numpy() * normalizer.std + normalizer.mean
             job = holder.take(asks, jobs_of[a.numpy()])
             actions[:, work.seat, 0] = np.where(left > 0, np.where(alive(obs), job, REST), SCRIPT)
+            send(work, env.obs, sent[start_of] & (left > 0)[:, None], actions)
             env.step(actions)
             ended = np.asarray(env.ended) != int(rift.RiftEnd.NONE)
             after = np.where(ended[:, None, None], env.final_champions, env.champions), np.where(ended[:, None, None], env.final_teams, env.teams)

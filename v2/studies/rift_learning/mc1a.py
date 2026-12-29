@@ -47,6 +47,10 @@ At 0.05 it gives 800. Written after that and before the third run:
              badly, is above 0.01. Then MC1b and MC2 use 0.05. If not, MC1b uses the better of the two bonuses on the validation starts.
              No fourth run.
 
+THE THIRD RUN MISSED with 11.4%. Its last two checks lost 10.3%, so the cause was not confirmed, although the median chance
+of the better camp rose to 0.01. mc1a_teacher.py then taught the network from exact values, and it became no better either.
+MC1b keeps the bonus of 0.01, as the rule above says.
+
     "$LANESIM_PY" studies/rift_learning/sequence.py; "$LANESIM_PY" studies/rift_learning/sequence.py --validation    # first
     "$LANESIM_PY" studies/rift_learning/mc1a.py            # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --again    # at most 10 minutes of training

@@ -16,6 +16,12 @@ Written before the first run. We expect three dragons to be worth 1,000 to 3,000
 soul more than its four dragons apart. The price belongs to these scripts: it says what the bonus is worth
 to somebody who plays like them.
 
+A lead moves these games little (docs/v2/rewards.md section 5), so the ratio may come out useless. Also written before the first run:
+if the gold's own effect is not above zero in 95% of the resamples, or the price's interval is wider than a factor of ten,
+we do not use it. Then the price is `shop_price`: what a shop would ask five champions of level 10 for the same
+attributes, as `prices.py` does for a level. It ignores that a bonus grows with the game, and that some
+attributes help only outside a fight.
+
     "$LANESIM_PY" studies/rift_rewards/dragon_price.py            # from v2/, about ten minutes
     "$LANESIM_PY" studies/rift_rewards/dragon_price.py --read
 """
@@ -23,10 +29,12 @@ to somebody who plays like them.
 import json
 import sys
 import time
+import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from prices import ABILITY_POWER, ARMOR, ATTACK, ATTACK_SPEED_PERCENT, MAGIC_RESIST, value
 
 from lanesim import rift
 from lanesim.rift import RiftCommand, RiftGame, RiftTag
@@ -72,6 +80,29 @@ def fit(gold: np.ndarray, dragons: np.ndarray, soul: np.ndarray, won: np.ndarray
     return w
 
 
+def shop_price() -> dict[str, float]:
+    """Gold that the five champions of a team would pay for one dragon of each element, at level 10 with 100 ability power from items.
+
+    Haste at 50 gold a point, movement at 12 a unit, and 1 HP for each five seconds at 43 are prices of the reference
+    game's basic items, `assumed` from general knowledge as those in prices.py. The ocean counts a champion that misses a quarter of its HP.
+    """
+    rules = tomllib.loads((V2 / "data" / "rift" / "rules.toml").read_text(encoding="utf-8"))["dragon"]
+    grown = 9 * (0.7025 + 0.0175 * 9)
+    attack, hp = 54.0 + 2.9 * grown, value("champion", "hp") / 100 + value("champion", "hp_per_level") / 100 * grown
+    armor, resist = 25.0 + 4.0 * grown, 30.0 + 1.3 * grown
+    share = value("orb", "ability_power_share") / 10_000
+    orb = value("orb", "rank_5_damage") / 100 + share * 100.0
+    might, stone, wind = rules["infernal_share"] / 10_000, rules["mountain_share"] / 10_000, rules["cloud_share"] / 10_000
+    each = {
+        "infernal": might * (attack * ATTACK + orb / share * ABILITY_POWER),
+        "mountain": stone * (armor * ARMOR + resist * MAGIC_RESIST),
+        "ocean": rules["ocean_missing_share"] / 10_000 * 0.25 * hp * 43.0,
+        "cloud": wind * value("champion", "move_speed") * 12.0,
+        "hextech": rules["hextech_attack_speed"] / 100 * ATTACK_SPEED_PERCENT + rules["hextech_haste"] * 50.0,
+    }
+    return {element: round(5 * gold) for element, gold in each.items()}
+
+
 def main() -> None:
     if "--read" not in sys.argv:
         setup = rift.load_setup(V2 / "data")
@@ -96,11 +127,16 @@ def main() -> None:
     for _ in range(1000):
         pick = np.concatenate([k * size + rng.integers(size, size=size) for k in range(len(rows))])
         a_, b_, c_ = fit(gold[pick], dragons[pick], soul[pick], won[pick])
-        again.append((b_ / a_ * 1000, c_ / a_ * 1000))
+        again.append((b_ / a_ * 1000, c_ / a_ * 1000, a_))
     low, high = np.percentile(np.array(again), [2.5, 97.5], axis=0)
-    record = json.loads(RECORD.read_text(encoding="utf-8")) | {"gold_per_dragon": round(b / a * 1000), "gold_per_dragon_95": [round(low[0]), round(high[0])], "gold_of_the_soul": round(c / a * 1000), "gold_of_the_soul_95": [round(low[1]), round(high[1])]}
+    shop = shop_price()
+    usable = bool(low[2] > 0 and low[0] > 0 and high[0] < 10 * low[0])
+    price = round(b / a * 1000) if usable else round(float(np.mean(list(shop.values()))))
+    record = json.loads(RECORD.read_text(encoding="utf-8")) | {"gold_per_dragon": price, "from_wins": usable, "shop": shop, "wins_say": round(b / a * 1000), "wins_say_95": [round(low[0]), round(high[0])], "gold_of_the_soul": round(c / a * 1000), "gold_of_the_soul_95": [round(low[1]), round(high[1])]}
     RECORD.write_text(json.dumps(record, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(f"one dragon's bonus does as much as {b / a * 1000:.0f} gold for the team [{low[0]:.0f}, {high[0]:.0f}], the soul another {c / a * 1000:.0f} [{low[1]:.0f}, {high[1]:.0f}]")
+    print(f"a shop would ask {shop}")
+    print(f"we use {price}, from {'the wins' if usable else 'the shop, because the wins do not say it well enough'}")
 
 
 if __name__ == "__main__":

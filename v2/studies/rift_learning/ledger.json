@@ -3,5 +3,8 @@
 {"run": "mc1a_copies_a_rule", "began": "2026-12-29 05:56", "limit": 3.0, "minutes": 0.16},
 {"run": "mc1a_copies_a_rule", "began": "2026-12-29 05:57", "limit": 3.0, "minutes": 0.25},
 {"run": "smoke test of mc1b's code, thrown away", "began": "2026-12-29 06:09", "limit": 1.0, "minutes": 0.35, "episodes": 64, "decisions": 864},
-{"run": "mc1a_again", "began": "2026-12-29 06:14", "limit": 10.0, "minutes": 10.0, "episodes": 51969, "decisions": 262755, "game_hours": 1482.7}
+{"run": "mc1a_again", "began": "2026-12-29 06:14", "limit": 10.0, "minutes": 10.0, "episodes": 51969, "decisions": 262755, "game_hours": 1482.7},
+{"run": "mc1a_third", "began": "2026-12-29 06:46", "limit": 10.0, "minutes": 10.01, "episodes": 48761, "decisions": 256044, "game_hours": 1393.1},
+{"run": "mc1a_learns_from_branches", "began": "2026-12-29 06:59", "limit": 8.0, "minutes": 2.04, "decisions": 2512, "alternatives": 13168},
+{"run": "mc1b_team", "began": "2026-12-29 07:01", "limit": 20.0, "minutes": null}
 ]

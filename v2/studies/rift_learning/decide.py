@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from learner import CampActor, Chooser, Pay, Settings, agent, train
 from ledger import training
-from scenes import BOOKS, CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, RESULTS, TEAM_VALUE, WINDOW, Problem, base_states, book_of, build_all, draw_book, measure, own_worth, play_on, team_lead
+from scenes import BOOKS, CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, RESULTS, TEAM_VALUE, WINDOW, Built, Problem, base_states, book_of, build_all, draw_book, measure, own_worth, play_on, team_lead
 from values import interval, print_table, read, score, tested_best
 
 from lanesim import rift
@@ -40,7 +40,7 @@ def own_pay(seat: int) -> Pay:
     return pay
 
 
-def value_on(setup: rift.RiftSetup, problem: Problem, book: dict[str, tuple[list, list[bytes]]], choose: Chooser, times: int) -> np.ndarray:
+def value_on(setup: rift.RiftSetup, problem: Problem, book: dict[str, tuple[list, Built]], choose: Chooser, times: int) -> np.ndarray:
     """(scenes of all cells, displacements, measures)"""
     return np.concatenate([measure(setup, problem, book[c.name][1], choose, c.enemy).reshape(-1, times, len(MEASURES)) for c in CELLS])
 
@@ -70,7 +70,7 @@ def run(setup: rift.RiftSetup, problem: Problem, name: str, limit: float, pay: P
     torch.manual_seed(settings.seed)
     first = CampActor(problem.work)
     with training(name, limit) as clock:
-        actor, critic, log = train(setup, problem.work, starts, [WINDOW] * len(starts), OPPONENTS, pay, clock, settings, stop, check_every=check_every, tail=TAIL, actor=first)
+        actor, critic, log = train(setup, problem.work, starts.states, [WINDOW] * len(starts), OPPONENTS, pay, clock, settings, stop, check_every=check_every, tail=TAIL, actor=first, sent=starts.sent)
     KEPT.mkdir(parents=True, exist_ok=True)
     torch.save({"actor": actor.state_dict(), "critic": critic.state_dict()}, KEPT / f"{name}.pt")
     notes = {"minutes": round(clock.minutes(), 2), **clock.notes}

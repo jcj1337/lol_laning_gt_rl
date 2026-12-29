@@ -48,7 +48,7 @@ def table(problem: str, judged: str, dragons: dict[str, float]) -> list[dict]:
 def main() -> None:
     price = dragon_price()
     record = json.loads((V2 / "studies" / "rift_rewards" / "results" / "dragon_price.json").read_text(encoding="utf-8"))
-    low, high = record["gold_per_dragon_95"]
+    low, high = record["wins_say_95"] if record["from_wins"] else (min(record["shop"].values()), max(record["shop"].values()))
     out = {"crossroads": table("crossroads", "mc1b_judged", {"none": 0.0}), "objective": table("objective", "mc2_judged", {"none": 0.0, "low": float(low), "measured": price, "high": float(high)})}
     (RESULTS / "sensitivity.json").write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
