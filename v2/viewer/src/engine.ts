@@ -105,6 +105,26 @@ export interface Champion {
   orbMana: number;
   /** Sub-ticks. */
   orbReadyAt: number;
+  /** Sub-ticks from one cast to the next. */
+  orbCooldown: number;
+  /** Hundredths. */
+  abilityPower: number;
+  /** Units per second. */
+  moveSpeed: number;
+  /** Hundredths: what it was given and earned, less what it spent. `gold` is what it earned. */
+  spendableGold: number;
+  /** How many it owns of each item, in the order of `Engine.items`. */
+  items: number[];
+}
+
+/** One item on sale, with its values from the ruleset. HP, mana and ability power in hundredths. */
+export interface Item {
+  /** Its place in the engine's list, which an order to buy it names. */
+  index: number;
+  key: string;
+  name: string;
+  /** What it gives, in words. */
+  gives: string;
 }
 
 /** One record of ls_collect_areas: an Orb on its way. It hits the other team's units in the circle when it lands. */
@@ -163,7 +183,8 @@ const NO_BOT = 255;
 const MINION_RECORD_BYTES = 48;
 const TOWER_RECORD_BYTES = 36;
 const PROJECTILE_RECORD_BYTES = 16;
-const CHAMPION_RECORD_BYTES = 108;
+const CHAMPION_RECORD_BYTES = 132;
+const ITEMS = 8;
 const AREA_RECORD_BYTES = 24;
 const DIGEST_BYTES = 32;
 
@@ -188,6 +209,9 @@ interface Exports {
   ls_champion_stop(team: number): number;
   ls_champion_recall(team: number): number;
   ls_champion_cast(team: number, x: number, y: number): number;
+  ls_champion_buy(team: number, item: number): number;
+  ls_price(team: number, item: number): number;
+  ls_let_bots_shop(on: number): void;
   ls_place_champion(team: number, x: number, y: number): number;
   ls_set_champion_level(team: number, level: number): number;
   ls_set_bot(team: number, kind: number): number;
@@ -348,6 +372,22 @@ export class Engine {
     this.check(this.x.ls_champion_cast(team, x, y));
   }
 
+  /** Buys an item for a champion in its fountain, or for a dead one. */
+  championBuy(team: Team, item: number): void {
+    this.check(this.x.ls_champion_buy(team, item));
+  }
+
+  /** What an item costs this champion now, in hundredths, or null when it has no room for it. */
+  price(team: Team, item: number): number | null {
+    const price = this.x.ls_price(team, item);
+    return price < 0 ? null : price;
+  }
+
+  /** Whether the scripted controllers buy items. A new game starts with this off. */
+  letBotsShop(on: boolean): void {
+    this.x.ls_let_bots_shop(on ? 1 : 0);
+  }
+
   /** Sandbox: puts a living champion at a point on the next step. */
   placeChampion(team: Team, x: number, y: number): void {
     this.check(this.x.ls_place_champion(team, x, y));
@@ -410,6 +450,33 @@ export class Engine {
       rules.set(new TextDecoder().decode(this.output()), this.x.ls_rule_value(index));
     }
     return rules;
+  }
+
+  /** The items on sale, in the engine's order. */
+  items(): Item[] {
+    const rules = this.rules();
+    const keys = [...rules.keys()].filter((key) => key.startsWith('item.') && key.endsWith('.cost')).map((key) => key.split('.')[1]);
+    return keys.map((key, index) => {
+      const value = (field: string) => rules.get(`item.${key}.${field}`)!;
+      const parts: ReadonlyArray<[number, string]> = [
+        [value('ability_power') / 100, 'ability power'],
+        [value('hp') / 100, 'HP'],
+        [value('mana') / 100, 'mana'],
+        [value('mana_regen') / 100, 'mana per 5 s'],
+        [value('haste'), 'haste'],
+        [value('move_speed'), 'speed'],
+      ];
+      const words = key.split('_').join(' ').replace('dorans', "Doran's").replace('ludens', "Luden's");
+      return {
+        index,
+        key,
+        name: words[0].toUpperCase() + words.slice(1),
+        gives: parts
+          .filter(([amount]) => amount !== 0)
+          .map(([amount, what]) => `${amount} ${what}`)
+          .join(', '),
+      };
+    });
   }
 
   frame(): Frame {
@@ -531,13 +598,18 @@ export class Engine {
       orbReadyAt: view.getUint32(at + 88, true),
       orbDamage: view.getInt32(at + 92, true),
       orbMana: view.getInt32(at + 96, true),
-      team: view.getUint8(at + 100) as Team,
-      alive: view.getUint8(at + 101) === 1,
-      level: view.getUint8(at + 102),
-      order: ORDERS[view.getUint8(at + 103)],
-      windingUp: view.getUint8(at + 104) === 1,
-      target: targetRef(view.getUint8(at + 105), view.getUint32(at + 48, true), view.getUint8(at + 106)),
-      orbRank: view.getUint8(at + 107),
+      orbCooldown: view.getUint32(at + 100, true),
+      abilityPower: view.getInt32(at + 104, true),
+      moveSpeed: view.getInt32(at + 108, true),
+      spendableGold: view.getInt32(at + 112, true),
+      items: Array.from({ length: ITEMS }, (_, item) => view.getUint8(at + 116 + item)),
+      team: view.getUint8(at + 124) as Team,
+      alive: view.getUint8(at + 125) === 1,
+      level: view.getUint8(at + 126),
+      order: ORDERS[view.getUint8(at + 127)],
+      windingUp: view.getUint8(at + 128) === 1,
+      target: targetRef(view.getUint8(at + 129), view.getUint32(at + 48, true), view.getUint8(at + 130)),
+      orbRank: view.getUint8(at + 131),
     });
     return [read(0), read(CHAMPION_RECORD_BYTES)];
   }

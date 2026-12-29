@@ -13,7 +13,7 @@ from conftest import with_value
 
 
 def test_the_module_constants_match_the_engine():
-    assert lanesim.MECHANICS_VERSION == 5
+    assert lanesim.MECHANICS_VERSION == 6
     assert lanesim.REPLAY_FORMAT_VERSION == 2
     assert lanesim.TICKS_PER_SECOND == 30
     assert lanesim.SUBTICKS_PER_TICK == 1000
@@ -21,7 +21,7 @@ def test_the_module_constants_match_the_engine():
     assert (lanesim.OUTER_TOWER, lanesim.INNER_TOWER) == (0, 1)
     assert (lanesim.HP_SCALE, lanesim.SHARE_SCALE) == (100, 10_000)
     assert [f.name for f in Failure] == ["NONE", "MINION_CAPACITY", "TICK_LIMIT", "SERIAL_EXHAUSTED", "PROJECTILE_CAPACITY"]
-    assert lanesim.STATE_SIZE == 4 + 4 + 32 + 4 + 8 + 24 + 96 * 2 + 28 * 2 * 2 + 48 * 48 * 2 + 28 * 64 * 2 + 24 * 2
+    assert lanesim.STATE_SIZE == 4 + 4 + 32 + 4 + 8 + 24 + 108 * 2 + 28 * 2 * 2 + 48 * 48 * 2 + 28 * 64 * 2 + 24 * 2
 
 
 def test_a_cast_is_an_area_until_it_lands_on_the_champion_inside(quiet_game, rules):
@@ -40,12 +40,25 @@ def test_a_cast_is_an_area_until_it_lands_on_the_champion_inside(quiet_game, rul
         game.step([lanesim.cast_orb(0, 600.0, 0.0)])
 
 
+def test_a_champion_buys_in_its_fountain_and_the_records_show_it(quiet_game):
+    ring = lanesim.ITEM_KEYS.index("dorans_ring")
+    quiet_game.step([lanesim.buy_item(0, ring)])
+    ours, theirs = quiet_game.champions()
+    assert ours["items"][ring] == 1 and not theirs["items"].any()
+    assert (ours["spendable_gold"], theirs["spendable_gold"]) == (10_000, 50_000)
+    assert (ours["ability_power"], ours["gold"]) == (1_800, 0)
+    with pytest.raises(ValueError, match="refused"):
+        quiet_game.step([lanesim.buy_item(0, ring)])
+
+
 def test_the_ruleset_exposes_every_constant(rules):
     values = rules.values
-    assert len(values) == 220
+    assert len(values) == 305
     assert values["lane.minion_spawn_x"] == 7632
     assert values["caster.attack_period_ms"] == 1499
     assert values["tower.attack_range"] == 750
+    assert values["item.ludens_echo.cost"] == 275_000
+    assert values["item.ruby_crystal.mana"] == 0, "a field the file leaves out"
 
 
 def test_a_new_game_is_at_tick_zero_and_steps_one_tick_at_a_time(game):

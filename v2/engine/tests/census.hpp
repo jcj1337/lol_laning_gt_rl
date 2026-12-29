@@ -32,11 +32,18 @@ public:
                     return "a minion that had gone is back";
                 }
             }
-            // A minion never dies in the step that creates it: nothing is aimed at it yet.
+            // A minion dies in the step that creates it only when it appears where an enemy Orb
+            // lands in that step. No attack is aimed at it yet.
+            const Area& area = before.areas[1 - team];
+            const bool orb_lands = area.alive == 1 && area.lands_at <= before.tick * SUBTICKS_PER_TICK;
             for (std::uint32_t serial = before.next_serial[team]; serial < after.next_serial[team]; ++serial) {
-                if (!contains(are, serial)) {
+                if (contains(are, serial)) {
+                    continue;
+                }
+                if (!orb_lands) {
                     return "a minion was created and is not on the lane";
                 }
+                departed_ += 1;
             }
             for (const std::uint32_t serial : were) {
                 if (contains(are, serial)) {

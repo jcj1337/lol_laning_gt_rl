@@ -37,6 +37,11 @@ const must = (ok, what) => {
 if (mode === "record") {
   send(readFileSync(rulesetPath));
   must(ls.ls_start(30), "ls_start");
+  // Both champions start in their fountains. Item 4 is Doran's Ring, and a second one is refused.
+  ls.ls_let_bots_shop(1);
+  must(ls.ls_price(0, 4) === 40000, "ls_price");
+  must(ls.ls_champion_buy(0, 4) && ls.ls_step(1) === 1, "a purchase");
+  must(ls.ls_price(0, 4) === -1 && !ls.ls_champion_buy(0, 4), "a second ring must be refused");
   // Team 0's champion is driven by hand and team 1's by the pushing controller.
   must(ls.ls_place_champion(0, -1800, 0) && ls.ls_place_champion(1, 1800, 0), "ls_place_champion");
   must(ls.ls_set_bot(1, 3), "ls_set_bot");
@@ -47,8 +52,8 @@ if (mode === "record") {
     const team = i % 2;
     const x = (team === 0 ? -1 : 1) * (i * 110.25);
     must(ls.ls_place_minion(team, i % 3, x, (i % 7) * 40.5 - 120), "ls_place_minion");
-    if (new Uint8Array(ls.memory.buffer, ls.ls_champion_buffer(), ls.ls_collect_champions() * ls.ls_champion_view_size())[101] === 1) {
-      // Byte 101 of a ChampionView is `alive`. Orders for a dead champion are refused.
+    if (new Uint8Array(ls.memory.buffer, ls.ls_champion_buffer(), ls.ls_collect_champions() * ls.ls_champion_view_size())[125] === 1) {
+      // Byte 125 of a ChampionView is `alive`. Orders for a dead champion are refused.
       must(i % 5 === 4 ? ls.ls_champion_stop(0) : ls.ls_champion_move(0, -900 + (i % 9) * 200.5, (i % 5) * 60 - 120), "a champion order");
     }
     // An early cast at the point the champion stands on, which is in range wherever it stands.

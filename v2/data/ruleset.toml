@@ -1461,3 +1461,98 @@ value = 6000
 unit = "hundredths"
 provenance = "reference"
 source = "Wiki, Syndra page for patch 26.23, through a summarizing tool (reference_mechanics.md, 'Champion reference'). Not checked by eye. The source gives 40 to 60 over the five ranks, read as equal steps."
+
+[orb.ability_power_share]
+value = 7000
+unit = "ten-thousandths"
+provenance = "reference"
+source = "Wiki, Syndra page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Dark Sphere has a 70% ability power ratio at every rank."
+
+[economy.starting_gold]
+value = 50000
+unit = "hundredths"
+provenance = "reference"
+source = "Wiki, Gold page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[economy.passive_gold]
+value = 2040
+unit = "hundredths_per_10_s"
+provenance = "reference"
+source = "Wiki, Gold page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[economy.passive_gold_start_ms]
+value = 65000
+unit = "ms"
+provenance = "reference"
+source = "Wiki, Gold page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[economy.item_slots]
+value = 6
+unit = "count"
+provenance = "reference"
+source = "Wiki, Item page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. 0 closes the shop, which is how a study plays the same game without an economy."
+
+# Items. A field that an item leaves out is 0. Units: cost, hp, mana and ability_power in hundredths,
+# mana_regen in hundredths per five seconds, haste in points, move_speed in units per second. A
+# component is named by its place in this list, counted from 1.
+
+[item.amplifying_tome]
+cost = 40000
+ability_power = 2000
+provenance = "reference"
+source = "Wiki, Amplifying Tome page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.sapphire_crystal]
+cost = 30000
+mana = 30000
+provenance = "reference"
+source = "Wiki, Sapphire Crystal page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.ruby_crystal]
+cost = 40000
+hp = 15000
+provenance = "reference"
+source = "Wiki, Ruby Crystal page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.boots]
+cost = 30000
+move_speed = 25
+most_owned = 1
+provenance = "reference"
+source = "Wiki, Boots page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.dorans_ring]
+cost = 40000
+hp = 9000
+ability_power = 1800
+mana_regen = 500
+most_owned = 1
+provenance = "reference"
+source = "Wiki, Doran's Ring page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Left out: the second mana point per second after hitting a champion, and 5 damage on hit against minions."
+
+[item.lost_chapter]
+cost = 120000
+ability_power = 4000
+haste = 10
+mana = 30000
+component_1 = 1
+component_2 = 2
+provenance = "reference"
+source = "Wiki, Lost Chapter page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Left out: the mana given at a level-up, and Glowing Mote as a third component."
+
+[item.needlessly_large_rod]
+cost = 120000
+ability_power = 6500
+provenance = "reference"
+source = "Wiki, Needlessly Large Rod page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye."
+
+[item.ludens_echo]
+cost = 275000
+ability_power = 10000
+haste = 10
+mana = 60000
+component_1 = 6
+component_2 = 1
+most_owned = 1
+provenance = "reference"
+source = "Wiki, Luden's Echo page for patch 26.23, read through a summarizing tool on 2026-12-28 (reference_mechanics.md, 'Items'). Not checked by eye. Left out: the item's own damage. Its second component is an Amplifying Tome here, where the source has Hextech Alternator."

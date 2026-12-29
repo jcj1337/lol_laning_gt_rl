@@ -9,6 +9,7 @@ namespace lanesim::env {
 
 namespace {
 
+constexpr std::size_t BUY_AT = static_cast<std::size_t>(Verb::BuyFirst);
 constexpr float SUBTICKS_PER_SECOND = static_cast<float>(SUBTICKS_PER_TICK * TICKS_PER_SECOND);
 
 float as_float(std::int32_t value) { return static_cast<float>(value); }
@@ -70,7 +71,7 @@ void write_private(Cursor cursor, const State& now, const Tuning& t, Team seat) 
     cursor.put(seconds_until(me.recall_ends_at, time));
     cursor.put(flag(me.alive == 1));
     cursor.put(seconds_until(me.respawn_at, time) / RESPAWN_SCALE_SECONDS);
-    const ChampionStats& stats = t.champion[me.level];
+    const ChampionStats stats = champion_stats(t, me);
     cursor.put(share(me.mana, stats.max_mana));
     cursor.put(as_float(me.mana) / (as_float(HP_SCALE) * MANA_SCALE));
     cursor.put(seconds_until(me.orb_ready_at, time) / COOLDOWN_SCALE_SECONDS);
@@ -80,7 +81,7 @@ void write_private(Cursor cursor, const State& now, const Tuning& t, Team seat) 
 
 void write_self(Cursor cursor, const State& seen, const Tuning& t, Team seat, float sign) {
     const Champion& me = seen.champions[seat];
-    const ChampionStats& stats = t.champion[me.level];
+    const ChampionStats stats = champion_stats(t, me);
     cursor.put(sign * me.pos.x / t.fountain_x);
     cursor.put(sign * me.pos.y / t.half_width);
     cursor.put(share(me.hp, stats.max_hp));
@@ -92,7 +93,7 @@ void write_self(Cursor cursor, const State& seen, const Tuning& t, Team seat, fl
 
 void write_enemy_champion(Cursor cursor, const State& seen, const Tuning& t, Team seat, const Frame& frame) {
     const Champion& foe = seen.champions[enemy_of(seat)];
-    const ChampionStats& stats = t.champion[foe.level];
+    const ChampionStats stats = champion_stats(t, foe);
     const bool alive = foe.alive == 1;
     const bool winding = alive && foe.action == Action::WindingUp;
     cursor.put(flag(alive));
@@ -209,6 +210,12 @@ void write_areas(Cursor cursor, const State& seen, Team seat, const Frame& frame
     }
 }
 
+void write_items(Cursor cursor, const Champion& c) {
+    for (const std::uint8_t count : c.items) {
+        cursor.put(as_float(std::int32_t{count}));
+    }
+}
+
 // (cos, sin) of 0, 22.5, 45 and 67.5 degrees. The other twelve directions are these four
 // turned by quarter circles, so the table is exactly symmetric under the mirror.
 constexpr std::array<Vec2, 4> FIRST_QUARTER{{{1.0f, 0.0f}, {0.92387953f, 0.38268343f}, {0.70710678f, 0.70710678f}, {0.38268343f, 0.92387953f}}};
@@ -269,6 +276,9 @@ Dropped observe(const State& seen, const State& now, const Tuning& tuning, Team 
     dropped.minions += write_minions({out, ENEMY_MINIONS_AT}, seen, tuning, enemy, frame, &units);
     dropped.projectiles = write_projectiles({out, PROJECTILES_AT}, seen, seat, frame);
     write_areas({out, AREAS_AT}, seen, seat, frame);
+    out[INVENTORY_AT] = static_cast<float>(spendable_gold(now, tuning.values, seat)) / (as_float(HP_SCALE) * GOLD_SCALE);
+    write_items({out, INVENTORY_AT + 1}, now.champions[seat]);
+    write_items({out, ENEMY_ITEMS_AT}, seen.champions[enemy]);
 
     if (seen.champions[enemy].alive == 1) {
         units[UNIT_CHAMPION] = {.ref = {.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0}, .seen_at = seen.champions[enemy].pos};
@@ -285,6 +295,13 @@ Dropped observe(const State& seen, const State& now, const Tuning& tuning, Team 
 void action_mask(const State& now, const Tuning& tuning, const UnitRefs& units, Team seat, std::span<std::uint8_t, MASK_SIZE> out) {
     std::fill(out.begin(), out.end(), std::uint8_t{0});
     out[static_cast<std::size_t>(Verb::Continue)] = 1;
+    if (at_shop(now, tuning.values, seat)) {
+        const std::int64_t gold = spendable_gold(now, tuning.values, seat);
+        for (std::size_t item = 0; item < ITEMS; ++item) {
+            const Purchase bought = purchase(tuning.values, now.champions[seat].items, item);
+            out[BUY_AT + item] = bought.fits && bought.price <= gold ? 1 : 0;
+        }
+    }
     if (now.champions[seat].alive == 0) {
         return;
     }
@@ -300,7 +317,7 @@ void action_mask(const State& now, const Tuning& tuning, const UnitRefs& units, 
     out[static_cast<std::size_t>(Verb::Recall)] = 1;
     out[static_cast<std::size_t>(Verb::Attack)] = any_unit ? 1 : 0;
     const Champion& me = now.champions[seat];
-    const ChampionStats& stats = tuning.champion[me.level];
+    const ChampionStats stats = champion_stats(tuning, me);
     const bool can_cast = stats.orb_rank > 0 && me.mana >= stats.orb_mana && me.orb_ready_at <= now_subticks(now);
     out[static_cast<std::size_t>(Verb::CastAtUnit)] = can_cast && any_unit ? 1 : 0;
     out[static_cast<std::size_t>(Verb::CastAtPoint)] = can_cast ? 1 : 0;
@@ -325,7 +342,13 @@ bool allowed(const AgentAction& action, std::span<const std::uint8_t, MASK_SIZE>
 }
 
 std::optional<Command> decode(const AgentAction& action, const State& now, const Tuning& tuning, Team seat, const UnitRefs& units) {
+    if (action.verb >= static_cast<std::int32_t>(Verb::BuyFirst)) {
+        Command command = order(CommandTag::BuyItem, seat);
+        command.amount = action.verb - static_cast<std::int32_t>(Verb::BuyFirst);
+        return command;
+    }
     switch (static_cast<Verb>(action.verb)) {
+        case Verb::BuyFirst:  // handled above
         case Verb::Continue:
             return std::nullopt;
         case Verb::Stop:

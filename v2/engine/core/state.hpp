@@ -81,7 +81,9 @@ struct Champion {
     Vec2 destination;  // where a Move order leads, otherwise 0
     EntityRef target;  // what an Attack order aims at, otherwise empty
     std::int32_t hp;    // hundredths, 0 while dead
-    std::int32_t gold;  // hundredths, earned from the minions and the champions it killed
+    // Hundredths, earned from the minions and the champions it killed. It never falls: what it
+    // bought is in gold_spent, and spendable_gold below puts the two together.
+    std::int32_t gold;
     std::int32_t xp;    // hundredths, all it has ever gained
     std::uint32_t creep_score;      // minions it was credited with
     std::uint32_t kills;            // champion kills it was credited with
@@ -101,6 +103,8 @@ struct Champion {
     std::int32_t mana;               // hundredths, 0 while dead
     std::uint32_t mana_regen_carry;  // as regen_carry
     std::uint32_t orb_ready_at;      // sub-ticks: the Orb can be cast again from this time
+    std::int32_t gold_spent;  // hundredths
+    ItemCounts items;         // how many of each item it owns
     std::uint8_t alive;  // 1 or 0
     std::uint8_t level;  // 1 to CHAMPION_MAX_LEVEL
     Order order;
@@ -152,10 +156,10 @@ static_assert(sizeof(EntityRef) == 8 && alignof(EntityRef) == 4);
 static_assert(sizeof(Minion) == 48 && alignof(Minion) == 4);
 static_assert(sizeof(Tower) == 28 && alignof(Tower) == 4);
 static_assert(sizeof(Projectile) == 28 && alignof(Projectile) == 4);
-static_assert(sizeof(Champion) == 96 && alignof(Champion) == 4);
+static_assert(sizeof(Champion) == 108 && alignof(Champion) == 4);
 static_assert(sizeof(Area) == 24 && alignof(Area) == 4);
 static_assert(sizeof(WaveSpawner) == 24 && alignof(WaveSpawner) == 4);
-static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 96 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
+static_assert(sizeof(State) == 4 + 4 + 32 + 4 + 8 + 24 + 108 * TEAMS + 28 * TOWERS_PER_TEAM * TEAMS + 48 * MINIONS_PER_TEAM * TEAMS +
                                    28 * PROJECTILES_PER_TEAM * TEAMS + 24 * TEAMS);
 static_assert(alignof(State) == 4);
 static_assert(std::is_trivially_copyable_v<State> && std::is_standard_layout_v<State>);
@@ -174,6 +178,13 @@ std::string_view state_error(const State& state, const Ruleset& rules);
 
 // The same game seen from the other side: teams swapped, every position negated.
 State mirrored(const State& state);
+
+// The gold a champion can spend now: what it was given by this tick, plus what it earned,
+// less what it spent. Hundredths.
+std::int64_t spendable_gold(const State& state, const RulesetValues& v, Team team);
+
+// Whether a champion can shop: it stands in its own fountain, or it is dead.
+bool at_shop(const State& state, const RulesetValues& v, Team team);
 
 // The living minion a reference names among `team`'s minions, or nullptr when the
 // reference is not to a minion, or that minion has died.

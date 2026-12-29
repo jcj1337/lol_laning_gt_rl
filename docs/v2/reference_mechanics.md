@@ -356,20 +356,24 @@ The owner's stopwatch check of the first meeting is still open.
 | Q's rank by level | Ranks at levels 1, 4, 5, 7, 9, our reading of the skill order below with W at 2 and E at 3 | the row below | assumed |
 | Skill order | Q first, then W, then E. R at levels 6, 11, 16. | third-party guide | one source |
 
-## Items on a common build
+## Items
+
+The eight items of mechanics version 6 were read again for patch 26.23 on 2026-12-28, through a summarizing tool and not by eye.
 
 Builds change by patch, and the sources we read disagree on the first item.
 
 | Item | Cost | Stats | Confidence |
 |---|---|---|---|
-| Doran's Ring | 400 | 18 AP, 90 HP, mana regeneration, +5 damage to minions on hit | wiki |
-| Amplifying Tome, Sapphire Crystal | 400, 300 | components | wiki |
-| Lost Chapter | 1200 | 40 AP, 10 ability haste, 300 mana | wiki |
-| Luden's Echo | 2750 | 100 AP, 10 ability haste, 600 mana, a damage proc | wiki |
+| Doran's Ring | 400 | 18 AP, 90 HP, 5 mana per 5 s, more mana after hitting a champion, +5 damage to minions on hit. One per champion. | wiki |
+| Amplifying Tome, Sapphire Crystal, Ruby Crystal | 400, 300, 400 | 20 AP, 300 mana, 150 HP | wiki |
+| Lost Chapter | 1200 | 40 AP, 10 ability haste, 300 mana, mana at a level-up. From Tome, Sapphire Crystal and Glowing Mote. | wiki |
+| Luden's Echo | 2750 | 100 AP, 10 ability haste, 600 mana, a damage proc. From Lost Chapter and Hextech Alternator. | wiki |
 | Boots, Sorcerer's Shoes | 300, 1100 | +25 and +45 movement speed, 12 magic penetration | wiki |
-| Needlessly Large Rod | 1200 | component | wiki |
+| Needlessly Large Rod | 1200 | 65 AP | wiki |
 | Shadowflame | 3200 | 110 AP, 15 magic penetration | wiki |
 | Health Potion | 50 | 120 HP over 15 s | wiki |
+| Places for items | 6 | | wiki |
+| Ability haste | Cooldown × 100 / (100 + haste) | | wiki |
 
 ## Combat formulas
 

@@ -18,6 +18,8 @@ import lanesim
 LAYOUTS = {
     "f0": ({"clock": (1, 2), "private": (1, 12), "self": (1, 7), "enemy_champion": (1, 12), "towers": (4, 6),
             "ally_minions": (16, 10), "enemy_minions": (16, 10), "projectiles": (12, 9)}, 5),
+    "f1": ({"clock": (1, 2), "private": (1, 17), "self": (1, 7), "enemy_champion": (1, 14), "towers": (4, 6),
+            "ally_minions": (16, 10), "enemy_minions": (16, 10), "projectiles": (12, 9), "areas": (2, 4)}, 7),
 }
 
 

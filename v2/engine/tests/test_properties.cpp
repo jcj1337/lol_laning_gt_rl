@@ -135,7 +135,23 @@ RulesetValues random_values(support::Rng& rng) {
     v.orb_range = rng.between(0, 2000);
     v.orb_radius = rng.between(0, 1000);
     v.orb_delay_ms = rng.between(0, 2000);
-    v.orb_cooldown_ms = v.orb_delay_ms + rng.between(34, 3000);
+    v.orb_ability_power_share = rng.between(0, 20'000);
+    v.economy_starting_gold = rng.between(0, 500'000);
+    v.economy_passive_gold = rng.between(0, 20'000);
+    v.economy_passive_gold_start_ms = rng.between(0, 60'000);
+    v.economy_item_slots = rng.between(0, 6);
+    std::int32_t most_haste = 0;
+    for (ItemValues& item : v.items) {
+        item.hp = rng.between(0, 1) * rng.between(0, 50'000);
+        item.mana = rng.between(0, 1) * rng.between(0, 50'000);
+        item.mana_regen = rng.between(0, 1000);
+        item.ability_power = rng.between(0, 20'000);
+        item.haste = rng.between(0, 30);
+        item.move_speed = rng.between(0, 100);
+        most_haste = std::max(most_haste, item.haste * v.economy_item_slots);
+    }
+    // Longer than the delay by a tick whatever the caster owns, as the ruleset requires.
+    v.orb_cooldown_ms = (v.orb_delay_ms + rng.between(34, 3000)) * (100 + most_haste) / 100 + 1;
     v.orb_rank_1_damage = rng.between(0, 100'000);
     v.champion_mana_regen = rng.between(0, 60'000);
     return v;
@@ -210,12 +226,13 @@ void play_random_games(std::uint64_t seed) {
     int ran_through = 0;
     int towers_fell = 0;
     int casts = 0;
+    int purchases = 0;
     std::uint64_t departed = 0;
     for (int trial = 0; trial < 16; ++trial) {
         const RulesetValues values = random_values(rng);
         CAPTURE(trial);
         Game game(support::rules_from(values));
-        const Outcome outcome = play_checked(game, 4000, [&rng, &values, &game, &casts](const State& state) {
+        const Outcome outcome = play_checked(game, 4000, [&rng, &values, &game, &casts, &purchases](const State& state) {
             std::vector<Command> commands;
             if (rng.between(0, 9) == 0) {
                 commands.push_back(support::random_place(rng, values.lane_minion_spawn_x, values.lane_half_width));
@@ -231,9 +248,11 @@ void play_random_games(std::uint64_t seed) {
                 }
             }
             support::drop_attacks_on_tooled_minions(commands);
-            // The scene draws casts for the standard range. A random ruleset may refuse one.
-            std::erase_if(commands, [&game, &state, &casts](const Command& c) {
-                const bool refused = c.tag == CommandTag::CastOrb && !command_error(c, game.rules(), state).empty();
+            // The scene draws casts and purchases for the standard values. A random ruleset may refuse one.
+            std::erase_if(commands, [&game, &state, &casts, &purchases](const Command& c) {
+                const bool drawn = c.tag == CommandTag::CastOrb || c.tag == CommandTag::BuyItem;
+                const bool refused = drawn && !command_error(c, game.rules(), state).empty();
+                purchases += c.tag == CommandTag::BuyItem && !refused ? 1 : 0;
                 casts += c.tag == CommandTag::CastOrb && !refused ? 1 : 0;
                 return refused;
             });
@@ -247,6 +266,7 @@ void play_random_games(std::uint64_t seed) {
     }
     // Every quarter must exercise every outcome, or this test proves less than it says.
     CHECK(casts > 100);
+    CHECK(purchases > 5);
     CHECK(minion_capacity >= 1);
     CHECK(projectile_capacity >= 1);
     CHECK(ran_through >= 1);
@@ -257,7 +277,7 @@ void play_random_games(std::uint64_t seed) {
 TEST_CASE("random rulesets and random commands keep every invariant, and a capacity that runs out is reported, part 1") { play_random_games(2026); }
 TEST_CASE("random rulesets and random commands keep every invariant, and a capacity that runs out is reported, part 2") { play_random_games(2027); }
 TEST_CASE("random rulesets and random commands keep every invariant, and a capacity that runs out is reported, part 3") { play_random_games(2030); }
-TEST_CASE("random rulesets and random commands keep every invariant, and a capacity that runs out is reported, part 4") { play_random_games(2029); }
+TEST_CASE("random rulesets and random commands keep every invariant, and a capacity that runs out is reported, part 4") { play_random_games(2032); }
 
 TEST_CASE("placing a 49th minion fails the game instead of dropping the minion") {
     Game game(support::rules_from(support::no_waves()));

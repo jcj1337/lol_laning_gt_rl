@@ -157,6 +157,7 @@ TEST_CASE("ranks rise with the level, and off means that no level has one") {
     CHECK(!Ruleset::from_values(wrong, error));
     CHECK(error == "a rank of the orb is learned before the rank below it");
     wrong = v;
+    wrong.economy_item_slots = 0;  // no item can shorten the cooldown
     wrong.orb_cooldown_ms = v.orb_delay_ms + 33;
     CHECK(!Ruleset::from_values(wrong, error));
     wrong.orb_cooldown_ms = v.orb_delay_ms + 34;

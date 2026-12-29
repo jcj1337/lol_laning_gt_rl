@@ -28,4 +28,14 @@ inline constexpr std::uint8_t BOT_KIND_COUNT = 5;
 // champion should carry on with its current order.
 std::optional<Command> decide(BotKind kind, const State& state, const RulesetValues& v, Team team);
 
+// The next thing `team`'s champion should buy, or nothing when it cannot shop or can afford
+// nothing it wants. It wants a fixed list in order, and buys the parts of an item it cannot
+// pay for yet.
+std::optional<Command> shop(const State& state, const RulesetValues& v, Team team);
+
+// A controller that also shops. `decide` alone never buys, so the scenarios of stage S3, which
+// use it, play as they did before there was a shop. It shops by `now`, because a player knows
+// its own purse, and decides by `seen`, which may be some ticks old.
+std::optional<Command> play(BotKind kind, const State& now, const State& seen, const RulesetValues& v, Team team);
+
 }  // namespace lanesim::bots

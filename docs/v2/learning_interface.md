@@ -45,7 +45,7 @@ By default every episode begins at tick 0. With a **start book** it begins from 
 
 ### 3.1 Layout
 
-An observation is 500 numbers in nine sections. A new column stands at the end of its section's row and a new section at the end of the vector, so a network trained on an older layout can be widened with zeros. Each section is a number of rows of equal width, so a later encoder can read the same vector as a table of entities. Positions are relative to the observer's own champion and reflected for team 1, so both seats see their own base at negative x and one network plays both. A test checks that team 1's view of a mirrored game equals team 0's view of the game, value for value.
+An observation is 517 numbers in eleven sections. A new column stands at the end of its section's row and a new section at the end of the vector, so a network trained on an older layout can be widened with zeros. Each section is a number of rows of equal width, so a later encoder can read the same vector as a table of entities. Positions are relative to the observer's own champion and reflected for team 1, so both seats see their own base at negative x and one network plays both. A test checks that team 1's view of a mirrored game equals team 0's view of the game, value for value.
 
 | Section | Rows × width | As of | Contents |
 |---|---|---|---|
@@ -58,6 +58,8 @@ An observation is 500 numbers in nine sections. A new column stands at the end o
 | `enemy_minions` | 16 × 10 | delayed | The same. Row i is choice i of the unit head. |
 | `projectiles` | 12 × 9 | delayed | The 12 nearest shots in flight: present, relative position, fired by the enemy, source (four flags), aimed at us |
 | `areas` | 2 × 4 | delayed | The marked circle of our cast, then of the enemy's: present, relative position, time to its landing |
+| `inventory` | 1 × 9 | now | Gold that can be spent now, then how many of each of the eight items the champion owns |
+| `enemy_items` | 1 × 8 | delayed | How many of each item the enemy champion owns |
 
 `lanesim.obs_sections()` returns this table from the code, and a checkpoint stores it, so a trained network cannot be loaded under a different layout.
 
@@ -97,7 +99,7 @@ An action is one choice in each of four heads. Only the heads its verb uses are 
 
 | Head | Choices | Used by |
 |---|---|---|
-| Verb | Continue, Stop, Move, Attack, Recall, Cast at a unit, Cast at a point | always |
+| Verb | Continue, Stop, Move, Attack, Recall, Cast at a unit, Cast at a point, and one Buy verb per item (8) | always |
 | Direction | 16, relative to the observer | Move, Cast at a point |
 | Distance | 50, 150, 400, 1,000 units | Move, Cast at a point |
 | Unit | The 16 enemy minion rows, the enemy champion, the enemy tower that can be attacked | Attack, Cast at a unit |
@@ -106,7 +108,7 @@ Continue issues nothing, so the current order carries on. A Move leads to a poin
 
 ### 4.2 The mask and orders that arrive too late
 
-The mask has one byte per verb and one per unit choice. A dead champion can only Continue. Attack is allowed when the observation shows at least one unit. A cast is allowed when the ability is learned, off its cooldown and paid for by the mana at hand.
+The mask has one byte per verb and one per unit choice. A dead champion can only Continue or buy. A Buy verb is allowed at the own fountain or while dead, when the purse pays for the item and the bag has room for it. Attack is allowed when the observation shows at least one unit. A cast is allowed when the ability is learned, off its cooldown and paid for by the mana at hand.
 
 Unit choices come from the delayed view, so the minion an Attack names may have died in the d ticks since. The engine refuses such an order. The environment then issues nothing for that seat and counts a **stale order**. An action the mask forbids is taken as Continue and counted as a **masked order**. Both counts are reported per seat and never rewarded or punished. No order is dropped without a count.
 
@@ -159,6 +161,8 @@ Every step also writes a report for each seat, `info`. A step that cuts an episo
 | `start_index` | The entry of the start book this episode began from, 0 without a book |
 | `kills` | Champion kills the seat was credited with this episode (mechanics version 4, D-131) |
 | `casts` | Casts of this episode that the engine accepted (mechanics version 5) |
+| `gold_spent`, `recalls` | Gold spent and recalls finished in this episode (mechanics version 6) |
+| `spendable_gold` | What the champion could spend now. It is not the reward, which stays the lead in earned gold. |
 
 f0_pilots.md §7 defines the diagnostics built from these counts, and it says where the counts are only approximate.
 

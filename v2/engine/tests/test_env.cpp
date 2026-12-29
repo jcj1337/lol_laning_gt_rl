@@ -37,7 +37,7 @@ void step_with_bots(Game& game, BotKind team0, BotKind team1) {
     std::vector<Command> commands;
     const BotKind kinds[2] = {team0, team1};
     for (Team team = 0; team < TEAMS; ++team) {
-        if (const std::optional<Command> c = bots::decide(kinds[team], game.state(), game.rules().values(), team)) {
+        if (const std::optional<Command> c = bots::play(kinds[team], game.state(), game.state(), game.rules().values(), team)) {
             commands.push_back(*c);
         }
     }
@@ -176,7 +176,7 @@ TEST_CASE("a cut episode hands over the view at the cut and starts again") {
     CHECK(cut.game().state().tick == 0);
 }
 
-TEST_CASE("a dead champion can only continue, and a living one can attack what it sees") {
+TEST_CASE("a dead champion can only continue or buy, and a living one can attack what it sees") {
     Game game(support::rules_from(support::no_waves()));
     const Tuning tuning(game.rules().values());
     support::step_with(game, {support::place_champion(0, -1000.0f, 0.0f), support::place_champion(1, 1000.0f, 0.0f)});
@@ -198,7 +198,9 @@ TEST_CASE("a dead champion can only continue, and a living one can attack what i
     action_mask(game.state(), tuning, view.units, 0, mask);
     CHECK(mask[static_cast<std::size_t>(Verb::Continue)] == 1);
     for (std::size_t choice = 1; choice < MASK_SIZE; ++choice) {
-        CHECK(mask[choice] == 0);
+        // With 500 gold it can pay for the five items that cost at most that.
+        const bool affordable = choice >= static_cast<std::size_t>(Verb::BuyFirst) && choice < static_cast<std::size_t>(Verb::BuyFirst) + 5;
+        CHECK(mask[choice] == (affordable ? 1 : 0));
     }
     CHECK(!allowed({.verb = static_cast<std::int32_t>(Verb::Move), .direction = 0, .distance = 0, .unit = 0}, mask));
 
@@ -206,6 +208,46 @@ TEST_CASE("a dead champion can only continue, and a living one can attack what i
     view = view_of(game.state(), tuning, 1);
     CHECK(view.units[UNIT_CHAMPION].ref.kind == RefKind::None);
     CHECK(view.features[ENEMY_AT] == 0.0f);
+}
+
+TEST_CASE("an agent buys with one verb per item, sees its own purchase at once and the enemy's after the delay") {
+    const EnvConfig config{.decision_interval = 4, .observation_delay = 5, .episode_ticks = 40'000, .seed = 1, .random_phases = false};
+    LaneEnv env(support::standard_rules(), config, 0);
+    Output out;
+    env.reset(out.arrays());
+    constexpr std::size_t RING = 4;
+    const std::array<std::int32_t, ACTION_HEADS> buy_ring{static_cast<std::int32_t>(Verb::BuyFirst) + static_cast<std::int32_t>(RING), 0, 0, 0};
+    CHECK(out.obs[INVENTORY_AT] == 0.5f);
+    env.step(both(buy_ring, CONTINUE), out.arrays());
+    CHECK(env.game().state().champions[0].items[RING] == 1);
+    CHECK(out.obs[INVENTORY_AT] == 0.1f);
+    CHECK(out.obs[INVENTORY_AT + 1 + RING] == 1.0f);
+    CHECK(out.obs[OBS_SIZE + ENEMY_ITEMS_AT + RING] == 0.0f);  // the other seat sees tick 0 still
+    CHECK(out.seat_info(0, INFO_GOLD_SPENT) == 400.0f);
+    CHECK(out.seat_info(0, INFO_SPENDABLE_GOLD) == 100.0f);
+    CHECK(out.reward[0] == 0.0f);  // spending is not losing
+    env.step(both(buy_ring, CONTINUE), out.arrays());
+    CHECK(out.seat_info(0, INFO_MASKED_ORDERS) == 1.0f);  // one ring is all it may own
+    CHECK(out.obs[OBS_SIZE + ENEMY_ITEMS_AT + RING] == 1.0f);
+}
+
+TEST_CASE("a recall that ends at the fountain is counted, and one that is broken off is not") {
+    const EnvConfig config{.decision_interval = 4, .observation_delay = 5, .episode_ticks = 40'000, .seed = 1, .random_phases = false};
+    Game away(support::rules_from(support::no_waves()));
+    support::step_with(away, {support::place_champion(0, -1000.0f, 0.0f), support::place_champion(1, 1000.0f, 0.0f)});
+    const std::vector<State> starts{away.state()};
+    LaneEnv env(support::rules_from(support::no_waves()), config, 0, starts);
+    Output out;
+    env.reset(out.arrays());
+    const std::array<std::int32_t, ACTION_HEADS> recall{static_cast<std::int32_t>(Verb::Recall), 0, 0, 0};
+    const std::array<std::int32_t, ACTION_HEADS> stop{static_cast<std::int32_t>(Verb::Stop), 0, 0, 0};
+    env.step(both(recall, recall), out.arrays());
+    env.step(both(CONTINUE, stop), out.arrays());
+    for (int step = 0; step < 100; ++step) {
+        env.step(both(CONTINUE, CONTINUE), out.arrays());
+    }
+    CHECK(out.seat_info(0, INFO_RECALLS) == 1.0f);
+    CHECK(out.seat_info(1, INFO_RECALLS) == 0.0f);
 }
 
 TEST_CASE("a move leads toward the enemy side for both seats and stays inside the field") {
@@ -640,7 +682,8 @@ TEST_CASE("a timed controller decides on the tick of its seat's phase, from the 
                 std::vector<Command> commands;
                 if (offset == phase) {
                     const std::uint32_t seen_tick = tick > config.observation_delay ? tick - config.observation_delay : 0;
-                    const std::optional<Command> command = bots::decide(BotKind::LastHitter, history[seen_tick % history.size()], rules.values(), 1);
+                    const std::optional<Command> command =
+                        bots::play(BotKind::LastHitter, direct.state(), history[seen_tick % history.size()], rules.values(), 1);
                     if (command && command_error(*command, rules, direct.state()).empty()) {
                         commands.push_back(*command);
                         accepted += 1.0f;

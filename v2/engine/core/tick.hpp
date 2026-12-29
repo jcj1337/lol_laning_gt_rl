@@ -81,7 +81,6 @@ struct Tuning {
     float fountain_radius;
     float champion_radius;
     float champion_attack_range;  // between the edges of attacker and target
-    float champion_move_per_tick;
     float champion_missile_per_tick;
     float xp_range;
     float help_range;
@@ -97,12 +96,18 @@ struct Tuning {
     float orb_range;   // from the champion's centre to the centre of the area
     float orb_radius;
     std::uint32_t orb_delay;     // sub-ticks from the cast to the damage
-    std::uint32_t orb_cooldown;  // sub-ticks from one cast to the next
     std::int32_t minion_champion_damage_share;
     std::int32_t tower_ramp_share;
     std::int32_t tower_ramp_max_steps;
-    std::array<ChampionStats, CHAMPION_MAX_LEVEL + 1> champion;  // by level. Entry 0 is unused.
+    std::array<ChampionStats, CHAMPION_MAX_LEVEL + 1> champion;  // by level, without items. Entry 0 is unused.
 };
+
+// What this champion has now: its level's statistics and what its items add. Items add
+// nothing to attacks, armor, magic resistance and timers, so code that needs only those
+// reads Tuning::champion.
+ChampionStats champion_stats(const Tuning& t, const Champion& c);
+
+float per_tick(std::int32_t units_per_second);
 
 // How many stat upgrades a minion that appears at `time` (sub-ticks) has.
 std::uint8_t upgrades_at(const Tuning& t, std::uint32_t time);

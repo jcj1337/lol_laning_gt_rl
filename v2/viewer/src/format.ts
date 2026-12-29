@@ -1,3 +1,5 @@
+import type { Champion, Item } from './engine';
+
 export function clock(tick: number, ticksPerSecond: number): string {
   const seconds = Math.floor(tick / ticksPerSecond);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -5,6 +7,12 @@ export function clock(tick: number, ticksPerSecond: number): string {
 
 export function count(value: number): string {
   return value.toLocaleString('en-US');
+}
+
+/** What a champion owns, in words, such as "Doran's ring, 2 Amplifying tome". */
+export function ownedItems(items: readonly Item[], champion: Champion): string {
+  const owned = items.filter((item) => champion.items[item.index] > 0);
+  return owned.length === 0 ? 'No items' : owned.map((item) => (champion.items[item.index] > 1 ? `${champion.items[item.index]} ${item.name}` : item.name)).join(', ');
 }
 
 /** Hit points from the engine's hundredths, with a decimal only when there is one. */

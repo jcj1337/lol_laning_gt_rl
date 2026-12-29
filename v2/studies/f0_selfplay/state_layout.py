@@ -15,7 +15,8 @@ CHAMPION = np.dtype([("x", "<f4"), ("y", "<f4"), ("destination_x", "<f4"), ("des
                      ("xp", "<i4"), ("creep_score", "<u4"), ("kills", "<u4"), ("attack_ready_at", "<u4"), ("windup_began_at", "<u4"),
                      ("windup_ends_at", "<u4"), ("respawn_at", "<u4"), ("recall_ends_at", "<u4"), ("fountain_heal_at", "<u4"), ("help_until", "<u4"),
                      ("champion_hit_at", "<u4"), ("regen_carry", "<u4"),
-                     ("mana", "<i4"), ("mana_regen_carry", "<u4"), ("orb_ready_at", "<u4"), ("alive", "u1"), ("level", "u1"), ("order", "u1"), ("action", "u1")])
+                     ("mana", "<i4"), ("mana_regen_carry", "<u4"), ("orb_ready_at", "<u4"),
+                     ("gold_spent", "<i4"), ("items", "u1", 8), ("alive", "u1"), ("level", "u1"), ("order", "u1"), ("action", "u1")])
 TOWER = np.dtype([("hp", "<i4"), ("target", REF), ("attack_ready_at", "<u4"), ("windup_ends_at", "<u4"), ("alive", "u1"), ("action", "u1"),
                   ("engaged", "u1"), ("ramp", "u1"), ("ramp_resets_at", "<u4")])
 MINION = np.dtype([("x", "<f4"), ("y", "<f4"), ("serial", "<u4"), ("hp", "<i4"), ("target", REF), ("attack_ready_at", "<u4"), ("windup_ends_at", "<u4"),
@@ -50,14 +51,15 @@ def ticks_of(env: lanesim.VecEnv, delay: int) -> np.ndarray:
 def check_layout(rules: lanesim.Ruleset) -> None:
     """Plays a minute of two scripted controllers and compares the records with the engine's views."""
     game = lanesim.Game(rules)
-    game.step([lanesim.place_champion(0, -300.0, 40.0), lanesim.place_champion(1, 300.0, -40.0)])
     bots = (lanesim.BotKind.LAST_HITTER, lanesim.BotKind.PUSHER)
+    game.step([lanesim.buy_item(1, lanesim.ITEM_KEYS.index("ruby_crystal"))])
     for _ in range(20):
         game.step(ticks=151, bots=bots)
         state = np.frombuffer(game.snapshot(), dtype=STATE)[0]
         champions = game.champions()
         for name in ("x", "y", "hp", "gold", "xp", "creep_score", "attack_ready_at", "windup_ends_at", "help_until", "mana", "orb_ready_at", "alive", "level", "order", "action"):
             assert (state["champions"][name] == champions[name]).all(), name
+        assert (state["champions"]["items"] == champions["items"]).all() and state["champions"]["gold_spent"].tolist() == [0, 40000]
         minions = state["minions"][state["minions"]["alive"] == 1]
         view = game.minions()
         for name in ("x", "y", "serial", "hp", "kind", "action", "attack_ready_at"):

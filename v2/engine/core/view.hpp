@@ -90,6 +90,11 @@ struct ChampionView {
     std::uint32_t orb_ready_at;     // sub-ticks
     std::int32_t orb_damage;        // hundredths, at its rank and before magic resistance
     std::int32_t orb_mana;          // hundredths, the cost of a cast
+    std::uint32_t orb_cooldown;     // sub-ticks from one cast to the next
+    std::int32_t ability_power;     // hundredths
+    std::int32_t move_speed;        // units per second
+    std::int32_t spendable_gold;    // hundredths
+    std::array<std::uint8_t, ITEMS> items;  // how many of each it owns
     std::uint8_t team;
     std::uint8_t alive;
     std::uint8_t level;
@@ -99,7 +104,7 @@ struct ChampionView {
     std::uint8_t target_slot;
     std::uint8_t orb_rank;  // 0 before it is learned
 };
-static_assert(sizeof(ChampionView) == 108);
+static_assert(sizeof(ChampionView) == 132);
 
 // A marked part of the ground that has not landed yet.
 struct AreaView {

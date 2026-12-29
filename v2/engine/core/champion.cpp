@@ -102,7 +102,7 @@ EntityRef command_target(const State& s, const Command& command) {
 void apply_champion_command(State& s, const Tuning& t, const Command& command) {
     Champion& c = s.champions[command.team];
     // command_error has refused a command for a dead champion. This guards a caller that skipped it.
-    if (c.alive == 0) {
+    if (c.alive == 0 && command.tag != CommandTag::BuyItem) {
         return;
     }
     const std::uint32_t now = now_subticks(s);
@@ -147,12 +147,13 @@ void apply_champion_command(State& s, const Tuning& t, const Command& command) {
             cancel_windup(c);
             c.level = level;
             c.xp = level == 1 ? 0 : t.champion[level - 1].xp_for_next;
-            c.hp = t.champion[level].max_hp;
-            c.mana = t.champion[level].max_mana;
+            const ChampionStats stats = champion_stats(t, c);
+            c.hp = stats.max_hp;
+            c.mana = stats.max_mana;
             break;
         }
         case CommandTag::CastOrb: {
-            const ChampionStats& stats = t.champion[c.level];
+            const ChampionStats stats = champion_stats(t, c);
             // As above: command_error has refused a cast that cannot be made.
             if (stats.orb_rank == 0 || c.mana < stats.orb_mana || c.orb_ready_at > now) {
                 break;
@@ -161,8 +162,21 @@ void apply_champion_command(State& s, const Tuning& t, const Command& command) {
                 clear_order(c);
             }
             c.mana -= stats.orb_mana;
-            c.orb_ready_at = now + t.orb_cooldown;
+            c.orb_ready_at = now + stats.orb_cooldown;
             s.areas[command.team] = {.pos = command.pos, .lands_at = now + t.orb_delay, .cast_at = now, .damage = stats.orb_damage, .alive = 1};
+            break;
+        }
+        case CommandTag::BuyItem: {
+            const ChampionStats was = champion_stats(t, c);
+            const Purchase bought = purchase(t.values, c.items, static_cast<std::size_t>(command.amount));
+            c.gold_spent = saturating_add(c.gold_spent, bought.price);
+            c.items = bought.items;
+            if (c.alive == 1) {
+                // As with a level, new HP and mana come filled. Using up a component can also take some away.
+                const ChampionStats is = champion_stats(t, c);
+                c.hp = std::min(c.hp + std::max(is.max_hp - was.max_hp, 0), is.max_hp);
+                c.mana = std::min(c.mana + std::max(is.max_mana - was.max_mana, 0), is.max_mana);
+            }
             break;
         }
         case CommandTag::PlaceMinion:
@@ -179,8 +193,9 @@ void respawn_champions(State& s, const Tuning& t) {
         if (c.alive == 0 && c.respawn_at <= now) {
             c.alive = 1;
             c.respawn_at = 0;
-            c.hp = t.champion[c.level].max_hp;
-            c.mana = t.champion[c.level].max_mana;
+            const ChampionStats stats = champion_stats(t, c);
+            c.hp = stats.max_hp;
+            c.mana = stats.max_mana;
             c.pos = fountain_position(t, static_cast<Team>(team));
         }
     }
@@ -193,6 +208,7 @@ void move_champions(State& s, const Tuning& t) {
         if (c.alive == 0) {
             continue;
         }
+        const float step = per_tick(champion_stats(t, c).move_speed);
         if (c.order == Order::Attack) {
             const TargetSpot target = locate_target(before, t, static_cast<Team>(team), c.target);
             if (!target.found) {
@@ -211,18 +227,18 @@ void move_champions(State& s, const Tuning& t) {
             const float distance = std::sqrt(dx * dx + dy * dy);
             if (distance > reach) {
                 // Stops half a unit inside its range, as a minion does (decision D-73).
-                const float move = std::min(t.champion_move_per_tick, distance - reach + 0.5f);
+                const float move = std::min(step, distance - reach + 0.5f);
                 c.pos = {c.pos.x + dx / distance * move, c.pos.y + dy / distance * move};
             }
         } else if (c.order == Order::Move) {
             const float dx = c.destination.x - c.pos.x;
             const float dy = c.destination.y - c.pos.y;
             const float distance = std::sqrt(dx * dx + dy * dy);
-            if (distance <= t.champion_move_per_tick) {
+            if (distance <= step) {
                 c.pos = c.destination;
                 clear_order(c);
             } else {
-                c.pos = {c.pos.x + dx / distance * t.champion_move_per_tick, c.pos.y + dy / distance * t.champion_move_per_tick};
+                c.pos = {c.pos.x + dx / distance * step, c.pos.y + dy / distance * step};
             }
         }
         // A champion may leave the minions' part of the lane and walk on to a fountain.
@@ -270,7 +286,7 @@ void champion_upkeep(State& s, const Tuning& t) {
         if (c.alive == 0) {
             continue;
         }
-        const ChampionStats& stats = t.champion[c.level];
+        const ChampionStats stats = champion_stats(t, c);
 
         // A recall that was not interrupted ends at the fountain.
         if (c.order == Order::Recall && c.recall_ends_at <= now) {

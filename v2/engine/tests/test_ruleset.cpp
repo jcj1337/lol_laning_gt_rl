@@ -27,7 +27,12 @@ bool mentions(const std::string& error, const char* part) { return error.find(pa
 
 TEST_CASE("the standard ruleset loads with the values in the file") {
     const RulesetValues v = support::standard_rules().values();
-    CHECK(RULESET_FIELDS.size() == 220);
+    CHECK(RULESET_FIELDS.size() == 225);
+    CHECK(RULE_COUNT == 305);
+    CHECK(rule_key(RULE_COUNT - 1) == "item.ludens_echo.most_owned");
+    CHECK(rule_value(v, RULE_COUNT - 10) == 275'000);
+    CHECK(v.items[3].move_speed == 25);
+    CHECK(v.items[3].hp == 0);  // left out of the file
     CHECK(v.lane_half_width == 600);
     CHECK(v.lane_minion_spawn_x == 7632);
     CHECK(v.lane_outer_tower_y == 321);

@@ -21,6 +21,23 @@ namespace lanesim {
 
 // Units: distances in world units, times in milliseconds, speeds in units per second, HP
 // and damage in hundredths, armor in thousandths, shares in ten-thousandths.
+
+// One item. It gives its statistics for as long as a champion owns it.
+struct ItemValues {
+    std::int32_t cost;           // hundredths of gold, its components included
+    std::int32_t hp;             // hundredths
+    std::int32_t mana;           // hundredths
+    std::int32_t mana_regen;     // hundredths per five seconds
+    std::int32_t ability_power;  // hundredths
+    std::int32_t haste;          // 100 of it halves a cooldown
+    std::int32_t move_speed;     // units per second
+    // The number of the item it is built from, counted from 1, or 0 for none. A component
+    // comes earlier in the list, so a chain of components always ends.
+    std::int32_t component_1;
+    std::int32_t component_2;
+    std::int32_t most_owned;  // how many a champion may own, 0 for no limit
+};
+
 struct RulesetValues {
     // [lane]
     std::int32_t lane_half_width;
@@ -369,6 +386,15 @@ struct RulesetValues {
     std::int32_t orb_rank_3_mana;
     std::int32_t orb_rank_4_mana;
     std::int32_t orb_rank_5_mana;
+
+    // Stage F1.5: ability power on the Orb, and money to spend.
+    std::int32_t orb_ability_power_share;
+    std::int32_t economy_starting_gold;
+    std::int32_t economy_passive_gold;
+    std::int32_t economy_passive_gold_start_ms;
+    std::int32_t economy_item_slots;
+
+    std::array<ItemValues, ITEMS> items;
 };
 
 struct RulesetField {
@@ -383,7 +409,7 @@ inline constexpr std::int32_t MAX_DURATION_MS = 3'600'000;
 // The latest time a timer can hold is the last tick plus one longest duration. It must fit in 32 bits.
 static_assert(std::uint64_t{MAX_TICK} * SUBTICKS_PER_TICK + std::uint64_t{MAX_DURATION_MS} * SUBTICKS_PER_MS < (std::uint64_t{1} << 32));
 
-inline constexpr std::array<RulesetField, 220> RULESET_FIELDS{{
+inline constexpr std::array<RulesetField, 225> RULESET_FIELDS{{
     {"lane.half_width", &RulesetValues::lane_half_width, 1, 100'000},
     {"lane.outer_tower_x", &RulesetValues::lane_outer_tower_x, 1, 1'000'000},
     {"lane.outer_tower_y", &RulesetValues::lane_outer_tower_y, 0, 100'000},
@@ -604,6 +630,35 @@ inline constexpr std::array<RulesetField, 220> RULESET_FIELDS{{
     {"orb.rank_3_mana", &RulesetValues::orb_rank_3_mana, 0, 10'000'000},
     {"orb.rank_4_mana", &RulesetValues::orb_rank_4_mana, 0, 10'000'000},
     {"orb.rank_5_mana", &RulesetValues::orb_rank_5_mana, 0, 10'000'000},
+    {"orb.ability_power_share", &RulesetValues::orb_ability_power_share, 0, 100'000},
+    {"economy.starting_gold", &RulesetValues::economy_starting_gold, 0, 100'000'000},
+    {"economy.passive_gold", &RulesetValues::economy_passive_gold, 0, 100'000},
+    {"economy.passive_gold_start_ms", &RulesetValues::economy_passive_gold_start_ms, 0, MAX_DURATION_MS},
+    {"economy.item_slots", &RulesetValues::economy_item_slots, 0, 6},
+}};
+
+// The items, in the order of their numbers. The ruleset file holds one table per item, such as
+// [item.dorans_ring], with the fields below. A field that a table leaves out is 0.
+inline constexpr std::array<std::string_view, ITEMS> ITEM_KEYS{"amplifying_tome", "sapphire_crystal", "ruby_crystal",
+                                                                "boots", "dorans_ring", "lost_chapter", "needlessly_large_rod", "ludens_echo"};
+
+struct ItemField {
+    std::string_view key;
+    std::int32_t ItemValues::* member;
+    std::int32_t min;
+    std::int32_t max;
+};
+inline constexpr std::array<ItemField, 10> ITEM_FIELDS{{
+    {"cost", &ItemValues::cost, 1, 100'000'000},
+    {"hp", &ItemValues::hp, 0, 10'000'000},
+    {"mana", &ItemValues::mana, 0, 10'000'000},
+    {"mana_regen", &ItemValues::mana_regen, 0, 60'000},
+    {"ability_power", &ItemValues::ability_power, 0, 1'000'000},
+    {"haste", &ItemValues::haste, 0, 100},
+    {"move_speed", &ItemValues::move_speed, 0, 500},
+    {"component_1", &ItemValues::component_1, 0, static_cast<std::int32_t>(ITEMS)},
+    {"component_2", &ItemValues::component_2, 0, static_cast<std::int32_t>(ITEMS)},
+    {"most_owned", &ItemValues::most_owned, 0, 6},
 }};
 
 // The values of one minion kind, so that code can treat the three kinds alike.
@@ -642,6 +697,12 @@ std::int32_t minion_gold(const RulesetValues& v, MinionKind kind, std::int32_t u
 // The experience a minion of a kind gives. Hundredths.
 std::int32_t minion_xp(const RulesetValues& v, MinionKind kind);
 
+// All values in one row, first those of RULESET_FIELDS and then those of each item. The key of
+// an item's value is such as "item.boots.cost".
+inline constexpr std::size_t RULE_COUNT = RULESET_FIELDS.size() + ITEMS * ITEM_FIELDS.size();
+std::string rule_key(std::size_t index);
+std::int32_t rule_value(const RulesetValues& v, std::size_t index);
+
 // What a champion has at a level, from 1 to CHAMPION_MAX_LEVEL.
 struct ChampionStats {
     std::int32_t max_hp;         // hundredths
@@ -659,8 +720,29 @@ struct ChampionStats {
     std::uint8_t orb_rank;
     std::int32_t orb_damage;  // hundredths, before magic resistance
     std::int32_t orb_mana;    // hundredths
+    std::uint32_t orb_cooldown;  // sub-ticks from one cast to the next
+    std::int32_t ability_power;  // hundredths. A level gives none.
+    std::int32_t move_speed;     // units per second
 };
 ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level);
+// `level_stats` with what these items add to it.
+ChampionStats with_items(ChampionStats level_stats, const RulesetValues& v, const ItemCounts& items);
+// No champion casts an Orb with more damage than this: the last level with every slot full.
+std::int32_t largest_orb_damage(const RulesetValues& v);
+
+// The gold every champion has been given by a time in sub-ticks: what it starts with, and
+// the steady income. Hundredths. What it earned by killing is not in it.
+std::int64_t given_gold(const RulesetValues& v, std::uint32_t time);
+
+// What buying an item costs a champion that owns `items`, and what it owns afterwards. An
+// owned component is used up and its price taken off, and so are the parts of a component
+// it does not own.
+struct Purchase {
+    std::int32_t price;  // hundredths
+    ItemCounts items;
+    bool fits;  // false when it would leave more items than slots, or more of this item than allowed
+};
+Purchase purchase(const RulesetValues& v, const ItemCounts& items, std::size_t item);
 // What the champion credited with a kill is paid, by the level of the champion that died. Hundredths.
 std::int32_t kill_gold(const RulesetValues& v, std::int32_t victim_level);
 // The experience a champion's death gives the enemy champion. Hundredths. The levels are exact:
@@ -670,8 +752,9 @@ std::int32_t kill_xp(const RulesetValues& v, std::int32_t victim_exact_level, st
 // A tower's attack damage against champions at a time in sub-ticks. Hundredths.
 std::int32_t tower_attack_damage(const RulesetValues& v, std::size_t slot, std::uint32_t time);
 
-// Every member of RulesetValues has a row in RULESET_FIELDS. A member without one would never be read from a file.
-static_assert(sizeof(RulesetValues) == RULESET_FIELDS.size() * sizeof(std::int32_t));
+// Every member of RulesetValues has a row in RULESET_FIELDS, and every member of ItemValues one in ITEM_FIELDS. A member without one would never be read from a file.
+static_assert(sizeof(ItemValues) == ITEM_FIELDS.size() * sizeof(std::int32_t));
+static_assert(sizeof(RulesetValues) == RULE_COUNT * sizeof(std::int32_t));
 
 class Ruleset {
 public:

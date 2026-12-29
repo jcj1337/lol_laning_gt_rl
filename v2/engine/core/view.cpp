@@ -1,5 +1,8 @@
 #include "view.hpp"
 
+#include <algorithm>
+#include <limits>
+
 namespace lanesim {
 
 std::size_t collect_minions(const State& state, const RulesetValues& v, MinionViews& out) {
@@ -101,7 +104,8 @@ std::size_t collect_areas(const State& state, const RulesetValues& v, AreaViews&
 std::size_t collect_champions(const State& state, const RulesetValues& v, ChampionViews& out) {
     for (std::size_t team = 0; team < TEAMS; ++team) {
         const Champion& c = state.champions[team];
-        const ChampionStats stats = champion_level_stats(v, c.level);
+        const ChampionStats stats = with_items(champion_level_stats(v, c.level), v, c.items);
+        const std::int64_t spendable = spendable_gold(state, v, static_cast<Team>(team));
         out[team] = {.x = c.pos.x,
                      .y = c.pos.y,
                      .destination_x = c.destination.x,
@@ -127,6 +131,11 @@ std::size_t collect_champions(const State& state, const RulesetValues& v, Champi
                      .orb_ready_at = c.orb_ready_at,
                      .orb_damage = stats.orb_damage,
                      .orb_mana = stats.orb_mana,
+                     .orb_cooldown = stats.orb_cooldown,
+                     .ability_power = stats.ability_power,
+                     .move_speed = stats.move_speed,
+                     .spendable_gold = static_cast<std::int32_t>(std::min<std::int64_t>(spendable, std::numeric_limits<std::int32_t>::max())),
+                     .items = c.items,
                      .team = static_cast<std::uint8_t>(team),
                      .alive = c.alive,
                      .level = c.level,

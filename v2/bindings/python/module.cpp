@@ -114,8 +114,8 @@ py::array_t<AreaView> areas_of(const Game& game) {
 
 py::dict values_of(const Ruleset& rules) {
     py::dict out;
-    for (const RulesetField& field : RULESET_FIELDS) {
-        out[py::str(std::string(field.key))] = rules.values().*field.member;
+    for (std::size_t index = 0; index < RULE_COUNT; ++index) {
+        out[py::str(rule_key(index))] = rule_value(rules.values(), index);
     }
     return out;
 }
@@ -369,6 +369,7 @@ PYBIND11_MODULE(_core, m) {
         .value("PLACE_CHAMPION", CommandTag::PlaceChampion)
         .value("SET_CHAMPION_LEVEL", CommandTag::SetChampionLevel)
         .value("CAST_ORB", CommandTag::CastOrb)
+        .value("BUY_ITEM", CommandTag::BuyItem)
         .finalize();
 
     PYBIND11_NUMPY_DTYPE(MinionView, x, y, serial, hp, max_hp, attack_damage, target_serial, attack_ready_at, windup_ends_at, retarget_at, team,
@@ -377,7 +378,8 @@ PYBIND11_MODULE(_core, m) {
                          exposed, ramp, reserved);
     PYBIND11_NUMPY_DTYPE(ChampionView, x, y, destination_x, destination_y, hp, max_hp, attack_damage, armor, gold, xp, xp_for_next, creep_score,
                          target_serial, attack_ready_at, windup_began_at, windup_ends_at, attack_period, respawn_at, recall_ends_at, help_until,
-                         mana, max_mana, orb_ready_at, orb_damage, orb_mana, team, alive, level, order, action, target_kind, target_slot, orb_rank);
+                         mana, max_mana, orb_ready_at, orb_damage, orb_mana, orb_cooldown, ability_power, move_speed,
+                         spendable_gold, items, team, alive, level, order, action, target_kind, target_slot, orb_rank);
     PYBIND11_NUMPY_DTYPE(AreaView, x, y, radius, lands_at, damage, team);
     PYBIND11_NUMPY_DTYPE(ProjectileView, x, y, target_serial, team, source, target_kind, target_slot);
 
@@ -442,6 +444,11 @@ PYBIND11_MODULE(_core, m) {
         c.pos = {x, y};
         return c;
     }, "team"_a, "x"_a, "y"_a, "The cast of a team's champion at a point in range. It leaves the champion's order as it is.");
+    m.def("buy_item", [champion_command](std::uint8_t team, std::int32_t item) {
+        Command c = champion_command(CommandTag::BuyItem, team);
+        c.amount = item;
+        return c;
+    }, "team"_a, "item"_a, "The order that buys an item, by its place in ITEM_KEYS, in the fountain or while dead.");
     m.def("place_champion", [champion_command](std::uint8_t team, float x, float y) {
         Command c = champion_command(CommandTag::PlaceChampion, team);
         c.pos = {x, y};
@@ -472,6 +479,15 @@ PYBIND11_MODULE(_core, m) {
         }, "kind"_a, "team"_a,
              "The command a scripted controller gives for a team's champion in this game as it is now, or None. "
              "Nothing is changed: `step(bots=...)` is what applies a controller's commands.")
+        .def("bot_purchase", [](Guarded<Game>& self, std::uint8_t team) {
+            const InUse in_use(self.in_use);
+            if (team >= TEAMS) {
+                throw py::value_error("a team is 0 or 1");
+            }
+            return bots::shop(self.value.state(), self.value.rules().values(), team);
+        }, "team"_a,
+             "What a scripted opponent of `VecEnv` buys next for a team's champion, or None. `bot_command` and "
+             "`step(bots=...)` never buy.")
         .def("snapshot", [](Guarded<Game>& self) {
             const InUse in_use(self.in_use);
             return to_bytes(self.value.snapshot());
@@ -533,6 +549,11 @@ PYBIND11_MODULE(_core, m) {
     m.attr("ACTION_HEADS") = env::ACTION_HEADS;
     m.attr("HEAD_SIZES") = py::make_tuple(env::VERBS, env::DIRECTIONS, env::DISTANCES, env::UNIT_CHOICES);
     m.attr("SEATS") = env::SEATS;
+    py::list item_keys;
+    for (const std::string_view key : ITEM_KEYS) {
+        item_keys.append(std::string(key));
+    }
+    m.attr("ITEM_KEYS") = py::tuple(item_keys);
     m.attr("REWARD_GOLD_SCALE") = env::REWARD_GOLD_SCALE;
     py::native_enum<env::Verb>(m, "Verb", "enum.IntEnum")
         .value("CONTINUE", env::Verb::Continue)
@@ -542,6 +563,7 @@ PYBIND11_MODULE(_core, m) {
         .value("RECALL", env::Verb::Recall)
         .value("CAST_AT_UNIT", env::Verb::CastAtUnit)
         .value("CAST_AT_POINT", env::Verb::CastAtPoint)
+        .value("BUY_FIRST", env::Verb::BuyFirst)
         .finalize();
     py::native_enum<env::EpisodeEnd>(m, "EpisodeEnd", "enum.IntEnum")
         .value("NONE", env::EpisodeEnd::None)

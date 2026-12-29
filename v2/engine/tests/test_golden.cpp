@@ -14,7 +14,7 @@
 using namespace lanesim;
 
 TEST_CASE("the standard ruleset has its pinned hash") {
-    CHECK(to_hex(support::standard_rules().hash()) == "08e2186686ae1b0daa106d2d1f76a4323c529966a8977c521015fccbec848845");
+    CHECK(to_hex(support::standard_rules().hash()) == "8de21eccbe23b875a9bb3618ffa753d10ae139dba0f60ba7bc6f49751a15ec99");
 }
 
 TEST_CASE("the scripted scene reaches its pinned digests") {
@@ -23,7 +23,7 @@ TEST_CASE("the scripted scene reaches its pinned digests") {
     // up at the inner tower faster than the tower kills it (open question O-55).
     Game game(support::standard_rules());
     support::Rng rng(20261217);
-    std::array<int, 11> commands_by_tag{};
+    std::array<int, 12> commands_by_tag{};
     std::size_t ticks_with_missiles = 0;
     for (int t = 0; t < 36'000; ++t) {
         const std::vector<Command> commands = support::scene_commands(rng, game.state());
@@ -42,10 +42,10 @@ TEST_CASE("the scripted scene reaches its pinned digests") {
             ticks_with_missiles += 1;
         }
         if (game.state().tick == 3000) {
-            CHECK(to_hex(game.digest()) == "7ba2e5dfb47778e203dea4b445ea82cc724cf7e616b129c1401f9bb0395415cc");
+            CHECK(to_hex(game.digest()) == "4cfa2e18938e62d351e04bd8641e75287fc8a7b34e9a789ed1f12c987da06a05");
         }
     }
-    CHECK(to_hex(game.digest()) == "b8a27fa8a6f27529f61c16eb7e513af6d44de6fa87a23a4f4421f4a522b318ff");
+    CHECK(to_hex(game.digest()) == "7dc3a4a2765b31bbdda45d0a185af155ce6073513e8e468819f1f03c564bc219");
     // The scene covers what the digests are meant to guard: every command, and fights.
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::PlaceMinion)] > 100);
     CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::RemoveMinion)] > 50);
@@ -53,6 +53,7 @@ TEST_CASE("the scripted scene reaches its pinned digests") {
     for (const CommandTag tag : {CommandTag::Move, CommandTag::Attack, CommandTag::Stop, CommandTag::Recall, CommandTag::CastOrb}) {
         CHECK(commands_by_tag[static_cast<std::size_t>(tag)] > 20);
     }
+    CHECK(commands_by_tag[static_cast<std::size_t>(CommandTag::BuyItem)] > 5);
     CHECK(game.state().champions[0].creep_score + game.state().champions[1].creep_score > 5);
     CHECK(ticks_with_missiles > 10'000);
     CHECK(game.state().next_serial[0] > 300);

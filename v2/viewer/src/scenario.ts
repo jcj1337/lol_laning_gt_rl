@@ -17,7 +17,8 @@ export type ScriptCommand =
   | { tick: number; op: 'attack'; team: Team; target: AttackTarget; serial: number }
   | { tick: number; op: 'stop'; team: Team }
   | { tick: number; op: 'recall'; team: Team }
-  | { tick: number; op: 'cast'; team: Team; x: number; y: number };
+  | { tick: number; op: 'cast'; team: Team; x: number; y: number }
+  | { tick: number; op: 'buy'; team: Team; item: number };
 
 const ATTACK_TARGETS: readonly AttackTarget[] = ['minion', 'tower', 'champion'];
 
@@ -143,7 +144,10 @@ function command(value: unknown, where: string): ScriptCommand {
   if (op === 'stop' || op === 'recall') {
     return { tick, op, team: team(from, where) };
   }
-  return fail(where, `"op" is "${op}", and must be place, remove, damage, place_champion, level, move, attack, stop, recall or cast`);
+  if (op === 'buy') {
+    return { tick, op, team: team(from, where), item: whole(from, 'item', where) };
+  }
+  return fail(where, `"op" is "${op}", and must be place, remove, damage, place_champion, level, move, attack, stop, recall, cast or buy`);
 }
 
 function bots(value: unknown, where: string): [BotKind | null, BotKind | null] {
@@ -341,6 +345,9 @@ export function describeCommand(c: ScriptCommand): string {
   }
   if (c.op === 'cast') {
     return `order team ${c.team}'s champion to cast the Orb at x ${Math.round(c.x)}, y ${Math.round(c.y)}`;
+  }
+  if (c.op === 'buy') {
+    return `order team ${c.team}'s champion to buy item ${c.item}`;
   }
   if (c.op === 'attack') {
     const what = c.target === 'minion' ? `minion ${c.serial}` : c.target === 'tower' ? `${c.serial === 0 ? 'outer' : 'inner'} tower` : 'champion';

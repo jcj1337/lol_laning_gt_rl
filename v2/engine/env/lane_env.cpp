@@ -33,7 +33,7 @@ struct SavedGame {
     std::uint8_t opponent_timed;
     std::array<std::uint8_t, 6> reserved;  // always 0
 };
-static_assert(sizeof(SavedGame) == 120 && std::has_unique_object_representations_v<SavedGame>);
+static_assert(sizeof(SavedGame) == 136 && std::has_unique_object_representations_v<SavedGame>);
 
 constexpr std::uint8_t NO_OPPONENT = 255;
 
@@ -97,6 +97,7 @@ void LaneEnv::start_episode(std::uint64_t number) {
         episode_.start_gold[seat] = start.champions[seat].gold;
         episode_.start_creep_score[seat] = start.champions[seat].creep_score;
         episode_.start_kills[seat] = start.champions[seat].kills;
+        episode_.start_gold_spent[seat] = start.champions[seat].gold_spent;
     }
     std::fill(history_.begin(), history_.end(), start);
     draw_phases();
@@ -145,6 +146,10 @@ void LaneEnv::count_tick(const State& before, const State& after, const std::arr
         if (champion.alive == 1 && after.champions[seat].alive == 0) {
             episode_.deaths[seat] += 1;
         }
+        const bool was_away = champion.order == Order::Recall && !at_shop(before, tuning_.values, seat);
+        if (was_away && after.champions[seat].alive == 1 && at_shop(after, tuning_.values, seat)) {
+            episode_.recalls[seat] += 1;
+        }
         const Team enemy = enemy_of(seat);
         for (std::size_t slot = 0; slot < MINIONS_PER_TEAM; ++slot) {
             const Minion& was = before.minions[enemy][slot];
@@ -187,9 +192,12 @@ void LaneEnv::write_view(std::span<float, SEATS * OBS_SIZE> obs, std::span<float
         row[INFO_CREEP_SCORE] = static_cast<float>(c.creep_score - episode_.start_creep_score[seat]);
         row[INFO_KILLS] = static_cast<float>(c.kills - episode_.start_kills[seat]);
         row[INFO_CASTS] = static_cast<float>(episode_.casts[seat]);
+        row[INFO_GOLD_SPENT] = static_cast<float>(c.gold_spent - episode_.start_gold_spent[seat]) / static_cast<float>(HP_SCALE);
+        row[INFO_SPENDABLE_GOLD] = static_cast<float>(spendable_gold(now, tuning_.values, seat)) / static_cast<float>(HP_SCALE);
+        row[INFO_RECALLS] = static_cast<float>(episode_.recalls[seat]);
         row[INFO_XP] = static_cast<float>(c.xp) / static_cast<float>(HP_SCALE);
         row[INFO_LEVEL] = static_cast<float>(c.level);
-        row[INFO_HP_SHARE] = static_cast<float>(c.hp) / static_cast<float>(tuning_.champion[c.level].max_hp);
+        row[INFO_HP_SHARE] = static_cast<float>(c.hp) / static_cast<float>(champion_stats(tuning_, c).max_hp);
         row[INFO_DEATHS] = static_cast<float>(episode_.deaths[seat]);
         row[INFO_MASKED_ORDERS] = static_cast<float>(episode_.masked_orders[seat]);
         row[INFO_STALE_ORDERS] = static_cast<float>(episode_.stale_orders[seat]);
@@ -233,10 +241,9 @@ void LaneEnv::step(std::span<const std::int32_t, SEATS * ACTION_HEADS> actions, 
         for (Team seat = 0; seat < SEATS; ++seat) {
             std::optional<Command> command;
             if (seat == 1 && opponent_) {
-                if (!opponent_timed_) {
-                    command = bots::decide(*opponent_, now, game_.rules().values(), seat);
-                } else if (phases_[seat] == offset) {
-                    command = bots::decide(*opponent_, delayed(now.tick), game_.rules().values(), seat);
+                // It knows its own items and gold at once, as an agent does, and sees the rest late.
+                if (!opponent_timed_ || phases_[seat] == offset) {
+                    command = bots::play(*opponent_, now, opponent_timed_ ? delayed(now.tick) : now, game_.rules().values(), seat);
                 }
             } else if (phases_[seat] == offset) {
                 const AgentAction action = action_of(actions, seat);

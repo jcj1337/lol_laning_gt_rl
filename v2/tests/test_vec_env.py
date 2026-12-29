@@ -42,7 +42,7 @@ def test_the_arrays_have_the_documented_shapes_and_types(rules):
         assert array.shape == shape, name
         assert array.dtype == dtype, name
     assert lanesim.MASK_SIZE == lanesim.HEAD_SIZES[0] + lanesim.HEAD_SIZES[3]
-    assert lanesim.HEAD_SIZES == (7, 16, 4, 18)
+    assert lanesim.HEAD_SIZES == (7 + len(lanesim.ITEM_KEYS), 16, 4, 18)
     assert env.games == 3
     assert env.decision_interval == 4
 
@@ -363,7 +363,8 @@ def test_a_timed_controller_decides_on_the_tick_of_its_phase_from_the_game_a_del
                 command = None
                 if offset == phase:
                     seen.restore(history[max(tick - delay, 0)])
-                    command = seen.bot_command(BotKind.LAST_HITTER, 1)
+                    # It shops from its own purse as it is now, and only otherwise plays from what it saw.
+                    command = direct.bot_purchase(1) or seen.bot_command(BotKind.LAST_HITTER, 1)
                 try:
                     direct.step([command] if command is not None else [])
                 except ValueError:

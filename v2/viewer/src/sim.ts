@@ -13,6 +13,7 @@ import {
   type BotKind,
   type Champion,
   type Frame,
+  type Item,
   type Minion,
   type MinionKind,
   type PlaybackStatus,
@@ -100,7 +101,8 @@ export type OrderRequest =
   | { op: 'attack'; target: AttackTarget; serial: number }
   | { op: 'stop' }
   | { op: 'recall' }
-  | { op: 'cast'; x: number; y: number };
+  | { op: 'cast'; x: number; y: number }
+  | { op: 'buy'; item: number };
 
 /** What an Attack order from a point on the lane would name. */
 export interface OrderTarget {
@@ -315,11 +317,15 @@ function describeOrder(order: OrderRequest): string {
   if (order.op === 'cast') {
     return `cast the Orb at x ${Math.round(order.x)}, y ${Math.round(order.y)}`;
   }
+  if (order.op === 'buy') {
+    return `buy item ${order.item}`;
+  }
   return order.op;
 }
 
 export class Simulation {
   rules: Map<string, number> = new Map();
+  items: readonly Item[] = [];
   lane: Lane;
   readonly history: History;
 
@@ -377,6 +383,11 @@ export class Simulation {
   };
 
   getStatus = (): Status => this.status;
+
+  /** Whether a champion can buy now: it is in its own fountain, or dead. */
+  atShop(c: Champion): boolean {
+    return !c.alive || Math.hypot(c.x - (c.team === 0 ? -1 : 1) * this.lane.fountainX, c.y) <= this.lane.fountainRadius;
+  }
 
   /** The scenario of the session, or null in free play and in a playback. */
   scenario(): Scenario | null {
@@ -851,6 +862,8 @@ export class Simulation {
         return engine.championRecall(command.team);
       case 'cast':
         return engine.championCast(command.team, command.x, command.y);
+      case 'buy':
+        return engine.championBuy(command.team, command.item);
     }
   }
 
@@ -983,6 +996,7 @@ export class Simulation {
   /** Reads what a session that has just started at tick 0 is made of. */
   private readSession(): Lane {
     this.rules = this.engine.rules();
+    this.items = this.engine.items();
     this.queued = [];
     this.pendingHand = 0;
     this.current = this.engine.frame();
@@ -993,6 +1007,8 @@ export class Simulation {
     this.control = scenario?.playAs ?? null;
     this.botChoice = [scenario?.bots[0] ?? null, scenario?.bots[1] ?? null];
     if (this.engine.mode() === 'live') {
+      // The scenarios of stage S3 were made before there was a shop, and their controllers do not use it.
+      this.engine.letBotsShop(this.source.kind === 'free');
       this.setControllers();
     }
     this.waveDue = this.engine.nextWaveDue();

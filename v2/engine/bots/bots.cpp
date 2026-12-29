@@ -1,5 +1,6 @@
 #include "bots.hpp"
 
+#include <array>
 #include <cmath>
 
 namespace lanesim::bots {
@@ -168,7 +169,57 @@ std::optional<Command> cast_at_champion(const State& s, const RulesetValues& v, 
     return ready && distance(me.pos, foe.pos) <= static_cast<float>(v.orb_range) - 1.0f ? std::optional(c) : std::nullopt;
 }
 
+constexpr std::size_t DORANS_RING = 4;
+constexpr std::size_t BOOTS = 3;
+constexpr std::size_t LUDENS_ECHO = 7;
+constexpr std::size_t NEEDLESSLY_LARGE_ROD = 6;
+static_assert(ITEM_KEYS[DORANS_RING] == "dorans_ring" && ITEM_KEYS[BOOTS] == "boots" && ITEM_KEYS[LUDENS_ECHO] == "ludens_echo" &&
+              ITEM_KEYS[NEEDLESSLY_LARGE_ROD] == "needlessly_large_rod");
+constexpr std::array<std::size_t, 4> SHOPPING_LIST{DORANS_RING, LUDENS_ECHO, BOOTS, NEEDLESSLY_LARGE_ROD};
+
+// `item`, or a part of it, or a part of a part: the first that fits and can be paid for.
+std::optional<std::size_t> affordable_part(const RulesetValues& v, const ItemCounts& owned, std::int64_t gold, std::size_t item) {
+    const Purchase whole = purchase(v, owned, item);
+    if (whole.fits && whole.price <= gold) {
+        return item;
+    }
+    // A part comes earlier in the list of items than the whole, so this ends.
+    for (const std::int32_t part : {v.items[item].component_1, v.items[item].component_2}) {
+        if (part != 0 && owned[static_cast<std::size_t>(part - 1)] == 0) {
+            if (const std::optional<std::size_t> found = affordable_part(v, owned, gold, static_cast<std::size_t>(part - 1))) {
+                return found;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 }  // namespace
+
+std::optional<Command> shop(const State& state, const RulesetValues& v, Team team) {
+    if (!at_shop(state, v, team)) {
+        return std::nullopt;
+    }
+    const ItemCounts& owned = state.champions[team].items;
+    for (const std::size_t item : SHOPPING_LIST) {
+        if (owned[item] > 0) {
+            continue;
+        }
+        const std::optional<std::size_t> next = affordable_part(v, owned, spendable_gold(state, v, team), item);
+        if (!next) {
+            return std::nullopt;  // it saves for this one
+        }
+        Command c = order(CommandTag::BuyItem, team);
+        c.amount = static_cast<std::int32_t>(*next);
+        return c;
+    }
+    return std::nullopt;
+}
+
+std::optional<Command> play(BotKind kind, const State& now, const State& seen, const RulesetValues& v, Team team) {
+    const std::optional<Command> buys = kind == BotKind::Still ? std::nullopt : shop(now, v, team);
+    return buys ? buys : decide(kind, seen, v, team);
+}
 
 std::optional<Command> decide(BotKind kind, const State& state, const RulesetValues& v, Team team) {
     const Champion& me = state.champions[team];

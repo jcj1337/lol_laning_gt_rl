@@ -130,6 +130,7 @@ async function clickButton(label, scope = 'body') {
   const box = await evaluate(`(() => {
     const button = [...document.querySelectorAll(${JSON.stringify(`${scope} button`)})].find((b) => (b.getAttribute('aria-label') ?? b.textContent).trim() === ${JSON.stringify(label)});
     if (!button) return null;
+    button.scrollIntoView({ block: 'nearest' });
     const r = button.getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2, disabled: button.disabled };
   })()`);
@@ -192,8 +193,17 @@ async function playChampion(theme) {
   expect(`[${theme}] the play tool asks for a champion to control`, (await text('.hint'))?.includes('Choose the champion you control'), await text('.hint'));
   expect(`[${theme}] both champions start at their fountains`, (await champion(0)).x === -9800 && (await champion(1)).x === 9800);
 
+  await clickButton('Team 0', '.control');
+  await clickSelector('.buy-dorans_ring');
+  await step();
+  const bought = await champion(0);
+  const ring = await sim('sim.items.findIndex((item) => item.key === "dorans_ring")');
+  expect(`[${theme}] a click in the shop buys a ring at the fountain`, bought.items[ring] === 1 && bought.spendableGold === 10000, (await text('.shop summary')) ?? '');
+  await shot(`play-shop-${theme}`);
+
   await clickSelector('.quick-start');
   await step();
+  expect(`[${theme}] the shop is closed in the lane`, await evaluate('[...document.querySelectorAll(".buy")].every((button) => button.disabled)'));
   const outer = await sim('sim.lane.outerTowerX');
   const placed = [await champion(0), await champion(1)];
   expect(`[${theme}] the quick start puts both champions at their outer towers`, placed[0].x === -outer && placed[1].x === outer, `${placed[0].x}, ${placed[1].x}`);

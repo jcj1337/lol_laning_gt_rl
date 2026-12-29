@@ -96,7 +96,7 @@ TEST_CASE("a playback that does not reproduce the recording is reported as diver
     CHECK(Player::open(moved_command, error)->run_to_end() == PlaybackStatus::Diverged);
 
     Replay other_amount = replay;
-    first_command(other_amount, CommandTag::DamageMinion).amount += 1;
+    first_command(other_amount, CommandTag::DamageMinion).amount = 1;
     CHECK(Player::open(other_amount, error)->run_to_end() == PlaybackStatus::Diverged);
 
     Replay wrong_final = replay;

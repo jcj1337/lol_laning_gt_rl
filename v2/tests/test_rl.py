@@ -780,15 +780,16 @@ def test_on_this_gpu_a_resumed_run_continues_exactly_as_the_unbroken_one(tmp_pat
     assert same(parameters(unbroken), parameters(resumed))
 
 
-def test_a_widened_actor_plays_as_before_and_can_choose_the_new_verbs():
-    sections, verbs = widen.LAYOUTS["f0"]
+@pytest.mark.parametrize("layout", list(widen.LAYOUTS))
+def test_a_widened_actor_plays_as_before_and_can_choose_the_new_verbs(layout):
+    sections, verbs = widen.LAYOUTS[layout]
     generator = torch.Generator().manual_seed(3)
     inputs, choices = sum(rows * width for rows, width in sections.values()), verbs + DIRECTIONS + DISTANCES + UNITS
     actor = policy.Actor(8)
     old = {name: value.clone() for name, value in actor.state_dict().items()}
     old |= {"encoder.weight": torch.randn(8, inputs, generator=generator), "heads.weight": torch.randn(choices, 8, generator=generator),
             "heads.bias": torch.randn(choices, generator=generator)}
-    actor.load_state_dict(widen.widen(old, "f0", -3.0))
+    actor.load_state_dict(widen.widen(old, layout, -3.0))
 
     obs = torch.rand(1, 1, lanesim.OBS_SIZE, generator=generator)
     logits, _ = actor(obs, torch.zeros(1, 8), torch.zeros(1, 1))

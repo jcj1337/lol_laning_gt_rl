@@ -129,7 +129,7 @@ std::size_t tick_commands(const Replica& r, const Matchup& matchup, const Phases
     for (Team seat = 0; seat < SEATS; ++seat) {
         std::optional<Command> command;
         if (seat == 1 && matchup.opponent) {
-            command = bots::decide(*matchup.opponent, now, r.game.rules().values(), seat);
+            command = bots::play(*matchup.opponent, now, now, r.game.rules().values(), seat);
         } else if (phases[seat] == offset) {
             const std::size_t at = std::size_t{seat} * ACTION_HEADS;
             const AgentAction action{.verb = actions[at], .direction = actions[at + 1], .distance = actions[at + 2], .unit = actions[at + 3]};

@@ -132,10 +132,6 @@ bool spawn_waves(State& s, const Tuning& t) {
 
 std::uint32_t subticks(std::int32_t milliseconds) { return static_cast<std::uint32_t>(milliseconds) * SUBTICKS_PER_MS; }
 
-float per_tick(std::int32_t units_per_second) {
-    return static_cast<float>(units_per_second) / static_cast<float>(TICKS_PER_SECOND);
-}
-
 KindTuning kind_tuning(const RulesetValues& v, MinionKind kind) {
     const MinionKindValues k = kind_values(v, kind);
     return {.radius = static_cast<float>(k.radius),
@@ -152,6 +148,10 @@ KindTuning kind_tuning(const RulesetValues& v, MinionKind kind) {
 }
 
 }  // namespace
+
+float per_tick(std::int32_t units_per_second) { return static_cast<float>(units_per_second) / static_cast<float>(TICKS_PER_SECOND); }
+
+ChampionStats champion_stats(const Tuning& t, const Champion& c) { return with_items(t.champion[c.level], t.values, c.items); }
 
 Tuning::Tuning(const RulesetValues& v)
     : spawn_x(static_cast<float>(v.lane_minion_spawn_x)),
@@ -196,7 +196,6 @@ Tuning::Tuning(const RulesetValues& v)
       fountain_radius(static_cast<float>(v.lane_fountain_radius)),
       champion_radius(static_cast<float>(v.champion_radius)),
       champion_attack_range(static_cast<float>(v.champion_attack_range)),
-      champion_move_per_tick(per_tick(v.champion_move_speed)),
       champion_missile_per_tick(per_tick(v.champion_missile_speed)),
       xp_range(static_cast<float>(v.champion_xp_range)),
       help_range(static_cast<float>(v.minion_help_range)),
@@ -212,7 +211,6 @@ Tuning::Tuning(const RulesetValues& v)
       orb_range(static_cast<float>(v.orb_range)),
       orb_radius(static_cast<float>(v.orb_radius)),
       orb_delay(subticks(v.orb_delay_ms)),
-      orb_cooldown(subticks(v.orb_cooldown_ms)),
       minion_champion_damage_share(v.minion_champion_damage_share),
       tower_ramp_share(v.tower_ramp_share),
       tower_ramp_max_steps(v.tower_ramp_max_steps),

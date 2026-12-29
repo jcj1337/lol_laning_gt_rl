@@ -1,5 +1,5 @@
 import { TEAMS, type Champion, type Team } from '../engine';
-import { count, hitPoints, seconds, units } from '../format';
+import { count, hitPoints, ownedItems, seconds, units } from '../format';
 import type { Simulation, Status } from '../sim';
 
 /** Whole gold from the engine's hundredths. A part of a gold piece is not shown. */
@@ -76,7 +76,13 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
       <dl className="hud-values">
         <div>
           <dt>Gold</dt>
-          <dd className="hud-gold">{gold(c.gold)}</dd>
+          <dd className="hud-gold" title="Gold earned from minions and kills">
+            {gold(c.gold)}
+          </dd>
+        </div>
+        <div>
+          <dt>To spend</dt>
+          <dd className="hud-spendable">{gold(c.spendableGold)}</dd>
         </div>
         <div>
           <dt>Creep score</dt>
@@ -99,6 +105,7 @@ function Card({ sim, status, team, full }: { sim: Simulation; status: Status; te
           <dd className="hud-order">{orderText(c)}</dd>
         </div>
       </dl>
+      <p className="quiet hud-items">{ownedItems(sim.items, c)}</p>
       {countdown !== null && <p className="hud-countdown">{countdown}</p>}
     </div>
   );

@@ -15,6 +15,7 @@ set(TEST_SOURCES
   test_env.cpp
   test_float_env.cpp
   test_golden.cpp
+  test_items.cpp
   test_movement.cpp
   test_orb.cpp
   test_properties.cpp

@@ -48,6 +48,27 @@ const DUEL = scenario({
   ],
 });
 
+describe('the shop in the engine module', () => {
+  it('sells at the fountain, takes owned parts off the price, and refuses a purchase in the lane', async () => {
+    const engine = await liveGame();
+    const index = (key: string): number => engine.items().findIndex((item) => item.key === key);
+    const [tome, chapter] = [index('amplifying_tome'), index('lost_chapter')];
+    const whole = engine.price(0, chapter);
+    engine.championBuy(0, tome);
+    engine.step(1);
+    expect(engine.champions()[0].items[tome]).toBe(1);
+    expect(engine.champions()[0].spendableGold).toBe(10_000);
+    expect(engine.price(0, chapter)).toBe((whole ?? 0) - 40_000);
+    expect(engine.price(1, chapter)).toBe(whole);
+    engine.placeChampion(1, 0, 0);
+    engine.step(1);
+    expect(() => {
+      engine.championBuy(1, tome);
+      engine.step(1);
+    }).toThrow();
+  });
+});
+
 describe('the Orb in the engine module', () => {
   it('lands after its delay on the units in its circle, and takes mana and a cooldown', async () => {
     const engine = await Engine.load(wasm);

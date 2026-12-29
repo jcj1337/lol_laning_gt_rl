@@ -169,7 +169,7 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
         if (c.alive > 1 || c.level < 1 || c.level > CHAMPION_MAX_LEVEL) {
             return "a champion has an invalid flag or level";
         }
-        const ChampionStats stats = champion_level_stats(v, c.level);
+        const ChampionStats stats = with_items(champion_level_stats(v, c.level), v, c.items);
         if (!inside_field(c.pos, v) || !inside_field(c.destination, v)) {
             return "a champion or its destination is outside the field, or not a number";
         }
@@ -183,6 +183,17 @@ std::string_view champions_error(const State& state, const RulesetValues& v) {
         }
         if (c.mana < 0 || c.mana > stats.max_mana || c.mana_regen_carry >= 5 * TICKS_PER_SECOND || c.orb_ready_at > LATEST_TIME) {
             return "a champion's mana or cooldown is invalid";
+        }
+        std::int32_t owned = 0;
+        for (std::size_t item = 0; item < ITEMS; ++item) {
+            const std::int32_t most = v.items[item].most_owned;
+            if (most != 0 && c.items[item] > most) {
+                return "a champion owns more of an item than it may";
+            }
+            owned += c.items[item];
+        }
+        if (owned > v.economy_item_slots || c.gold_spent < 0 || spendable_gold(state, v, static_cast<Team>(team)) < 0) {
+            return "a champion owns too many items, or has spent gold it never had";
         }
         if (!is_valid_ref(c.target, true)) {
             return "a champion's target is invalid";
@@ -220,8 +231,7 @@ std::string_view areas_error(const State& state, const RulesetValues& v) {
             }
             continue;
         }
-        const std::int32_t most_damage = std::max({v.orb_rank_1_damage, v.orb_rank_2_damage, v.orb_rank_3_damage, v.orb_rank_4_damage, v.orb_rank_5_damage});
-        if (area.alive != 1 || !inside_field(area.pos, v) || area.damage < 0 || area.damage > most_damage || area.cast_at > now_subticks(state) ||
+        if (area.alive != 1 || !inside_field(area.pos, v) || area.damage < 0 || area.damage > largest_orb_damage(v) || area.cast_at > now_subticks(state) ||
             area.lands_at > LATEST_TIME) {
             return "a marked area has an invalid flag, place, damage or time";
         }
@@ -336,6 +346,18 @@ State mirrored(const State& state) {
     return out;
 }
 
+std::int64_t spendable_gold(const State& state, const RulesetValues& v, Team team) {
+    const Champion& c = state.champions[team];
+    return given_gold(v, now_subticks(state)) + c.gold - c.gold_spent;
+}
+
+bool at_shop(const State& state, const RulesetValues& v, Team team) {
+    const Champion& c = state.champions[team];
+    const float x = static_cast<float>(v.lane_fountain_x);
+    const float r = static_cast<float>(v.lane_fountain_radius);
+    return c.alive == 0 || distance_squared(c.pos, {team == 0 ? -x : x, 0.0f}) <= r * r;
+}
+
 const Minion* find_minion(const State& state, Team team, EntityRef ref) {
     if (ref.kind != RefKind::Minion) {
         return nullptr;
@@ -350,13 +372,14 @@ namespace {
 std::string_view champion_command_error(const Command& command, const Ruleset& rules, const State& state) {
     const bool casts = command.tag == CommandTag::CastOrb;
     const bool has_pos = command.tag == CommandTag::Move || command.tag == CommandTag::PlaceChampion || casts;
-    const bool has_amount = command.tag == CommandTag::SetChampionLevel;
+    const bool buys = command.tag == CommandTag::BuyItem;
+    const bool has_amount = command.tag == CommandTag::SetChampionLevel || buys;
     const bool has_target = command.tag == CommandTag::Attack;
     if (command.kind != MinionKind::Melee || (!has_pos && !is_zero(command.pos)) || (!has_amount && command.amount != 0) ||
         (!has_target && (command.target_kind != RefKind::None || command.serial != 0))) {
         return "a command on a champion carries fields it does not use";
     }
-    if (state.champions[command.team].alive == 0) {
+    if (state.champions[command.team].alive == 0 && !buys) {
         return "a command names a champion that is dead";
     }
     if (has_pos && !inside_field(command.pos, rules.values())) {
@@ -364,7 +387,7 @@ std::string_view champion_command_error(const Command& command, const Ruleset& r
     }
     if (casts) {
         const Champion& c = state.champions[command.team];
-        const ChampionStats stats = champion_level_stats(rules.values(), c.level);
+        const ChampionStats stats = with_items(champion_level_stats(rules.values(), c.level), rules.values(), c.items);
         const float range = static_cast<float>(rules.values().orb_range);
         if (stats.orb_rank == 0) {
             return "a champion casts an ability it has not learned";
@@ -379,7 +402,22 @@ std::string_view champion_command_error(const Command& command, const Ruleset& r
             return "a champion casts at a point out of range";
         }
     }
-    if (has_amount && (command.amount < 1 || command.amount > CHAMPION_MAX_LEVEL)) {
+    if (buys) {
+        if (command.amount < 0 || command.amount >= static_cast<std::int32_t>(ITEMS)) {
+            return "a champion buys an item that does not exist";
+        }
+        if (!at_shop(state, rules.values(), command.team)) {
+            return "a champion buys away from its fountain";
+        }
+        const Purchase bought = purchase(rules.values(), state.champions[command.team].items, static_cast<std::size_t>(command.amount));
+        if (!bought.fits) {
+            return "a champion has no room for the item";
+        }
+        if (bought.price > spendable_gold(state, rules.values(), command.team)) {
+            return "a champion cannot pay for the item";
+        }
+    }
+    if (command.tag == CommandTag::SetChampionLevel && (command.amount < 1 || command.amount > CHAMPION_MAX_LEVEL)) {
         return "a command sets a champion level that does not exist";
     }
     if (has_target && command_target(state, command).kind == RefKind::None) {

@@ -35,6 +35,7 @@ std::vector<Command> g_pending;  // queued since the last step, applied by the n
 // The scripted controller of each team's champion, if it has one. A controller's commands
 // are recorded like any others, so a replay needs no controller to play back.
 std::array<std::optional<bots::BotKind>, TEAMS> g_bots{};
+bool g_bots_shop = false;
 ChampionViews g_champions{};
 MinionViews g_minions{};
 TowerViews g_towers{};
@@ -106,7 +107,9 @@ void add_bot_commands() {
         if (ordered) {
             continue;
         }
-        const std::optional<Command> command = bots::decide(*g_bots[team], game.state(), game.rules().values(), team);
+        const RulesetValues& values = game.rules().values();
+        const std::optional<Command> command = g_bots_shop ? bots::play(*g_bots[team], game.state(), game.state(), values, team)
+                                                           : bots::decide(*g_bots[team], game.state(), values, team);
         if (command && command_error(*command, game.rules(), game.state()).empty()) {
             g_pending.push_back(*command);
         }
@@ -141,6 +144,7 @@ EMSCRIPTEN_KEEPALIVE int ls_start(std::uint32_t digest_interval) {
     g_player.reset();
     g_pending.clear();
     g_bots = {};
+    g_bots_shop = false;
     g_recorder = std::move(recorder);
     return 1;
 }
@@ -159,6 +163,7 @@ EMSCRIPTEN_KEEPALIVE int ls_open_replay() {
     g_recorder.reset();
     g_pending.clear();
     g_bots = {};
+    g_bots_shop = false;
     g_player = std::move(player);
     return 1;
 }
@@ -246,6 +251,30 @@ EMSCRIPTEN_KEEPALIVE int ls_champion_cast(std::uint32_t team, float x, float y) 
     command.pos = {x, y};
     return queue_order(command);
 }
+
+// Buys item `item` for a team's champion, which must be at its fountain or dead.
+EMSCRIPTEN_KEEPALIVE int ls_champion_buy(std::uint32_t team, std::int32_t item) {
+    if (!g_recorder || team >= TEAMS) {
+        return fail("a champion can be ordered in a live game only, on a team that exists");
+    }
+    Command command = champion_command(CommandTag::BuyItem, team);
+    command.amount = item;
+    return queue_order(command);
+}
+
+// What an item would cost a team's champion now, in hundredths of gold, with the parts it owns
+// taken off. -1 when it has no room for it.
+EMSCRIPTEN_KEEPALIVE std::int32_t ls_price(std::uint32_t team, std::uint32_t item) {
+    const Game* game = current_game();
+    if (game == nullptr || team >= TEAMS || item >= ITEMS) {
+        return -1;
+    }
+    const Purchase bought = purchase(game->rules().values(), game->state().champions[team].items, item);
+    return bought.fits ? bought.price : -1;
+}
+
+// Whether the scripted controllers also buy items. A new game starts with this off.
+EMSCRIPTEN_KEEPALIVE void ls_let_bots_shop(int on) { g_bots_shop = on != 0; }
 
 // The sandbox tools for champions.
 EMSCRIPTEN_KEEPALIVE int ls_place_champion(std::uint32_t team, float x, float y) {
@@ -355,24 +384,25 @@ EMSCRIPTEN_KEEPALIVE const std::uint8_t* ls_ruleset_hash() {
     return g_digest.data();
 }
 
-// Ruleset values by position in RULESET_FIELDS. ls_rule_key leaves the key in the output buffer.
-EMSCRIPTEN_KEEPALIVE std::uint32_t ls_rule_count() { return static_cast<std::uint32_t>(RULESET_FIELDS.size()); }
+// Ruleset values by position (rule_key in ruleset.hpp). ls_rule_key leaves the key in the output buffer.
+EMSCRIPTEN_KEEPALIVE std::uint32_t ls_rule_count() { return static_cast<std::uint32_t>(RULE_COUNT); }
 
 EMSCRIPTEN_KEEPALIVE int ls_rule_key(std::uint32_t index) {
-    if (index >= RULESET_FIELDS.size()) {
+    if (index >= RULE_COUNT) {
         return fail("no such ruleset value");
     }
-    const std::span<const std::byte> bytes = std::as_bytes(std::span(RULESET_FIELDS[index].key));
+    const std::string key = rule_key(index);
+    const std::span<const std::byte> bytes = std::as_bytes(std::span(key));
     g_output.assign(bytes.begin(), bytes.end());
     return 1;
 }
 
 EMSCRIPTEN_KEEPALIVE std::int32_t ls_rule_value(std::uint32_t index) {
     const Game* game = current_game();
-    if (game == nullptr || index >= RULESET_FIELDS.size()) {
+    if (game == nullptr || index >= RULE_COUNT) {
         return 0;
     }
-    return game->rules().values().*RULESET_FIELDS[index].member;
+    return rule_value(game->rules().values(), index);
 }
 
 // Each collect function fills its buffer with one record per unit and returns how many.

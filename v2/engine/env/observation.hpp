@@ -33,12 +33,13 @@ struct Dropped {
 
 // Writes `seat`'s observation. `seen` is the game as the seat sees it, which is some ticks
 // old. `now` is the present game, read only for what the seat knows at once: the clock and
-// its own champion's order, timers, gold, experience and mana. Nothing else of `now` reaches `out`.
+// its own champion's order, timers, gold, experience, mana and items. Nothing else of `now` reaches `out`.
 // Returns what did not fit, so the caller can count it.
 Dropped observe(const State& seen, const State& now, const Tuning& tuning, Team seat, std::span<float, OBS_SIZE> out, UnitRefs& units);
 
 // Writes which verbs and which unit choices `seat` can take. A dead champion can only
-// Continue, and a cast needs the ability learned, off cooldown and paid for.
+// Continue or buy, a cast needs the ability learned, off cooldown and paid for, and an item
+// can be bought in the fountain or while dead, with the gold and the room for it.
 void action_mask(const State& now, const Tuning& tuning, const UnitRefs& units, Team seat, std::span<std::uint8_t, MASK_SIZE> out);
 
 struct AgentAction {

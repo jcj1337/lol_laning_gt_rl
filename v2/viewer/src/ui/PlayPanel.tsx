@@ -1,4 +1,5 @@
 import { BOT_KINDS, TEAMS, type BotKind, type Team } from '../engine';
+import { hitPoints } from '../format';
 import { DECISION_INTERVAL_TICKS, OBSERVATION_DELAY_TICKS, type Simulation, type Status } from '../sim';
 
 const BOT_LABELS: Record<BotKind, string> = {
@@ -16,6 +17,37 @@ const BOT_NOTES: Record<BotKind, string> = {
   pusher: 'Attacks the nearest enemy minion without pause, then the tower.',
   harasser: 'Last hits, and casts the Orb where the enemy champion stands whenever it is ready and in range.',
 };
+
+/** What the controlled champion can buy, at the price it would pay now. */
+function Shop({ sim, status, team, blocked }: { sim: Simulation; status: Status; team: Team; blocked: boolean }) {
+  const champion = status.champions[team];
+  const open = sim.atShop(champion);
+  return (
+    <details className="shop" open={open}>
+      <summary>
+        Shop, {hitPoints(Math.floor(champion.spendableGold / 100) * 100)} gold to spend
+      </summary>
+      {!open && <p className="quiet">You can buy in your own fountain or while dead.</p>}
+      <div className="shop-items">
+        {sim.items.map((item) => {
+          const price = sim.engine.price(team, item.index);
+          return (
+            <button
+              key={item.key}
+              className={`buy buy-${item.key}`}
+              disabled={blocked || !open || price === null || price > champion.spendableGold}
+              title={price === null ? `${item.gives}. You have no room for it.` : item.gives}
+              onClick={() => sim.order({ op: 'buy', item: item.index })}
+            >
+              <span>{item.name}</span>
+              <span className="quiet">{price === null ? 'full' : hitPoints(price)}</span>
+            </button>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
 
 interface Props {
   sim: Simulation;
@@ -80,6 +112,8 @@ export function PlayPanel({ sim, status, follow, onFollow }: Props) {
           </label>
         );
       })}
+
+      {control !== null && <Shop sim={sim} status={status} team={control} blocked={blocked !== null} />}
 
       <label className="play-check" title="Keep your champion in the middle of the view. Dragging the lane ends it.">
         <input type="checkbox" checked={follow} disabled={control === null} onChange={(event) => onFollow(event.target.checked)} />

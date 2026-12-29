@@ -1,6 +1,7 @@
 // Constants and small types that every part of the engine shares.
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -11,7 +12,8 @@ namespace lanesim {
 // 3: stage S3, champions that move, attack, earn gold and experience, die and recall (D-75).
 // 4: stage F0, a champion kill pays gold and experience (D-131).
 // 5: stage F1, the Orb, mana and magic resistance (D-139).
-inline constexpr std::uint32_t MECHANICS_VERSION = 5;
+// 6: stage F1.5, gold that can be spent on items (D-142).
+inline constexpr std::uint32_t MECHANICS_VERSION = 6;
 
 inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 
@@ -34,6 +36,11 @@ inline constexpr std::size_t PROJECTILES_PER_TEAM = 64;
 inline constexpr std::uint8_t CHAMPION_MAX_LEVEL = 18;
 // An ability's rank runs from 0, not learned yet, to this.
 inline constexpr std::uint8_t ORB_MAX_RANK = 5;
+
+// The items on sale. An item is named by its place in ITEM_KEYS (ruleset.hpp), from 0.
+inline constexpr std::size_t ITEMS = 8;
+// How many of each item a champion owns.
+using ItemCounts = std::array<std::uint8_t, ITEMS>;
 
 // Minion stats rise in steps. A minion remembers how many steps had passed when it spawned.
 inline constexpr std::int32_t MAX_UPGRADES = 255;

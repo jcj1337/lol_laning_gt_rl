@@ -32,6 +32,8 @@ inline constexpr std::size_t TOWER_WIDTH = 6;
 inline constexpr std::size_t MINION_WIDTH = 10;
 inline constexpr std::size_t PROJECTILE_WIDTH = 9;
 inline constexpr std::size_t AREA_WIDTH = 4;
+inline constexpr std::size_t INVENTORY_WIDTH = 1 + ITEMS;  // gold to spend, then how many of each item
+inline constexpr std::size_t ENEMY_ITEMS_WIDTH = ITEMS;
 
 struct ObsSection {
     std::string_view name;
@@ -53,9 +55,11 @@ inline constexpr std::size_t ENEMY_MINIONS_AT = ALLY_MINIONS_AT + MINION_ROWS * 
 inline constexpr std::size_t PROJECTILES_AT = ENEMY_MINIONS_AT + MINION_ROWS * MINION_WIDTH;
 // The observer's marked area, then the enemy's.
 inline constexpr std::size_t AREAS_AT = PROJECTILES_AT + PROJECTILE_ROWS * PROJECTILE_WIDTH;
-inline constexpr std::size_t OBS_SIZE = AREAS_AT + TEAMS * AREA_WIDTH;
+inline constexpr std::size_t INVENTORY_AT = AREAS_AT + TEAMS * AREA_WIDTH;
+inline constexpr std::size_t ENEMY_ITEMS_AT = INVENTORY_AT + INVENTORY_WIDTH;
+inline constexpr std::size_t OBS_SIZE = ENEMY_ITEMS_AT + ENEMY_ITEMS_WIDTH;
 
-inline constexpr std::array<ObsSection, 9> OBS_SECTIONS{{
+inline constexpr std::array<ObsSection, 11> OBS_SECTIONS{{
     {"clock", CLOCK_AT, 1, CLOCK_WIDTH, false},
     {"private", PRIVATE_AT, 1, PRIVATE_WIDTH, false},
     {"self", SELF_AT, 1, SELF_WIDTH, true},
@@ -65,6 +69,8 @@ inline constexpr std::array<ObsSection, 9> OBS_SECTIONS{{
     {"enemy_minions", ENEMY_MINIONS_AT, MINION_ROWS, MINION_WIDTH, true},
     {"projectiles", PROJECTILES_AT, PROJECTILE_ROWS, PROJECTILE_WIDTH, true},
     {"areas", AREAS_AT, TEAMS, AREA_WIDTH, true},
+    {"inventory", INVENTORY_AT, 1, INVENTORY_WIDTH, false},
+    {"enemy_items", ENEMY_ITEMS_AT, 1, ENEMY_ITEMS_WIDTH, true},
 }};
 
 // Divisors that bring each quantity to the order of one. They change no decision.
@@ -90,8 +96,10 @@ enum class Verb : std::uint8_t {
     // The two ways to aim a cast. A point beyond the range is pulled back to it.
     CastAtUnit = 5,   // reads the unit head: where that unit was seen, not where it is now
     CastAtPoint = 6,  // reads the direction and distance heads
+    // The first of ITEMS verbs: BuyFirst + i buys item i. They read no other head.
+    BuyFirst = 7,
 };
-inline constexpr std::size_t VERBS = 7;
+inline constexpr std::size_t VERBS = static_cast<std::size_t>(Verb::BuyFirst) + ITEMS;
 inline constexpr std::size_t DIRECTIONS = 16;
 inline constexpr std::size_t DISTANCES = 4;
 // The enemy minion rows in order, then the enemy champion, then the enemy tower that can be attacked.
@@ -112,7 +120,7 @@ inline constexpr std::size_t MASK_SIZE = VERBS + UNIT_CHOICES;
 // diagnosis. None of it is shown to a policy and none of it is rewarded. The names are in
 // the order of the values. Every index below is looked up in this one table, and Python
 // reads the same table.
-inline constexpr std::array<std::string_view, 17> INFO_FIELDS{
+inline constexpr std::array<std::string_view, 20> INFO_FIELDS{
     "gold",           // earned this episode
     "creep_score",    // minions it was credited with this episode
     "xp",             // all the champion has ever gained
@@ -135,6 +143,9 @@ inline constexpr std::array<std::string_view, 17> INFO_FIELDS{
     "start_index",  // which entry of the start book this episode began from, 0 without a book
     "kills",        // champion kills it was credited with this episode
     "casts",        // casts the engine took, this episode
+    "gold_spent",      // this episode
+    "spendable_gold",  // now
+    "recalls",         // recalls that ended at the fountain, this episode
 };
 inline constexpr std::size_t INFO_SIZE = INFO_FIELDS.size();
 
@@ -165,11 +176,15 @@ inline constexpr std::size_t INFO_VIEWS_WITH_DROPPED_PROJECTILES = info_index("v
 inline constexpr std::size_t INFO_START_INDEX = info_index("start_index");
 inline constexpr std::size_t INFO_KILLS = info_index("kills");
 inline constexpr std::size_t INFO_CASTS = info_index("casts");
+inline constexpr std::size_t INFO_GOLD_SPENT = info_index("gold_spent");
+inline constexpr std::size_t INFO_SPENDABLE_GOLD = info_index("spendable_gold");
+inline constexpr std::size_t INFO_RECALLS = info_index("recalls");
 
 // A misspelled name above gives INFO_SIZE, which no field has.
 static_assert(INFO_GOLD < INFO_SIZE && INFO_CREEP_SCORE < INFO_SIZE && INFO_XP < INFO_SIZE && INFO_LEVEL < INFO_SIZE && INFO_HP_SHARE < INFO_SIZE &&
               INFO_DEATHS < INFO_SIZE && INFO_MASKED_ORDERS < INFO_SIZE && INFO_STALE_ORDERS < INFO_SIZE && INFO_TICKS < INFO_SIZE &&
               INFO_ORDERS_ACCEPTED < INFO_SIZE && INFO_ENEMY_MINION_DEATHS < INFO_SIZE && INFO_ENEMY_MINION_DEATHS_IN_RANGE < INFO_SIZE &&
-              INFO_VIEWS_WITH_DROPPED_MINIONS < INFO_SIZE && INFO_VIEWS_WITH_DROPPED_PROJECTILES < INFO_SIZE && INFO_START_INDEX < INFO_SIZE && INFO_KILLS < INFO_SIZE && INFO_CASTS < INFO_SIZE);
+              INFO_VIEWS_WITH_DROPPED_MINIONS < INFO_SIZE && INFO_VIEWS_WITH_DROPPED_PROJECTILES < INFO_SIZE && INFO_START_INDEX < INFO_SIZE && INFO_KILLS < INFO_SIZE && INFO_CASTS < INFO_SIZE &&
+              INFO_GOLD_SPENT < INFO_SIZE && INFO_SPENDABLE_GOLD < INFO_SIZE && INFO_RECALLS < INFO_SIZE);
 
 }  // namespace lanesim::env
