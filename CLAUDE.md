@@ -17,8 +17,9 @@ through self-play on an economic objective. It has two generations.
   attack, cast one ability, farm, die, recall and buy items under human, scripted or learned control. `v2/engine/env` is the learning interface,
   `lanesim.rl` a first PPO trainer, and `v2/bench` the benchmark program. **The full map** in `v2/engine/rift` is a second
   world beside the lane: ten champions, three lanes, jungle, objectives, sight and a Nexus. Both share the text of the
-  tick's phases as templates (D-147), and the lane's digests do not depend on it. Scripts play it, and nothing was
-  trained on it beyond a two-minute pilot. There is one ability (mechanics
+  tick's phases as templates (D-147), and the lane's digests do not depend on it. It is at its own
+  mechanics version 3, with 36 items. Scripts play it, and single champions among scripts learned to name jobs in MC1 and
+  MC2 (120 training minutes at most, `docs/v2/mc1_mc2.md`). On the lane there is one ability (mechanics
   version 5) and there are eight items (version 6). Every learning run used one seed, and nothing has been compared with
   real play. Mechanical fidelity (F levels) and the strategic environment (E levels) advance independently (D-90, D-138). The primary
   objective is macro decision evaluation, and micro is kept only while its cost is proportionate (D-102).
@@ -47,6 +48,7 @@ through self-play on an economic objective. It has two generations.
 | Rewards, potentials, team spirit, horizons | `docs/v2/rewards.md` |
 | The macro curriculum MC0 to MC7 and the first learning experiments | `docs/v2/macro_curriculum.md` |
 | Values of the first macro decisions | `docs/v2/macro_results.md` |
+| MC1 and MC2 with learners: the report, what a dragon is worth, what is scripted and what is learned | `docs/v2/mc1_mc2.md`, `docs/v2/learning_architecture.md`, code in `docs/v2/walkthroughs/mc1_mc2.md` |
 | How fast the full map is and what learning on it would cost | `docs/v2/rift_benchmark.md` |
 | Rules of the S3 engine that a learning agent could exploit, and open owner decisions | `docs/v2/s3_closeout.md` |
 | What is uncertain about minion targeting | `docs/v2/targeting_review.md` |
@@ -166,6 +168,7 @@ cmake --preset clang-release && cmake --build --preset clang-release && ctest --
 "$LANESIM_BUILD_ROOT/clang-release/lanesim_rift.exe" play data 1 60 game.rift   # a scripted game on the full map as a replay
 "$LANESIM_PY" studies/rift_map/make_replays.py                  # the full map's replays for the viewer, then open /rift.html
 "$LANESIM_PY" studies/rift_macro/run.py                         # values of the macro decisions, about 13 minutes. --read shows the last ones.
+"$LANESIM_PY" studies/rift_learning/ledger.py                   # MC1 and MC2: the training minutes spent. Each program there says how it runs.
 "$LANESIM_PY" bench/f0_bench.py plan                           # what a full benchmark run would do and take. Runs nothing.
 "$LANESIM_PY" bench/f0_bench.py all --smoke                    # smoke size, needs lanesim_env_bench from clang-release. A full run needs the owner's approval.
 "$LANESIM_PY" -m lanesim.rl.train --help                       # the PPO trainer. Runs above 200,000 agent transitions need --confirm-long-run.

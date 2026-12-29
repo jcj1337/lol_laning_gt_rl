@@ -32,6 +32,26 @@ Two things follow. A value belongs to the scripts that play on: with other partn
 
 *The best plan of a scene is not known exactly.* Whoever takes the plan with the highest measured value takes its luck too. We pick a scene's plan on all displacements but one and read its value on that one. This number is a little too low, and the plain highest mean is too high.
 
+## 4. What the learners are paid
+
+| Run | Pay for each decision | Half-life |
+|---|---|---|
+| MC1a | The jungler's gold and 0.42 of its XP | none, the deadline is the end |
+| MC1b, for the team | The change of the team's lead over the enemy in gold and XP | 180 s |
+| MC1b, for itself | The jungler's own gold and XP | 180 s |
+| MC2, the dragon at its price | As MC1b for the team, and the price below for each dragon that the team takes more than the enemy | 180 s |
+| MC2, gold and XP alone | As MC1b for the team | 180 s |
+
+In MC1b and MC2 the learner decides for 120 s, and what happens in the 60 s after that still belongs to its last decision. **Nothing else is paid.** There is no pay for having pushed, for being early, for helping, for following an enemy, for a full health bar or for a safe retreat. A death costs what the enemy gets for it.
+
+"For the team" is a team spirit of 1 and "for itself" one of 0. With a single learner a blend of the two adds nothing that we ask about. What a blend does among several learners is computed in [rewards.md](rewards.md) §7.
+
+### 4.1 What a dragon is worth
+
+A dragon pays about 75 gold and 220 XP on the spot and leaves a bonus that lasts for the rest of the game. No score of ours sees the bonus. A learner that is paid gold and XP therefore undervalues dragons, and a study that finds "leave the dragon" may only have found that.
+
+PRICE
+
 ## 5. MC1a: which camp next?
 
 **The problem.** Our jungler is alone on the map with a deadline of 60 to 150 s. Of 14 camps some are there, some come back at a known time, and some are gone. It earns gold and XP until the deadline. The best order is known: a search plays the orders in the engine and gives up those that cannot win (`sequence.py`, which finds the best of every order on 16 small starts).
@@ -114,6 +134,42 @@ Three things are in this table and its scenes.
 - **No plan is best everywhere.** Each of the twelve is the best one in 1% to 17% of the scenes. Whoever could pick the right plan for every scene would gain **460 ±153** more than the script.
 - **What pays the jungler best costs the team.** Choosing in every scene the plan with the most gold and XP for itself leaves the team 323 ±122 behind choosing for the team.
 - **Simple rules are worse than the script.** Going to the nearest camp or wave gives −194, to the most valuable −244, and to the best pay per second −44.
+
+**MC1b missed.** The pass line was a value above the script's on the 144 final scenes, with an interval that leaves out zero. The learner paid for the team ended **128 ±113 behind** the script. It had 20 minutes, 27,456 episodes and 178,000 decisions. On the validation scenes it had looked better, 77 ahead at its last check.
+
+| On the 144 final scenes | Ahead of the script | Itself earns | Deaths |
+|---|---:|---:|---:|
+| The script | 0 | 1,663 | 0.06 |
+| Home first, then own camps | −28 ±110 | 1,654 | 0.04 |
+| Own camps (its assigned role) | −41 ±105 | 1,628 | 0.01 |
+| **Learner, paid for itself** | −119 ±112 | 1,609 | 0.07 |
+| **Learner, paid for the team** | **−128 ±113** | 1,484 | 0.13 |
+| Rule: best pay per second | −195 ±127 | 1,456 | 0.20 |
+| Own and enemy camps, the soonest first | −226 ±132 | 1,476 | 0.48 |
+| Rule: the highest value | −343 ±132 | 1,321 | 0.20 |
+| Rule: the nearest | −388 ±136 | 1,467 | 0.32 |
+| The best plan of each scene, tested | **+555 ±108** | | |
+
+It is ahead of the rules "nearest" (259 ±127) and "highest value" (215 ±138). It is not separated from "best pay per second" or from its role's plan. On scenes like training it is 23 behind the script, on combinations it had not met 262 behind, and against the style it had not met 100 behind.
+
+**Does it choose by circumstance?** We changed one thing at a time in 96 fresh scenes and looked at the first 60 s.
+
+| What changed | Paid for the team | Paid for itself |
+|---|---|---|
+| Own camps are there, or gone | Own camps 92% → 0%. Then scuttlers 71%, home 18% | Own camps 98% → 0%. Then it pushes and farms the lane, 99% |
+| Own gone. Enemy camps are there, or gone | Enemy camps 77% → 0% | Farms the lane 95%, or 34% |
+| The laner is there, or at home | No change | No change |
+| Whose wave is coming | No change | No change |
+| 35, 65 or 95% HP | No change | No change |
+| 1,400 gold to spend | No change | No change |
+
+So it allocates by which camps are there, and by nothing else. **The pay changed what it does in the way we expected of a selfish jungler:** paid for itself it takes the lane when its camps are gone, paid for the team it never does. It then earns 125 ±39 more for itself than the other learner. The team is no worse for it here (10 ±120).
+
+**What we had expected, and what came.** A pass at 50%: no. More farming when the laner is at home, by 10 points: no, the laner made no difference. Own camps when they are there: yes. Paid for itself, 100 more for itself: yes, and 100 less for the team: no. Half of its lead kept against a new style: there was no lead.
+
+**Why it ignored the laner, the wave and its health.** We asked the plans' values on record, not the learner (`circumstances.py`). A linear model predicted each plan's lead over the script from the circumstances of a scene, and named the best one for scenes that it had not seen. Its choices were 61 to 91 *behind* the script, on 216 scenes. The same scenes hold a gain of 524 ±88 for whoever plays every plan. With the laner at home, "farm the lane first, then camps" was as good as the script and not better. So these circumstances say little about what is best here. The gain is in the particulars of a moment: who stands where, and what the others are about to do.
+
+This is the main result of MC1b, and it is not one about learning. **A moment has to be played to be judged. A rule of thumb in the words "laner, wave, health, gold" did not find the better alternative, and neither did a learner.** A larger model, more scenes or a longer training might find some of it. We did not extend the run, because this result says that there is little to find in what the scenes varied.
 
 ## 7. MC2: the wave or the dragon, and when?
 
