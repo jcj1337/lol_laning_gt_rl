@@ -725,6 +725,8 @@ struct ChampionStats {
     std::int32_t move_speed;     // units per second
 };
 ChampionStats champion_level_stats(const RulesetValues& v, std::int32_t level);
+// The Orb's cooldown with this much ability haste, in sub-ticks.
+std::uint32_t cooldown_with_haste(const RulesetValues& v, std::int32_t haste);
 // `level_stats` with what these items add to it.
 ChampionStats with_items(ChampionStats level_stats, const RulesetValues& v, const ItemCounts& items);
 // No champion casts an Orb with more damage than this: the last level with every slot full.

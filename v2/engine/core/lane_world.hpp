@@ -36,7 +36,7 @@ inline Vec2 tower_position(const Tuning& t, Team team, std::size_t slot) {
     return team == 0 ? Vec2{-p.x, -p.y} : p;
 }
 inline float tower_radius(const Tuning& t, std::size_t) { return t.tower_radius; }
-inline bool tower_shoots(std::size_t) { return true; }
+inline bool tower_shoots(const State&, std::size_t) { return true; }
 inline std::int32_t tower_shot_damage(const Tuning& t, std::size_t slot, std::uint32_t now) { return tower_attack_damage(t.values, slot, now); }
 
 // A tower can be attacked while it stands, and the inner one only after the outer has fallen.
@@ -63,7 +63,7 @@ inline std::int32_t tower_takes(const State&, const Tuning&, Team, std::size_t, 
 // Where a team's champions appear at the start, after a recall and after a death.
 inline Vec2 fountain_position(const Tuning& t, Team team) { return {team == 0 ? -t.fountain_x : t.fountain_x, 0.0f}; }
 inline Vec2 champion_spawn(const Tuning& t, Team team, std::size_t) { return fountain_position(t, team); }
-inline std::uint32_t recall_time_of(const State&, const Tuning& t, Team) { return t.recall_time; }
+inline std::uint32_t recall_time_of(const State&, const Tuning& t, Team, std::size_t) { return t.recall_time; }
 inline void note_recall(State&, const Tuning&, Team, std::size_t) {}
 
 // The living unit an Attack command names, or an empty reference.
@@ -86,7 +86,7 @@ inline void note_champion_attack(State&, const Tuning&, Team, std::size_t) {}
 inline void note_hits_by(State&, Team, std::size_t, std::uint8_t) {}
 inline void record_damage(State&, Team, std::uint8_t, RefKind, std::int32_t) {}
 inline void record_damage_taken(State&, Team, std::size_t, std::int64_t) {}
-inline std::int32_t bonus_on_hit(const State&, const Tuning&, Team, std::uint8_t) { return 0; }
+inline std::int32_t bonus_on_hit(State&, const Tuning&, Team, std::uint8_t) { return 0; }
 
 // The direction a minion without a target walks in: toward the centre line, a fixed distance
 // ahead. Team 0 walks toward positive x.
@@ -98,6 +98,7 @@ inline bool lanes_meet(const Tuning&, Vec2) { return false; }
 inline Vec2 keep_minion_inside(const Tuning& t, Vec2, Vec2 to) {
     return {std::clamp(to.x, -t.spawn_x, t.spawn_x), std::clamp(to.y, -t.half_width, t.half_width)};
 }
+inline Vec2 walk_around_walls(const Tuning&, Vec2, Vec2 to) { return to; }
 // A champion may leave the minions' part of the lane and walk on to a fountain.
 inline Vec2 keep_champion_inside(const Tuning& t, Vec2, Vec2 to) {
     return {std::clamp(to.x, -t.fountain_x, t.fountain_x), std::clamp(to.y, -t.half_width, t.half_width)};

@@ -9,6 +9,7 @@
 
 #include "lane_world.hpp"
 #include "phases.hpp"
+#include "rift_world.hpp"
 
 namespace lanesim {
 namespace {
@@ -90,7 +91,8 @@ void move_minions(S& s, const T& t, const Rosters<S>& rosters) {
             for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {
                 const std::uint8_t slot = rosters[team].slots[lane][n];
                 Minion& m = s.minions[team][slot];
-                walked[team][slot] = m.action == Action::Free ? walk(s, t, team, m, minion_step(s, t, static_cast<Team>(team), m, step)) : m.pos;
+                const float own_step = minion_step(s, t, static_cast<Team>(team), m, step);
+                walked[team][slot] = m.action == Action::Free ? walk_around_walls(t, m.pos, walk(s, t, team, m, own_step)) : m.pos;
             }
         }
     }
@@ -158,5 +160,6 @@ void move_minions(S& s, const T& t, const Rosters<S>& rosters) {
 }
 
 template void move_minions(State&, const Tuning&, const Rosters<State>&);
+template void move_minions(RiftState&, const RiftTuning&, const Rosters<RiftState>&);
 
 }  // namespace lanesim

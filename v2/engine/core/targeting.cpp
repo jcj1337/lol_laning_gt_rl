@@ -13,6 +13,7 @@
 
 #include "lane_world.hpp"
 #include "phases.hpp"
+#include "rift_world.hpp"
 
 namespace lanesim {
 namespace {
@@ -352,7 +353,7 @@ void select_targets(S& s, const T& t, const Rosters<S>& rosters) {
             }
         }
         for (std::size_t slot = 0; slot < S::TOWERS; ++slot) {
-            if (towers[team][slot].alive == 1 && tower_shoots(slot)) {
+            if (towers[team][slot].alive == 1 && tower_shoots(s, slot)) {
                 select_for_tower(towers[team][slot], s, t, rosters, static_cast<Team>(team), slot);
             }
         }
@@ -369,6 +370,8 @@ void select_targets(S& s, const T& t, const Rosters<S>& rosters) {
 }
 
 template TargetSpot locate_target(const State&, const Tuning&, Team, EntityRef);
+template TargetSpot locate_target(const RiftState&, const RiftTuning&, Team, EntityRef);
 template void select_targets(State&, const Tuning&, const Rosters<State>&);
+template void select_targets(RiftState&, const RiftTuning&, const Rosters<RiftState>&);
 
 }  // namespace lanesim

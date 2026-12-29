@@ -10,6 +10,7 @@
 
 #include "lane_world.hpp"
 #include "phases.hpp"
+#include "rift_world.hpp"
 
 namespace lanesim {
 
@@ -87,7 +88,7 @@ void apply_champion_order(S& s, const T& t, Team team, std::size_t i, const Cham
                 cancel_windup(c);
                 clear_order(c);
                 c.order = Order::Recall;
-                c.recall_ends_at = now + recall_time_of(s, t, team);
+                c.recall_ends_at = now + recall_time_of(s, t, team, i);
             }
             break;
         case CommandTag::PlaceChampion:
@@ -290,8 +291,12 @@ void champion_upkeep(S& s, const T& t) {
 }
 
 template void apply_champion_order(State&, const Tuning&, Team, std::size_t, const ChampionOrder&);
+template void apply_champion_order(RiftState&, const RiftTuning&, Team, std::size_t, const ChampionOrder&);
 template void respawn_champions(State&, const Tuning&);
+template void respawn_champions(RiftState&, const RiftTuning&);
 template void move_champions(State&, const Tuning&);
+template void move_champions(RiftState&, const RiftTuning&);
 template void champion_upkeep(State&, const Tuning&);
+template void champion_upkeep(RiftState&, const RiftTuning&);
 
 }  // namespace lanesim

@@ -10,6 +10,7 @@
 
 #include "lane_world.hpp"
 #include "phases.hpp"
+#include "rift_world.hpp"
 
 namespace lanesim {
 namespace {
@@ -172,6 +173,7 @@ bool spawn_minion(S& s, const T& t, Team team, std::uint8_t lane, MinionKind kin
     return false;
 }
 template bool spawn_minion(State&, const Tuning&, Team, std::uint8_t, MinionKind, Vec2, std::uint8_t);
+template bool spawn_minion(RiftState&, const RiftTuning&, Team, std::uint8_t, MinionKind, Vec2, std::uint8_t);
 
 MinionKind kind_in_wave(const WaveSpawner& w) {
     if (w.wave_spawned < w.wave_melee) {

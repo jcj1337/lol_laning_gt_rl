@@ -10,6 +10,7 @@
 
 #include "lane_world.hpp"
 #include "phases.hpp"
+#include "rift_world.hpp"
 
 namespace lanesim {
 namespace {
@@ -292,7 +293,7 @@ bool run_attacks(S& s, const T& t, Damage<S>& damage) {
             }
         }
         for (std::size_t slot = 0; slot < S::TOWERS; ++slot) {
-            if (s.towers[team][slot].alive == 1 && tower_shoots(slot) && !tower_attacks(s, t, static_cast<Team>(team), slot)) {
+            if (s.towers[team][slot].alive == 1 && tower_shoots(s, slot) && !tower_attacks(s, t, static_cast<Team>(team), slot)) {
                 return false;
             }
         }
@@ -446,9 +447,14 @@ void remove_dead_minions(S& s, const T& t) {
 }
 
 template bool run_attacks(State&, const Tuning&, Damage<State>&);
+template bool run_attacks(RiftState&, const RiftTuning&, Damage<RiftState>&);
 template void fly_projectiles(State&, const Tuning&, Damage<State>&);
+template void fly_projectiles(RiftState&, const RiftTuning&, Damage<RiftState>&);
 template void land_areas(State&, const Tuning&, Damage<State>&);
+template void land_areas(RiftState&, const RiftTuning&, Damage<RiftState>&);
 template void apply_damage(State&, const Tuning&, const Damage<State>&);
+template void apply_damage(RiftState&, const RiftTuning&, const Damage<RiftState>&);
 template void remove_dead_minions(State&, const Tuning&);
+template void remove_dead_minions(RiftState&, const RiftTuning&);
 
 }  // namespace lanesim

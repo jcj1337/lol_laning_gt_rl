@@ -1,107 +1,51 @@
 #include "replay.hpp"
 
-#include <array>
-#include <bit>
 #include <cstring>
 #include <utility>
 
+#include "bytes.hpp"
 #include "ruleset_toml.hpp"
 
 namespace lanesim {
 namespace {
 
-constexpr std::array<char, 4> MAGIC{'L', 'S', 'R', 'P'};
+constexpr std::string_view MAGIC = "LSRP";
 constexpr std::size_t HEADER_SIZE = 36;
 constexpr std::size_t COMMAND_SIZE = 24;
 constexpr std::size_t DIGEST_SIZE = 32;
 
-void put_u8(std::vector<std::byte>& out, std::uint8_t value) { out.push_back(static_cast<std::byte>(value)); }
-
-void put_u32(std::vector<std::byte>& out, std::uint32_t value) {
-    for (std::uint32_t shift = 0; shift < 32; shift += 8) {
-        put_u8(out, static_cast<std::uint8_t>(value >> shift));
-    }
-}
-
-void put_digest(std::vector<std::byte>& out, const Digest& digest) {
-    for (const std::uint8_t byte : digest) {
-        put_u8(out, byte);
-    }
-}
-
-// Reads forward through a byte range. The caller checks the total size first.
-class Reader {
-public:
-    explicit Reader(std::span<const std::byte> bytes) : bytes_(bytes) {}
-
-    std::uint8_t u8() { return static_cast<std::uint8_t>(bytes_[at_++]); }
-
-    std::uint32_t u32() {
-        std::uint32_t value = 0;
-        for (std::uint32_t shift = 0; shift < 32; shift += 8) {
-            value |= static_cast<std::uint32_t>(u8()) << shift;
-        }
-        return value;
-    }
-
-    Digest digest() {
-        Digest out{};
-        for (std::uint8_t& byte : out) {
-            byte = u8();
-        }
-        return out;
-    }
-
-    std::string text(std::size_t length) {
-        std::string out(length, '\0');
-        for (char& c : out) {
-            c = static_cast<char>(u8());
-        }
-        return out;
-    }
-
-private:
-    std::span<const std::byte> bytes_;
-    std::size_t at_ = 0;
-};
-
 }  // namespace
 
 std::vector<std::byte> encode_replay(const Replay& replay) {
-    std::vector<std::byte> out;
-    out.reserve(HEADER_SIZE + replay.ruleset_text.size() + COMMAND_SIZE * replay.commands.size() +
+    ByteWriter out(HEADER_SIZE + replay.ruleset_text.size() + COMMAND_SIZE * replay.commands.size() +
                 DIGEST_SIZE * (replay.digests.size() + 1));
-    for (const char c : MAGIC) {
-        put_u8(out, static_cast<std::uint8_t>(c));
-    }
-    put_u32(out, REPLAY_FORMAT_VERSION);
-    put_u32(out, MECHANICS_VERSION);
-    put_u32(out, replay.tick_count);
-    put_u32(out, static_cast<std::uint32_t>(replay.outcome));
-    put_u32(out, replay.digest_interval);
-    put_u32(out, static_cast<std::uint32_t>(replay.ruleset_text.size()));
-    put_u32(out, static_cast<std::uint32_t>(replay.commands.size()));
-    put_u32(out, static_cast<std::uint32_t>(replay.digests.size()));
-    for (const char c : replay.ruleset_text) {
-        put_u8(out, static_cast<std::uint8_t>(c));
-    }
+    out.text(MAGIC);
+    out.u32(REPLAY_FORMAT_VERSION);
+    out.u32(MECHANICS_VERSION);
+    out.u32(replay.tick_count);
+    out.u32(static_cast<std::uint32_t>(replay.outcome));
+    out.u32(replay.digest_interval);
+    out.u32(static_cast<std::uint32_t>(replay.ruleset_text.size()));
+    out.u32(static_cast<std::uint32_t>(replay.commands.size()));
+    out.u32(static_cast<std::uint32_t>(replay.digests.size()));
+    out.text(replay.ruleset_text);
     for (std::size_t i = 0; i < replay.commands.size(); ++i) {
         const Command& command = replay.commands[i];
-        put_u32(out, replay.command_ticks[i]);
-        put_u8(out, static_cast<std::uint8_t>(command.tag));
-        put_u8(out, command.team);
-        put_u8(out, static_cast<std::uint8_t>(command.kind));
-        put_u8(out, static_cast<std::uint8_t>(command.target_kind));
-        put_u32(out, std::bit_cast<std::uint32_t>(command.pos.x));
-        put_u32(out, std::bit_cast<std::uint32_t>(command.pos.y));
-        put_u32(out, command.serial);
-        put_u32(out, static_cast<std::uint32_t>(command.amount));
+        out.u32(replay.command_ticks[i]);
+        out.u8(static_cast<std::uint8_t>(command.tag));
+        out.u8(command.team);
+        out.u8(static_cast<std::uint8_t>(command.kind));
+        out.u8(static_cast<std::uint8_t>(command.target_kind));
+        out.f32(command.pos.x);
+        out.f32(command.pos.y);
+        out.u32(command.serial);
+        out.u32(static_cast<std::uint32_t>(command.amount));
     }
     for (const Digest& digest : replay.digests) {
-        put_digest(out, digest);
+        out.digest(digest);
     }
-    put_digest(out, replay.final_digest);
-    return out;
+    out.digest(replay.final_digest);
+    return std::move(out).take();
 }
 
 std::optional<Replay> decode_replay(std::span<const std::byte> bytes, std::string& error) {
@@ -109,7 +53,7 @@ std::optional<Replay> decode_replay(std::span<const std::byte> bytes, std::strin
         error = "not a lanesim replay";
         return std::nullopt;
     }
-    Reader in(bytes.subspan(MAGIC.size()));
+    ByteReader in(bytes.subspan(MAGIC.size()));
     const std::uint32_t format_version = in.u32();
     const std::uint32_t mechanics_version = in.u32();
     if (format_version != REPLAY_FORMAT_VERSION) {
@@ -154,8 +98,8 @@ std::optional<Replay> decode_replay(std::span<const std::byte> bytes, std::strin
         const Team team = in.u8();
         const auto kind = static_cast<MinionKind>(in.u8());
         const auto target_kind = static_cast<RefKind>(in.u8());
-        const float x = std::bit_cast<float>(in.u32());
-        const float y = std::bit_cast<float>(in.u32());
+        const float x = in.f32();
+        const float y = in.f32();
         const std::uint32_t serial = in.u32();
         const auto amount = static_cast<std::int32_t>(in.u32());
         const Command command{.tag = tag, .team = team, .kind = kind, .target_kind = target_kind, .pos = {x, y}, .serial = serial, .amount = amount};

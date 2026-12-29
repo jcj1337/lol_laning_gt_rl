@@ -6,6 +6,14 @@
 #include <span>
 
 namespace lanesim {
+
+// The Orb's cooldown in sub-ticks. The reference game's rule: haste h lets a champion cast
+// (100 + h) / 100 times as often, and haste above 500 counts as 500.
+std::uint32_t cooldown_with_haste(const RulesetValues& v, std::int32_t haste) {
+    constexpr std::int32_t MOST_HASTE = 500;
+    return static_cast<std::uint32_t>(std::int64_t{v.orb_cooldown_ms} * SUBTICKS_PER_MS * 100 / (100 + std::min(haste, MOST_HASTE)));
+}
+
 namespace {
 
 std::string canonical_text_of(const RulesetValues& values) {
@@ -54,13 +62,6 @@ constexpr std::array<std::int32_t RulesetValues::*, ORB_MAX_RANK> ORB_MANA{
 // game's formula per_level * n * (0.7025 + 0.0175 * n). At 17 levels the bracket is exactly 1.
 std::int64_t level_growth(const RulesetValues& v, std::int64_t per_level, std::int64_t levels_gained) {
     return per_level * levels_gained * (v.champion_growth_base_share + v.champion_growth_step_share * levels_gained) / SHARE_SCALE;
-}
-
-// The Orb's cooldown in sub-ticks. The reference game's rule: haste h lets a champion cast
-// (100 + h) / 100 times as often, and haste above 500 counts as 500.
-std::uint32_t cooldown_with_haste(const RulesetValues& v, std::int32_t haste) {
-    constexpr std::int32_t MOST_HASTE = 500;
-    return static_cast<std::uint32_t>(std::int64_t{v.orb_cooldown_ms} * SUBTICKS_PER_MS * 100 / (100 + std::min(haste, MOST_HASTE)));
 }
 
 // The first rule that ties several values together and does not hold, or an empty text.

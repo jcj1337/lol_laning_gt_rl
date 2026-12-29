@@ -20,6 +20,9 @@ set(TEST_SOURCES
   test_orb.cpp
   test_properties.cpp
   test_replay.cpp
+  test_rift_game.cpp
+  test_rift_map.cpp
+  test_rift_rules.cpp
   test_ruleset.cpp
   test_snapshot.cpp
   test_symmetry.cpp
@@ -29,9 +32,11 @@ set(TEST_SOURCES
 if(NOT EMSCRIPTEN)
   list(APPEND TEST_SOURCES test_threads.cpp test_vec_env.cpp)
 endif()
-add_executable(lanesim_tests main.cpp ${TEST_SOURCES})
+add_executable(lanesim_tests main.cpp rift_support.cpp ${TEST_SOURCES})
 target_include_directories(lanesim_tests SYSTEM PRIVATE ${doctest_SOURCE_DIR})
-target_compile_definitions(lanesim_tests PRIVATE LANESIM_RULESET_PATH="${PROJECT_SOURCE_DIR}/data/ruleset.toml")
+target_compile_definitions(lanesim_tests PRIVATE
+  LANESIM_RULESET_PATH="${PROJECT_SOURCE_DIR}/data/ruleset.toml"
+  LANESIM_DATA_PATH="${PROJECT_SOURCE_DIR}/data")
 target_link_libraries(lanesim_tests PRIVATE lanesim_core lanesim_bots lanesim_env lanesim_flags)
 if(EMSCRIPTEN)
   # Node runs the test program, so it may read the ruleset file from disk.

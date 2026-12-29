@@ -73,7 +73,7 @@ std::string_view minions_error(const State& state, const RulesetValues& v) {
                 }
                 continue;
             }
-            if (m.alive != 1 || m.lane != 0 || m.leg != 0 || m.seen_by != 0 || static_cast<std::size_t>(m.kind) >= MINION_KINDS) {
+            if (m.alive != 1 || m.lane != 0 || m.leg != 0 || m.marks != 0 || static_cast<std::size_t>(m.kind) >= MINION_KINDS) {
                 return "a minion has an invalid flag or kind";
             }
             if (m.serial == 0 || m.serial >= state.next_serial[team]) {

@@ -43,7 +43,7 @@ struct Minion {
     // The full map only. In the lane game all three are always 0.
     std::uint8_t lane;     // which lane it marches along
     std::uint8_t leg;      // which straight piece of that lane's path it is on
-    std::uint8_t seen_by;  // bit t is 1 while team t sees it
+    std::uint8_t marks;    // bit t is 1 while team t sees it. The other bits: rift_world.hpp.
 };
 
 // A tower's position is in the ruleset. The inner tower cannot be damaged (decision D-13),

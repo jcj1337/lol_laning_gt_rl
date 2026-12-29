@@ -86,8 +86,18 @@ add_library(lanesim_core STATIC
   engine/core/state.cpp
   engine/core/targeting.cpp
   engine/core/tick.cpp
-  engine/core/view.cpp)
-target_include_directories(lanesim_core PUBLIC engine/core)
+  engine/core/view.cpp
+  # The full map. It is a part of the core, because both run the same phases.
+  engine/rift/rift_game.cpp
+  engine/rift/rift_map.cpp
+  engine/rift/rift_monsters.cpp
+  engine/rift/rift_replay.cpp
+  engine/rift/rift_rules.cpp
+  engine/rift/rift_state.cpp
+  engine/rift/rift_tick.cpp
+  engine/rift/rift_vision.cpp
+  engine/rift/rift_world.cpp)
+target_include_directories(lanesim_core PUBLIC engine/core engine/rift)
 # SYSTEM: warnings inside the parser's header are not ours to fix.
 target_include_directories(lanesim_core SYSTEM PRIVATE ${tomlplusplus_SOURCE_DIR}/include)
 target_link_libraries(lanesim_core PRIVATE lanesim_flags blake3)
