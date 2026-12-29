@@ -225,7 +225,7 @@ def test_drawn_states_do_not_read_what_is_hidden():
     seen_there = belief.views(setup, problem, [other.snapshot()])
     assert (seen_there.seen == view.seen).all() and np.allclose(seen_there.place, view.place) and np.allclose(seen_there.age, view.age)
     lib = belief.library(setup, 16)
-    goes = belief.WhoGoes(np.zeros((40, 4), dtype=int), np.zeros(40, dtype=int), np.zeros(40, dtype=int), np.tile([0, 1, 2, 4], 10), np.tile([0, 1], 20))
+    goes = belief.WhoGoes(np.zeros((40, 4), dtype=int), np.zeros((40, 2), dtype=bool), np.zeros(40, dtype=int), np.zeros(40, dtype=int), np.tile([0, 1, 2, 4], 10), np.tile([0, 1], 20))
     # The base game itself in another hidden state: the hidden enemies stand elsewhere before the scene is set up.
     moved = rift.RiftGame(setup, 1)
     moved.restore(base)
@@ -236,6 +236,10 @@ def test_drawn_states_do_not_read_what_is_hidden():
     still = rift.RiftGame(setup, 1)
     still.restore(base)
     still.step([])
+    # And its dice fall differently from now on. Only the builds are the same, because a team knows its own.
+    at = belief.dice_at(setup)
+    moved.restore(belief.with_new_dice(moved.snapshot(), at, np.random.default_rng(5)))
+    assert moved.snapshot()[at : at + 8] != still.snapshot()[at : at + 8]
     drawn = [belief.particles(setup, problem, [truth], view, [game.snapshot()], 6, lib, goes, seed=1) for truth, game in ((scene, still), (objective.Scene(**(vars(scene) | {"foes": 4, "place": "at it"})), moved))]
     assert len(away) >= 1 and not np.allclose(still.champions()[5:, CHAMPION["x"]], moved.champions()[5:, CHAMPION["x"]])
     for a, b in zip(drawn[0].built.states, drawn[1].built.states, strict=True):
@@ -244,6 +248,7 @@ def test_drawn_states_do_not_read_what_is_hidden():
         two.restore(b)
         columns = [CHAMPION[k] for k in ("x", "y", "hp")]
         np.testing.assert_allclose(one.champions()[:, columns], two.champions()[:, columns])
+        assert a[at : at + 8] == b[at : at + 8] and a[at : at + 8] not in (still.snapshot()[at : at + 8], moved.snapshot()[at : at + 8])
     assert (drawn[0].built.sent == drawn[1].built.sent).all() and drawn[0].enemy == drawn[1].enemy
     # They differ among each other, and they look to the team as the true game does.
     assert drawn[0].fits.mean() > 0.6 and len({s.foes for s in drawn[0].scenes}) > 1

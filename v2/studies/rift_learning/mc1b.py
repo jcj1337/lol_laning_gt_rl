@@ -115,7 +115,7 @@ def main() -> None:
         for n, probes in record["probes"].items():
             print(f"\n{n}")
             print_probe(probes)
-        write("mc1b_more_judged", record | {"learners": list(agents)})
+        write("mc1b_more_judged", record | {"learners": list(agents), "network": "mc1b_more"})
         return
     if not args.more:
         raise SystemExit("name --more or --judge. The runs before need the code of older commits")

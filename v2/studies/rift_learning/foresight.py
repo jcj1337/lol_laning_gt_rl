@@ -7,10 +7,14 @@ displacements that the planner never had.
   Candidates   the 12 or 14 fixed plans, the simple rules and the network. Rules and network go on looking while they play, the plans do not
   planner      names the best candidate from 16 drawn states. Its mean for a candidate is pulled towards what the candidate is
                worth in general, by how much of the spread is luck (`Prior`). The prior comes from the validation book
-  hindsight    the same planner with the true hidden state and the true style of the enemy, in 8 displacements of its own. It does not
-               know the luck, so it is the most that anybody could plan for. It is stronger than "the best plan of each scene, tested" of the
-               earlier report, which had one to three displacements to choose from
+  no fog       the same planner with the true hidden state and the true style of the enemy, in 8 displacements of its own, with other dice.
+               It sees everything and does not know what anybody will feel like doing next
+  hindsight    the same with the true dice as well. "The best plan of each scene, tested" of the earlier report knew them too, and had one to
+               three displacements to choose from
   fixed        always the plan that was best on the validation book
+
+The dice are the engine's seed: whether the scripts go for an objective, how bold they are, ties. All candidates are played with the same ones.
+A review found that the first version of this file drew no new dice, before anything was played for the record.
 
 No scene that the network trained on is used, and the choices of this file were made on the validation book (`--try`).
 
@@ -20,7 +24,9 @@ No scene that the network trained on is used, and the choices of this file were 
 """
 
 import argparse
+import json
 import time
+import zlib
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
@@ -28,23 +34,22 @@ from typing import Any
 import crossroads
 import numpy as np
 import objective
-from belief import Particles, library, particles, views, who_goes
+from belief import Particles, dice_at, library, particles, views, who_goes, with_new_dice
 from decide import load, value_on, write
 from learner import Chooser, agent
-from scenes import CELLS, DRAGONS, KEPT, MEASURES, V2, Built, Problem, base_states, book_of, build_all, draw_book, measure, shaken
+from scenes import CELLS, DRAGONS, KEPT, MEASURES, RESULTS, V2, Built, Problem, base_states, book_of, build_all, draw_book, measure, shaken
 from values import PROBLEMS, interval, price_of, read, score, tested_best
 
 from lanesim import rift
 from lanesim.rift import Style
 
 DRAWN, AGAIN = 16, 8
-"""Drawn states for each scene, and displacements of the true one for the planner in hindsight."""
+"""Drawn states for each scene, and displacements of the true one for each of the two planners that see through the fog."""
 EACH = {"crossroads": 32, "objective": 48}
 """Scenes of each cell, from the first of the book on."""
 VIEWED, HINDSIGHT = 90, 100
-"""The displacement that the planner looks at, and the first that the planner in hindsight plays. The true values are those of 0 and 1."""
+"""The displacement that the planner looks at, and the first that the planners without fog play. The true values are those of 0 and 1."""
 BOOK = "more"
-NETWORK = {"crossroads": "mc1b_more", "objective": "mc2_more"}
 
 
 @dataclass(frozen=True)
@@ -55,6 +60,8 @@ class Study:
     drawn: Particles
     true: Built
     """`AGAIN` displacements of each scene, one scene after the other."""
+    other_dice: Built
+    """The same with new dice."""
 
 
 def prepare(setup: rift.RiftSetup, problem: Problem, book: str, each: int, drawn: int, again: int) -> Study:
@@ -67,7 +74,13 @@ def prepare(setup: rift.RiftSetup, problem: Problem, book: str, each: int, drawn
     view = views(setup, problem, build_all(setup, problem, [replace(s, shake=VIEWED) for s in scenes], bases).states)
     goes = who_goes(setup) if problem.name == "objective" else None
     true = [replace(s, shake=HINDSIGHT + s.shake) for s in shaken(scenes, again)]
-    return Study(problem, scenes, enemy, particles(setup, problem, scenes, view, bases, drawn, library(setup), goes), build_all(setup, problem, true, bases))
+    built, at, rng = build_all(setup, problem, true, bases), dice_at(setup), np.random.default_rng([2026_12_29, 97])
+    return Study(problem, scenes, enemy, particles(setup, problem, scenes, view, bases, drawn, library(setup), goes), built, Built([with_new_dice(s, at, rng) for s in built.states], built.sent))
+
+
+def network_of(problem: Problem) -> str:
+    """The network that the judge of MC1b or MC2 read on this book."""
+    return json.loads((RESULTS / f"{'mc1b' if problem.name == 'crossroads' else 'mc2'}_more_judged.json").read_text(encoding="utf-8"))["network"]
 
 
 def candidates(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], network: str) -> dict[str, Chooser]:
@@ -75,26 +88,29 @@ def candidates(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], n
     return {n: make() for n, make in problem.plans(setup, scenes).items()} | rules | {"network": agent(problem.work, load(problem, network))}
 
 
-def play_all(setup: rift.RiftSetup, study: Study, network: str, target: str | None) -> dict[str, np.ndarray]:
-    """For each candidate its values in the drawn states and in the true one, shape (scenes, states, measures). Every candidate is written down as soon as it is played."""
-    file = KEPT / f"{target}.npz"
-    done = dict(np.load(file)) if target and file.exists() else {}
+def play_all(setup: rift.RiftSetup, study: Study, network: str) -> None:
+    """For each candidate its values in the drawn states, shape (scenes, states, measures), and for each plan those in the true one. Every candidate is written down as soon as it is played."""
+    file = KEPT / f"foresight_{study.problem.name}.npz"
+    made_by = f"{setup.hash.hex()} {network} {len(study.scenes)} {zlib.crc32(b''.join(study.drawn.built.states))} {zlib.crc32(b''.join(study.other_dice.states))}"
+    done = dict(np.load(file)) if file.exists() else {}
+    if done and str(done["made_by"]) != made_by:
+        raise SystemExit(f"{file.name} was played from other states or with another network. Move it away first")
+    done |= {"made_by": np.array(made_by), "fits": study.drawn.fits.reshape(len(study.scenes), -1), "marks": study.drawn.marks}
     count = len(study.scenes)
     again = len(study.true) // count
-    worlds = {"drawn": (study.drawn.built, study.drawn.scenes, study.drawn.enemy), "true": (study.true, [s for s in study.scenes for _ in range(again)], [e for e in study.enemy for _ in range(again)])}
-    names = list(candidates(setup, study.problem, study.scenes, network))
-    for name in names:
+    there = [s for s in study.scenes for _ in range(again)], [e for e in study.enemy for _ in range(again)]
+    worlds = {"drawn": (study.drawn.built, study.drawn.scenes, study.drawn.enemy), "no fog": (study.other_dice, *there), "hindsight": (study.true, *there)}
+    plans = study.problem.plans(setup, study.scenes)
+    for name in candidates(setup, study.problem, study.scenes, network):
         for world, (built, scenes, enemy) in worlds.items():
             key = f"{world}/{name}"
-            if key in done:
+            if key in done or (world != "drawn" and name not in plans):
                 continue
             began = time.perf_counter()
             choose = candidates(setup, study.problem, scenes, network)[name]
             done[key] = measure(setup, study.problem, built, choose, enemy).reshape(count, -1, len(MEASURES)).astype(np.float32)
-            if target:
-                np.savez_compressed(file, **done)
+            np.savez_compressed(file, **done)
             print(f"{key}: {len(built)} games, {time.perf_counter() - began:.0f} s", flush=True)
-    return done
 
 
 @dataclass(frozen=True)
@@ -118,6 +134,13 @@ def prior_of(points: np.ndarray, fixed: int) -> Prior:
     luck = lead.var(2, ddof=1).mean(1)
     scene = np.maximum(lead.mean(2).var(1, ddof=1) - luck / lead.shape[2], 1.0)
     return Prior(lead.mean((1, 2)), scene, np.maximum(luck, 1.0))
+
+
+def prior_of_draws(prior: Prior, points: np.ndarray, fixed: int) -> Prior:
+    """The same for drawn states, whose games differ by what is hidden and not only by luck. Their spread is taken from the draws themselves, and no true value goes in."""
+    lead = points - points[fixed]
+    luck = np.maximum(lead.var(2, ddof=1).mean(1), 1.0)
+    return Prior(prior.mean, np.maximum(lead.mean(2).var(1, ddof=1) - luck / lead.shape[2], 1.0), luck)
 
 
 def choose_by(prior: Prior, seen: np.ndarray, fixed: int) -> np.ndarray:
@@ -151,11 +174,11 @@ def share_of(part: np.ndarray, whole: np.ndarray) -> list[float]:
 def on_validation(setup: rift.RiftSetup, problem: Problem, network: str) -> dict[str, np.ndarray]:
     """Every candidate on the validation book, for the prior and the choice of the fixed plan. The plans are on record."""
     file = KEPT / f"foresight_{problem.name}_validation.npz"
-    if file.exists() and str(np.load(file)["network"]) == network:
-        return {n: v for n, v in np.load(file).items() if n != "network"}
+    if file.exists() and str(np.load(file)["made_by"]) == network:
+        return {n: v for n, v in np.load(file).items() if n != "made_by"}
     book, plans = book_of(setup, problem, "validation"), read(setup, problem, "validation")
     others = {n: value_on(setup, problem, book, c, problem.books["validation"][1]) for n, c in candidates(setup, problem, book[CELLS[0].name][0], network).items() if n not in plans}
-    np.savez_compressed(file, network=network, **plans, **others)
+    np.savez_compressed(file, made_by=np.array(network), **plans, **others)
     return plans | others
 
 
@@ -168,57 +191,49 @@ def results(setup: rift.RiftSetup, problem: Problem, network: str) -> dict:
     played, judged, validation = dict(np.load(KEPT / f"foresight_{problem.name}.npz")), np.load(KEPT / f"{BOOK}_{problem.name}.npz"), on_validation(setup, problem, network)
     names, each, whole = list(validation), EACH[problem.name], problem.books[BOOK][0]
     rows = np.concatenate([np.arange(each) + n * whole for n in range(len(CELLS))])
-    plans = [n for n, name in enumerate(names) if name in read(setup, problem, "validation")]
-    raw = {"validation": np.stack([validation[n] for n in names]), "drawn": np.stack([played[f"drawn/{n}"] for n in names]), "hindsight": np.stack([played[f"true/{n}"] for n in names]),
-           "true": np.stack([judged["after more training" if n == "network" else n][rows] for n in names])}
+    plans = list(range(len(read(setup, problem, "validation"))))
+    everything = list(range(len(names)))
+    raw = {"validation": np.stack([validation[n] for n in names]), "drawn": np.stack([played[f"drawn/{n}"] for n in names]), "true": np.stack([judged["after more training" if n == "network" else n][rows] for n in names])}
+    raw |= {world: np.stack([played[f"{world}/{names[n]}"] for n in plans]) for world in ("no fog", "hindsight")}
 
-    def at(price: float) -> dict[str, np.ndarray]:
-        return {k: score(v, price) for k, v in raw.items()}
+    def planners(price: float, allowed: list[int]) -> tuple[int, dict[str, np.ndarray], np.ndarray, dict[str, Prior], dict[str, np.ndarray]]:
+        """The fixed plan, the choice of each planner, the true values, and what the planners went by. The two without fog choose among the plans only."""
+        points = {k: score(v if k in ("no fog", "hindsight") else v[allowed], price) for k, v in raw.items()}
+        fixed = int(points["validation"].mean((1, 2))[: len(plans)].argmax())
+        prior = prior_of(points["validation"], fixed)
+        some = Prior(prior.mean[: len(plans)], prior.scene[: len(plans)], prior.luck[: len(plans)])
+        priors = {"drawn": prior_of_draws(prior, points["drawn"], fixed), "no fog": some, "hindsight": some}
+        return fixed, {w: choose_by(priors[w], points[w], fixed) for w in priors}, points["true"].mean(2), priors, points
 
-    def planners(points: dict[str, np.ndarray], allowed: list[int]) -> tuple[int, dict[str, np.ndarray], Prior, dict[str, np.ndarray]]:
-        """The fixed plan and the gain of each way to choose, over the scenes."""
-        part = {k: v[allowed] for k, v in points.items()}
-        fixed = int(part["validation"].mean((1, 2))[: len(plans)].argmax())
-        prior, truth = prior_of(part["validation"], fixed), part["true"].mean(2)
-        return fixed, {"planner": gains(truth, choose_by(prior, part["drawn"], fixed), fixed), "hindsight": gains(truth, choose_by(prior, part["hindsight"], fixed), fixed),
-                       "planner, plain mean": gains(truth, part["drawn"].mean(2).argmax(0), fixed), "hindsight, plain mean": gains(truth, part["hindsight"].mean(2).argmax(0), fixed),
-                       "best of each scene, tested": tested_best(part["true"]) - truth[fixed]}, prior, part
-
-    price, everything, out = price_of(problem), list(range(len(names))), {"scenes": len(rows), "drawn": raw["drawn"].shape[2], "hindsight": raw["hindsight"].shape[2]}
-    points = at(price)
+    price, out = price_of(problem), {"scenes": len(rows), "drawn": raw["drawn"].shape[2], "without fog": raw["no fog"].shape[2], "draws that look like the true game": round(float(played["fits"].mean()), 3)}
+    gone, fit = (played["marks"] == 1).any(1), played["fits"].all(1)
     for label, allowed in (("plans", plans), ("all", everything)):
-        fixed, gain, prior, part = planners(points, allowed)
-        truth = part["true"].mean(2)
-        chosen = choose_by(prior, part["drawn"], fixed)
-        expected = prior.pull(part["drawn"] - part["drawn"][fixed]).max(0)
-        halves = []
-        for first in (slice(0, None, 2), slice(1, None, 2)):
-            other = slice(1, None, 2) if first.start == 0 else slice(0, None, 2)
-            pick = choose_by(prior, part["drawn"][:, :, first], fixed)
-            halves.append(gains(part["drawn"][:, :, other].mean(2), pick, fixed))
-        table = {n: rounded(truth[k] - truth[fixed]) for k, n in enumerate(names[a] for a in allowed)}
+        fixed, chosen, truth, priors, points = planners(price, allowed)
+        gain = {w: gains(truth, c, fixed) for w, c in chosen.items()}
+        expected = priors["drawn"].pull(points["drawn"] - points["drawn"][fixed]).max(0)
+        halves = [gains(points["drawn"][:, :, 1 - first :: 2].mean(2), choose_by(priors["drawn"], points["drawn"][:, :, first::2], fixed), fixed) for first in (0, 1)]
+        lead = truth - truth[fixed]
         order = expected.argsort()[::-1]
         third = len(order) // 3
         out[label] = {
-            "fixed": names[allowed[fixed]], "gain": {k: rounded(v) for k, v in gain.items()}, "share of hindsight": share_of(gain["planner"], gain["hindsight"]), "planner against hindsight": rounded(gain["planner"] - gain["hindsight"]),
-            "by games": {w: {str(c): rounded(g) for c, g in by_games(prior, part[w], truth, fixed, [c for c in COUNTS if c <= part[w].shape[2]]).items()} for w in ("drawn", "hindsight")},
+            "fixed": names[fixed], "gain": {w: rounded(g) for w, g in gain.items()} | {"plain mean of the draws": rounded(gains(truth, points["drawn"].mean(2).argmax(0), fixed)), "best of each scene, tested": rounded(tested_best(points["true"]) - truth[fixed])},
+            "share of hindsight": share_of(gain["drawn"], gain["hindsight"]), "share of no fog": share_of(gain["drawn"], gain["no fog"]), "behind no fog": rounded(gain["no fog"] - gain["drawn"]), "what the dice add": rounded(gain["hindsight"] - gain["no fog"]),
+            "by games": {w: {str(c): rounded(g) for c, g in by_games(priors[w], points[w], truth, fixed, [c for c in COUNTS if c <= points[w].shape[2]]).items()} for w in priors},
             "what the planner expected": round(float(expected.mean()), 1), "gain in drawn states that it did not choose by": rounded(np.mean(halves, axis=0)),
-            "by its own expectation": {k: {"expected": round(float(expected[part_].mean()), 1), "came": rounded(gain["planner"][part_])} for k, part_ in (("highest third", order[:third]), ("middle third", order[third:-third]), ("lowest third", order[-third:]))},
-            "keeps the fixed plan": round(float((chosen == fixed).mean()), 3), "agrees with hindsight": round(float((chosen == choose_by(prior, part["hindsight"], fixed)).mean()), 3),
-            "chosen": {names[allowed[k]]: int((chosen == k).sum()) for k in np.unique(chosen)}, "always": table, "planner against always": {n: rounded(gain["planner"] - (truth[k] - truth[fixed])) for k, n in enumerate(names[a] for a in allowed)},
-            "by cell": [rounded(gain["planner"][n * each : (n + 1) * each]) for n in range(len(CELLS))]}
+            "by its own expectation": {k: {"expected": round(float(expected[part].mean()), 1), "came": rounded(gain["drawn"][part])} for k, part in (("highest third", order[:third]), ("middle third", order[third:-third]), ("lowest third", order[-third:]))},
+            "keeps the fixed plan": round(float((chosen["drawn"] == fixed).mean()), 3), "agrees with no fog": round(float((chosen["drawn"] == chosen["no fog"]).mean()), 3), "chosen": {names[k]: int((chosen["drawn"] == k).sum()) for k in np.unique(chosen["drawn"])},
+            "always": {names[k]: rounded(lead[k]) for k in range(len(lead))}, "planner against always": {names[k]: rounded(gain["drawn"] - lead[k]) for k in range(len(lead))},
+            "by cell": [rounded(gain["drawn"][n * each : (n + 1) * each]) for n in range(len(CELLS))],
+            "scenes in which somebody has just gone out of sight": [int(gone.sum()), *(rounded(gain["drawn"][g]) for g in (gone, ~gone) if g.sum() > 5)], "scenes whose draws all fit": [int(fit.sum()), rounded(gain["drawn"][fit])]}
     if price > 0:
-        _, _, prior, part = planners(points, plans)
-        fixed = names[plans[int(part["validation"].mean((1, 2)).argmax())]]
-        ours = choose_by(prior, part["drawn"], names.index(fixed))
-        rows_ = {}
+        ours_fixed, ours = (planners(price, plans)[k] for k in (0, 1))
+        out["prices"] = {}
         for name, other in PRICES.items():
-            there = at(other)
-            best, gain, prior_there, part_there = planners(there, plans)
-            truth = part_there["true"].mean(2)
-            rows_[name] = {"price": other, "fixed": names[plans[best]], "planner": rounded(gain["planner"]), "hindsight": rounded(gain["hindsight"]), "same choice as at our price": round(float((choose_by(prior_there, part_there["drawn"], best) == ours).mean()), 3),
-                           "our choices, valued at this price": rounded(gains(truth, ours, best)), "dragons ahead": round(float(raw["true"][[plans[c] for c in choose_by(prior_there, part_there["drawn"], best)], np.arange(len(rows)), :, DRAGONS].mean()), 3)}
-        out["prices"] = rows_
+            fixed, chosen, truth, _, _ = planners(other, plans)
+            gain = {w: gains(truth, c, fixed) for w, c in chosen.items()}
+            out["prices"][name] = {"price": other, "fixed": names[fixed], **{w: rounded(g) for w, g in gain.items()}, "same choice as at our price": round(float((chosen["drawn"] == ours["drawn"]).mean()), 3),
+                                   "our choices, valued at this price": rounded(gains(truth, ours["drawn"], fixed)), "our fixed plan, valued at this price": rounded(truth[ours_fixed] - truth[fixed]),
+                                   "dragons ahead": round(float(raw["true"][chosen["drawn"], np.arange(len(rows)), :, DRAGONS].mean()), 3)}
     return out
 
 
@@ -226,8 +241,9 @@ def show(out: dict) -> None:
     for label in ("plans", "all"):
         part = out[label]
         print(f"\n{label}, {out['scenes']} scenes, against always '{part['fixed']}'")
-        for key in ("gain", "share of hindsight", "planner against hindsight", "by games", "what the planner expected", "gain in drawn states that it did not choose by", "by its own expectation", "keeps the fixed plan", "agrees with hindsight", "chosen", "by cell"):
-            print(f"  {key}: {part[key]}")
+        for key in part:
+            if key not in ("always", "planner against always", "fixed"):
+                print(f"  {key}: {part[key]}")
         for name, lead in sorted(part["always"].items(), key=lambda row: -row[1][0]):
             print(f"  always {name:32s}{lead[0]:+7.0f} ±{lead[1]:4.0f}   the planner is ahead of it by {part['planner against always'][name][0]:+6.0f} ±{part['planner against always'][name][1]:4.0f}")
     for name, row in out.get("prices", {}).items():
@@ -254,12 +270,12 @@ def main() -> None:
         if problem.name == "objective":
             told(study)
     elif args.play:
-        on_validation(setup, problem, NETWORK[problem.name])
-        play_all(setup, prepare(setup, problem, BOOK, EACH[problem.name], DRAWN, AGAIN), NETWORK[problem.name], f"foresight_{problem.name}")
+        on_validation(setup, problem, network_of(problem))
+        play_all(setup, prepare(setup, problem, BOOK, EACH[problem.name], DRAWN, AGAIN), network_of(problem))
     else:
-        out = results(setup, problem, NETWORK[problem.name])
+        out = results(setup, problem, network_of(problem))
         show(out)
-        write(f"foresight_{problem.name}", {"ruleset": setup.hash.hex(), "network": NETWORK[problem.name], **out})
+        write(f"foresight_{problem.name}", {"ruleset": setup.hash.hex(), "network": network_of(problem), **out})
 
 
 def told(study: Study) -> None:

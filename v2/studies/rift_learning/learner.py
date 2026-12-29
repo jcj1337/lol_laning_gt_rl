@@ -273,7 +273,7 @@ class Critic(nn.Module):
 
     A start is played many times, and most of the spread of what it pays belongs to the start and not to the choices.
     The policy never sees the second part. Earlier plays do not depend on what is chosen now, so the
-    advantage stays right on average and only has less luck in it. `earlier` is 0 for a start that is new.
+    advantage is as right on average as with any critic (GAE is exact only at a trace of 1) and has less luck in it. `earlier` is 0 for a start that is new.
     """
 
     def __init__(self, inputs: int) -> None:

@@ -70,16 +70,16 @@ def signal(setup: rift.RiftSetup, problem: Problem, starts, actor: torch.nn.Modu
     else:
         critic.net.load_state_dict(saved["critic"])
         normalizer = normalizer_of(gather(normalizer, 1.0, order[:4].ravel()))
-    parts, spreads, fits = [], [], []
+    whole = gather(normalizer, 1.0, order[:4].ravel())  # With a full trace the target is what was really paid, and none of it is the critic's own guess.
+    fits = 1.0 - float(whole.advantage.var() / (whole.advantage + whole.value).var())
+    parts, spreads = [], []
     for numbers in order[4:]:
         d = gather(normalizer, SETTINGS.trace, numbers)
         advantage = (d.advantage - d.advantage.mean()) / d.advantage.std()
         actor.zero_grad()
         (-(torch.distributions.Categorical(logits=actor(d.x)).log_prob(d.job) * advantage).mean()).backward()
         parts.append(torch.cat([p.grad.ravel() for p in actor.parameters()]).numpy())
-        target = d.advantage + d.value
         spreads.append(float(d.advantage.std()) * 1000.0)
-        fits.append(1.0 - float((target - d.value).var() / target.var()))
     g = np.array(parts, dtype=np.float64)
     products = g @ g.T
     own = np.trace(products) / len(g)
@@ -87,7 +87,7 @@ def signal(setup: rift.RiftSetup, problem: Problem, starts, actor: torch.nn.Modu
     share = shared / own
     half = products[: len(g) // 2, len(g) // 2 :].mean() / np.sqrt(products[: len(g) // 2, : len(g) // 2].mean() * products[len(g) // 2 :, len(g) // 2 :].mean())
     return {"rounds": len(g), "share": round(float(share), 4), "episodes for as much signal as luck": round(float(64 * (1 - share) / share)) if share > 0 else -1, "two halves of the rounds point the same way": round(float(half), 3),
-            "spread of an advantage, gold": round(float(np.mean(spreads))), "critic foresees": round(float(np.mean(fits)), 3), "scale of the critic": round(normalizer.std, 3)}
+            "spread of an advantage, gold": round(float(np.mean(spreads))), "critic foresees": round(fits, 3), "scale of the critic": round(normalizer.std, 3)}
 
 
 def main() -> None:

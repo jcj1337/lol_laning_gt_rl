@@ -75,7 +75,7 @@ def run(setup: rift.RiftSetup, problem: Problem, name: str, limit: float, pay: P
 
 def load(problem: Problem, name: str) -> torch.nn.Module:
     actor = CampActor(problem.work)
-    actor.load_state_dict(torch.load(KEPT / f"{name}.pt")["actor"])
+    actor.load_state_dict(torch.load(KEPT / f"{name}.pt", weights_only=False)["actor"])
     return actor
 
 

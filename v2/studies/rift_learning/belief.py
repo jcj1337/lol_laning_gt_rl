@@ -1,7 +1,7 @@
 """What could a player have known? Hidden states that fit what the team sees (docs/v2/mc1_mc2_more.md section 6).
 
-A player does not know where hidden enemies are, how healthy they are, who sets out for the dragon, or how the enemy likes to
-play. `particles` draws complete games in which exactly these things are drawn anew. They fit what the seat's
+A player does not know where hidden enemies are, how healthy they are, who sets out for the dragon, how the enemy likes to
+play, or what anybody will feel like doing next. `particles` draws complete games in which exactly these things are drawn anew. They fit what the seat's
 observation says at the scene's first moment: who is seen and where, where everybody else was seen last and how long ago, the
 camps, the waves and the own team.
 
@@ -10,12 +10,15 @@ Where the draws come from:
   a hidden enemy     from other scripted games, in which an enemy of the same role was last seen near the same place about as long ago
   who goes           from training scenes in which the team saw the same of the four enemies that a scene can send
   the enemy's style  each of the three with the same chance
+  the dice           a new seed. The scripts decide by it whether they go for an objective, how bold they are and when they throw
+                     (`mood_of` in rift_bots.cpp), and the engine breaks ties by it. The builds stay, because a team knows its own
 
 None of this reads the hidden part of the true game. test_rift_learning.py holds that down: two games that differ in
 what is hidden and look the same give the same draws.
 
-What stays as it is in the true game, although a player would not know it exactly: the enemies' level, items and purse, their mana and
-cooldowns, their wards, and minions in the dark. The scoreboard shows the first two, and waves follow a clock. Section 6 says what this may do.
+What stays as it is in the true game, although a player would not know it exactly: the enemies' level, items and purse, their mana,
+cooldowns, charges of Smite and buffs, their wards, what they know of us, minions in the dark, and in MC2 those camps that our team has lost sight of.
+The scoreboard shows level and items, and waves follow a clock. Section 6 says what this may do.
 """
 
 from collections.abc import Sequence
@@ -32,7 +35,7 @@ from lanesim import rift
 from lanesim.rift import DRAGON, RiftCommand, RiftGame, RiftTag, Style
 from lanesim.rift.rewards import CHAMPION
 
-LIBRARY_GAMES, LIBRARY_SCENES, FIRST = 160, 16_000, 3_000_000
+LIBRARY_GAMES, LIBRARY_SCENES, FIRST = 160, 24_000, 3_000_000
 """Games and scenes that the draws come from, and the number of the first. No study uses these numbers."""
 STYLES = (Style.QUIET, Style.REACTIVE, Style.AGGRESSIVE)
 JUST = 0.5 / 60.0
@@ -130,6 +133,48 @@ def signature(setup: rift.RiftSetup, view: View) -> np.ndarray:
     return np.where(view.seen[..., four], np.where(way, 2, np.where(pit, 3, 4)), np.where(view.known[..., four] & (view.age[..., four] < JUST), 1, 0))
 
 
+def in_sight(setup: rift.RiftSetup, scenes: Sequence[Any], bases: Sequence[bytes]) -> np.ndarray:
+    """Whether our team would see an enemy on the way to the dragon, and one at it, shape (scenes, 2). Two enemies are put there to find out, so only our own eyes matter."""
+    def one(scene: Any) -> bytes:
+        game, rng = RiftGame(setup, 1), np.random.default_rng(0)
+        game.restore(bases[scene.base])
+        objective.arrange(game, setup, replace(scene, foes=0), [put(setup, rng, 5, objective.THEIR_SIDE), put(setup, rng, 6, setup.camps[DRAGON])])
+        return game.snapshot()
+    with ThreadPoolExecutor(8) as pool:
+        return views(setup, objective.PROBLEM, list(pool.map(one, scenes))).seen[:, :2]
+
+
+MASK = 2**64 - 1
+
+
+def builds_of(seed: int) -> tuple[int, ...]:
+    """Which of its two builds each role follows under this seed: `draw` of rift_world.cpp with Draw::Build."""
+    out = []
+    for role in range(5):
+        x = (seed + 0x9E3779B97F4A7C15 * ((7 << 32) + role + 1)) & MASK
+        x = ((x ^ (x >> 30)) * 0xBF58476D1CE4E5B9) & MASK
+        x = ((x ^ (x >> 27)) * 0x94D049BB133111EB) & MASK
+        out.append((((x ^ (x >> 31)) >> 32) & 0xFFFFFFFF) % 2)
+    return tuple(out)
+
+
+def dice_at(setup: rift.RiftSetup) -> int:
+    """Where the seed stands in a snapshot."""
+    mark = 0x1122334455667788
+    state, bytes_ = RiftGame(setup, mark).snapshot(), mark.to_bytes(8, "little")
+    assert state.count(bytes_) == 1
+    return state.index(bytes_)
+
+
+def with_new_dice(state: bytes, at: int, rng: np.random.Generator) -> bytes:
+    """The same game with another future of all that is left to chance, and the same builds."""
+    builds = builds_of(int.from_bytes(state[at : at + 8], "little"))
+    while True:
+        seed = int(rng.integers(2**63))
+        if builds_of(seed) == builds:
+            return state[:at] + seed.to_bytes(8, "little") + state[at + 8 :]
+
+
 PLACES = ("at home", "on the way", "at it")
 STANDS = tuple(objective.SPOTS) + ("home",)
 JUNGLERS = ("near", "at home", "busy")
@@ -140,16 +185,18 @@ class WhoGoes:
     """Training scenes of MC2: what the team saw of the four, and who went from where."""
 
     marks: np.ndarray  # (scenes, 4)
+    sight: np.ndarray  # (scenes, 2), `in_sight`
     stands: np.ndarray
     jungler: np.ndarray
     foes: np.ndarray
     place: np.ndarray
 
-    def draw(self, mark: np.ndarray, stands: str, jungler: str, count: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    def draw(self, mark: np.ndarray, sight: np.ndarray, stands: str, jungler: str, count: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
         """How many go and from where, `count` times. It asks for scenes that look the same, and for less when there are not 30 of them."""
-        same = (self.marks == mark).all(1)
+        eyes = (self.sight == sight).all(1)
+        same = (self.marks == mark).all(1) & eyes
         alike = np.where(self.marks == 1, 0, self.marks) == np.where(mark == 1, 0, mark)
-        for fits in (same & (self.stands == STANDS.index(stands)) & (self.jungler == JUNGLERS.index(jungler)), same & (self.stands == STANDS.index(stands)), same, alike.all(1)):
+        for fits in (same & (self.stands == STANDS.index(stands)) & (self.jungler == JUNGLERS.index(jungler)), same & (self.stands == STANDS.index(stands)), same, alike.all(1) & eyes, alike.all(1)):
             if fits.sum() >= 30:
                 break
         if not fits.any():
@@ -164,12 +211,13 @@ def who_goes(setup: rift.RiftSetup, scenes: int = LIBRARY_SCENES) -> WhoGoes:
     if kept.exists() and str(np.load(kept)["ruleset"]) == setup.hash.hex():
         return WhoGoes(**{k: v for k, v in np.load(kept).items() if k != "ruleset"})
     bases = base_states(setup, FIRST + 1_000, 96, problem.minutes)
-    marks, drawn = [], []
+    marks, sights, drawn = [], [], []
     for first in range(0, scenes, 2_000):
         some = [problem.draw(FIRST + n, len(bases)) for n in range(first, min(first + 2_000, scenes))]
         marks.append(signature(setup, views(setup, problem, build_all(setup, problem, some, bases).states)))
+        sights.append(in_sight(setup, some, bases))
         drawn += some
-    out = WhoGoes(np.concatenate(marks), np.array([STANDS.index(s.stands) for s in drawn]), np.array([JUNGLERS.index(s.jungler) for s in drawn]), np.array([s.foes for s in drawn]), np.array([PLACES.index(s.place) for s in drawn]))
+    out = WhoGoes(np.concatenate(marks), np.concatenate(sights), np.array([STANDS.index(s.stands) for s in drawn]), np.array([JUNGLERS.index(s.jungler) for s in drawn]), np.array([s.foes for s in drawn]), np.array([PLACES.index(s.place) for s in drawn]))
     np.savez_compressed(kept, ruleset=setup.hash.hex(), **vars(out))
     return out
 
@@ -183,6 +231,8 @@ class Particles:
     enemy: list[Style]
     fits: np.ndarray
     """Whether each game looks to the team as the true one does. One that does not was drawn `TRIES` times in vain."""
+    marks: np.ndarray
+    """`signature` of each scene."""
 
 
 SHAKES, TRIES = 1_000, 8
@@ -197,7 +247,7 @@ def look_alike(true: View, drawn: View) -> np.ndarray:
 
 def particles(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], view: View, bases: Sequence[bytes], count: int, lib: Library, goes: WhoGoes | None, seed: int = 0) -> Particles:
     """`view` is what the team sees in each scene. The hidden part of `scenes`, which is `foes` and `place` in MC2, is not read."""
-    marks = signature(setup, view)
+    marks, sight, dice = signature(setup, view), in_sight(setup, scenes, bases) if goes is not None else None, dice_at(setup)
     minutes, most = [], []
     for scene in scenes:
         game = RiftGame(setup, 1)
@@ -215,7 +265,7 @@ def particles(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], vi
         rng, scene, v = np.random.default_rng([2026_12_29, 96, seed, n, k, tried]), scenes[n], view[n]
         scene, going = replace(scene, shake=SHAKES + k), 0
         if goes is not None:
-            foes, spot = goes.draw(marks[n], scene.stands, scene.jungler, 1, rng)
+            foes, spot = goes.draw(marks[n], sight[n], scene.stands, scene.jungler, 1, rng)
             scene, going = replace(scene, foes=int(foes[0]), place=PLACES[int(spot[0])]), int(foes[0])
         sets_out = [seat - 5 for seat in objective.THEIR_FOUR[:going]]
         more = []
@@ -227,7 +277,7 @@ def particles(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], vi
         game = RiftGame(setup, 1)
         game.restore(bases[scene.base])
         problem.arrange(game, setup, scene, more)
-        drawn[at], states[at] = scene, game.snapshot()
+        drawn[at], states[at] = scene, with_new_dice(game.snapshot(), dice, rng)
         sent[at] = False
         sent[at, list(problem.sends(scene))] = True
 
@@ -238,4 +288,4 @@ def particles(setup: rift.RiftSetup, problem: Problem, scenes: Sequence[Any], vi
                 break
             list(pool.map(one, again))
             fits[again] = look_alike(view[again // count], views(setup, problem, [states[a] for a in again]))
-    return Particles(Built(states, sent), drawn, enemy, fits)
+    return Particles(Built(states, sent), drawn, enemy, fits, marks)
