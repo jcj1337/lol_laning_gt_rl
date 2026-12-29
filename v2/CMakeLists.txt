@@ -95,6 +95,7 @@ add_library(lanesim_core STATIC
   engine/rift/rift_rules.cpp
   engine/rift/rift_state.cpp
   engine/rift/rift_tick.cpp
+  engine/rift/rift_view.cpp
   engine/rift/rift_vision.cpp
   engine/rift/rift_world.cpp)
 target_include_directories(lanesim_core PUBLIC engine/core engine/rift)

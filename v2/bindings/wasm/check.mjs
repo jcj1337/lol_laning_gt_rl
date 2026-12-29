@@ -3,6 +3,8 @@
 //
 //   node check.mjs <lanesim.wasm> <ruleset.toml> record <dir>   record a session, save <dir>/wasm_node.lsreplay
 //   node check.mjs <lanesim.wasm> <ruleset.toml> verify <dir>   play every *.lsreplay in <dir> and check its digests
+//   node check.mjs <lanesim.wasm> <ruleset.toml> rift <dir>     the same for the full map: every file of <dir> that starts
+//                                                               with "RFTR", played, checked, and gone through back and forth
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -79,7 +81,39 @@ if (mode === "record") {
     }
     console.log(`verified ${name}: ${ls.ls_tick()} ticks, final digest ${hex(ls.ls_digest())}`);
   }
+} else if (mode === "rift") {
+  const riftText = () => new TextDecoder().decode(new Uint8Array(ls.memory.buffer, ls.rift_output(), ls.rift_output_size()));
+  const files = readdirSync(dir).sort().map((name) => [name, readFileSync(join(dir, name))]).filter(([, bytes]) => bytes.subarray(0, 4).toString() === "RFTR");
+  must(files.length > 0, `no replays of the full map in ${dir}`);
+  let failed = false;
+  const report = (name, ok, what) => {
+    failed ||= !ok;
+    console.log(`${ok ? "pass" : "FAIL"}  ${name}: ${what}`);
+  };
+  for (const [name, bytes] of files) {
+    new Uint8Array(ls.memory.buffer, ls.rift_input(bytes.length), bytes.length).set(bytes);
+    if (ls.rift_open_replay() !== 1) {
+      report(name, false, riftText());
+      continue;
+    }
+    const length = ls.rift_replay_ticks();
+    const middle = Math.floor(length / 2);
+    ls.rift_step(middle);
+    const played = hex(ls.rift_digest());
+    ls.rift_step(length);
+    const end = hex(ls.rift_digest());
+    const mismatch = ls.rift_mismatch_tick() >>> 0;
+    report(name, ls.rift_playback_status() === 1, `played ${ls.rift_tick()} of ${length} ticks, final digest ${end}`);
+    report(name, mismatch === 0xffffffff, mismatch === 0xffffffff ? "every digest matches" : `the digests differ from tick ${mismatch} on`);
+    const back = ls.rift_seek(middle, length) === middle && hex(ls.rift_digest()) === played;
+    const forth = ls.rift_seek(length, length) === length && hex(ls.rift_digest()) === end;
+    report(name, back && forth, `the middle and the end are the same states after going back and forth`);
+    while (ls.rift_scan_status() === 0) ls.rift_scan(3000);
+    ls.rift_collect();
+    report(name, ls.rift_scan_status() === 1, `${ls.rift_record_count(10)} events`);
+  }
+  process.exit(failed ? 1 : 0);
 } else {
-  console.error("usage: node check.mjs <lanesim.wasm> <ruleset.toml> record|verify <dir>");
+  console.error("usage: node check.mjs <lanesim.wasm> <ruleset.toml> record|verify|rift <dir>");
   process.exit(1);
 }

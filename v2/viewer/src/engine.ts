@@ -248,7 +248,7 @@ interface Exports {
 
 // The module imports four host functions. The C runtime asks for the environment at start,
 // and the answer is "no variables", written into the two numbers it passes pointers to.
-function hostImports(memory: () => WebAssembly.Memory): WebAssembly.Imports {
+export function hostImports(memory: () => WebAssembly.Memory): WebAssembly.Imports {
   const noEnvironment = (countPointer: number, sizePointer: number): number => {
     new Uint32Array(memory().buffer, countPointer, 1)[0] = 0;
     new Uint32Array(memory().buffer, sizePointer, 1)[0] = 0;
@@ -273,6 +273,32 @@ function targetRef(kind: number, serial: number, slot: number): TargetRef {
     return { kind: 'champion' };
   }
   return { kind: 'none' };
+}
+
+/** The items on sale by a set of rules, in the engine's order. */
+export function itemsOf(rules: Map<string, number>): Item[] {
+  const keys = [...rules.keys()].filter((key) => key.startsWith('item.') && key.endsWith('.cost')).map((key) => key.split('.')[1]);
+  return keys.map((key, index) => {
+    const value = (field: string) => rules.get(`item.${key}.${field}`)!;
+    const parts: ReadonlyArray<[number, string]> = [
+      [value('ability_power') / 100, 'ability power'],
+      [value('hp') / 100, 'HP'],
+      [value('mana') / 100, 'mana'],
+      [value('mana_regen') / 100, 'mana per 5 s'],
+      [value('haste'), 'haste'],
+      [value('move_speed'), 'speed'],
+    ];
+    const words = key.split('_').join(' ').replace('dorans', "Doran's").replace('ludens', "Luden's");
+    return {
+      index,
+      key,
+      name: words[0].toUpperCase() + words.slice(1),
+      gives: parts
+        .filter(([amount]) => amount !== 0)
+        .map(([amount, what]) => `${amount} ${what}`)
+        .join(', '),
+    };
+  });
 }
 
 export class Engine {
@@ -454,29 +480,7 @@ export class Engine {
 
   /** The items on sale, in the engine's order. */
   items(): Item[] {
-    const rules = this.rules();
-    const keys = [...rules.keys()].filter((key) => key.startsWith('item.') && key.endsWith('.cost')).map((key) => key.split('.')[1]);
-    return keys.map((key, index) => {
-      const value = (field: string) => rules.get(`item.${key}.${field}`)!;
-      const parts: ReadonlyArray<[number, string]> = [
-        [value('ability_power') / 100, 'ability power'],
-        [value('hp') / 100, 'HP'],
-        [value('mana') / 100, 'mana'],
-        [value('mana_regen') / 100, 'mana per 5 s'],
-        [value('haste'), 'haste'],
-        [value('move_speed'), 'speed'],
-      ];
-      const words = key.split('_').join(' ').replace('dorans', "Doran's").replace('ludens', "Luden's");
-      return {
-        index,
-        key,
-        name: words[0].toUpperCase() + words.slice(1),
-        gives: parts
-          .filter(([amount]) => amount !== 0)
-          .map(([amount, what]) => `${amount} ${what}`)
-          .join(', '),
-      };
-    });
+    return itemsOf(this.rules());
   }
 
   frame(): Frame {

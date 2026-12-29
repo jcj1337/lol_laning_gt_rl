@@ -104,6 +104,9 @@ export function TopBar({ sim, status, open, onOpen, onView }: Props) {
       </div>
 
       <div className="panel views">
+        <a className="page-link quiet" href="./rift.html" title="The viewer for recorded games on the full map">
+          Full map
+        </a>
         <span className="quiet group-label">View</span>
         <button title="Fit the lane from fountain to fountain" onClick={() => onView('lane')}>
           Whole lane

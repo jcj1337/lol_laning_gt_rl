@@ -25,6 +25,7 @@ set(TEST_SOURCES
   test_rift_game.cpp
   test_rift_map.cpp
   test_rift_rules.cpp
+  test_rift_view.cpp
   test_ruleset.cpp
   test_snapshot.cpp
   test_symmetry.cpp
