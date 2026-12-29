@@ -1,8 +1,8 @@
 """A learner chooses the jungler's next camp, and the exact best order tells how good it is (docs/v2/macro_curriculum.md, MC1).
 
 One jungler of level 3 alone on the map at 2:00. It stands somewhere in its jungle, and some of its six
-camps are there. It has two minutes. Every five seconds it names the camp to work on, and the scripted hand
-of rift_bots.cpp does the rest. It is paid what it earns in gold and XP, by the difference of the score.
+camps are there. It has two minutes. It names the camp to work on, and the scripted hand of rift_bots.cpp
+does the rest. It is paid what it earns in gold and XP, by the difference of the score.
 Every order of the camps can be played, so the best is known for each start.
 
 This is a test of the whole chain, from the engine through the observation and the reward to a learner,
@@ -14,8 +14,20 @@ on the smallest macro question we have. Written before the first run:
   Expected   it passes. Choosing among six is easy, and the observation holds the place and the state of
              every camp. The risk is that the walk between camps is too dear for a random start to pay.
 
-    "$LANESIM_PY" studies/rift_pilot/next_camp.py --best       # the starts and their exact best, no training
-    "$LANESIM_PY" studies/rift_pilot/next_camp.py              # trains, then evaluates once
+The first run missed: 53% lost (results/first_run.json). Its policy, looked at afterwards, walked one
+route and named a camp that was not there in 44% of its decisions. Two causes were possible.
+The starts were wrong: the tool that clears a camp does not tell the team, so the learner saw every
+missing camp as present. And clearing a camp takes three to five equal decisions in a row, which chance
+seldom gives. The starts are corrected, and two runs separate the causes. Written before either:
+
+  --hold no    decides every five seconds, as before.
+  --hold yes   keeps a camp until the jungler sees that it is gone, or for 40 s. A decision has a duration
+               then, and its reward and discount cover it.
+  Both have 8,000 episodes, that is the same game time, one seed, and the pass line above.
+  Expected     without holding it still misses, and with holding it passes.
+
+    "$LANESIM_PY" studies/rift_pilot/next_camp.py --best            # the starts and their exact best, no training
+    "$LANESIM_PY" studies/rift_pilot/next_camp.py --hold yes        # trains, then evaluates once, about five minutes
 """
 
 import argparse
@@ -32,10 +44,11 @@ from torch import nn
 from lanesim import rift
 from lanesim.rift import RiftCommand, RiftGame, RiftTag, Task
 from lanesim.rift.rewards import CHAMPION, GOLD_XP, discount_for, score
-from lanesim.rl.ppo import ReturnNormalizer, explained_variance, gae
+from lanesim.rl.ppo import ReturnNormalizer, explained_variance
 
 V2 = Path(__file__).resolve().parents[2]
-RESULT = V2 / "studies" / "rift_pilot" / "results" / "next_camp.json"
+RESULTS = V2 / "studies" / "rift_pilot" / "results"
+KEPT = V2.parent / "runs" / "v2" / "rift_pilot"
 ALONE = {"game.champion_top": 0, "game.champion_mid": 0, "game.champion_carry": 0, "game.champion_support": 0, "game.lane_top": 0, "game.lane_mid": 0, "game.lane_bot": 0}
 JUNGLER = 1
 CAMPS = 6
@@ -44,7 +57,8 @@ INTERVAL, DECISIONS = 150, 24
 HALF_LIFE = 180.0
 DISCOUNT = float(discount_for(INTERVAL / 30, HALF_LIFE))
 TRACE = 0.95
-BUDGET = 192_000
+EPISODES = 8_000
+HOLD_AT_MOST = 8
 MINUTES = 10.0
 
 
@@ -58,9 +72,15 @@ def start_state(setup: rift.RiftSetup, seed: int) -> bytes:
     x, y = setup.nearest_open(*(np.array(place) + rng.uniform(-900.0, 900.0, 2)))
     game = RiftGame(setup, seed)
     rest: list = [(Task.REST, 0, 0.0, 0.0) if seat % 5 == JUNGLER else None for seat in range(10)]
-    game.play(120 * 30, rest)
-    game.step([RiftCommand(RiftTag.CLEAR_CAMP, 0, serial=int(c)) for c in np.flatnonzero(~present)]
-              + [RiftCommand(RiftTag.SET_CHAMPION_LEVEL, 0, JUNGLER, amount=3), RiftCommand(RiftTag.PLACE_CHAMPION, 0, JUNGLER, x=x, y=y)])
+    game.play(110 * 30, rest)
+    game.step([RiftCommand(RiftTag.CLEAR_CAMP, 0, serial=int(c)) for c in np.flatnonzero(~present)] + [RiftCommand(RiftTag.SET_CHAMPION_LEVEL, 0, JUNGLER, amount=3)])
+    for camp in np.flatnonzero(~present):
+        # The jungler looks at the empty camp, so that its team knows. The engine asks what a team sees of the camps once a second.
+        there = setup.nearest_open(*setup.camps[camp])
+        game.step([RiftCommand(RiftTag.PLACE_CHAMPION, 0, JUNGLER, x=there[0], y=there[1])])
+        game.step(ticks=30)
+    game.step(ticks=120 * 30 - 1 - game.tick)
+    game.step([RiftCommand(RiftTag.PLACE_CHAMPION, 0, JUNGLER, x=x, y=y), RiftCommand(RiftTag.SET_HP, 0, JUNGLER, amount=1_000_000)])
     return game.snapshot()
 
 
@@ -144,12 +164,24 @@ def batch_of(setup: rift.RiftSetup, starts: list[bytes], games: int, threads: in
     return env
 
 
-def evaluate(setup: rift.RiftSetup, actor: nn.Module, starts: list[bytes]) -> np.ndarray:
+CAMP_ROWS = next(at for name, at, _, _ in rift.RIFT_SECTIONS if name == "camps")
+
+
+def goes_on(env: rift.RiftVecEnv, camps: np.ndarray, held: np.ndarray) -> np.ndarray:
+    """Whether each game keeps its camp: the jungler still sees or believes it there, and has not held it for too long."""
+    there = env.obs[:, JUNGLER, CAMP_ROWS : CAMP_ROWS + 5 * CAMPS].reshape(-1, CAMPS, 5)[:, :, 2] > 0
+    return there[np.arange(len(camps)), camps] & (held < HOLD_AT_MOST)
+
+
+def evaluate(setup: rift.RiftSetup, actor: nn.Module, starts: list[bytes], hold: bool) -> np.ndarray:
     env = batch_of(setup, starts, len(starts), 4)
     before, value = worth(env.champions), np.zeros(len(starts))
+    camps, held = np.zeros(len(starts), dtype=np.int64), np.full(len(starts), HOLD_AT_MOST)
     for n in range(DECISIONS):
+        keep = goes_on(env, camps, held) if hold else np.zeros(len(starts), dtype=bool)
         with torch.no_grad():
-            camps = actor(torch.from_numpy(env.obs[:, JUNGLER].copy())).argmax(-1).numpy()
+            named = actor(torch.from_numpy(env.obs[:, JUNGLER].copy())).argmax(-1).numpy()
+        camps, held = np.where(keep, camps, named), np.where(keep, held + 1, 1)
         env.step(actions_of(camps, len(starts)))
         now = worth(env.final_champions if n == DECISIONS - 1 else env.champions)
         value += DISCOUNT**n * (now - before)
@@ -157,24 +189,51 @@ def evaluate(setup: rift.RiftSetup, actor: nn.Module, starts: list[bytes]) -> np
     return value
 
 
-def train(setup: rift.RiftSetup, starts: list[bytes], seed: int, games: int = 64, threads: int = 6) -> tuple[nn.Module, list[dict], float]:
+def lasting_gae(reward: torch.Tensor, value: torch.Tensor, decided: torch.Tensor) -> torch.Tensor:
+    """GAE for decisions that last, shape (steps, games). `decided` marks the steps at which one begins.
+
+    The reward of a decision is the discounted sum of its steps, and the value after it is discounted by its
+    length. The episode is over after the last step, and the clock in the observation says so. With a
+    decision in every step this is the usual GAE.
+    """
+    paid, following, carried = (torch.zeros(reward.shape[1]) for _ in range(3))
+    lasts = torch.zeros(reward.shape[1])
+    advantage = torch.zeros_like(reward)
+    for t in range(len(reward) - 1, -1, -1):
+        paid = reward[t] + DISCOUNT * paid
+        lasts = lasts + 1
+        discount = DISCOUNT**lasts
+        now = decided[t]
+        delta = paid + discount * following - value[t] + discount * TRACE * carried
+        advantage[t] = torch.where(now, delta, 0.0)
+        carried, following = torch.where(now, delta, carried), torch.where(now, value[t], following)
+        paid, lasts = torch.where(now, 0.0, paid), torch.where(now, 0.0, lasts)
+    assert bool(decided[0].all())
+    return advantage
+
+
+def train(setup: rift.RiftSetup, starts: list[bytes], seed: int, hold: bool, games: int = 64, threads: int = 6) -> tuple[nn.Module, list[dict], float]:
     torch.manual_seed(seed)
     torch.set_num_threads(2)
     actor, critic = layers(CAMPS, 0.01), layers(1, 1.0)
     optimizer = torch.optim.Adam([*actor.parameters(), *critic.parameters()], lr=5e-4)
     normalizer = ReturnNormalizer()
     env = batch_of(setup, starts, games, threads)
-    began, log = time.perf_counter(), []
-    for iteration in range(BUDGET // (games * DECISIONS)):
-        obs, act, logp, value, pay = [], [], [], [], []
+    began, log, transitions = time.perf_counter(), [], 0
+    for iteration in range(EPISODES // games):
+        obs, act, logp, value, pay, decided = [], [], [], [], [], []
         before = worth(env.champions)
+        camps, held = np.zeros(games, dtype=np.int64), np.full(games, HOLD_AT_MOST)
         for n in range(DECISIONS):
+            keep = goes_on(env, camps, held) if hold and n > 0 else np.zeros(games, dtype=bool)
             seen = torch.from_numpy(env.obs[:, JUNGLER].copy())
             with torch.no_grad():
                 chosen = torch.distributions.Categorical(logits=actor(seen))
                 camp = chosen.sample()
                 value.append(critic(seen)[:, 0] * normalizer.std + normalizer.mean)
-            env.step(actions_of(camp.numpy(), games))
+            camps, held = np.where(keep, camps, camp.numpy()), np.where(keep, held + 1, 1)
+            decided.append(torch.from_numpy(~keep))
+            env.step(actions_of(camps, games))
             now = worth(env.final_champions if n == DECISIONS - 1 else env.champions)
             obs.append(seen)
             act.append(camp)
@@ -182,12 +241,13 @@ def train(setup: rift.RiftSetup, starts: list[bytes], seed: int, games: int = 64
             pay.append(torch.from_numpy((now - before).astype(np.float32)))
             before = now
         reward, values = torch.stack(pay), torch.stack(value)
-        ended = torch.zeros_like(reward, dtype=torch.bool)
-        ended[-1] = True  # the two minutes are over, and the clock in the observation says so
-        advantage, target = gae(reward, values, ended, ended, torch.zeros_like(reward), torch.zeros(games), DISCOUNT, TRACE)
-        fit = explained_variance(values, target)
-        normalizer.update(target)
-        x, a, old, adv, goal = torch.cat(obs), torch.cat(act), torch.cat(logp), advantage.flatten(), ((target - normalizer.mean) / normalizer.std).flatten()
+        used = torch.stack(decided)
+        advantage = lasting_gae(reward, values, used)
+        target = advantage + values
+        fit = explained_variance(values[used], target[used])
+        normalizer.update(target[used])
+        x, a, old, adv, goal = torch.stack(obs)[used], torch.stack(act)[used], torch.stack(logp)[used], advantage[used], (target[used] - normalizer.mean) / normalizer.std
+        transitions += len(x)
         adv = (adv - adv.mean()) / (adv.std() + 1e-8)
         for _ in range(4):
             for part in torch.randperm(len(x)).chunk(4):
@@ -198,7 +258,7 @@ def train(setup: rift.RiftSetup, starts: list[bytes], seed: int, games: int = 64
                 loss.backward()
                 nn.utils.clip_grad_norm_([*actor.parameters(), *critic.parameters()], 0.5)
                 optimizer.step()
-        log.append({"transitions": (iteration + 1) * games * DECISIONS, "earned": round(float(reward.sum(0).mean()), 3), "entropy": round(float(now_chosen.entropy().mean()), 3), "critic_fit": round(fit, 3)})
+        log.append({"episodes": (iteration + 1) * games, "transitions": transitions, "earned": round(float(reward.sum(0).mean()), 3), "entropy": round(float(now_chosen.entropy().mean().detach()), 3), "critic_fit": round(fit, 3)})
         if (iteration + 1) % 10 == 0:
             print(f"  {log[-1]} after {time.perf_counter() - began:.0f} s", flush=True)
         if time.perf_counter() - began > MINUTES * 60:
@@ -210,6 +270,7 @@ def train(setup: rift.RiftSetup, starts: list[bytes], seed: int, games: int = 64
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--best", action="store_true")
+    parser.add_argument("--hold", choices=("yes", "no"), default="yes")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data", ALONE)
@@ -225,17 +286,20 @@ def main() -> None:
     print(f"best order {best.mean():.2f} (hundreds of gold, discounted), lost by the median order {lost['median_order']:.1%}, by the nearest camp first {lost['nearest']:.1%}, by the script {lost['script']:.1%}")
     if args.best:
         return
-    untrained = evaluate(setup, layers(CAMPS, 0.01), held_out)
-    actor, log, seconds = train(setup, starts, args.seed)
-    values = evaluate(setup, actor, held_out)
+    hold = args.hold == "yes"
+    untrained = evaluate(setup, layers(CAMPS, 0.01), held_out, hold)
+    actor, log, seconds = train(setup, starts, args.seed, hold)
+    values = evaluate(setup, actor, held_out, hold)
+    KEPT.mkdir(parents=True, exist_ok=True)
+    torch.save(actor.state_dict(), KEPT / f"hold_{args.hold}.pt")
     lost |= {"untrained": float((best - untrained).mean() / best.mean()), "agent": float((best - values).mean() / best.mean())}
     behind = best - values
     against = column["nearest"] - values
     passed = lost["agent"] <= 0.05 and lost["agent"] < lost["nearest"]
     print(f"agent loses {lost['agent']:.1%} of the best on held-out starts (worst start {behind.max() / best.mean():.1%}), {int((values > best + 1e-6).sum())} starts above the best fixed order. "
           f"Against the nearest camp first: {-against.mean():+.2f} ±{1.96 * against.std(ddof=1) / np.sqrt(len(against)):.2f}. {'PASS' if passed else 'MISS'}, {log[-1]['transitions']:,} transitions in {seconds:.0f} s")
-    RESULT.parent.mkdir(exist_ok=True)
-    RESULT.write_text(json.dumps({"ruleset": setup.hash.hex(), "seed": args.seed, "transitions": log[-1]["transitions"], "training_seconds": round(seconds), "passed": passed, "best": round(float(best.mean()), 3),
+    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / f"hold_{args.hold}.json").write_text(json.dumps({"ruleset": setup.hash.hex(), "seed": args.seed, "episodes": log[-1]["episodes"], "transitions": log[-1]["transitions"], "training_seconds": round(seconds), "passed": passed, "best": round(float(best.mean()), 3),
                                   "lost": {k: round(v, 4) for k, v in lost.items()}, "starts": [{**{k: round(v, 3) for k, v in j.items()}, "agent": round(float(v), 3)} for j, v in zip(judged, values, strict=True)],
                                   "curve": log[4::5]}, indent=1), encoding="utf-8", newline="\n")
 
