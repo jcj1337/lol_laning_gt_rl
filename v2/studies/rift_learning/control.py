@@ -24,7 +24,7 @@ import numpy as np
 import objective
 import torch
 from decide import OPPONENTS, write
-from learner import EXTRAS, OBS, REST, SECTION, CampActor, Decisions, Settings, farm, health, improve, inputs_of, layers, measure_inputs, play
+from learner import EXTRAS, OBS, REST, SECTION, CampActor, Critic, Decisions, Settings, farm, health, improve, inputs_of, measure_inputs, play
 from ledger import training
 from scenes import V2, WINDOW, Problem, base_states, build_all, draw_book
 from torch import nn
@@ -56,22 +56,22 @@ def learn(problem: Problem, x: torch.Tensor, hurt: torch.Tensor, kept_out: torch
     """Learns from made-up pay. Returns how often it chooses right on scenes that were kept out, and its share of what choosing by health can gain over the better fixed job."""
     torch.manual_seed(0)
     s, jobs = Settings(), problem.work.jobs
-    actor, critic = CampActor(problem.work), layers(OBS + EXTRAS, 1, 1.0)
+    actor, critic = CampActor(problem.work), Critic(OBS + EXTRAS)
     if scaled:
         measure_inputs(x[~kept_out], actor, critic)
     else:
-        actor.trunk[0], critic[0] = nn.Identity(), nn.Identity()
+        actor.trunk[0], critic.net[0] = nn.Identity(), nn.Identity()
     home, lane = jobs.index(REST), jobs.index(LANE[problem.name])
     pays = torch.full((len(x), len(jobs)), -1.0)
     pays[:, home], pays[:, lane] = torch.where(hurt, size, -size), 0.0
     optimizer, normalizer, own = torch.optim.Adam([*actor.parameters(), *critic.parameters()], lr=s.rate), ReturnNormalizer(), torch.nonzero(~kept_out)[:, 0]
     for _ in range(ROUNDS):
-        rows = own[torch.randint(len(own), (DECISIONS,))]
+        rows, nothing = own[torch.randint(len(own), (DECISIONS,))], torch.zeros(DECISIONS)
         with torch.no_grad():
             chosen = torch.distributions.Categorical(logits=actor(x[rows]))
-            job, value = chosen.sample(), critic(x[rows])[:, 0] * normalizer.std + normalizer.mean
+            job, value = chosen.sample(), critic(x[rows], nothing) * normalizer.std + normalizer.mean
         pay = pays[rows, job] + torch.randn(DECISIONS)
-        improve(actor, critic, optimizer, normalizer, Decisions(x[rows], job, chosen.log_prob(job), value, pay - value), s)
+        improve(actor, critic, optimizer, normalizer, Decisions(x[rows], nothing, job, chosen.log_prob(job), value, pay - value), s)
     with torch.no_grad():
         named = actor(x[kept_out]).argmax(-1)
     there, ill = pays[kept_out], hurt[kept_out]

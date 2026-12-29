@@ -13,7 +13,7 @@ Their networks load only with the code of that commit. docs/v2/mc1_mc2.md sectio
 """
 
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import torch
@@ -268,6 +268,23 @@ class CampActor(nn.Module):
         return out.index_add(1, torch.tensor(self.columns), self.score(each)[..., 0])
 
 
+class Critic(nn.Module):
+    """Foresees what is still paid, from what the policy sees and from what earlier plays of the same start were paid from this look on.
+
+    A start is played many times, and most of the spread of what it pays belongs to the start and not to the choices.
+    The policy never sees the second part. Earlier plays do not depend on what is chosen now, so the
+    advantage stays right on average and only has less luck in it. `earlier` is 0 for a start that is new.
+    """
+
+    def __init__(self, inputs: int) -> None:
+        super().__init__()
+        self.net = layers(inputs, 1, 1.0)
+        self.trust = nn.Parameter(torch.tensor(0.5))
+
+    def forward(self, x: torch.Tensor, earlier: torch.Tensor) -> torch.Tensor:
+        return self.net(x)[:, 0] + self.trust * earlier
+
+
 def inputs_of(obs: np.ndarray, left: np.ndarray) -> torch.Tensor:
     x = np.concatenate([obs, np.asarray(left, dtype=np.float32)[:, None] / 60.0], axis=1).astype(np.float32)
     minutes = x[:, SECTION["camps"] + 4 : SECTION["camps"] + 80 : 5]
@@ -309,7 +326,7 @@ def lasting_gae(reward: np.ndarray, value: np.ndarray, asked: np.ndarray, discou
 class Settings:
     games: int = 64
     """Episodes of one round. Each is played to its end, and then the networks change."""
-    threads: int = 6
+    threads: int = 8
     rate: float = 5e-4
     entropy: float = 0.01
     trace: float = 0.95
@@ -327,6 +344,7 @@ class Decisions:
     """What a round leaves to learn from, a row for each decision."""
 
     x: torch.Tensor
+    earlier: torch.Tensor
     job: torch.Tensor
     logp: torch.Tensor
     value: torch.Tensor
@@ -343,28 +361,52 @@ def rounds(starts: int, games: int, rng: np.random.Generator) -> Iterator[np.nda
         waiting = waiting[games:]
 
 
-def practise(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], sent: np.ndarray, seconds: float, tail: float, styles: Sequence[tuple[rift.Style, rift.Style]], pay: Pay, actor: nn.Module, critic: nn.Module, normalizer: ReturnNormalizer, s: Settings) -> tuple[Decisions, float]:
-    """Plays every start once to its end with jobs drawn from the policy. Returns the decisions and what was paid in all."""
+class Memory:
+    """What earlier plays of each start were paid from every look on, discounted: a mean in which the latest play counts at least a quarter."""
+
+    def __init__(self, starts: int, looks: int) -> None:
+        self.paid, self.plays = np.zeros((starts, looks)), np.zeros(starts, dtype=int)
+
+    def earlier(self, numbers: np.ndarray, normalizer: ReturnNormalizer) -> np.ndarray:
+        """In the units of the critic, shape (games, looks)."""
+        return np.where(self.plays[numbers, None] > 0, (self.paid[numbers] - normalizer.mean) / normalizer.std, 0.0)
+
+    def keep(self, numbers: np.ndarray, paid: np.ndarray, discount: float) -> None:
+        """`paid` has the shape (looks, games)."""
+        follows = np.zeros_like(paid)
+        total = np.zeros(len(numbers))
+        for t in range(len(paid) - 1, -1, -1):
+            total = paid[t] + discount * total
+            follows[t] = total
+        self.plays[numbers] += 1
+        weight = np.maximum(1.0 / self.plays[numbers], 0.25)[:, None]
+        self.paid[numbers, : len(paid)] += weight * (follows.T - self.paid[numbers, : len(paid)])
+
+
+def practise(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], sent: np.ndarray, seconds: float, tail: float, styles: Sequence[tuple[rift.Style, rift.Style]], pay: Pay, actor: nn.Module, critic: Critic, normalizer: ReturnNormalizer, s: Settings,
+             earlier: np.ndarray | None = None) -> tuple[Decisions, np.ndarray]:
+    """Plays every start once to its end with jobs drawn from the policy. Returns the decisions and what was paid, shape (looks, games). `earlier` is from `Memory`."""
     jobs = np.array(work.jobs)
     looks: list[tuple[torch.Tensor, ...]] = []
+    before = torch.zeros(len(starts), int(np.ceil((seconds + tail) / SECONDS))) if earlier is None else torch.from_numpy(earlier).float()
 
     def explore(obs: np.ndarray, left: np.ndarray, look: int) -> np.ndarray:
         x = inputs_of(obs, np.maximum(left, 0.0))
         with torch.no_grad():
             chosen = torch.distributions.Categorical(logits=actor(x))
             job = chosen.sample()
-            looks.append((x, job, chosen.log_prob(job), critic(x)[:, 0] * normalizer.std + normalizer.mean))
+            looks.append((x, before[:, look], job, chosen.log_prob(job), critic(x, before[:, look]) * normalizer.std + normalizer.mean))
         return jobs[job.numpy()]
 
     played = play(setup, work, starts, [seconds] * len(starts), explore, styles, tail, s.threads, sent)
     paid = pay(played.champions[:-1], played.teams[:-1], played.champions[1:], played.teams[1:])
-    x, job, logp, value = (torch.stack(part) for part in zip(*looks, strict=True))
+    x, known, job, logp, value = (torch.stack(part) for part in zip(*looks, strict=True))
     advantage = torch.from_numpy(lasting_gae(paid, value.numpy(), played.asked, work.discount, s.trace)).float()
     asked = torch.from_numpy(played.asked)
-    return Decisions(x[asked], job[asked], logp[asked], value[asked], advantage[asked]), float(paid.sum())
+    return Decisions(x[asked], known[asked], job[asked], logp[asked], value[asked], advantage[asked]), paid
 
 
-def improve(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimizer, normalizer: ReturnNormalizer, d: Decisions, s: Settings) -> tuple[float, float]:
+def improve(actor: nn.Module, critic: Critic, optimizer: torch.optim.Optimizer, normalizer: ReturnNormalizer, d: Decisions, s: Settings) -> tuple[float, float]:
     """One update of PPO. Returns the entropy of the policy and how much of the returns the critic had foreseen."""
     target = d.advantage + d.value
     fit = explained_variance(d.value, target)
@@ -375,7 +417,7 @@ def improve(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimize
         for part in torch.randperm(len(d.x)).chunk(s.parts):
             now = torch.distributions.Categorical(logits=actor(d.x[part]))
             ratio = (now.log_prob(d.job[part]) - d.logp[part]).exp()
-            loss = -torch.min(ratio * advantage[part], ratio.clamp(0.8, 1.2) * advantage[part]).mean() + 0.5 * (critic(d.x[part])[:, 0] - goal[part]).square().mean() - s.entropy * now.entropy().mean()
+            loss = -torch.min(ratio * advantage[part], ratio.clamp(0.8, 1.2) * advantage[part]).mean() + 0.5 * (critic(d.x[part], d.earlier[part]) - goal[part]).square().mean() - s.entropy * now.entropy().mean()
             optimizer.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_([*actor.parameters(), *critic.parameters()], 0.5)
@@ -390,9 +432,24 @@ def measure_inputs(x: torch.Tensor, *networks: nn.Module) -> None:
                 part.measure(x)
 
 
+def normalizer_of(d: Decisions) -> ReturnNormalizer:
+    """The mean and spread that a critic's output is scaled by, for one that was saved without them: the line that fits the returns best.
+
+    `d` was played with a new normalizer, no memory and a trace of 1.
+    """
+    raw, target = d.value.double(), (d.advantage + d.value).double()
+    slope = float(((raw - raw.mean()) * (target - target.mean())).mean() / raw.var(correction=0))
+    out = ReturnNormalizer()
+    out.load({"mean": float(target.mean()) - slope * float(raw.mean()), "var": max(slope, 1e-3) ** 2, "count": float(len(raw))})
+    return out
+
+
 def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], styles: Sequence[tuple[rift.Style, rift.Style]], pay: Pay, clock: Clock, s: Settings, actor: nn.Module,
-          stop: Callable[[nn.Module, int], bool] | None = None, check_every: float = 2.0, tail: float = 0.0, sent: np.ndarray | None = None) -> tuple[nn.Module, list[dict]]:
-    """Trains `actor` until `stop` says that the criterion is met, asked every `check_every` minutes, or until the clock is over. Returns the critic and the curve.
+          stop: Callable[[nn.Module, int], bool] | None = None, check_every: float = 2.0, tail: float = 0.0, sent: np.ndarray | None = None, saved: dict | None = None) -> tuple[dict, list[dict]]:
+    """Trains `actor` until `stop` says that the criterion is met, asked every `check_every` minutes, or until the clock is over. Returns all that a later run needs to go on, and the curve.
+
+    `saved` goes on from such a record. From a run before the critic had a memory it holds only the two networks. Then the
+    scale of the critic is measured again, and the optimizer and the memory begin anew.
 
     Checks count as training time. The learner decides for `seconds` of each start. Then the script leads its
     seat for `tail` seconds more, whose pay belongs to the last decision, so that a decision answers for what
@@ -400,23 +457,37 @@ def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: S
     """
     torch.manual_seed(s.seed)
     torch.set_num_threads(3)
-    critic = layers(OBS + EXTRAS, 1, 1.0)
+    critic = Critic(OBS + EXTRAS)
     optimizer = torch.optim.Adam([*actor.parameters(), *critic.parameters()], lr=s.rate)
     normalizer, lengths = ReturnNormalizer(), np.asarray(seconds, dtype=float)
+    memory = Memory(len(starts), int(np.ceil((lengths.max() + tail) / SECONDS)))
     sent = np.zeros((len(starts), rift.RIFT_SEATS), dtype=bool) if sent is None else sent
 
-    def play_round(numbers: np.ndarray) -> tuple[Decisions, float]:
+    def play_round(numbers: np.ndarray, s: Settings = s) -> tuple[Decisions, float]:
         """Starts with the same deadline are played together, so that no game waits for a longer one."""
-        parts, paid = [], 0.0
+        parts, total = [], 0.0
         for length in np.unique(lengths[numbers]):
             of = numbers[lengths[numbers] == length]
-            decisions, sum_paid = practise(setup, work, [starts[n] for n in of], sent[of], float(length), tail, styles, pay, actor, critic, normalizer, s)
+            decisions, paid = practise(setup, work, [starts[n] for n in of], sent[of], float(length), tail, styles, pay, actor, critic, normalizer, s, memory.earlier(of, normalizer))
+            memory.keep(of, paid, work.discount)
             parts.append(decisions)
-            paid += sum_paid
-        return Decisions(*(torch.cat([getattr(p, name) for p in parts]) for name in Decisions.__dataclass_fields__)), paid
+            total += float(paid.sum())
+        return Decisions(*(torch.cat([getattr(p, name) for p in parts]) for name in Decisions.__dataclass_fields__)), total
 
     order = rounds(len(starts), s.games, np.random.default_rng(s.seed))
-    measure_inputs(play_round(next(order))[0].x, actor, critic)
+    if saved is None:
+        measure_inputs(play_round(next(order))[0].x, actor, critic)
+    elif "normalizer" in saved:
+        actor.load_state_dict(saved["actor"])
+        critic.load_state_dict(saved["critic"])
+        optimizer.load_state_dict(saved["optimizer"])
+        normalizer.load(saved["normalizer"])
+        memory.paid, memory.plays = saved["memory"]["paid"], saved["memory"]["plays"]
+    else:
+        actor.load_state_dict(saved["actor"])
+        critic.net.load_state_dict(saved["critic"])
+        found = [play_round(next(order), replace(s, trace=1.0))[0] for _ in range(4)]
+        normalizer = normalizer_of(Decisions(*(torch.cat([getattr(d, name) for d in found]) for name in Decisions.__dataclass_fields__)))
     log: list[dict] = []
     decisions, episodes, played_seconds, next_check = 0, 0, 0.0, check_every
     while not clock.over():
@@ -430,4 +501,4 @@ def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: S
             if stop(actor, len(log)):
                 break
     clock.notes |= {"episodes": episodes, "decisions": decisions, "game_hours": round(played_seconds / 3600.0, 1)}
-    return critic, log
+    return {"actor": actor.state_dict(), "critic": critic.state_dict(), "optimizer": optimizer.state_dict(), "normalizer": normalizer.state(), "memory": {"paid": memory.paid, "plays": memory.plays}}, log

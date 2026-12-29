@@ -38,10 +38,21 @@ about the game. Written after that and before the third run:
               the lane at least 10 points more when the laner is at home. If neither moves although the learner
               can see them, the circumstances do not matter much to this pay, and that is then a result.
 
-    "$LANESIM_PY" studies/rift_learning/mc1b.py --again    # the run that counts
-    "$LANESIM_PY" studies/rift_learning/mc1b.py --judge    # it on the book "again", once, and the probes
+THE THIRD RUN MISSED, 87 +-78 behind the script, and it was still improving. The owner then gave 60 more minutes for all three
+problems. pipeline.py asked first what holds the learner back: only 1.6% of one round's gradient is repeated by other rounds, and
+the critic foresaw half of the returns, although 87% of their spread belongs to the scene and not to luck. Written after that and
+before any more training:
 
-The runs before it need the code of commit 0817bee: `mc1b.py`, `mc1b.py --own` and `mc1b.py --judge` there.
+  --more      goes on from the third run for 15 minutes, with the same pay, scenes and rule to stop. New are a critic that remembers what earlier
+              plays of a start paid (learner.Memory), 8 threads in place of 6, and seed 1 for its chances. It is judged on 288 new
+              final scenes ("more"), beside the network that it began from. The pass line is the old one.
+              The book "again" is used up. It serves for the curve of the checks (curve.py), which decides whether more is worth it.
+              Expected: the critic foresees at least 65%. The network gains at least 60 over the one that it began from. A pass at 25%.
+
+    "$LANESIM_PY" studies/rift_learning/mc1b.py --more     # at most 15 minutes of training
+    "$LANESIM_PY" studies/rift_learning/mc1b.py --judge    # it on the book "more", once, and the probes
+
+The first two runs need the code of commit 0817bee, and the third that of 67b6316: `mc1b.py --again` and `mc1b.py --judge` there.
 """
 
 import argparse
@@ -89,28 +100,28 @@ def lanes_group(s: Scene) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--again", action="store_true")
+    parser.add_argument("--more", action="store_true")
     parser.add_argument("--judge", action="store_true")
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data")
     if args.judge:
-        agents = {"paid for the team": load(PROBLEM, "mc1b_again")}
+        agents = {"after more training": load(PROBLEM, "mc1b_more"), "paid for the team": load(PROBLEM, "mc1b_again")}
         choosers = {n: agent(PROBLEM.work, a) for n, a in agents.items()}
-        record = judge(setup, PROBLEM, choosers | simple_rules(setup), "script", 0.0, lanes_group, ("the laner is there", "the laner is at home"), "again")
-        row = record["table"]["paid for the team"]
+        record = judge(setup, PROBLEM, choosers | simple_rules(setup), "script", 0.0, lanes_group, ("the laner is there", "the laner is at home"), "more")
+        row = record["table"]["after more training"]
         record["passed"] = row["ahead"] > row["half"]
         print("PASS" if record["passed"] else "MISS")
         record["probes"] = {n: probe(setup, PROBLEM, choose, CHANGES, label) for n, choose in choosers.items()}
         for n, probes in record["probes"].items():
             print(f"\n{n}")
             print_probe(probes)
-        write("mc1b_again_judged", record | {"learners": list(agents)})
+        write("mc1b_more_judged", record | {"learners": list(agents)})
         return
-    if not args.again:
-        raise SystemExit("name --again or --judge. The first two runs need the code of commit 0817bee")
+    if not args.more:
+        raise SystemExit("name --more or --judge. The runs before need the code of older commits")
     base = read(setup, PROBLEM, "validation")["script"][..., TEAM_VALUE].mean()
-    done = run(setup, PROBLEM, "mc1b_again", 15.0, team_pay(0.0), 0.0, lambda v: v[..., TEAM_VALUE].mean() >= base + 150.0, Settings())
-    write("mc1b_again", {"ruleset": setup.hash.hex(), "seed": 0, **done.notes, "script_on_validation": round(float(base), 1), "checks": done.checks, "curve": done.curve})
+    done = run(setup, PROBLEM, "mc1b_more", 15.0, team_pay(0.0), 0.0, lambda v: v[..., TEAM_VALUE].mean() >= base + 150.0, Settings(seed=1), go_on_from="mc1b_again")
+    write("mc1b_more", {"ruleset": setup.hash.hex(), "seed": 1, "goes_on_from": "mc1b_again", **done.notes, "script_on_validation": round(float(base), 1), "checks": done.checks, "curve": done.curve})
 
 
 if __name__ == "__main__":

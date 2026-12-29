@@ -38,8 +38,24 @@ the second run:
   --blind    is not run. It would take the minutes of MC1b's repaired run. What a score without the dragon does
              is read from the values of the plans instead (sensitivity.py). So expectation 4 stays open.
 
-    "$LANESIM_PY" studies/rift_learning/mc2.py --again    # the run that counts
-    "$LANESIM_PY" studies/rift_learning/mc2.py --judge    # it on the final book, once, and the probes
+THE SECOND RUN MISSED, 29 +-176 ahead of the rule. The owner then gave 60 more minutes for all three problems. pipeline.py asked first
+what holds the learner back: other rounds repeat only 0.3% of one round's gradient, and two halves of 24 rounds hardly point the
+same way. The critic foresaw a quarter of the returns, although 78% of their spread belongs to the scene. Written after that and before
+any more training:
+
+  --more     goes on from the second run for 15 minutes, with the same pay, scenes and rule to stop, a critic that remembers what earlier plays
+             of a start paid (learner.Memory), 8 threads in place of 6, and seed 1 for its chances.
+  --further  goes on from there for the minutes that are left, 15 at most. Only if the last checks of --more are ahead of the
+             network that it began from on the used-up final book, by 100 or more on average (curve.py).
+             The last network is judged on 288 new final scenes ("more"), beside the one of the second run. The pass line is
+             the old one: above the rule "the same, home when hurt", with an interval that leaves out zero.
+             Expected: the critic foresees at least 45%. The network gains at least 100 over the one that it began from, we say 50%.
+             A pass at 20%.
+
+    "$LANESIM_PY" studies/rift_learning/mc2.py --more     # at most 15 minutes of training
+    "$LANESIM_PY" studies/rift_learning/mc2.py --further  # at most 15 more
+    "$LANESIM_PY" studies/rift_learning/mc2.py --judge    # the last network on the book "more", once, and the probes
+    The second run needs the code of commit 67b6316: `mc2.py --again` and `mc2.py --judge` there.
 """
 
 import argparse
@@ -47,7 +63,7 @@ import argparse
 from decide import judge, load, print_probe, probe, run, team_pay, value_on, write
 from learner import REST, SCRIPT, Settings, agent, clear, farm, hunt, push
 from objective import CATEGORIES, PROBLEM, category, dragon_price, simple_rules
-from scenes import V2, book_of
+from scenes import KEPT, V2, book_of
 from values import score
 
 from lanesim import rift
@@ -82,28 +98,31 @@ CHANGES = {
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--again", action="store_true")
+    parser.add_argument("--more", action="store_true")
+    parser.add_argument("--further", type=float, metavar="MINUTES")
     parser.add_argument("--judge", action="store_true")
     args = parser.parse_args()
     setup, price = rift.load_setup(V2 / "data"), dragon_price()
     if args.judge:
-        agents = {"the dragon at its price": load(PROBLEM, "mc2_again")}
+        last = "mc2_further" if (KEPT / "mc2_further.pt").exists() else "mc2_more"
+        agents = {"after more training": load(PROBLEM, last), "the dragon at its price": load(PROBLEM, "mc2_again")}
         choosers = {n: agent(PROBLEM.work, a) for n, a in agents.items()}
-        record = judge(setup, PROBLEM, choosers | simple_rules(setup), REFERENCE, price, category, CATEGORIES)
-        row = record["table"]["the dragon at its price"]
+        record = judge(setup, PROBLEM, choosers | simple_rules(setup), REFERENCE, price, category, CATEGORIES, "more")
+        row = record["table"]["after more training"]
         record["passed"] = row["ahead"] > row["half"]
         print("PASS" if record["passed"] else "MISS")
         record["probes"] = {n: probe(setup, PROBLEM, choose, CHANGES, label) for n, choose in choosers.items()}
         for n, probes in record["probes"].items():
             print(f"\n{n}")
             print_probe(probes)
-        write("mc2_judged", record | {"learners": list(agents)})
+        write("mc2_more_judged", record | {"learners": list(agents), "network": last})
         return
-    if not args.again:
-        raise SystemExit("name --again or --judge. The first run needs the code of commit 0817bee")
+    if not args.more and not args.further:
+        raise SystemExit("name --more, --further or --judge. The runs before need the code of older commits")
+    name, start, limit = ("mc2_more", "mc2_again", 15.0) if args.more else ("mc2_further", "mc2_more", min(args.further, 15.0))
     base = float(score(value_on(setup, PROBLEM, book_of(setup, PROBLEM, "validation"), simple_rules(setup)[REFERENCE], PROBLEM.books["validation"][1]), price).mean())
-    done = run(setup, PROBLEM, "mc2_again", 15.0, team_pay(price), price, lambda v: score(v, price).mean() >= base + AHEAD, Settings())
-    write("mc2_again", {"ruleset": setup.hash.hex(), "seed": 0, **done.notes, "price_of_a_dragon": price, "reference_on_validation": round(base, 1), "checks": done.checks, "curve": done.curve})
+    done = run(setup, PROBLEM, name, limit, team_pay(price), price, lambda v: score(v, price).mean() >= base + AHEAD, Settings(seed=1 if args.more else 2), go_on_from=start)
+    write(name, {"ruleset": setup.hash.hex(), "seed": 1 if args.more else 2, "goes_on_from": start, **done.notes, "price_of_a_dragon": price, "reference_on_validation": round(base, 1), "checks": done.checks, "curve": done.curve})
 
 
 if __name__ == "__main__":

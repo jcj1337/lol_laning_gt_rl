@@ -52,14 +52,24 @@ of the better camp rose to 0.01. mc1a_teacher.py then taught the network from ex
 MC1b keeps the bonus of 0.01, as the rule above says.
 
 A review later found faults in the learner that all three runs had (learner.py). Their results need the code of commit 0817bee,
-and so do mc1a_why.py, mc1a_choices.py and mc1a_teacher.py. With today's learner each command below would be a new experiment.
-None of them was run, because the minutes were needed for MC1b and MC2.
+and so do mc1a_why.py, mc1a_choices.py and mc1a_teacher.py. With today's learner each of these commands would be a new experiment.
+
+Written under the second budget (60 minutes), before any training with it:
+
+  --repaired   the second run again with the repaired learner: the network that scores every camp, the bonus of 0.01, seed 0.
+               New are the repairs of commit e8e166f, 8 threads in place of 6, and a critic that remembers what
+               earlier plays of a start paid (learner.Memory). At most 15 minutes, checked every 1.5 on the same 48 validation
+               starts. It is judged on 128 final starts that no run has seen ("repaired"). The pass line is the old one.
+               This is also the positive control of the whole pipeline, because nothing here is left to luck and the best is known.
+               Expected: 4 to 7% lost, a pass at 40%. Above 9% the pipeline still has a fault or the network a limit, and
+               MC1b and MC2 wait until we know which. "From their side" stays the worst group, because no training start is there.
 
     "$LANESIM_PY" studies/rift_learning/sequence.py; "$LANESIM_PY" studies/rift_learning/sequence.py --validation    # first
     "$LANESIM_PY" studies/rift_learning/mc1a.py            # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --again    # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --third    # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --orders   # at most 15 minutes of training
+    "$LANESIM_PY" studies/rift_learning/mc1a.py --repaired # at most 15 minutes of training
 """
 
 import argparse
@@ -102,11 +112,12 @@ def main() -> None:
     parser.add_argument("--orders", action="store_true")
     parser.add_argument("--again", action="store_true")
     parser.add_argument("--third", action="store_true")
+    parser.add_argument("--repaired", action="store_true")
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data", ALONE)
     with ThreadPoolExecutor(8) as pool:
         check_starts, check_states, check_rows = book("validation", setup, pool)
-        final_starts, final_states, final_rows = book("third" if args.third else "again" if args.again or args.orders else "final", setup, pool)
+        final_starts, final_states, final_rows = book("repaired" if args.repaired else "third" if args.third else "again" if args.again or args.orders else "final", setup, pool)
         drawn = [draw(setup, "like training", 100_000 + n) for n in range(TRAINING_STARTS)]
         states = list(pool.map(lambda s: build(setup, s), drawn))
     seconds = [s.seconds for s in drawn]
@@ -124,6 +135,7 @@ def main() -> None:
     checks: list[dict] = []
 
     def stop(actor: torch.nn.Module, iteration: int) -> bool:
+        torch.save(actor.state_dict(), KEPT / f"{name}_check{len(checks) + 1}.pt")
         behind = lost(column["best"], value(actor, check_starts, check_states))
         checks.append({"iteration": iteration, "lost": round(behind, 4), "met": behind <= 0.05 and behind < best_rule})
         print(f"  check {len(checks)}: loses {behind:.1%} on the validation starts, the best simple rule {best_rule:.1%}", flush=True)
@@ -131,12 +143,12 @@ def main() -> None:
             return True
         return len(checks) >= 2 and checks[-1]["met"] and checks[-2]["met"]
 
-    name = "mc1a_orders" if args.orders else "mc1a_third" if args.third else "mc1a_again" if args.again else "mc1a_jobs"
-    by_camp = args.again or args.third
+    name = "mc1a_repaired" if args.repaired else "mc1a_orders" if args.orders else "mc1a_third" if args.third else "mc1a_again" if args.again else "mc1a_jobs"
+    by_camp = args.again or args.third or args.repaired
     torch.manual_seed(0)
     first_actor = layers(OBS + EXTRAS, sum(orders.HEADS), 0.01) if args.orders else CampActor(WORK) if by_camp else layers(OBS + EXTRAS, len(WORK.jobs), 0.01)
     untrained = lost(np.array([r["best"] for r in final_rows]), value(first_actor, final_starts, final_states))
-    with training(name, 15.0 if args.orders else 10.0) as clock:
+    with training(name, 15.0 if args.orders or args.repaired else 10.0) as clock:
         if args.orders:
             actor, log = orders.train(setup, WORK, states, seconds, pay, clock, orders.OrderSettings(), stop)
         else:

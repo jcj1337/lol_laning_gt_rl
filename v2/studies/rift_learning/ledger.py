@@ -1,4 +1,6 @@
-"""Keeps the owner's compute limit for the learning studies on the full map: 120 minutes of training in all, 30 for one run.
+"""Keeps the owner's compute limit for the learning studies on the full map: 60 minutes of training in all, 30 for one run.
+
+This is the second budget. The first, 120 minutes for MC1 and MC2, is spent, and its record is ledger.json.
 
     "$LANESIM_PY" studies/rift_learning/ledger.py      # what was spent
 
@@ -13,8 +15,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-LEDGER = Path(__file__).with_name("ledger.json")
-ALL_MINUTES, RUN_MINUTES = 120.0, 30.0
+LEDGER = Path(__file__).with_name("ledger_second.json")
+ALL_MINUTES, RUN_MINUTES = 60.0, 30.0
 
 
 def runs() -> list[dict]:

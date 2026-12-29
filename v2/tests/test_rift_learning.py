@@ -70,8 +70,9 @@ def test_a_round_keeps_every_decision_and_all_that_is_paid():
     states = [sequence.build(setup, sequence.Start("", (0,) * 14, setup.camps[camp], 5, 1.0, 60)) for camp in (4, 0, 2)]
     work = sequence.WORK
     torch.manual_seed(0)
-    actor, critic = learner.CampActor(work), learner.layers(learner.OBS + learner.EXTRAS, 1, 0.0)
-    torch.nn.init.zeros_(critic[-1].bias)
+    actor, critic = learner.CampActor(work), learner.Critic(learner.OBS + learner.EXTRAS)
+    torch.nn.init.zeros_(critic.net[-1].weight)
+    torch.nn.init.zeros_(critic.net[-1].bias)
 
     def pay(champions, teams, champions_after, teams_after):
         return sequence.worth(champions_after) - sequence.worth(champions)
@@ -80,11 +81,71 @@ def test_a_round_keeps_every_decision_and_all_that_is_paid():
     d, paid = learner.practise(setup, work, states, np.zeros((3, 10), dtype=bool), 30.0, 60.0, [(rift.Style.FIRST, rift.Style.FIRST)], pay, actor, critic, learner.ReturnNormalizer(), settings)
     assert work.discount == 1.0 and (d.value == 0).all()
     # The first decisions of the three games stand first, and each answers for its whole episode of 90 s.
-    assert float(d.advantage[:3].sum()) == pytest.approx(paid, abs=0.1) and paid > 100
+    assert paid.shape == (18, 3) and float(d.advantage[:3].sum()) == pytest.approx(paid.sum(), abs=0.1) and paid.sum() > 100
     with torch.no_grad():
         again = torch.distributions.Categorical(logits=actor(d.x)).log_prob(d.job)
     torch.testing.assert_close(again, d.logp)
     assert (d.x[:, -1] > 0).all()
+
+
+def test_the_critic_is_told_what_earlier_plays_of_a_start_paid():
+    memory, plain = learner.Memory(4, 3), learner.ReturnNormalizer()
+    plain.load({"mean": 1.0, "var": 4.0, "count": 1.0})
+    assert (memory.earlier(np.array([2]), plain) == 0).all()
+    memory.keep(np.array([2, 0]), np.array([[1.0, 0.0], [2.0, 0.0], [4.0, 8.0]]), 0.5)
+    # From each look on: 1 + 2 / 2 + 4 / 4, then 2 + 4 / 2, then 4. The critic reads them less the mean and by the spread.
+    np.testing.assert_allclose(memory.paid[2], [3.0, 4.0, 4.0])
+    np.testing.assert_allclose(memory.earlier(np.array([2, 1]), plain), [[1.0, 1.5, 1.5], [0.0, 0.0, 0.0]])
+    memory.keep(np.array([2]), np.array([[0.0], [0.0], [0.0]]), 0.5)
+    np.testing.assert_allclose(memory.paid[2], [1.5, 2.0, 2.0])
+    for _ in range(9):
+        memory.keep(np.array([2]), np.array([[0.0], [0.0], [1.0]]), 0.5)
+    # The latest play counts a quarter, so an old policy is forgotten.
+    assert 0.9 < memory.paid[2, 2] < 1.1
+
+
+def test_a_run_goes_on_from_what_it_saved(tmp_path):
+    setup = rift.load_setup(V2 / "data", sequence.ALONE)
+    states = [sequence.build(setup, sequence.Start("", (0,) * 14, setup.camps[camp], 5, 1.0, 60)) for camp in (4, 0, 2, 3)]
+    settings = learner.Settings(games=4, threads=2)
+
+    class Rounds:
+        """A clock that is over after so many rounds."""
+
+        def __init__(self, count):
+            self.left, self.notes = count, {}
+
+        def minutes(self):
+            return 0.0
+
+        def over(self):
+            self.left -= 1
+            return self.left < 0
+
+    def pay(champions, teams, champions_after, teams_after):
+        return (sequence.worth(champions_after) - sequence.worth(champions)) / 100.0
+
+    def go(actor, count, saved=None):
+        return learner.train(setup, sequence.WORK, states, [30.0] * 4, [(rift.Style.FIRST, rift.Style.FIRST)], pay, Rounds(count), settings, actor, saved=saved)[0]
+
+    first = go(learner.CampActor(sequence.WORK), 2)
+    torch.save(first, tmp_path / "run.pt")
+    saved = torch.load(tmp_path / "run.pt", weights_only=False)
+    again = go(learner.CampActor(sequence.WORK), 0, saved)
+    for part in ("actor", "critic"):
+        assert all(torch.equal(first[part][k], again[part][k]) for k in first[part])
+    assert again["normalizer"] == first["normalizer"] and (again["memory"]["plays"] == 3).all()
+    # The runs before the critic had a memory saved the two networks alone. Their critic is scaled again.
+    old = {"actor": first["actor"], "critic": {k.removeprefix("net."): v for k, v in first["critic"].items() if k.startswith("net.")}}
+    older = go(learner.CampActor(sequence.WORK), 0, old)
+    assert all(torch.equal(first["actor"][k], older["actor"][k]) for k in first["actor"]) and older["normalizer"]["count"] > 0
+
+
+def test_the_scale_of_a_critic_is_found_again():
+    raw = torch.linspace(-1.0, 1.0, 200)
+    returns = 3.0 * raw + 5.0 + 0.1 * torch.sin(40.0 * raw)
+    found = learner.normalizer_of(learner.Decisions(raw, raw, raw, raw, raw, returns - raw))
+    assert found.std == pytest.approx(3.0, abs=0.05) and found.mean == pytest.approx(5.0, abs=0.05)
 
 
 def test_a_job_lasts_until_it_is_done():

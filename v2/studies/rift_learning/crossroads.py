@@ -184,5 +184,5 @@ def simple_rules(setup: rift.RiftSetup) -> dict[str, Chooser]:
     }
 
 
-PROBLEM = Problem("crossroads", WORK, (5.0, 11.0), draw, arrange, combination, plans, books=BOOKS | {"again": (96, 2, 1_100_000)})
-"""The book "again" is the final one of the repaired learner. It has more scenes and fewer displacements, because scenes differ more than repeats do."""
+PROBLEM = Problem("crossroads", WORK, (5.0, 11.0), draw, arrange, combination, plans, books=BOOKS | {"again": (96, 2, 1_100_000), "more": (96, 2, 2_100_000)})
+"""The book "again" was the final one of the repaired learner, and "more" is the one after more training. They have more scenes and fewer displacements, because scenes differ more than repeats do."""

@@ -47,8 +47,8 @@ class Trained:
     notes: dict
 
 
-def run(setup: rift.RiftSetup, problem: Problem, name: str, limit: float, pay: Pay, price: float, goal: Callable[[np.ndarray], bool], settings: Settings, check_every: float = 3.0) -> Trained:
-    """Trains one policy. It stops at the second check in a row whose values on the validation book, shape (scenes, displacements, measures), meet `goal`."""
+def run(setup: rift.RiftSetup, problem: Problem, name: str, limit: float, pay: Pay, price: float, goal: Callable[[np.ndarray], bool], settings: Settings, check_every: float = 3.0, go_on_from: str | None = None) -> Trained:
+    """Trains one policy, a new one or a finished run's. The policy of every check is kept. It stops at the second check in a row whose values on the validation book, shape (scenes, displacements, measures), meet `goal`."""
     bases = base_states(setup, 0, TRAINING_GAMES, problem.minutes)
     starts = build_all(setup, problem, draw_book(problem, False, TRAINING_SCENES, 0, len(bases)), bases)
     book, times = book_of(setup, problem, "validation"), problem.books["validation"][1]
@@ -58,15 +58,16 @@ def run(setup: rift.RiftSetup, problem: Problem, name: str, limit: float, pay: P
         values = value_on(setup, problem, book, agent(problem.work, actor), times)
         team, own = float(score(values, price).mean()), float(values[..., OWN_VALUE].mean())
         checks.append({"iteration": iteration, "value": round(team, 1), "own": round(own, 1), "met": bool(goal(values))})
+        torch.save({"actor": actor.state_dict()}, KEPT / f"{name}_check{len(checks)}.pt")
         print(f"  check {len(checks)}: {team:+.0f} for the team and {own:.0f} for itself on the validation book{', meets the goal' if checks[-1]['met'] else ''}", flush=True)
         return len(checks) >= 2 and checks[-1]["met"] and checks[-2]["met"]
 
     torch.manual_seed(settings.seed)
-    actor = CampActor(problem.work)
-    with training(name, limit) as clock:
-        critic, log = train(setup, problem.work, starts.states, [WINDOW] * len(starts), OPPONENTS, pay, clock, settings, actor, stop, check_every, TAIL, starts.sent)
+    actor, saved = CampActor(problem.work), torch.load(KEPT / f"{go_on_from}.pt", weights_only=False) if go_on_from else None
     KEPT.mkdir(parents=True, exist_ok=True)
-    torch.save({"actor": actor.state_dict(), "critic": critic.state_dict()}, KEPT / f"{name}.pt")
+    with training(name, limit) as clock:
+        whole, log = train(setup, problem.work, starts.states, [WINDOW] * len(starts), OPPONENTS, pay, clock, settings, actor, stop, check_every, TAIL, starts.sent, saved)
+    torch.save(whole, KEPT / f"{name}.pt")
     notes = {"minutes": round(clock.minutes(), 2), **clock.notes}
     print(f"{name}: {notes}")
     return Trained(actor, checks, log[:: max(1, len(log) // 40)], notes)
