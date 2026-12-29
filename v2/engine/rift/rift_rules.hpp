@@ -40,7 +40,7 @@ public:
     const Digest& hash() const { return hash_; }
 
 private:
-    RiftRules(Ruleset base, const RiftValues& values, std::shared_ptr<const RiftMap> map, std::shared_ptr<const RiftSources> sources);
+    RiftRules(const Ruleset& base, const RiftValues& values, std::shared_ptr<const RiftMap> map, std::shared_ptr<const RiftSources> sources);
 
     Ruleset base_;
     RiftValues values_;

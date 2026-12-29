@@ -6,7 +6,7 @@
 namespace lanesim::env {
 namespace {
 
-enum Section : std::size_t { CLOCK, SELF, OWN_ITEMS, CHAMPION_LIST, STRUCTURE_LIST, CAMP_LIST, PIT, TEAM_LIST, OWN_LANES, ENEMY_LANES, UNITS, ALLY_MINIONS, MARKED, WARD_LIST };
+enum Section : std::uint8_t { CLOCK, SELF, OWN_ITEMS, CHAMPION_LIST, STRUCTURE_LIST, CAMP_LIST, PIT, TEAM_LIST, OWN_LANES, ENEMY_LANES, UNITS, ALLY_MINIONS, MARKED, WARD_LIST };
 
 float distance(Vec2 a, Vec2 b) { return std::sqrt(distance_squared(a, b)); }
 
@@ -279,7 +279,7 @@ private:
         }
         for (const Team team : {view_.team, enemy_}) {
             for (const Minion& m : s_.minions[team]) {
-                if (m.alive == 0 || (team == enemy_ && ((m.marks >> view_.team) & 1) == 0)) {
+                if (m.alive == 0 || (team == enemy_ && !has_bit(m.marks, view_.team))) {
                     continue;
                 }
                 const float share = progress_in_lane(t_, view_.team, m.lane, m.pos) / lengths[m.lane];
@@ -324,13 +324,13 @@ private:
         if (me_.alive == 1) {
             for (std::size_t slot = 0; slot < RiftState::MINIONS; ++slot) {
                 const Minion& m = s_.minions[enemy_][slot];
-                if (m.alive == 1 && ((m.marks >> view_.team) & 1) != 0) {
+                if (m.alive == 1 && has_bit(m.marks, view_.team)) {
                     near.add({.serial = m.serial, .kind = RefKind::Minion, .slot = static_cast<std::uint8_t>(slot), .reserved = 0}, distance(m.pos, me_.pos));
                 }
             }
             for (std::size_t slot = 0; slot < MONSTER_SLOTS; ++slot) {
                 const Monster& m = s_.monsters[slot];
-                if (m.alive == 1 && ((m.seen_by >> view_.team) & 1) != 0) {
+                if (m.alive == 1 && has_bit(m.seen_by, view_.team)) {
                     near.add({.serial = m.serial, .kind = RefKind::Monster, .slot = static_cast<std::uint8_t>(slot), .reserved = 0}, distance(m.pos, me_.pos));
                 }
             }

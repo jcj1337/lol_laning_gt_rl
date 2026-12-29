@@ -23,6 +23,9 @@ inline constexpr std::uint32_t TICKS_PER_SECOND = 30;
 inline constexpr std::uint32_t SUBTICKS_PER_TICK = 1000;
 inline constexpr std::uint32_t SUBTICKS_PER_MS = 30;
 
+// Whether bit `n` of a set of flags is on.
+constexpr bool has_bit(std::uint32_t bits, std::size_t n) { return ((bits >> n) & 1U) != 0; }
+
 // A game stops with Failure::TickLimit here, about 37 hours of game time. The bound keeps
 // every sub-tick timer inside 32 bits (ruleset.cpp checks the other half of that sum).
 inline constexpr std::uint32_t MAX_TICK = 4'000'000;

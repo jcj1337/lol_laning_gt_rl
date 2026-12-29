@@ -182,8 +182,8 @@ bool read_places(std::string_view text, MapPlaces& out, std::string& error) {
 
 }  // namespace
 
-RiftRules::RiftRules(Ruleset base, const RiftValues& values, std::shared_ptr<const RiftMap> map, std::shared_ptr<const RiftSources> sources)
-    : base_(std::move(base)), values_(values), map_(std::move(map)), sources_(std::move(sources)), hash_{} {
+RiftRules::RiftRules(const Ruleset& base, const RiftValues& values, std::shared_ptr<const RiftMap> map, std::shared_ptr<const RiftSources> sources)
+    : base_(base), values_(values), map_(std::move(map)), sources_(std::move(sources)), hash_{} {
     std::vector<std::byte> bytes;
     const auto add = [&bytes](std::span<const std::byte> part) { bytes.insert(bytes.end(), part.begin(), part.end()); };
     add(std::as_bytes(std::span(base_.hash())));
@@ -221,7 +221,7 @@ std::optional<RiftRules> RiftRules::parse(const RiftSources& sources, std::strin
     if (map == nullptr) {
         return std::nullopt;
     }
-    return RiftRules(std::move(*base), std::bit_cast<RiftValues>(numbers), std::move(map), std::make_shared<const RiftSources>(sources));
+    return RiftRules(*base, std::bit_cast<RiftValues>(numbers), std::move(map), std::make_shared<const RiftSources>(sources));
 }
 
 }  // namespace lanesim

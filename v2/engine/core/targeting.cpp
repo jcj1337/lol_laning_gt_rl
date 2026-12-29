@@ -342,7 +342,7 @@ template <class S, class T>
 void select_targets(S& s, const T& t, const Rosters<S>& rosters) {
     // Every unit chooses into a copy, and the copies are written back at the end, so all of
     // them read the state as it was when the phase began.
-    std::array<std::array<Minion, S::MINIONS>, TEAMS> minions;  // set for the living only
+    std::array<std::array<Minion, S::MINIONS>, TEAMS> minions{};  // set for the living only
     std::array<std::array<Tower, S::TOWERS>, TEAMS> towers = s.towers;
     for (std::size_t team = 0; team < TEAMS; ++team) {
         for (std::size_t lane = 0; lane < S::LANES; ++lane) {

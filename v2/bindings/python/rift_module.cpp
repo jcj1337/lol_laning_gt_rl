@@ -59,6 +59,7 @@ py::tuple names_of(const std::array<std::string_view, N>& names) {
 using JobList = std::vector<std::optional<std::tuple<bots::Task, std::uint8_t, float, float>>>;
 
 const RiftGame& game_of(const RiftGame& game) { return game; }
+const RiftGame& game_of(RiftGame&&) = delete;  // the reference would outlive the game
 const RiftGame& game_of(const RiftRecorder& recorder) { return recorder.game(); }
 
 void throw_refusal(const RiftGame& game, const std::vector<RiftCommand>& commands) {
@@ -100,8 +101,8 @@ std::uint32_t play_rift(Guarded<Stepper>& self, std::uint32_t ticks, const JobLi
     }
     std::array<std::optional<bots::Job>, env::RIFT_SEATS> given{};
     for (std::size_t seat = 0; seat < jobs.size(); ++seat) {
-        if (jobs[seat]) {
-            const auto& [task, which, x, y] = *jobs[seat];
+        if (const auto& job = jobs[seat]; job.has_value()) {
+            const auto& [task, which, x, y] = *job;
             const std::size_t choices = task == bots::Task::Farm || task == bots::Task::Push ? LANE_COUNT : task == bots::Task::Clear ? CAMPS : task == bots::Task::Hunt ? TEAM_SIZE : 1;
             if (which >= choices) {
                 throw py::value_error("a job names a lane, a camp or an enemy that does not exist");
@@ -264,7 +265,7 @@ std::vector<RiftState> rift_starts(const std::vector<std::string>& snapshots, co
 }
 
 void add_batch(py::module_& m) {
-    const auto view = [](auto get, std::vector<py::ssize_t> shape) {
+    const auto view = [](auto get, const std::vector<py::ssize_t>& shape) {
         return [get, shape](const py::object& self) {
             const env::RiftVecEnv& b = self.cast<Batch&>().value;
             std::vector<py::ssize_t> whole{static_cast<py::ssize_t>(b.games())};

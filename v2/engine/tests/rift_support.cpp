@@ -52,13 +52,13 @@ RiftState with_other_secrets(const RiftState& s, Team team) {
         }
     }
     for (Minion& m : out.minions[enemy]) {
-        if (m.alive == 1 && ((m.marks >> team) & 1) == 0) {
+        if (m.alive == 1 && !has_bit(m.marks, team)) {
             m.hp = 1;
             m.pos = {0.0f, 0.0f};
         }
     }
     for (Monster& m : out.monsters) {
-        if (m.alive == 1 && ((m.seen_by >> team) & 1) == 0) {
+        if (m.alive == 1 && !has_bit(m.seen_by, team)) {
             m.hp = 1 + m.hp / 5;
             m.pos = {0.0f, 0.0f};
         }

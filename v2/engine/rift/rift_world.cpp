@@ -11,7 +11,7 @@ Vec2 turned(Vec2 p) { return {0.0f - p.x, 0.0f - p.y}; }
 
 LanePath path_of(const MapPlaces& places, std::size_t lane, bool turn) {
     LanePath path{};
-    path.count = places.path_points[lane];
+    path.count = static_cast<std::size_t>(places.path_points[lane]);
     for (std::size_t i = 0; i < path.count; ++i) {
         path.points[i] = turn ? turned(places.paths[lane][i]) : places.paths[lane][i];
     }
@@ -221,7 +221,7 @@ ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::
     std::int64_t bonus = side.soul == Element::Cloud ? t.rift.dragon.soul_cloud_share : 0;
     const bool in_combat = f.combat_at != 0 && now - f.combat_at < subticks(5000);
     if (!in_combat) {
-        bonus += t.rift.dragon.cloud_share * slain(Element::Cloud);
+        bonus += std::int64_t{t.rift.dragon.cloud_share} * slain(Element::Cloud);
     }
     if (f.homeguard_from != 0) {
         const HomeguardValues& home = t.rift.homeguard;
@@ -323,9 +323,9 @@ bool can_see_target(const RiftState& s, Team team, EntityRef ref) {
         case RefKind::Champion:
             return sees_champion(s, team, ref.slot);
         case RefKind::Minion:
-            return ((s.minions[enemy_of(team)][ref.slot].marks >> team) & 1) != 0;
+            return has_bit(s.minions[enemy_of(team)][ref.slot].marks, team);
         case RefKind::Monster:
-            return ((s.monsters[ref.slot].seen_by >> team) & 1) != 0;
+            return has_bit(s.monsters[ref.slot].seen_by, team);
     }
     return false;
 }
@@ -337,13 +337,16 @@ void note_champion_attack(RiftState& s, const RiftTuning& t, Team team, std::siz
         f.victim = s.champions[team][i].target.slot;
     }
     f.combat_at = now;
-    f.revealed_until = now + subticks(t.rift.vision.reveal_ms);
+    // Clearing a camp in the fog tells the enemy nothing.
+    if (s.champions[team][i].target.kind != RefKind::Monster) {
+        f.revealed_until = now + subticks(t.rift.vision.reveal_ms);
+    }
     f.homeguard_from = 0;
 }
 
 void note_hits_by(RiftState& s, Team team, std::size_t i, std::uint8_t attackers) {
     for (std::size_t a = 0; a < TEAM_SIZE; ++a) {
-        if (((attackers >> a) & 1) != 0) {
+        if (has_bit(attackers, a)) {
             s.fighters[team][i].hit_by_at[a] = now_subticks(s);
         }
     }

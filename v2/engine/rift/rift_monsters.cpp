@@ -588,7 +588,7 @@ void apply_damage_to_monsters(RiftState& s, const RiftTuning& t, const Damage<Ri
             // Everybody learns of an epic monster's death. Of another camp's, only who saw it.
             Camp& c = s.camps[camp];
             for (std::size_t team = 0; team < TEAMS; ++team) {
-                if (camp >= DRAGON_CAMP || ((seen_by >> team) & 1) != 0) {
+                if (camp >= DRAGON_CAMP || has_bit(seen_by, team)) {
                     c.believed_alive[team] = 0;
                     // Nobody knows on which side of the river the next scuttler will be.
                     c.known_spawn_at[team] = camp_kind(camp) == CampKind::Scuttler ? 0 : c.spawns_at;

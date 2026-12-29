@@ -166,7 +166,7 @@ EntityRef mirrored_ref(EntityRef ref) {
 // Taken from 0, so that the image of 0 is 0 and not -0, which has other bytes.
 Vec2 turned(Vec2 p) { return {0.0f - p.x, 0.0f - p.y}; }
 Way turned(Way w) { return {.corner = turned(w.corner), .goal = turned(w.goal)}; }
-std::uint8_t swapped_bits(std::uint8_t bits) { return static_cast<std::uint8_t>((bits & ~3U) | ((bits & 1U) << 1U) | ((bits >> 1U) & 1U)); }
+std::uint8_t swapped_bits(std::uint32_t bits) { return static_cast<std::uint8_t>((bits & ~3U) | ((bits & 1U) << 1U) | ((bits >> 1U) & 1U)); }
 
 }  // namespace
 

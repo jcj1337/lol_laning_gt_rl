@@ -1,7 +1,7 @@
 // The full map as a whole: a game is determined by its rules, seed and commands, its two sides are
 // images of each other, and its lanes do not disturb each other.
-#include <cstring>
-#include <random>
+#include <algorithm>
+#include <span>
 
 #include "rift_replay.hpp"
 #include "rift_support.hpp"
@@ -19,25 +19,25 @@ std::size_t living(const RiftState& s, Team team, std::uint8_t lane) {
 }
 
 // Random orders for ten champions, a legal one each time.
-std::vector<RiftCommand> random_orders(const RiftGame& game, std::mt19937& random) {
+std::vector<RiftCommand> random_orders(const RiftGame& game, support::Rng& random) {
     std::vector<RiftCommand> orders;
-    std::uniform_int_distribution<int> die(0, 99);
-    std::uniform_real_distribution<float> place(-7000.0f, 7000.0f);
+    const auto die = [&random] { return random.between(0, 99); };
+    const auto place = [&random] { return static_cast<float>(random.between(-7000, 7000)); };
     for (std::size_t n = 0; n < TEAMS * TEAM_SIZE; ++n) {
         const Team team = static_cast<Team>(n / TEAM_SIZE);
         const auto i = static_cast<std::uint8_t>(n % TEAM_SIZE);
-        const int roll = die(random);
-        RiftCommand c = move_to(team, i, {place(random), place(random)});
+        const int roll = die();
+        RiftCommand c = move_to(team, i, {place(), place()});
         if (roll < 30) {
-            c = attack(team, i, RefKind::Champion, static_cast<std::uint32_t>(die(random) % 5));
+            c = attack(team, i, RefKind::Champion, static_cast<std::uint32_t>(die() % 5));
         } else if (roll < 55) {
-            c = attack(team, i, RefKind::Minion, game.state().minions[1 - team][static_cast<std::size_t>(die(random))].serial);
+            c = attack(team, i, RefKind::Minion, game.state().minions[1 - team][static_cast<std::size_t>(die())].serial);
         } else if (roll < 70) {
-            c = attack(team, i, RefKind::Monster, game.state().monsters[static_cast<std::size_t>(die(random) % 34)].serial);
+            c = attack(team, i, RefKind::Monster, game.state().monsters[static_cast<std::size_t>(die() % 34)].serial);
         } else if (roll < 73) {
             c = order(RiftTag::Recall, team, i);
         } else if (roll < 78) {
-            c = tool(RiftTag::BuyItem, team, i, 0, die(random) % 8);
+            c = tool(RiftTag::BuyItem, team, i, 0, die() % 8);
         } else if (roll < 86) {
             c = order(RiftTag::CastOrb, team, i);
             c.pos = game.state().champions[team][i].pos;
@@ -53,7 +53,15 @@ std::vector<RiftCommand> random_orders(const RiftGame& game, std::mt19937& rando
     return orders;
 }
 
-bool same_bytes(const RiftState& a, const RiftState& b) { return std::memcmp(&a, &b, sizeof a) == 0; }
+template <typename T>
+std::span<const std::byte> bytes_of(const T& value) {
+    return std::as_bytes(std::span(&value, 1));
+}
+
+template <typename T>
+bool same_bytes(const T& a, const T& b) {
+    return std::ranges::equal(bytes_of(a), bytes_of(b));
+}
 
 }  // namespace
 
@@ -97,7 +105,7 @@ TEST_CASE("a game plays the same twice, from a snapshot, and from its replay") {
     const auto setup = rift_setup();
     RiftRecorder recorder(setup, 42, 150);
     RiftGame twin(setup, 42);
-    std::mt19937 random(5);
+    support::Rng random(5);
     RiftSnapshot half{};
     std::vector<std::vector<RiftCommand>> after;
     for (std::uint32_t tick = 0; tick < 9000; ++tick) {
@@ -140,7 +148,7 @@ TEST_CASE("the game seen from the other side is the same game") {
     RiftGame game(setup, 3);
     RiftGame image(setup, 3);
     REQUIRE(same_bytes(mirrored(game.state()), image.state()));
-    std::mt19937 random(11);
+    support::Rng random(11);
     for (std::uint32_t tick = 0; tick < 300 * TICKS_PER_SECOND; ++tick) {
         std::vector<RiftCommand> orders = tick % 7 == 0 ? random_orders(game, random) : std::vector<RiftCommand>{};
         REQUIRE(game.step(orders) == RiftStep::Advanced);
@@ -161,13 +169,13 @@ TEST_CASE("the game seen from the other side is the same game") {
             for (std::size_t n = 0; n < TEAMS * TEAM_SIZE; ++n) {
                 const Champion& a = m.champions[n / TEAM_SIZE][n % TEAM_SIZE];
                 const Champion& b = image.state().champions[n / TEAM_SIZE][n % TEAM_SIZE];
-                if (std::memcmp(&a, &b, sizeof a) != 0) {
+                if (!same_bytes(a, b)) {
                     MESSAGE("champion ", n, ": at ", a.pos.x, ",", a.pos.y, " and ", b.pos.x, ",", b.pos.y, ", going to ", a.destination.x, ",", a.destination.y, " and ",
                             b.destination.x, ",", b.destination.y);
                 }
             }
             for (std::size_t offset = 0; offset < sizeof m; ++offset) {
-                if (std::memcmp(reinterpret_cast<const char*>(&m) + offset, reinterpret_cast<const char*>(&image.state()) + offset, 1) != 0) {
+                if (bytes_of(m)[offset] != bytes_of(image.state())[offset]) {
                     FAIL("tick ", tick, ": the first difference is at byte ", offset, " of ", sizeof m);
                 }
             }

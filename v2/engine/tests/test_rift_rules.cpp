@@ -25,7 +25,7 @@ std::uint32_t clear(RiftGame& game, Team team, std::uint8_t champion, std::size_
         }
         if (s.champions[team][champion].order == Order::None) {
             for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
-                if (s.monsters[slot].alive == 1 && ((s.monsters[slot].seen_by >> team) & 1) == 1) {
+                if (s.monsters[slot].alive == 1 && has_bit(s.monsters[slot].seen_by, team)) {
                     orders = {attack(team, champion, RefKind::Monster, s.monsters[slot].serial)};
                     break;
                 }
@@ -388,6 +388,22 @@ TEST_CASE("walls and brush hide a champion, a ward in the brush finds it, and an
     run_ticks(game, 1, {order(RiftTag::Stop, 1, 2)});
     run_ticks(game, seconds(3));
     CHECK_FALSE(sees_champion(game.state(), 0, 2));
+}
+
+TEST_CASE("an attack on a camp in the fog tells the enemy nothing") {
+    RiftGame game(rift_setup(std::string(QUIET) + "game.jungle=1\n"), 1);
+    run_ticks(game, seconds(70));
+    const Vec2 camp = game.tuning().homes[CAMP_SLOTS[0]];
+    run_ticks(game, 1, {place(0, 1, {camp.x + 300.0f, camp.y})});
+    run_ticks(game, VISION_EVERY);
+    run_ticks(game, 1, {attack(0, 1, RefKind::Monster, first_monster(game, 0).serial)});
+    const std::int32_t full = first_monster(game, 0).hp;
+    for (std::uint32_t second = 0; second < 4; ++second) {
+        run_ticks(game, seconds(1));
+        CHECK_FALSE(sees_champion(game.state(), 1, 1));
+    }
+    CHECK(first_monster(game, 0).hp < full);
+    CHECK(game.state().sides[1].enemies[1].at == 0);
 }
 
 TEST_CASE("a kill pays the killer, half as much again the helpers, and its experience to all near") {

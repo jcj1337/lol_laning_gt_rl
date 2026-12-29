@@ -163,7 +163,7 @@ template <class S, class T>
 void move_champions(S& s, const T& t) {
     // Where every champion stands after this phase. A champion that chases another reads
     // where that one stood when the phase began.
-    std::array<std::array<Vec2, S::CHAMPIONS>, TEAMS> walked;
+    std::array<std::array<Vec2, S::CHAMPIONS>, TEAMS> walked{};
     for (std::size_t side = 0; side < TEAMS; ++side) {
         const Team team = static_cast<Team>(side);
         for (std::size_t i = 0; i < S::CHAMPIONS; ++i) {

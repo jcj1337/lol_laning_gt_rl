@@ -85,7 +85,7 @@ void move_minions(S& s, const T& t, const Rosters<S>& rosters) {
     const float step = march_step(t, now_subticks(s));
     // Where each living minion stands after walking. Nobody reads another's new position
     // before all have walked.
-    std::array<std::array<Vec2, S::MINIONS>, TEAMS> walked;
+    std::array<std::array<Vec2, S::MINIONS>, TEAMS> walked{};
     for (std::size_t team = 0; team < TEAMS; ++team) {
         for (std::size_t lane = 0; lane < S::LANES; ++lane) {
             for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {

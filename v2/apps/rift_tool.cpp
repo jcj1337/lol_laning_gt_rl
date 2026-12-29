@@ -91,7 +91,7 @@ void print_jobs(const RiftState& s, const RiftTuning& t) {
                 continue;
             }
             const ChampionStats stats = stats_of(s, t, static_cast<Team>(team), i);
-            std::printf("   %zu %-7s L%-2d hp %3d%% mana %3d%% (%6.0f,%6.0f) %-5s %d, %-6s gold %5lld cs %3u\n", team, ROLE_KEYS[i].data(), c.level, c.hp / (stats.max_hp / 100),
+            std::printf("   %zu %-7s L%-2d hp %3d%% mana %3d%% (%6.0f,%6.0f) %-5s %d, %-6s gold %5lld cs %3u\n", team, std::string(ROLE_KEYS[i]).c_str(), c.level, c.hp / (stats.max_hp / 100),
                         c.mana / (stats.max_mana / 100), static_cast<double>(c.pos.x), static_cast<double>(c.pos.y), TASKS[static_cast<std::size_t>(jobs[i].task)], jobs[i].which,
                         ORDERS[static_cast<std::size_t>(c.order)], static_cast<long long>(spendable_gold(s, t.values, static_cast<Team>(team), i) / 100), c.creep_score);
         }

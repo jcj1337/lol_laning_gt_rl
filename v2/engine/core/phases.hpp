@@ -56,7 +56,7 @@ struct Damage {
     // By [team hit][champion]: bit i is 1 when champion i of the other team was among the sources.
     std::array<std::array<std::uint8_t, S::CHAMPIONS>, TEAMS> champions_hit_by{};
     std::size_t hit_count = 0;
-    std::array<Hit, MAX_HITS> hits;  // the first hit_count are set
+    std::array<Hit, MAX_HITS> hits{};  // the first hit_count are set
 };
 
 template <class S>
@@ -155,7 +155,7 @@ const Minion* find_minion(const S& s, Team team, EntityRef ref) {
 // compares every minion with every other skips the empty slots.
 template <class S>
 struct Roster {
-    std::array<std::array<std::uint8_t, S::MINIONS>, S::LANES> slots;
+    std::array<std::array<std::uint8_t, S::MINIONS>, S::LANES> slots{};
     std::array<std::size_t, S::LANES> count{};
 };
 template <class S>

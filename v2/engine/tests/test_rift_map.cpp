@@ -1,6 +1,5 @@
 // The full map's ground: distances, walls, and the ways around them.
 #include <cmath>
-#include <random>
 
 #include "rift_support.hpp"
 
@@ -87,11 +86,11 @@ TEST_CASE("everything on the map stands on open ground and can be walked to") {
 
 TEST_CASE("a champion that follows the corners arrives, by nearly the length that was promised") {
     const RiftMap& map = rift_setup()->rules().map();
-    std::mt19937 random(7);
-    std::uniform_int_distribution<int> cell(-RiftMap::MIDDLE + 2, RiftMap::MIDDLE - 2);
+    support::Rng random(7);
+    const auto cell = [&random] { return random.between(-RiftMap::MIDDLE + 2, RiftMap::MIDDLE - 2); };
     const auto open_point = [&] {
         for (;;) {
-            const Vec2 p{static_cast<float>(cell(random)) * RiftMap::CELL + 7.0f, static_cast<float>(cell(random)) * RiftMap::CELL - 11.0f};
+            const Vec2 p{static_cast<float>(cell()) * RiftMap::CELL + 7.0f, static_cast<float>(cell()) * RiftMap::CELL - 11.0f};
             if (!map.is_wall(p) && std::isfinite(map.walking_distance(p, {0.0f, 0.0f}))) {
                 return p;
             }

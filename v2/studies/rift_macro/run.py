@@ -130,7 +130,11 @@ def play_all(setup: rift.RiftSetup, variants: int, threads: int) -> None:
         todo = [Branch(k, option, policy, n) for k, s in enumerate(SITUATIONS) for option, policy, n in product(branches(s), POLICIES, range(variants))]
         print(f"{len(todo):,} branches of {LAST} s, states ready after {time.perf_counter() - began:.0f} s", flush=True)
         done = pool.map(lambda b: play_branch(setup, states[b.situation, b.variant], SITUATIONS[b.situation], b.option, b.policy), todo)
-        rows = np.array(list(done), dtype=np.float32)
+        rows = np.empty((len(todo), LAST // EVERY + 1, len(MEASURES)), dtype=np.float32)
+        for n, values in enumerate(done):
+            rows[n] = values
+            if (n + 1) % 500 == 0:
+                print(f"  {n + 1:,} branches after {time.perf_counter() - began:.0f} s", flush=True)
     RAW.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(RAW, rows=rows, situation=[b.situation for b in todo], option=[b.option for b in todo], policy=[b.policy for b in todo], variant=[b.variant for b in todo], ruleset=setup.hash.hex())
     print(f"{len(todo) * LAST * TICKS_PER_SECOND / 1e6:.0f} million ticks in {time.perf_counter() - began:.0f} s")

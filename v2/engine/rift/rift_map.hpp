@@ -27,7 +27,7 @@ struct MapPlaces {
     Vec2 fountain;
     std::array<Vec2, STRUCTURES> structures;
     std::array<std::array<Vec2, MAX_PATH_POINTS>, LANE_COUNT> paths;  // from where minions appear to the enemy Nexus
-    std::array<std::size_t, LANE_COUNT> path_points;
+    std::array<std::uint64_t, LANE_COUNT> path_points;  // eight bytes everywhere, because the rules' digest reads this layout
     std::array<Vec2, JUNGLE_CAMPS> camps;
     Vec2 scuttle;  // in the lower half of the river
     Vec2 pit;      // the dragon's. The Baron's is its image.
@@ -79,7 +79,8 @@ private:
     // Rounds half away from zero, so that the cell of -v is minus the cell of v.
     static int cell_of(float v) {
         const float cells = v / CELL;
-        return cells >= 0.0f ? static_cast<int>(cells + 0.5f) : -static_cast<int>(0.5f - cells);
+        const float half = cells >= 0.0f ? 0.5f : -0.5f;
+        return static_cast<int>(cells + half);
     }
     static bool on_map(int col, int row) { return col >= -MIDDLE && col <= MIDDLE && row >= -MIDDLE && row <= MIDDLE; }
     static std::size_t index_of(int col, int row) {
@@ -97,8 +98,8 @@ private:
     // The few corners seen from a point, nearest first.
     static constexpr std::size_t MAX_VISIBLE = 10;
     struct Visible {
-        std::array<std::uint16_t, MAX_VISIBLE> corner;
-        std::array<float, MAX_VISIBLE> distance;
+        std::array<std::uint16_t, MAX_VISIBLE> corner{};
+        std::array<float, MAX_VISIBLE> distance{};
         std::size_t count = 0;
     };
     Visible corners_near(Vec2 p) const;

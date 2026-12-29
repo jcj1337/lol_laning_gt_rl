@@ -49,9 +49,9 @@ struct RiftTuning : Tuning {
 };
 
 // What the bits of Minion::marks mean beside the two that say which team sees it.
-inline constexpr std::uint8_t MARK_STRENGTHENED = 4;  // it walks with a champion that has the Baron's buff
+inline constexpr std::size_t STRENGTHENED_BIT = 2;  // it walks with a champion that has the Baron's buff
 inline constexpr std::uint8_t MARK_ONE_CHARGE = 8;    // the summoned Herald counts her charges from this bit up
-inline bool is_strengthened(const Minion& m) { return (m.marks & MARK_STRENGTHENED) != 0; }
+inline bool is_strengthened(const Minion& m) { return has_bit(m.marks, STRENGTHENED_BIT); }
 
 // Around a Nexus the three lanes come together. Outside this distance they are too far apart for
 // their minions to meet.
@@ -103,7 +103,7 @@ std::uint32_t recall_time_of(const RiftState& s, const RiftTuning& t, Team team,
 inline void note_recall(RiftState&, const RiftTuning&, Team, std::size_t) {}
 
 // Whether `team` sees champion `i` of the other team, as of the last refresh (rift_vision.cpp).
-inline bool sees_champion(const RiftState& s, Team team, std::size_t i) { return ((s.fighters[enemy_of(team)][i].seen_by >> team) & 1) != 0; }
+inline bool sees_champion(const RiftState& s, Team team, std::size_t i) { return has_bit(s.fighters[enemy_of(team)][i].seen_by, team); }
 bool can_see_target(const RiftState& s, Team team, EntityRef ref);
 
 inline std::size_t attacked_ally(const RiftState& s, Team team, std::size_t i) { return s.fighters[team][i].victim; }
@@ -150,7 +150,7 @@ void give_xp(RiftState& s, Team team, std::size_t i, std::int64_t amount);
 void heal(RiftState& s, const RiftTuning& t, Team team, std::size_t i, std::int64_t amount);
 
 // A number that depends only on the seed, on what is drawn and on how often it was drawn before.
-enum class Draw : std::uint32_t { Element = 1, ScuttlerSide = 2, KillTie = 3 };
+enum class Draw : std::uint8_t { Element = 1, ScuttlerSide = 2, KillTie = 3 };
 std::uint32_t draw(std::uint64_t seed, Draw what, std::uint32_t count);
 
 // The lane whose path passes closest to a point, and the piece of the path that does.

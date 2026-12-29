@@ -24,8 +24,8 @@ struct Look {
     const Champion& own(std::size_t i) const { return s.champions[team][i]; }
     const Fighter& fighter(std::size_t i) const { return s.fighters[team][i]; }
     bool sees(std::size_t foe) const { return s.champions[enemy][foe].alive == 1 && sees_champion(s, team, foe); }
-    bool sees(const Minion& m) const { return m.alive == 1 && ((m.marks >> team) & 1) != 0; }
-    bool sees(const Monster& m) const { return m.alive == 1 && ((m.seen_by >> team) & 1) != 0; }
+    bool sees(const Minion& m) const { return m.alive == 1 && has_bit(m.marks, team); }
+    bool sees(const Monster& m) const { return m.alive == 1 && has_bit(m.seen_by, team); }
 };
 
 // A few parts of the scripts depend on a number between 0 and 1 that is fixed for a champion and a
@@ -359,10 +359,10 @@ void go_home(const Look& l, std::size_t i, const Odds& odds, Hand& hand) {
 }
 
 // Attacks an enemy champion, unless the walk into range leads under a tower.
-void fight(const Look& l, std::size_t i, const Odds& odds, Hand& hand) {
+void fight(const Look& l, std::size_t i, std::size_t nearest, Hand& hand) {
     // Of those in reach the one with the least HP, otherwise the nearest.
     const float reach = attack_range_of(l.s, l.t, l.team, i) + 2.0f * l.t.champion_radius;
-    std::size_t victim = *odds.nearest;
+    std::size_t victim = nearest;
     std::int32_t least = std::numeric_limits<std::int32_t>::max();
     for (std::size_t j = 0; j < TEAM_SIZE; ++j) {
         const Champion& foe = l.s.champions[l.enemy][j];
@@ -578,7 +578,7 @@ void act(const RiftState& s, const RiftTuning& t, Team team, std::size_t i, cons
         const bool contest = (job.task == Task::Clear && job.which >= DRAGON_CAMP) || job.task == Task::Guard || job.task == Task::Hunt;
         const bool even = contest && odds.nearest_distance < reach;
         if ((wins || finish || even) && odds.nearest_distance < reach + 500.0f && !tower_forbids(l, i, there)) {
-            fight(l, i, odds, hand);
+            fight(l, i, *odds.nearest, hand);
             return;
         }
         // Now and then an Orb at an enemy in reach, without going closer.

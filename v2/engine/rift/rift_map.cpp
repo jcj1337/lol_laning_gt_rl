@@ -77,7 +77,8 @@ bool RiftMap::read_terrain(std::string_view terrain, std::string& error) {
             return false;
         }
         for (int col = -MIDDLE; col <= MIDDLE; ++col) {
-            const char c = line[static_cast<std::size_t>(col + MIDDLE)];
+            const int from_left = col + MIDDLE;
+            const char c = line[static_cast<std::size_t>(from_left)];
             if (c != '#' && c != '.' && c != '~' && c != '"') {
                 error = "the terrain has an unknown cell";
                 return false;

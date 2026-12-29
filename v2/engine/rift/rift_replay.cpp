@@ -107,15 +107,9 @@ std::optional<RiftReplay> decode_rift_replay(std::span<const std::byte> bytes, s
     std::uint32_t previous_tick = 0;
     for (std::uint64_t i = 0; i < command_count; ++i) {
         const std::uint32_t tick = in.u32();
-        RiftCommand c{};
-        c.tag = static_cast<RiftTag>(in.u8());
-        c.team = in.u8();
-        c.champion = in.u8();
-        c.target_kind = static_cast<RefKind>(in.u8());
-        c.pos.x = in.f32();
-        c.pos.y = in.f32();
-        c.serial = in.u32();
-        c.amount = static_cast<std::int32_t>(in.u32());
+        // A braced list reads its members in the order in which they are written.
+        const RiftCommand c{.tag = static_cast<RiftTag>(in.u8()), .team = in.u8(), .champion = in.u8(), .target_kind = static_cast<RefKind>(in.u8()),
+                            .pos = Vec2{in.f32(), in.f32()}, .serial = in.u32(), .amount = static_cast<std::int32_t>(in.u32())};
         if (tick < previous_tick || tick >= tick_end) {
             error = "the replay's commands are out of order or beyond its end";
             return std::nullopt;

@@ -78,7 +78,7 @@ bool any_minion_sees(const RiftState& s, const RiftTuning& t, const Roster<RiftS
 }
 
 std::uint8_t with_bit(std::uint8_t bits, std::size_t team, bool on) {
-    const auto bit = static_cast<std::uint8_t>(1U << team);
+    const std::uint32_t bit = 1U << team;
     return static_cast<std::uint8_t>(on ? bits | bit : bits & ~bit);
 }
 
@@ -99,7 +99,7 @@ void strengthen_minions(RiftState& s, const RiftTuning& t, const Rosters<RiftSta
                     near = s.champions[team][i].alive == 1 && s.fighters[team][i].baron_until > now &&
                            distance_squared(s.champions[team][i].pos, m.pos) <= reach * reach;
                 }
-                m.marks = static_cast<std::uint8_t>(near ? m.marks | MARK_STRENGTHENED : m.marks & ~MARK_STRENGTHENED);
+                m.marks = with_bit(m.marks, STRENGTHENED_BIT, near);
             }
         }
     }
