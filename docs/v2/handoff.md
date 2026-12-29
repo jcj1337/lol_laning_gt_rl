@@ -2,11 +2,11 @@
 
 Rewrite this page at the end of every V2 session. Keep it under one screen. A fresh session reads this page first.
 
-Last updated: 2026-12-29, at the end of the unattended session that built the full map.
+Last updated: 2026-12-29, after the owner accepted the full map and gave the next assignment.
 
 ## Where we are
 
-- **The full map runs, on the branch `v2/full-map`. Stop here for the owner's review. Do not start substantial training on it and do not merge into `main`.** The owner accepted F1 and F1.5 for exploratory feasibility and asked for this step (D-146).
+- **The full map runs, on the branch `v2/full-map`. The owner accepted it for exploratory progression on 2026-12-29** and authorized the next task below. It is not merged into `main`, and no substantial integrated training is allowed.
 - **What is there:** three lanes, bases with towers, inhibitors and a Nexus, walls, brush, river, the jungle, dragons, grubs, Herald and Baron, sight with wards, gold for structures and objectives, ten champions with roles, and an end ([full_map.md](full_map.md)). Scripts play whole games, and a viewer page shows them.
 - **It is at mechanics version 2.** Two independent reviews, of the engine and of the claims, corrected 13 defects and many sentences (D-157). A third read the corrections and found none broken. Every study was run again after that. Only the first four pilot runs are from version 1.
 - **The lane is untouched.** Its ruleset hash, its golden digests and its speed are the same. Both worlds are compiled from one text of the shared rules (D-147, [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md)).
@@ -32,15 +32,25 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 ## Next task
 
-1. **The owner's review.** Watch the replays first (`studies/rift_map/make_replays.py`, then `/rift.html` in the viewer), then read full_map.md §5, rewards.md §1 and macro_results.md.
-2. If approved: **experiment 1 of macro_curriculum.md** (O-80). One learner names jobs among nine scripts, a job is held until it is done, one seed, at most an hour. Write the situations and the pass line before training.
-3. Before it, or beside it: a second script that turns against a poke, defends an invaded jungler and groups after a won fight (O-83, O-84). Macro values and learners both need another opponent.
-4. One measured first clear of the current season, then the jungler's damage to monsters once more (O-86). The range that it was set with is from before patch 26.1. Correct the four small known faults of full_map.md §9 in the same change, then run every study again.
-5. A benchmark in the dedicated profile on a quiet machine.
+**The assignment of 2026-12-29: learning architecture, targeted corrections, MC1 and MC2. Then stop for review.** Its full text is in `runs/v2/assignments/2026-12-29_mc1_mc2.md`, on this machine and not in git. Read it before starting. Nothing of it is done yet: no file changed, 0 of 120 training minutes used.
+
+Limits: at most 120 minutes of training in total and 30 for each first pilot, one seed at first, the everyday hardware profile. No MC3, no unrestricted 5v5 training, no merge into `main`, no `--confirm-*` flag. The study programs should enforce the minutes themselves and keep a ledger.
+
+The order we drafted:
+
+1. A branch from `v2/full-map`, a decision log beside `logs/full_map_run.tsv`, and D-158 for the owner's acceptance.
+2. OpenAI Five from the paper itself (arXiv:1912.06680): what it scripted, how it assisted learning, what we adapt. Then a design document: which decisions are scripted, assisted, learned or to be compared, three architectures side by side, whether the F1 policies can be reused, and what the jobs Push, Farm and Clear already give away.
+3. Mechanics version 3 of the full map in one change: the four known faults of full_map.md §9, the time of a first clear (O-86), build orders with more items, and new scripted opponents beside the old ones (O-83, O-84). Then new pins, new replays and every study again.
+   - The fastest of our 720 clears takes 3:03. The owner reports about 2:57 as the median of Master and above in patch 26.24, and 2:50 to 2:55 for fast champions. That is a target to check against, and it sets no value.
+   - New items stay out of `v2/data/ruleset.toml`. That file's hash belongs to the lane.
+4. MC1a: camp sequencing on camp sets, starts and deadlines that differ in structure from the training ones. In the first pilot 75 of 96 test starts shared the camp set and place of a training start, so it did not test this.
+5. MC1b: one learner beside nine scripts, wave against camp. Then MC2a, MC2b and MC2c.
+6. Hypotheses and pass lines are committed before each run.
+7. Replays, documents, a walkthrough, this page, `accept_full_map.sh`, CI, an independent review, and one report with the fourteen deliverables of the assignment.
 
 ## Waiting on the owner
 
-- **The review of D-147 to D-157** and the answers to **O-79 to O-86**: the merge, the first experiment, one kit for ten, more items, the length of scripted games, a second script, the observation delay, the time of a first clear.
+- **The answers to O-79, O-81 and O-85**: the merge, one kit for ten, the observation delay. The assignment covers the first experiment, more items, a second script and the time of a first clear.
 - **The values of the full map** (`v2/data/rift/rules.toml`): 11 tables are `assumed`. rift_reference.md lists the sources of the rest.
 - **The review of D-126 to D-145,** and of D-73 to D-119.
 - **The item values** were read through a summarizing tool. They need a check by eye, with the rest of review H0.
@@ -105,3 +115,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-28 | Checkpoint C accepted. Checkpoint D: ten decisions valued under seven ways to play on, F0 closed out, a minimal F1 proposed (O-77). No training. Old build folders and temporary browser profiles of this project removed. |
 | 2026-12-28 | Checkpoint D and F0 accepted. F1: the Orb, eight situations with scripts, one pilot that passed. F1.5: eight items, eleven situations and six purses with scripts, no training. The roadmap got its second dimension. O-78 opened. |
 | 2026-12-29 | F1 and F1.5 accepted. One unattended night: the full map, its scripts, interface and viewer page, the reward layers and their mathematics, 14 macro situations, a benchmark, one small pilot. Two independent reviews, mechanics version 2 of the full map, every study again. D-146 to D-157, O-79 to O-86. |
+| 2026-12-29 | The owner accepted the full map for exploratory progression and assigned the learning architecture, targeted corrections, MC1 and MC2. The session ended before any of it began. |
