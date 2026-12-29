@@ -25,7 +25,7 @@ The source is the paper "Dota 2 with Large Scale Deep Reinforcement Learning" (a
 | **Randomized starts** | Level, experience, gold and attributes vary around the default. | They keep the agent from one repeated game. No sizes are given, and no ablation. | We go further, because our episodes are short: they begin from states of scripted games, with varied HP, waves, camps, times and deadlines. |
 | **Roshan** | HP drawn between zero and the full value, 5 reward for the team, and his state in the observation. | It gives an early agent a chance to win against him. No ablation. | Nothing yet. Our scripts can kill a dragon, so chance finds it. We keep it as the first remedy if a learner never takes one. |
 | **Shaped reward** | Gold, XP, HP, kills, deaths, last hits, towers and the win, by the difference of a score, zero-sum, and scaled by 0.6 for each ten minutes. | A win-only agent reached TrueSkill 155, against 100 for their scripted bot, and needed about seven to ten times as long as the shaped one (read from a plot). Its horizon was an hour instead of 180 s, so two things changed. | Gold and XP in scenarios without a winner. We measure what a dragon is worth instead of taking their weights ([mc1_mc2.md](mc1_mc2.md) §4). |
-| **Team spirit** | From 0.3 up to 1 (0.8 in the rerun). | A lower value early helps learning. | One learner needs no blend of rewards for credit, but the choice between its own gain and the team's remains. MC1b trains both. |
+| **Team spirit** | From 0.3 up to 1 (0.8 in the rerun). | A lower value early helps learning. | One learner needs no blend of rewards for credit, but the choice between its own gain and the team's remains. MC1b trained both. |
 | **Horizon** | From 60 s up to 840 s (180 s to 360 s in the rerun), raised in training. | Going on with a longer horizon helped an agent that was already good, up to 6 to 12 minutes. The paper does not claim it from scratch, and the rerun was better with 360 s. | Half-life 180 s for episodes of three minutes. |
 | **Surgery** | The network was carried over when the observation, the actions or the game changed. New inputs start with zero weights. | It carried skill over each change. The rerun from scratch took about a fifth of the compute and won over 98% against the final agent. | Their method for changing a running project. At our run length, training again is cheaper than surgery. |
 | **Hierarchy** | None. One policy, an order every fourth frame, five heroes with the same weights. | The paper does not discuss a hierarchy or a split of macro and micro. | We differ here, because of scale. |
@@ -54,7 +54,7 @@ A: scripted for good. B: scripted for now, or helped along in a curriculum. C: m
 | Helping another lane, answering a roam, invading | **C** | Jobs exist. Nobody trained on them. | MC3 and MC4 |
 | What the other nine do | B | Four styles of script | One learner at a time keeps the credit clear. Class C at MC5. |
 | Where an episode begins | B | States of scripted games with varied circumstances | A distribution of practice. It changes no rule. |
-| Orders or jobs, how long a job lasts, what the list contains | **D** | Jobs held until they are done | Section 4, measured in MC1a |
+| Orders or jobs, how long a job lasts, what the list contains | **D** | Jobs held until they are done | Section 4. The comparison is written and was not run. |
 | A learned hand under a job, starting with one lane | **D** | Not built | Section 6 |
 
 ## 4. Three arrangements
@@ -65,12 +65,12 @@ A: scripted for good. B: scripted for now, or helped along in a curriculum. C: m
 | Decisions in three minutes | 675 | about 12 by the manager, 675 by the worker | about 12 |
 | What it can find | Everything the rules allow | The same, if the worker is good | Allocation and timing. Never a better way to do a job. |
 | How it fails | It has to learn walking and hitting before a macro question can arise. | Two learners change at once. A manager learns to avoid what its worker cannot do. Goals have to be designed, and they carry our ideas as jobs do. | It cannot leave the list of jobs. Its values belong to these scripts. |
-| Cost for us | Measured in MC1a | Not measured. More than either of the others, because both parts train. | 2 to 10 minutes for a small question |
+| Cost for us | Not measured. The run was given up for lack of minutes (D-171). | Not measured. More than either of the others, because both parts train. | 15 minutes to reach the level of a good rule in MC1b and MC2 |
 | Evidence we have | OpenAI Five at a scale that we cannot reach. In our lane, F0 and F1 learned from 73 million transitions. | None in this project | The pilot on six camps ([macro_curriculum.md](macro_curriculum.md)) and MC1 and MC2 |
 
 **Recommendation.** Stay with jobs for macro questions. Replace one scripted hand at a time by a learned one, when a value is shown to depend on it. Such a replacement is the first piece of a hierarchy, and it can be tested alone: does the learned hand do the job better than the script from the same states? We do not train a manager and workers together before such a test has succeeded.
 
-Whether the detour through jobs is needed at all is a question for an experiment. MC1a gives the same problem, starts, reward and network size to a learner with jobs and to one with orders. The result is in [mc1_mc2.md](mc1_mc2.md) §5.
+Whether the detour through jobs is needed at all is a question for an experiment. `mc1a.py --orders` gives the problem of MC1a, its starts, reward and network size to a learner that gives orders. It is written and was not run, so the case for jobs rests on the argument above. [mc1_mc2.md](mc1_mc2.md) §10 says what MC1 and MC2 add to it.
 
 ## 5. What the jobs give away
 
@@ -87,7 +87,7 @@ A job names a place or a unit and never a purpose. But the script behind it know
 
 **One job did encode a tactic.** The script lets champions wait in front of the dragon until four of them are together. A learner that named this job would have appeared to group. The waiting is now part of the script's own plan (`Job::party`), and a learner's job does not have it. A learner that arrives alone starts alone.
 
-**The list itself is a hint.** Farming and pushing are two jobs because we know that the difference matters. A learner that uses both at different moments shows that the moments differ. It does not show that the distinction would have been found. The full test is a policy with orders in the same situations, and MC1a shows what that costs already on a small problem.
+**The list itself is a hint.** Farming and pushing are two jobs because we know that the difference matters. A learner that uses both at different moments shows that the moments differ. It does not show that the distinction would have been found. The full test is a policy with orders in the same situations. It is proposed in [mc1_mc2.md](mc1_mc2.md) §15.
 
 **"Fights come before every job"** in `act`. The hand fights or flees by comparing strengths, whatever the job is. So no result of MC1 or MC2 is about the decision to fight.
 

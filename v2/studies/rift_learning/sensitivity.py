@@ -1,4 +1,4 @@
-"""Do the results of MC1b and MC2 depend on what an XP or a dragon is worth? (docs/v2/mc1_mc2.md section 8)
+"""Do the results of MC1b and MC2 depend on what an XP or a dragon is worth? (docs/v2/mc1_mc2.md section 9)
 
 A value adds gold, XP at a price, and dragons at a price. Both prices are uncertain. The games on record
 are counted again under other prices, so nothing is played and nothing is trained. The learners stay as they
@@ -26,7 +26,8 @@ XP_PRICES = (XP_IN_GOLD, 1.0, 1.5)
 
 
 def table(problem: str, judged: str, dragons: dict[str, float]) -> list[dict]:
-    kept, record = np.load(KEPT / f"final_{problem}.npz"), json.loads((RESULTS / f"{judged}.json").read_text(encoding="utf-8"))
+    record = json.loads((RESULTS / f"{judged}.json").read_text(encoding="utf-8"))
+    kept = np.load(KEPT / f"{record['book']}_{problem}.npz")
     learners, reference = record["learners"], record["reference"]
     plans = record["plans"]
     ours = np.stack([score(kept[n], record["price_of_a_dragon"]) for n in plans]).mean(2).argmax(0)
@@ -49,7 +50,7 @@ def main() -> None:
     price = dragon_price()
     record = json.loads((V2 / "studies" / "rift_rewards" / "results" / "dragon_price.json").read_text(encoding="utf-8"))
     prices = {"none": 0.0, "mountain": float(record["shop"]["mountain"]), "ours": price, "hextech": float(record["shop"]["hextech"]), "wins say": float(record["wins_say"])}
-    out = {"crossroads": table("crossroads", "mc1b_judged", {"none": 0.0}), "objective": table("objective", "mc2_judged", prices)}
+    out = {"crossroads": table("crossroads", "mc1b_again_judged", {"none": 0.0}), "objective": table("objective", "mc2_judged", prices)}
     (RESULTS / "sensitivity.json").write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
 

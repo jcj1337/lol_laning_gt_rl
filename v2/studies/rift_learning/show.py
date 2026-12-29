@@ -9,9 +9,8 @@ No scene is picked by eye. All final scenes are ranked by how far the learner is
 library gets the one nine tenths of the way up and the one a tenth of the way up: a good and a bad one, and neither
 the best nor the worst.
 
-    "$LANESIM_PY" studies/rift_learning/show.py --choose crossroads    # after its final evaluation: which scenes, and what each did there
-    "$LANESIM_PY" studies/rift_learning/show.py --choose objective     # the same for MC2
-    "$LANESIM_PY" studies/rift_learning/show.py                        # the replays from the record, into v2/viewer/public/replays/rift
+    "$LANESIM_PY" studies/rift_learning/show.py --choose crossroads objective    # after the final evaluations: which scenes, and what each did there
+    "$LANESIM_PY" studies/rift_learning/show.py                                  # the replays from the record, into v2/viewer/public/replays/rift
 """
 
 import argparse
@@ -33,9 +32,10 @@ from lanesim.rift import RiftRecorder, Style, Task
 LIBRARY = V2 / "viewer" / "public" / "replays" / "rift"
 RECORD = RESULTS / "shown.json"
 BASES = 48
-SHOWN = ((crossroads.PROBLEM, crossroads.simple_rules, "mc1b_team", "paid for the team", "mc1b_judged"), (objective.PROBLEM, objective.simple_rules, "mc2_priced", "the dragon at its price", "mc2_judged"))
+SHOWN = ((crossroads.PROBLEM, crossroads.simple_rules, "mc1b_again", "paid for the team", "mc1b_again_judged"), (objective.PROBLEM, objective.simple_rules, "mc2_again", "the dragon at its price", "mc2_judged"))
 """For each problem its simple rules, the network, its name in the record of the final book, and that record."""
 TITLES = {"crossroads": "The jungler's next job", "objective": "The wave or the dragon"}
+WORDS = {"script": "the script of full games", "the same, home when hurt": "the rule 'go to the dragon in time, and home first when hurt'"}
 AFTER = 60.0
 
 
@@ -61,8 +61,8 @@ def record(setup: rift.RiftSetup, problem: Problem, number: int, scene: Any, job
     return game, start
 
 
-def scene_of(problem: Problem, cell: int, at: int) -> Any:
-    count, _, first = problem.books["final"]
+def scene_of(problem: Problem, book: str, cell: int, at: int) -> Any:
+    count, _, first = problem.books[book]
     return draw_book(problem, CELLS[cell].held, count, first + 10_000 * cell, BASES)[at]
 
 
@@ -72,21 +72,22 @@ def choose(setup: rift.RiftSetup, only: str) -> None:
     for problem, rules, network, name, judged in SHOWN:
         if problem.name != only:
             continue
-        kept = np.load(KEPT / f"final_{problem.name}.npz")
-        plan = json.loads((RESULTS / f"{judged}.json").read_text(encoding="utf-8"))["reference"]
+        final = json.loads((RESULTS / f"{judged}.json").read_text(encoding="utf-8"))
+        book, plan = final["book"], final["reference"]
+        kept = np.load(KEPT / f"{book}_{problem.name}.npz")
         points = {n: score(kept[n], price_of(problem)).mean(1) for n in (name, plan)}
         ahead = points[name] - points[plan]
         order = np.argsort(ahead, kind="stable")
-        bases = base_states(setup, problem.books["final"][2], BASES, problem.minutes)
+        bases = base_states(setup, problem.books[book][2], BASES, problem.minutes)
         for tenth in (9, 1):
             pick = int(order[len(order) * tenth // 10])
-            cell, at = divmod(pick, problem.books["final"][0])
-            scene = scene_of(problem, cell, at)
+            cell, at = divmod(pick, problem.books[book][0])
+            scene = scene_of(problem, book, cell, at)
             states = build_all(setup, problem, [scene], bases)
             players = {name: agent(problem.work, load(problem, network)), plan: rules(setup)[plan] if plan in rules(setup) else problem.plans(setup, [scene])[plan]()}
             for who, chooser in players.items():
                 played = play_on(setup, problem, states, chooser, CELLS[cell].enemy, AFTER)
-                shown.append({"problem": problem.name, "cell": cell, "scene": at, "who": who, "learner": who == name, "good": tenth == 9, "value": round(float(points[who][pick])), "ahead": round(float(ahead[pick])),
+                shown.append({"problem": problem.name, "book": book, "cell": cell, "scene": at, "who": who, "learner": who == name, "good": tenth == 9, "value": round(float(points[who][pick])), "ahead": round(float(ahead[pick])),
                               "jobs": played.everybody[:24, 0].tolist(), "lead_at_the_end": round(float(team_lead(played.champions[-1, 0])), 1)})
     RECORD.write_text(json.dumps({"ruleset": setup.hash.hex(), "shown": shown}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(shown)} replays chosen")
@@ -101,18 +102,19 @@ def make(setup: rift.RiftSetup) -> None:
     entries = []
     for row in kept["shown"]:
         problem = next(p for p, *_ in SHOWN if p.name == row["problem"])
-        scene = scene_of(problem, row["cell"], row["scene"])
-        game, start = record(setup, problem, problem.books["final"][2] + scene.base, scene, row["jobs"], CELLS[row["cell"]].enemy)
+        scene = scene_of(problem, row["book"], row["cell"], row["scene"])
+        game, start = record(setup, problem, problem.books[row["book"]][2] + scene.base, scene, row["jobs"], CELLS[row["cell"]].enemy)
         lead = float(team_lead(game.champions()))
         if abs(lead - row["lead_at_the_end"]) > 1.0:
             raise RuntimeError(f"the replay ends {lead:.0f} ahead and the env's game ended {row['lead_at_the_end']:.0f} ahead")
         file = f"{problem.name}_{'good' if row['good'] else 'bad'}_{'learner' if row['learner'] else 'plan'}.rift"
         data = game.save()
         (LIBRARY / file).write_bytes(data)
-        who = f"the learner {row['who']}" if row["learner"] else f"the plan or rule '{row['who']}'"
-        result = f"The learner is {abs(row['ahead'])} gold {'ahead of' if row['ahead'] > 0 else 'behind'} it here."
-        entries.append({"file": file, "title": f"{TITLES[problem.name]}, {'a good scene' if row['good'] else 'a bad scene'}: {'learner' if row['learner'] else 'plan'}",
-                        "description": f"Two minutes decided by {who}, then scripts. {result}", "start_tick": start, "focus": {"team": 0, "champion": problem.work.seat}})
+        other = next(r["who"] for r in kept["shown"] if r["problem"] == row["problem"] and not r["learner"])
+        who = "the learner" if row["learner"] else WORDS.get(other, other)
+        result = f"In this scene the learner ends {abs(row['ahead'])} gold {'ahead of' if row['ahead'] > 0 else 'behind'} {WORDS.get(other, other)}."
+        entries.append({"file": file, "title": f"{TITLES[problem.name]}, {'a good scene' if row['good'] else 'a bad scene'}: {'learner' if row['learner'] else 'script' if other == 'script' else 'rule'}",
+                        "description": f"Two minutes decided by {who}, then scripts for a minute. {result}", "start_tick": start, "focus": {"team": 0, "champion": problem.work.seat}})
         print(f"{file}: {len(data) / 1e3:.0f} kB, verified {rift.verify_rift_replay(data)}")
     names = {e["file"] for e in entries}
     (LIBRARY / "index.json").write_text(json.dumps([e for e in index if e["file"] not in names] + entries, indent=1), encoding="utf-8", newline="\n")
@@ -120,11 +122,11 @@ def make(setup: rift.RiftSetup) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--choose", choices=[problem.name for problem, *_ in SHOWN])
+    parser.add_argument("--choose", nargs="+", default=[], choices=[problem.name for problem, *_ in SHOWN])
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data")
-    if args.choose:
-        choose(setup, args.choose)
+    for name in args.choose:
+        choose(setup, name)
     make(setup)
 
 

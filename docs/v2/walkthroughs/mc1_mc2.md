@@ -1,6 +1,6 @@
 # MC1 and MC2: items as data, and learning from decisions that last
 
-This page explains the new C++ of mechanics version 3 and the learner of the first macro experiments. It assumes [e5_full_map.md](e5_full_map.md) for the map and [f0.md](f0.md) for PPO. What was measured is in [mc1_mc2.md](../mc1_mc2.md), and the decisions are D-158 to D-165.
+This page explains the new C++ of mechanics version 3 and the learner of the first macro experiments. It assumes [e5_full_map.md](e5_full_map.md) for the map and [f0.md](f0.md) for PPO. What was measured is in [mc1_mc2.md](../mc1_mc2.md), and the decisions are D-158 to D-171.
 
 ## 1. Items that are only data
 
@@ -98,11 +98,40 @@ $$\pi_i = \frac{e^{A_i / c}}{\sum_j e^{A_j / c}}, \qquad \text{so} \qquad \frac{
 
 PPO divides advantages by their spread, so $A_1 - A_2$ may be 0.3. With $c = 0.01$ the odds are $e^{30}$, and with $c = 0.05$ they are $e^{6} = 400$. An option with odds of $1 : e^{30}$ is never tried again.
 
-That was a good story, and it made a prediction: with a larger $c$ the learner gets better. We wrote the prediction down, ran it, and it was wrong. The policy tried more and chose as badly. Then we removed the learning altogether and *told* the network the true value of every camp at 2,512 decisions. It did not get better on new starts either.
+That was a good story, and it made a prediction: with a larger $c$ the learner gets better. We wrote the prediction down, ran it, and it was wrong. The policy tried more and chose as badly.
 
 *The lesson:* a mechanism that is real need not be the one that limits you. The test was cheap because the prediction stood in the file before the run.
 
-## 6. The best plan of a noisy scene
+## 6. A fault that looked like a result
+
+In MC1b the learner chose by which camps were there. It did the same with 35% and with 95% of its HP. We wrote that down as a result: health does not matter here. In truth the learner could not see it.
+
+A camp that is gone returns "in 25 minutes", so one input was 25, and its neighbours were near 1. Look at one unit of the first layer, $\tanh(w_1 x_1 + w_2 x_2 + \dots)$. With $x_1 = 25$ and an ordinary weight of 0.1, the first term alone is 2.5. $\tanh(2.5) = 0.987$, and $\tanh$ is nearly flat there. The slope is $1 - 0.987^2 = 0.026$. A change of health by 0.6 moves the output by $0.026 \cdot 0.1 \cdot 0.6 = 0.0016$. The unit is **saturated**. A small slope also means a small gradient, so it does not learn its way out.
+
+The remedy is old: subtract the mean of each input and divide by its spread, and first cap what has no meaning beyond a limit.
+
+```python
+def forward(self, x):
+    return ((x - self.mean) / self.spread).clamp(-5.0, 5.0)
+```
+
+*How to find such a fault* is the more useful part. No test failed, and the curve went up. What shows it is a **positive control**: a problem with a known answer that looks like the real one. We kept what the learner sees and made up its pay, "going home pays when you are hurt". A learner that works finds this rule. Ours found nothing, even when the effect was as large as the luck. After the repair it found nine tenths of it (`control.py`).
+
+A second fault was in the order of the training starts. Game $g$ played starts $g, g+1, g+2, \dots$, which looks harmless with 2,048 of them. With 64 games side by side, one round uses 64 neighbours and the next one 63 of the same. `rounds` now deals the starts like cards: all of them once, then a new shuffle.
+
+```python
+def rounds(starts, games, rng):
+    waiting = np.zeros(0, dtype=int)
+    while True:
+        while len(waiting) < games:
+            waiting = np.concatenate([waiting, rng.permutation(starts)])
+        yield waiting[:games]
+        waiting = waiting[games:]
+```
+
+A function with `yield` is a **generator**. It hands out one round, stops there, and goes on from the same place when the next one is asked for.
+
+## 7. The best plan of a noisy scene
 
 Twelve plans are played from the same scene, and one has the highest value. How good is the best plan? The plain maximum is too high. Throw twelve equal dice: the highest shows about 5.9 on average, although every die is worth 3.5.
 
@@ -114,16 +143,17 @@ for k in range(times):
 
 Each scene is played four times. We choose the plan on three of them and read its value on the fourth, and do so for each in turn. The luck that helped a plan to be chosen does not help it on the fourth. This is **cross-fitting**. For the dice it gives 3.5, which is right. When plans really differ it is a little too low, because the choice is sometimes wrong.
 
-## 7. Check yourself
+## 8. Check yourself
 
 1. A build lists an item that is made of a later one in the file. When do we find out? *(When the rules are loaded. `goods_error` names it, and no game starts.)*
 2. Two teammates hit a monster at different moments of the same tick. Does luck decide? *(No. The moment comes first in the tuple.)*
 3. $\gamma = 0.9$ for each look. A job pays 10 after four looks. What does it count? *(The pay falls into the fourth look, so $0.9^3 \cdot 10 = 7.3$.)*
 4. The bonus for entropy is $c = 0.1$, and two jobs differ by 0.2 spreads. What are the odds at the end? *($e^{0.2/0.1} = e^2$, about 7 to 1. The worse job is still tried in one of eight decisions.)*
-5. Why does a plan that was chosen by its highest value do worse when it is played again? *(It was chosen partly for its luck.)*
+5. An input is 0 for most scenes and 40 for some. What happens to the others in the same layer, and what do you do? *(Units with a weight on it saturate when it is 40, and the others are lost there. Cap it, then scale it.)*
+6. Why does a plan that was chosen by its highest value do worse when it is played again? *(It was chosen partly for its luck.)*
 
-## 8. Exercises
+## 9. Exercises
 
 1. Set `game.gear = 0` and play the same scripted game with and without it. Compare the gold in the purses at 30 minutes.
 2. In `test_rift_learning.py`, change the length of the decision in the GAE example and compute the new advantage by hand before you run it.
-3. Take `mc1a_why.py` and let the network copy the rule "best pay per second". Is it easier or harder to copy? Think about what the network has to know that the camp's five numbers do not say.
+3. In `control.py`, make the made-up pay depend on the gold in the purse in place of the health. Does the learner find that rule too? It takes about a minute for each size of the effect.

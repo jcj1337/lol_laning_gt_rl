@@ -1,6 +1,6 @@
 # The macro curriculum
 
-Status: written 2026-12-29. MC0 is built. MC1 has an exact study and a small learning pilot. MC2 to MC4 and MC6 have first scripted values ([macro_results.md](macro_results.md)). MC5 and MC7 are plans.
+Status: written 2026-12-29, brought up to date the same day after MC1 and MC2. MC0 is built. **MC1 and MC2 were run with learners and missed their pass lines** ([mc1_mc2.md](mc1_mc2.md)). MC3, MC4 and MC6 have first scripted values ([macro_results.md](macro_results.md)). MC5 and MC7 are plans.
 
 This page orders the macro questions from the simplest to the whole game. Each level is a **kind of situation that we evaluate, and never an action or a reward.** An agent is not told that it is "roaming" or "preparing an objective". It moves, attacks and spends time, and we look at what that earned.
 
@@ -11,8 +11,8 @@ The names start with MC, because V1 used M1 to M6 for its milestones, and F and 
 | Level | The question | What is scarce | Where the usual advice should fail | State |
 |---|---|---|---|---|
 | **MC0** | Does the map work? Ten champions, structures, camps, objectives, sight, an end | computation | not applicable | Built, tested and measured |
-| **MC1** | One champion, several incomes: which first? | one champion's time | "Nearest camp first" when a deadline comes. "Clear the wave" when the wave is safe and the camp is large. | Exact for the first clear. Values for wave or camp, and for recalls. One learning pilot. |
-| **MC2** | Is a wave worth pushing before an objective? | time before a known moment | When the objective is already there, or when the push cannot reach a tower | First values |
+| **MC1** | One champion, several incomes: which first? | one champion's time | "Nearest camp first" when a deadline comes. "Clear the wave" when the wave is safe and the camp is large. | Exact for the first clear. A learner is as good as the best simple rule for the next camp (MC1a) and a little behind the script between camps, lanes and home (MC1b). |
+| **MC2** | Is a wave worth pushing before an objective? | time before a known moment | When the objective is already there, or when the push cannot reach a tower | A learner found conditional timing, level with a good rule. Pushing first showed no gain. |
 | **MC3** | What does it cost to leave a lane, and what does it cost not to answer? | presence in a lane | When the own wave is lost at the tower. When the target steps back in time. | First values |
 | **MC4** | What is it worth to know where the enemy is? | sight, wards | When the ward costs more time than the knowledge saves | One pair of values with a known enemy. No study of wards or uncertainty yet. |
 | **MC5** | Do several learners share work without being told to? | agreement | When the leader's plan is worse than five separate ones | Planned |
@@ -71,9 +71,9 @@ It learns by PPO with a small network, is paid the difference in gold and XP, an
 
 *Where it left its own registration.* The pilot was registered with one seed and no second run. The first run had a fault, and three more on the same 24 starts looked for the cause. The run on the 96 fresh starts is the one to quote. The script itself earns 10% more than the "best", because its choice is not limited to these six camps. And one jungler alone on an empty map is far from a game.
 
-## The first learning experiments we propose
+## The first learning experiments we proposed
 
-None of these has been run. The owner decides. Times are projections for one seed, from the 70,000 to 145,000 ticks a second that [rift_benchmark.md](rift_benchmark.md) measured for scripted games on all threads. How many games a learner needs is a guess, scaled up from the pilot. The rule of minimum necessary compute holds (D-120): a run stops when it passes.
+**Experiments 1 and 2 were run on 2026-12-29,** with one seat each and other pass lines than this table names. The report is [mc1_mc2.md](mc1_mc2.md), and its section 15 has the proposals that now come first. A program for experiment 4 exists and was not run. The table stays as it was written before. Times are projections for one seed, from the 70,000 to 145,000 ticks a second that [rift_benchmark.md](rift_benchmark.md) measured for scripted games on all threads. How many games a learner needs is a guess, scaled up from the pilot. The rule of minimum necessary compute holds (D-120): a run stops when it passes.
 
 | Order | Experiment | Learner | Reward | Pass line, to be fixed before | Size |
 |---|---|---|---|---|---|
@@ -88,5 +88,6 @@ None of these has been run. The owner decides. Times are projections for one see
 
 - MC4 needs starts in which only the hidden enemy differs, so that the value of knowing can be computed as the gain of the best answer with sight over the best without.
 - MC5 needs at least two learners on a team and a measure of who does what.
+- Every level needs to know how much of a gain a player could have known. Playing a branch uses what nobody could see ([mc1_mc2.md](mc1_mc2.md) §14).
 - Vision items, a control ward and a sweeper are not in the rules.
-- The scripts play all sides alike. A second, different script is needed before a macro value can be called stable for more than this pair.
+- Four styles of script exist since D-162. A macro value still holds only for the scripts that played it.

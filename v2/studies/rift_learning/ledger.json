@@ -11,5 +11,9 @@
 {"run": "mc2_priced", "began": "2026-12-29 08:00", "limit": 20.0, "minutes": 20.03, "episodes": 26368, "decisions": 305530, "game_hours": 1318.4},
 {"run": "control, crossroads, made-up pay", "began": "2026-12-29 08:24", "limit": 3.0, "minutes": 3.46},
 {"run": "control, objective, made-up pay", "began": "2026-12-29 08:28", "limit": 3.0, "minutes": 2.88},
-{"run": "smoke test of the repaired learner, thrown away", "began": "2026-12-29 08:34", "limit": 0.3, "minutes": 0.17, "episodes": 128, "decisions": 1111, "game_hours": 6.4}
+{"run": "smoke test of the repaired learner, thrown away", "began": "2026-12-29 08:34", "limit": 0.3, "minutes": 0.17, "episodes": 128, "decisions": 1111, "game_hours": 6.4},
+{"run": "mc1b_again", "began": "2026-12-29 08:34", "limit": 15.0, "minutes": 15.02, "episodes": 21376, "decisions": 145915, "game_hours": 1068.8},
+{"run": "mc2_again", "began": "2026-12-29 08:50", "limit": 15.0, "minutes": 15.04, "episodes": 17920, "decisions": 187163, "game_hours": 896.0},
+{"run": "smoke test of the learner with orders, thrown away", "began": "2026-12-29 09:29", "limit": 0.2, "minutes": 0.29, "episodes": 0, "transitions": 0, "game_hours": 0.0},
+{"run": "smoke test of the learner with orders once more, thrown away", "began": "2026-12-29 09:30", "limit": 0.2, "minutes": 0.15, "episodes": 2, "transitions": 450, "game_hours": 0.0}
 ]

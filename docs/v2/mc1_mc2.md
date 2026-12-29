@@ -1,6 +1,40 @@
 # MC1 and MC2: allocation and objectives, with learners
 
-Status: in progress, 2026-12-29. This page is the report of the assignment of that day. Sections 5 to 7 were registered before their runs, and the commit history shows it.
+Status: finished on 2026-12-29 and waiting for the owner's review. This page is the report of the assignment of that day. Every pass line was committed before its run. Training used 119.9 of 120 minutes. It supports no research claim, all partners and opponents are scripts that we wrote, and nothing was compared with real games.
+
+**The answer in short.**
+
+| | Question | Pass line | Result | |
+|---|---|---|---|---|
+| **MC1a** | Which camp next, with a deadline? | At most 5% lost against the best order | 11.4% lost, like the best simple rule | Miss, with a learner that had faults |
+| **MC1b** | Camp, lane, the enemy's jungle, or home? | Above the script of full games | 87 ±78 gold behind it, well ahead of "nearest" and "highest value" | Miss |
+| **MC2** | The wave or the dragon, and when? | Above the best rule | 29 ±176 gold ahead, which is level | Miss |
+
+- **In MC2 a learner found conditional timing by itself.** It goes to the dragon less when four enemies come, when our jungler is busy, when it is hurt, when the enemy's wave comes, and when the dragon comes late. It is paid only for gold, XP and dragons. It is much better than always going, and no better than a rule of two lines.
+- **In MC1b it did not.** It allocates by which camps are there, and hardly by health, laner or wave. A test with planted effects says that no simple rule in these words is worth much more than 150 gold there.
+- **The gain lies in playing a moment out.** Whoever plays 12 to 14 plans from a scene finds one that is 393 ±84 (MC1b) and 543 ±180 (MC2) better than the best single plan. No rule, no learner and no linear model of the circumstances came close to that.
+- **Pushing before the dragon showed no gain,** and always rotating is a clear mistake. We changed no rule of the game to make a familiar strategy pay.
+- **The price of a dragon decides much of this.** At no lasting value, farming is the best plan, and at our price it is level with going in time.
+- **Our own learner had faults, and we found them late.** A review showed that it could not see its health in MC1b, which we had already reported as a result (section 8). 83 minutes were spent by then.
+
+**Where the fourteen parts of the assignment are.**
+
+| | Asked for | Where | State |
+|---|---|---|---|
+| 1 | OpenAI Five and what we adapt | [learning_architecture.md](learning_architecture.md) §2 | Done |
+| 2 | Learned or scripted, a matrix | [learning_architecture.md](learning_architecture.md) §3 | Done, provisional |
+| 3 | Simulator corrections and their validation | Section 11 | Done |
+| 4 | Results of MC1 and MC2 | Sections 5 to 7 | Done, three misses |
+| 5 | Heuristics and optimal baselines | Sections 5 to 7 | Done. MC1a has the exact best, the others a tested best of 12 to 14 plans. |
+| 6 | Evidence of conditional behaviour | The probes in sections 6 and 7 | Done. Yes in MC2, no in MC1b. |
+| 7 | Reward sensitivity and exploitation | Section 9 | Partly. The learner without the dragon's price was not run. |
+| 8 | Are jobs or a hierarchy justified? | Section 10 | Partly. The learner that gives orders was not run. |
+| 9 | Replays to watch | Section 12 | Done |
+| 10 | Compute | Section 13 | Done |
+| 11 | What it means for the advisor | Section 14 | Done |
+| 12 | Next experiments | Section 15 | Proposed |
+| 13 | Limits and decisions | Section 16 | Done |
+| 14 | Growth, commits, CI | Section 17 | Done |
 
 ## 1. The assignment
 
@@ -44,6 +78,8 @@ Two things follow. A value belongs to the scripts that play on: with other partn
 
 In MC1b and MC2 the learner decides for 120 s, and what happens in the 60 s after that still belongs to its last decision. **Nothing else is paid.** There is no pay for having pushed, for being early, for helping, for following an enemy, for a full health bar or for a safe retreat. A death costs what the enemy gets for it.
 
+The run without the dragon's price was not made (D-171).
+
 "For the team" is a team spirit of 1 and "for itself" one of 0. With a single learner a blend of the two adds nothing that we ask about. What a blend does among several learners is computed in [rewards.md](rewards.md) §7.
 
 ### 4.1 What a dragon is worth
@@ -68,7 +104,7 @@ A dragon pays about 75 gold and 220 XP on the spot and leaves a bonus that lasts
 |---:|---:|---:|---:|---:|---:|
 | 1,687 | 480 | 1,459 | 990 | 1,875 | **1,298** |
 
-We use **1,298 gold for a dragon**. It is `assumed`. Some of its prices are those of the reference game's basic items from general knowledge, and it does not see that a bonus grows with the game. It lies inside the interval that the wins gave, near its lower end. Section 8 shows what other prices would change.
+We use **1,298 gold for a dragon**. It is `assumed`. Some of its prices are those of the reference game's basic items from general knowledge, and it does not see that a bonus grows with the game. It lies inside the interval that the wins gave, near its lower end. Section 9 shows what other prices would change.
 
 ## 5. MC1a: which camp next?
 
@@ -104,13 +140,13 @@ The first network could not express a simple comparison of 14 camps from 11,000 
 
 **The second run missed too, and by less.** Same pay, seed, time and pass line, only the new network, and 128 final starts that no run had seen. It lost **12.5%**: 10.8% on starts like training, 10.7% with other camps, 12.8% with other deadlines and 15.6% from the enemy's side. The simple rules lost between 9.9% and 12.1% there, and the script 7.6%. It improved for four and a half minutes and then stood still.
 
-**A first explanation, and its test.** It was behind the script by 2.9% on starts that it had trained on and by 4.2% on fresh ones of the same kind. So it had not learned its starts by heart. One jungler alone meets no luck, which means that every choice can be played again with another camp named, and the difference is exact. We did this for all 313 decisions on 64 fresh starts (`mc1a_choices.py`). In 28% of them another camp was worth more than 15 gold more, and there the policy gave the better camp a chance of **0.0001** and its own 0.99. It had become certain too early.
+**A first explanation, and its test.** One jungler alone meets no luck, which means that every choice can be played again with another camp named, and the difference is exact. We did this for all 313 decisions on 64 fresh starts (`mc1a_choices.py`). In 28% of them another camp was worth more than 15 gold more, and there the policy gave the better camp a chance of **0.0001** and its own 0.99. It had become certain too early.
 
 PPO adds a small bonus to the pay for keeping options open. The odds between two jobs end at about exp(g / c), where g is their difference in spreads of the advantage and c the bonus. At our c = 0.01 a third of a spread gives 10¹⁴ to 1. So we registered a third run with c = 0.05 and nothing else changed, on 128 more starts that no run had seen.
 
-**The third run missed as well, and it did not confirm the explanation.** It lost **11.4%**, against 10.7% for the best simple rule and 6.7% for the script. Its policy did keep its options open: it now gave the better camp a chance of 0.01 and its own 0.80. But 29% of its choices were still poor, and on the validation starts its last two checks lost 10.3%, against 9.8% in the second run. *Early certainty was a symptom and not the limit.*
+**The third run missed as well, and it did not confirm the explanation.** It lost **11.4%**, against 10.7% for the best simple rule and 6.7% for the script. Its policy did keep its options open: it now gave the better camp a chance of 0.01 and its own 0.80. But 29% of its choices were still poor, and on the validation starts its last two checks lost 10.3%, against 9.8% in the second run. *Keeping its options open was not enough.*
 
-**A teacher that tells the truth did not help either** (`mc1a_teacher.py`). At each of 2,512 decisions on 512 fresh starts we computed what every camp would have been worth, and fitted the second network to those values. That is one step of improvement with a perfect signal. A decision on starts that were kept out lost 27.6 gold before and 30.2 after. On the validation starts the policy lost 8.7% instead of 9.7%, and on the third book 12.9% instead of 11.1%. So more exact pay would not have closed the gap at this size.
+**A teacher that tells the truth** (`mc1a_teacher.py`). At each of 2,512 decisions on 512 fresh starts we computed what every camp would have been worth, and fitted the second network to those values. On the validation starts the policy then lost 8.7% instead of 9.7%, and on the third book 12.9% instead of 11.1%.
 
 | Run | What it changed | Lost on its own final starts | Best simple rule there | Script there | Training |
 |---|---|---:|---:|---:|---:|
@@ -118,7 +154,14 @@ PPO adds a small bonus to the pay for keeping options open. The odds between two
 | Second | One small network for all camps | 12.5% | 9.9% | 7.6% | 10.0 min |
 | Third | A larger bonus for open options | 11.4% | 10.7% | 6.7% | 10.0 min |
 
-**What MC1a says.** The learner went from 86% lost to about as good as the best simple rule, also with camps and deadlines that it had not met. It did not reach the pass line of 5%, and it is not better than any simple rule. What is left needs exact arithmetic: whether a camp two walks away still fits into the deadline. A search over orders does that, and a network of this size did not learn it in ten minutes. We ran no fourth training. For an advisor this points to *searching and playing branches*, with a policy as the player that goes on afterwards.
+**Two statements that we take back.** They stood here until a review of the code (section 8).
+
+- *"It had not learned its starts by heart."* We had tested it on starts that it had last played in the first half of the run. On the starts that it had played last, the second run is level with the script (0.1% ±3.0 behind). On starts that it never played it is 3.8% ±2.9 behind. The two other runs show the same direction. So a part of what is missing is memory of a few starts.
+- *"Even a teacher with exact values does not help."* The program charged the taught network too much whenever it named a camp that does not come in time: all that the jungler had earned before that decision. By the reviewer's count its decisions lost about 22 gold and not 30, against 27.6 before the teaching. The test was also small. It cannot tell a limit of the network from too few examples.
+
+**What MC1a says.** The learner went from 86% lost to about as good as the best simple rule, also with camps and deadlines that it had not met. It did not reach the pass line of 5%. All three runs had the faults of section 8, so *how good this learner can become at this problem is open*. We ran no fourth training, because the minutes were needed for MC1b and MC2.
+
+What does not depend on the learner: simple rules lose a tenth, the script of full games 5 to 8%, and a search over the orders finds the best one. Where nothing is left to luck, an advisor should search.
 
 ## 6. MC1b: a camp, a lane, the enemy's jungle, or home?
 
@@ -153,41 +196,46 @@ Three things are in this table and its scenes.
 - **What pays the jungler best costs the team.** Choosing in every scene the plan with the most gold and XP for itself leaves the team 323 ±122 behind choosing for the team.
 - **Simple rules are worse than the script.** Going to the nearest camp or wave gives −194, to the most valuable −244, and to the best pay per second −44.
 
-**MC1b missed.** The pass line was a value above the script's on the 144 final scenes, with an interval that leaves out zero. The learner paid for the team ended **128 ±113 behind** the script. It had 20 minutes, 27,456 episodes and 178,000 decisions. On the validation scenes it had looked better, 77 ahead at its last check.
+**MC1b missed, twice.** The pass line was a value above the script's on the final scenes, with an interval that leaves out zero. The first runs had the faults of section 8. The run that counts is the third, with the repaired learner: 15 minutes, 21,376 episodes, 145,915 decisions. It ended **87 ±78 behind** the script, on 288 final scenes that no earlier run had touched.
 
-| On the 144 final scenes | Ahead of the script | Itself earns | Deaths |
+| On the 288 final scenes | Ahead of the script | Itself earns | Deaths |
 |---|---:|---:|---:|
-| The script | 0 | 1,663 | 0.06 |
-| Home first, then own camps | −28 ±110 | 1,654 | 0.04 |
-| Own camps (its assigned role) | −41 ±105 | 1,628 | 0.01 |
-| **Learner, paid for itself** | −119 ±112 | 1,609 | 0.07 |
-| **Learner, paid for the team** | **−128 ±113** | 1,484 | 0.13 |
-| Rule: best pay per second | −195 ±127 | 1,456 | 0.20 |
-| Own and enemy camps, the soonest first | −226 ±132 | 1,476 | 0.48 |
-| Rule: the highest value | −343 ±132 | 1,321 | 0.20 |
-| Rule: the nearest | −388 ±136 | 1,467 | 0.32 |
-| The best plan of each scene, tested | **+555 ±108** | | |
+| The script | 0 | 1,668 | 0.05 |
+| Own camps (its assigned role) | −45 ±72 | 1,600 | 0.02 |
+| **Learner, paid for the team** | **−87 ±78** | 1,538 | 0.04 |
+| Home first, then own camps | −94 ±76 | 1,589 | 0.03 |
+| Rule: best pay per second | −224 ±98 | 1,457 | 0.18 |
+| Own and enemy camps, the soonest first | −246 ±93 | 1,457 | 0.46 |
+| Rule: the nearest | −392 ±97 | 1,459 | 0.31 |
+| Rule: the highest value | −436 ±94 | 1,302 | 0.25 |
+| The best plan of each scene, tested | **+393 ±84** | | |
 
-It is ahead of the rules "nearest" (259 ±127) and "highest value" (215 ±138). It is not separated from "best pay per second" or from its role's plan. On scenes like training it is 23 behind the script, on combinations it had not met 262 behind, and against the style it had not met 100 behind.
+It beats all three heuristics of the assignment: "nearest" by 305 ±93, "highest value" by 350 ±93 and "best pay per second" by 137 ±99. It is level with its assigned role (−42 ±69). On scenes like training it is 5 behind the script, on combinations it had not met 92, and against the style it had not met 164.
+
+**The repair did not make it better.** On the same 288 scenes the network of the first run is 41 ±92 behind the script, and the repaired one is 46 ±93 behind that. The first one had trained for 20 minutes.
 
 **Does it choose by circumstance?** We changed one thing at a time in 96 fresh scenes and looked at the first 60 s.
 
-| What changed | Paid for the team | Paid for itself |
-|---|---|---|
-| Own camps are there, or gone | Own camps 92% → 0%. Then scuttlers 71%, home 18% | Own camps 98% → 0%. Then it pushes and farms the lane, 99% |
-| Own gone. Enemy camps are there, or gone | Enemy camps 77% → 0% | Farms the lane 95%, or 34% |
-| The laner is there, or at home | No change | No change |
-| Whose wave is coming | No change | No change |
-| 35, 65 or 95% HP | No change | No change |
-| 1,400 gold to spend | No change | No change |
+| What changed | What it does then |
+|---|---|
+| Own camps are there, or gone | Own camps 82% → 9%. Then scuttlers 50%, home 25%, hunting 14% |
+| Own gone. Enemy camps are there, or gone | Enemy camps 3% or 0%. It hardly ever goes there. |
+| The laner is there, or at home | No change |
+| Whose wave is coming | No change |
+| 35, 65 or 95% HP | Home 9%, 8% or 6%. No change to speak of |
+| 1,400 gold to spend | No change |
 
-So it allocates by which camps are there, and by nothing else. **The pay changed what it does in the way we expected of a selfish jungler:** paid for itself it takes the lane when its camps are gone, paid for the team it never does. It then earns 125 ±39 more for itself than the other learner. The team is no worse for it here (10 ±120).
+It allocates by which camps are there, and by little else. For the first learner this was blindness. The repaired one can use its health, as the control of section 8 shows, and after 15 minutes it still does not.
 
-**What we had expected, and what came.** A pass at 50%: no. More farming when the laner is at home, by 10 points: no, the laner made no difference. Own camps when they are there: yes. Paid for itself, 100 more for itself: yes, and 100 less for the team: no. Half of its lead kept against a new style: there was no lead.
+**Is there anything to find in these circumstances?** We asked the plans' values, not the learner (`circumstances.py`). A linear model predicted each plan's lead over the script from what was drawn for a scene, and named the best plan for scenes that it had not seen. On 504 scenes its choices were 59 to 73 *behind* the script. The same scenes hold a gain of 449 ±61 for whoever plays every plan.
 
-**Why it ignored the laner, the wave and its health.** We asked the plans' values on record, not the learner (`circumstances.py`). A linear model predicted each plan's lead over the script from the circumstances of a scene, and named the best one for scenes that it had not seen. Its choices were 61 to 91 *behind* the script, on 216 scenes. The same scenes hold a gain of 524 ±88 for whoever plays every plan. With the laner at home, "farm the lane first, then camps" was as good as the script and not better. So these circumstances say little about what is best here. The gain is in the particulars of a moment: who stands where, and what the others are about to do.
+A test that finds nothing has to say what it would have found. So we planted an effect: a bonus for "farm the lane first" when the laner is at home. A rule worth 170 ±50 was found, with 131 ±57 of it. One worth 70 was not. *So no simple rule in the words "laner, wave, health, gold, camps" is worth much more than about 150 gold here, and smaller ones may exist.*
 
-This is the main result of MC1b, and it is not one about learning. **A moment has to be played to be judged. A rule of thumb in the words "laner, wave, health, gold" did not find the better alternative, and neither did a learner.** A larger model, more scenes or a longer training might find some of it. We did not extend the run, because this result says that there is little to find in what the scenes varied.
+**What we had expected.** A pass at 30%: no. Home at least 10 points more often with 35% HP than with 95%: no, 3 points. Farming at least 10 points more when the laner is at home: no, 0 points. We had written that this would then be a result: these circumstances matter little to this pay. The planted effects support it for large effects only.
+
+**Paid for itself** (first runs, faulty learner, both judged on 144 other scenes). The selfish learner took the lane when its camps were gone, 99% of the time, and the one paid for the team never did. It earned 125 ±39 more for itself. The team was no worse for it (10 ±120). Both missed: 128 ±113 and 119 ±112 behind the script.
+
+**What MC1b says.** The gain is in the particulars of a moment: who stands where, and what the others are about to do. Some of it no player can see, because the one who plays every plan knows how the game goes on. *A moment has to be played to be judged. Three learners, three rules of thumb and a linear model did not find the better alternative.*
 
 ## 7. MC2: the wave or the dragon, and when?
 
@@ -209,8 +257,8 @@ This is the main result of MC1b, and it is not one about learning. **A moment ha
 
 | Plan or rule | Value | Gold and XP alone | Dragons ahead | Deaths |
 |---|---:|---:|---:|---:|
-| Rule: to the dragon when the way takes as long as it needs to appear, home first when hurt | **−232** | | | |
-| The same rule without the way home | −237 | | | |
+| Rule: to the dragon when the way takes as long as it needs to appear, home first when hurt | **−232** | −184 | −0.04 | 0.18 |
+| The same rule without the way home | −237 | −351 | +0.09 | 0.52 |
 | The script | −283 | −96 | −0.14 | 0.09 |
 | Farm the middle, never the dragon | −427 | **−72** | −0.27 | 0.07 |
 | Farm for 45 s, then the dragon | −469 | −313 | −0.12 | 0.43 |
@@ -222,7 +270,7 @@ This is the main result of MC1b, and it is not one about learning. **A moment ha
 
 *The values are below zero because two thirds of the scenes send enemies to the dragon and a quarter leave our jungler elsewhere. Six more plans are in the record.*
 
-- **Pushing first does not pay here.** "Push for 45 s, then go" is worth less than "farm for 45 s, then go", and the dragon plans that push get no more dragons. The usual advice to push before an objective fails in these scenes. An earlier study with four champions gave the same picture ([macro_results.md](macro_results.md) §3).
+- **Pushing first shows no gain.** "Push for 45 s, then go" is worth less than "farm for 45 s, then go", and it gets no more dragons. An earlier study with four champions gave the same picture ([macro_results.md](macro_results.md) §3).
 - **Going too early is the most expensive mistake.** Where nobody contests the dragon, going at once is 814 ±655 behind farming.
 - **Going in time pays when somebody comes.** With one or two enemies on their way, the rule is 329 ±481 ahead of farming, so the direction is not certain on these scenes.
 - Whoever picks the best plan of each scene gains **435 ±258** over the script.
@@ -231,3 +279,233 @@ This is the main result of MC1b, and it is not one about learning. **A moment ha
 
 **Registered** (`mc2.py`, commit 5fbff51): the learner passes if it is above the best rule on the final scenes with an interval that leaves out zero. We gave that a chance of 25%.
 
+**The first run** had the faults of section 8. It ended at −279 on the validation scenes after 20 minutes, behind the rule's −232. The review arrived while it trained, so we did not judge it and kept the final book closed.
+
+**The run that counts missed as well.** 15 minutes, 17,920 episodes, 187,163 decisions. It is **29 ±176 ahead** of the best rule on the 288 final scenes. That is level, and the line asked for more.
+
+| On the 288 final scenes | Ahead of the rule | Gold and XP alone | Dragons ahead | Deaths |
+|---|---:|---:|---:|---:|
+| The rule, and only when our jungler comes and at most two enemies are known there | +110 ±116 | −253 | +0.01 | 0.17 |
+| **Learner, a dragon at its price** | **+29 ±176** | −503 | **+0.14** | 0.22 |
+| The rule: in time, home first when hurt | 0 | −382 | +0.02 | 0.20 |
+| The script | −53 ±181 | −306 | −0.08 | 0.10 |
+| Farm the middle | −64 ±164 | −184 | −0.18 | 0.10 |
+| Farm for 45 s, then the dragon | −114 ±179 | −437 | −0.02 | 0.36 |
+| Push the middle | −189 ±172 | −257 | −0.22 | 0.29 |
+| Push for 45 s, then the dragon | −221 ±183 | −442 | −0.10 | 0.50 |
+| To the dragon at once | −420 ±183 | −862 | +0.07 | 0.56 |
+| The best plan of each scene, tested | **+489 ±194** | | | |
+
+- It is clearly ahead of *always going* (449 ±186), and not separated from *never going* (93 ±184), the script (82 ±177) or either rule.
+- It takes the most dragons of all. Against farming it gives up 319 gold and XP and gains 0.32 dragons, so it buys them at about 1,000 gold each. Its pay said 1,298.
+- The network of the first run is 136 ±165 behind the rule here. The repaired one is 165 ±178 ahead of that network, so the repair is likely but not shown to help.
+
+**It chooses by circumstance.** One thing changed at a time in 96 fresh scenes, and the share of the first 60 s that it spends on the dragon:
+
+| What changed | Share for the dragon | What else moves |
+|---|---|---|
+| The dragon is there, comes in 20, 40, 60 or 90 s | 45, 40, 38, 31, **14%** | At 90 s it farms, pushes or goes home |
+| None, one, two or four enemies come, the dragon is there | 45, 45, 40, **27%** | More time at home and in the lane |
+| The same, but it comes in 40 s | 38, 40, 42, 38% | No change. The enemies set out late, so it may not see them. |
+| Our jungler is near, at home, or busy elsewhere | 40, 30, **24%** | |
+| Ten enemy minions come, none more, ten of ours | **29**, 37, 43% | With the enemy wave it farms: 27% against 15% |
+| 35, 65 or 95% HP | **26**, 32, 42% | Home 22, 18 or 10% |
+| 1,400 gold to spend | 35 → 34% | No change |
+
+Nobody told it any of this. The pay names gold, XP and dragons.
+
+**What we had expected.**
+
+| | Expected | Came |
+|---|---|---|
+| 1 | A pass at 25% | No |
+| 2 | 10 points more for the dragon when our jungler is near than when it is busy, and when one or two enemies come than when four do | Yes: 16 points, and 13 to 18 |
+| 3 | It leaves later when the dragon comes later, and spends less than a quarter of the first minute on it at 90 s | Yes: 14% |
+| 4 | Without the dragon's price it goes there less | Not run, for lack of minutes |
+| 5 | Home 10 points more often with 35% HP than with 95% | Yes: 12 points |
+
+**The parts of the assignment,** by kind of scene. *These groups were cut after the run, the intervals are wide, and few of the differences are certain.*
+
+| Scenes | Number | Learner against the rule | against never going | Always going against never going |
+|---|---:|---:|---:|---:|
+| MC2a: nobody contests | 59 | +99 ±295 | −86 ±352 | −287 ±428 |
+| MC2b: somebody contests, our jungler comes | 155 | +8 ±269 | +100 ±273 | −488 ±254 |
+| MC2c: four enemies stand at the pit | 22 | −247 ±733 | +57 ±703 | −964 ±546 |
+| MC2c: our jungler is busy | 74 | +17 ±314 | +221 ±328 | −136 ±383 |
+| MC2c: ten enemy minions come | 82 | +147 ±335 | +206 ±344 | −387 ±391 |
+| MC2c: 35% HP | 91 | +200 ±304 | **+527 ±318** | −85 ±341 |
+| The dragon comes in 60 or 90 s | 90 | −40 ±305 | +174 ±354 | −592 ±356 |
+| The dragon is there | 48 | +47 ±392 | +246 ±410 | +251 ±427 |
+
+*Always rotating* is a mistake here over all scenes and in most kinds of them. *Never rotating* is a clear mistake only with 35% HP, and there going home first is part of what is better. The one kind in which going at once looks right is a dragon that is already there. That agrees with the usual advice, and it is not certain.
+
+**Do these circumstances name the best plan?** The linear model of section 6 was between 13 and 34 *behind* the script here, on 396 scenes. It is less sharp than in MC1b: a planted rule had to be worth about 260 before it was found. Playing every plan gains 513 ±149.
+
+**What MC2 says.**
+
+1. *Conditional timing was learned.* From gold, XP and a price for the dragon, the learner came to join or stay by the clock, by who comes, by the wave and by its health. That is strategic timing. How to farm, push and fight at the dragon was scripted, so the run says nothing about those.
+2. *It was not better than two lines of rule.* Whoever knows "leave in time, and go home first when hurt" has as much.
+3. *Pushing before the dragon showed no advantage* (−106 ±152 against farming first). We did not look for a rule change that would make it pay.
+4. *Whether to join at all is nearly even in this map* at the price that we use. "Farm", "script" and "rule" lie within 64 gold of each other. Most of what is at stake is *when*.
+
+## 8. Faults in the learner, found late
+
+All of MC1a and MC1b had missed, two explanations had failed, and MC2 was training. We then gave the code to a reader who had not written it and asked what in it could make a result wrong. The judging was right. The training was not. The numbers in the table are the reviewer's, and we checked the code behind each fault.
+
+| Fault | What it did | Where |
+|---|---|---|
+| Each round brought one new start, and each start was played in 64 rounds in a row and never again | Only 282 to 876 of the 1,536 to 2,048 starts were ever used. The policy leaned towards the latest ones. | All six runs |
+| A round lasted 24 looks and an episode 36 | In every second episode the 60 s after the last decision were not paid, although section 4 promised it. A decision that was cut in the middle looked 50 to 70 gold too poor. | MC1b and MC2. In MC1a only the cut. |
+| A camp that is gone was "25 minutes away", in an input whose other numbers are near one | It drowned everything else. 92% of the units in MC1b's first layer stood at their limit. The step from 35% to 95% HP moved the policy by 0.003. | MC1b, probably MC1a |
+
+**A positive control** (`control.py`). A learner that ignores something either does not need it or cannot use it. To tell the two apart, we showed the learner real scenes and paid it by a rule that we made up: going home pays when it has less than half of its HP, and costs otherwise. Luck was added to each pay. The number of decisions was that of a run of 20 minutes.
+
+| Share of the possible gain that it found, on scenes that were kept out | MC1b's scenes, before | after the repair | MC2's scenes, before | after |
+|---|---:|---:|---:|---:|
+| An effect of 0.3 spreads of luck | **0%** | 77% | 86% | 91% |
+| An effect of a whole spread | **0%** | 93% | 92% | 97% |
+
+*"Before" and "after" differ only in how the inputs are scaled. The other two faults have no part in this test.*
+
+In MC1b's scenes the old learner could not have found *any* choice by its health. We had reported that "it ignored its health" as something about the game.
+
+**The repair.** Every round plays 64 whole episodes. Every start is used once before any comes again. A camp that comes later than 3 minutes counts as 3 minutes, and every input is brought to a spread of one. Three tests hold this down. The values of the plans and rules were not touched. Four of them, played again, are equal to the record in every number.
+
+**What it cost.** 50 of the first 83 minutes went into learners for MC1b and MC2 with these faults. A control of a few minutes before the first run would have shown the worst of them. It is now the first step of every learning experiment here (D-170).
+
+## 9. What the pay and the prices change
+
+**The price of a dragon and of XP** (`sensitivity.py`). The final games of MC2 were counted again. Nothing was played or trained.
+
+| An XP counts | A dragon counts | Best single plan | Another plan is best in | The learner is ahead of the rule by |
+|---:|---:|---|---:|---:|
+| **0.42** | **1,298** (ours) | the script | | +29 ±176 |
+| 0.42 | 0 | farm | 27% of the scenes | −120 ±130 |
+| 0.42 | 480 | farm | 17% | −65 ±139 |
+| 0.42 | 1,875 | the script | 6% | +95 ±211 |
+| 0.42 | 2,553 (what the wins say) | farm 45 s, then the dragon | 9% | +173 ±257 |
+| 1.0 | 1,298 | farm | 18% | −37 ±232 |
+| 1.5 | 0 | farm | 46% | −242 ±260 |
+
+- **A score without the dragon's lasting value answers "farm".** Whoever follows our price while the truth is zero gives up 224 gold a scene, and 77 when the truth is what the wins say.
+- **The price of XP matters as much.** In MC1b the script stays the best plan at every price of XP, and the best plan of a scene changes in 19 to 30% of them.
+- *The learner was trained at one price.* A learner that is trained at another one would behave otherwise, and this table cannot show that.
+
+**The horizon.** After the learner's own two minutes it is 163 ±31 behind the script in MC1b, and in the three minutes after that it wins back 76 ±74. In MC2 the picture is the same against the rule, in gold and XP: 189 ±87 behind, then 69 ±117 won back. A judge who looks two minutes ahead would have called both learners clearly worse. In 70 to 75% of the scenes another plan looks best after two minutes than after five. A good part of that is luck, because the best of 12 to 14 noisy values changes easily.
+
+**For itself or for the team.** The plan that pays the jungler best costs the team 271 ±68 in MC1b, and the one that pays the mid laner best costs it 502 ±163 in MC2, against choosing for the team. The one learner that was paid for itself took its teammate's lane (section 6).
+
+**Did a learner cheat its pay?** We looked at what the pay could tempt it to: dying for a small gain, waiting at home, taking a teammate's income, and trading champions for dragons. Paid for the team, the learners die as often as the rules (0.04 and 0.22 times a scene), spend 6 to 25% of the first minute at home, and the jungler leaves its teammates' lanes alone. We found no trick. *This is a look at a few numbers and eight replays, and no proof.* What each kind of reward would pay for a trick is computed in [rewards.md](rewards.md) §8.
+
+**Winning was not measured here.** 288 scenes of five minutes say who gains, and not who wins. An earlier study of the same map found that 1,200 gold and XP more did not visibly win more games ([macro_results.md](macro_results.md)).
+
+## 10. Are jobs justified, and is a hierarchy?
+
+**Jobs: yes, for allocation and timing.** With them a run of 15 minutes went from chance to the level of a good rule, and in MC2 to behaviour that depends on five circumstances. A learner decided 7 to 10 times in two minutes. With an order every 8 ticks it would be 450 times.
+
+**What we cannot say** is how much jobs give away. That needs the same problem with orders. The program is written (`mc1a.py --orders`) and was not run, because the review cost us the minutes. The case for jobs rests on the argument of [learning_architecture.md](learning_architecture.md) §4 and not on a measurement.
+
+**A hierarchy: no, not on this evidence.** In a hierarchy a manager names goals and a learned worker carries them out. We saw no failure that a better hand would clearly have cured, and we did not test for one. What we saw fail was choosing. A learned hand adds a second learner that changes while the first one learns. We would build one only after the test of [learning_architecture.md](learning_architecture.md) §7: a macro value that changes its sign when another hand does the same job.
+
+**What the jobs already know.** A policy that chooses when to push shows timing. It does not show that it found out how pushing is done. In MC2 the learner showed *when to leave, join, stay and go home*. Farming, pushing, clearing, fighting at the dragon and walking home were scripted, and so was every other champion.
+
+## 11. What was corrected in the simulator
+
+Mechanics version 3 of the full map, before any training. The single lane and its digests are unchanged.
+
+| Correction | Source or reason | Decision |
+|---|---|---|
+| **The first clear.** The pet hits every monster that fights the jungler, Smite's second charge comes at 0:48, and one number, the jungler's damage to monsters, went from 2.2 to 2.0. Our fastest clear takes 173.9 s, where a tracker has 177 s as the median of Master and above. | Client files of 16.24 for HP, attack, gold and times of all six camps. Published times at which six champions finish each camp. *One number was fitted to these times, so they are no independent test of it.* | D-159 |
+| **Gold keeps a use.** 28 more items and ten builds as data, bought by a script. A champion ends a scripted game with 440 to 1,840 gold unspent, where it was 4,460 to 10,080. | Prices and attributes from the client's data. Effects beyond attributes are left out. | D-160 |
+| **Four small faults,** such as gold for a shared kill that always went to the lower seat | A scene for each | D-161 |
+| **Four styles of script** as partners and opponents | OpenAI Five trained against a pool. None of ours is the best. | D-162 |
+| **A job never waits for teammates** | A learner that named it would have seemed to group | D-163 |
+
+**The new digests were checked by an agent that had not made the changes.** It put a switch on each of them. With all off, 72 of 72 scripted games were equal to the old engine. Each alone changed games only from the first tick at which it can act (D-164). That check also found a cause that we had not listed, and two mistakes.
+
+**What we left as it is.** Laners die at jungle camps. That follows from the reference's own numbers, and we asked the jungler in MC1b in place of tuning it (D-165).
+
+## 12. Replays to watch
+
+`v2/studies/rift_learning/show.py` makes eight, and `v2/studies/rift_map/make_replays.py` seven of the map itself. Then `cd v2/viewer && npm run dev`, and open `/rift.html`.
+
+**No scene was picked by eye.** For each of MC1b and MC2 all 288 final scenes were ranked by how far the learner is ahead. We show the one nine tenths of the way up and the one a tenth of the way up, each once as the learner played it and once as the script or the rule did.
+
+| Scene | What to look for |
+|---|---|
+| MC1b, a good one (+751) | The learner clears its two camps at the bottom of its jungle, takes a scuttler, goes home, and takes the other scuttler. |
+| MC1b, a bad one (−892) | It goes home first, spends 35 s on a scuttler, hunts an enemy, goes home again, and only then turns to its camps. |
+| MC2, a good one (+2,012) | It stays in the lanes while the rule has already left, comes to the dragon 20 s later, and pushes the top lane afterwards. |
+| MC2, a bad one (−1,624) | With 35% HP it farms and pushes for 30 s, goes home, and leaves for the dragon at 50 s. The rule went home at once and left at 25 s. |
+
+The choices of all ten seats are on record (`results/shown.json`), so the replays can be made again without the trained networks. Each recorded game ends with the same numbers as the learner's own.
+
+## 13. What it cost
+
+| Training | Minutes | Episodes | Decisions |
+|---|---:|---:|---:|
+| MC1a, three runs | 30.0 | 151,566 | 819,948 |
+| MC1a, why it missed (copying a rule, exact values) | 2.5 | | 2,512 |
+| MC1b, two runs with the faulty learner | 30.0 | 41,408 | 273,656 |
+| MC2, one run with the faulty learner | 20.0 | 26,368 | 305,530 |
+| The positive control | 6.3 | made-up pay | 2.2 million |
+| **MC1b, the run that counts** | 15.0 | 21,376 | 145,915 |
+| **MC2, the run that counts** | 15.0 | 17,920 | 187,163 |
+| Four smoke tests | 1.0 | 194 | 2,425 |
+| **Together, of 120** | **119.9** | | |
+
+- One seed for each run, no run above 20 minutes, six threads for the games and three for the networks on the development PC. A program kept the ledger and refused what did not fit.
+- The learners played 9,688 hours of game time.
+- **Not training, and not counted there:** the plans' values, about 25 minutes, and the scripted games for the price of a dragon.
+- *The control was planned with 2 minutes and took 6.* We had guessed the time of an update and not measured it. With the four minutes the learner with orders could have had a short run.
+- **What we would do again in another order:** control first, review of the learner second, training third.
+
+## 14. What this means for the post-game advisor
+
+1. **Branching is the core.** The advisor should take a moment of a finished game, play the alternatives from it, and compare. It found 393 to 543 gold more than any fixed plan in two different problems. Nothing that named an answer without playing came close.
+2. **A learned policy is a player and not a judge.** Its place is to play on after an alternative, as a more natural partner than a script. For that, "as good as a good rule, and depending on the situation" may be enough. MC2's learner would be a first candidate.
+3. **The advisor has to show its uncertainty.** One scene, two displacements: the spread of a value is 645 gold in MC2. A gain of 500 in one moment needs a dozen or more repeats before it is an advice.
+4. **It has to say what it counts.** A dragon at 0 or at 2,553 gives other advice. The price, or better the chance to win, belongs on the page beside the advice.
+5. **It knows more than the player did.** Playing on uses what nobody could see. An honest advisor separates "this would have been better" from "you could have known it". We have not measured how large the second part is, and it is the most important open question for the product.
+6. **Real games are still far away.** The states came from our scripts, the champions share one kit, and no value was checked against real play.
+
+## 15. The experiments we propose next
+
+None is started. The order is ours, and the owner decides. Each would begin with a positive control (D-170).
+
+| | Experiment | What it would settle | Learner | Training |
+|---|---|---|---|---:|
+| 1 | **How much of a gain could the player have known?** Play every plan from states that look the same to the team and differ in what is hidden. | Point 5 above. Needed for any advice. | None | 0 |
+| 2 | **A policy as the one who plays on.** Value MC2's plans once more with the learner in the middle lane after the two minutes, in place of the script. | Do values depend on who plays on? | MC2's, as it is | 0 |
+| 3 | **Jobs against orders** on MC1a, and MC1a with the repaired learner | What jobs give away (section 10) | Ready | 25 min |
+| 4 | **MC3, roaming:** the mid laner may leave for a side lane that is under attack | A choice between two places whose worth depends on others | One seat | 30 min, two seeds |
+| 5 | **Jungle and lane together:** jungler and mid laner learn at once | Do two learners share a dragon and a wave? The first step to MC5. | Two seats, one network, team spirit 1 | 45 min |
+| 6 | **Coordinated play of a whole team** | | Five seats | Not before 1, 2 and 5 |
+
+We would run 1 and 2 first. They cost no training and decide whether the numbers of 3 to 6 can be used for advice.
+
+## 16. Limits, and what the owner has to decide
+
+**Limits.**
+
+- **One seed for each run.** Another seed could end above or below. The intervals cover scenes and not seeds.
+- **The learners were still improving,** or not yet flat, when their time was over. "This learner in 15 minutes" is what was measured.
+- **Scripts all around.** A value holds for these nine scripts. The enemy that the learner had not met cost it 164 gold in MC1b.
+- **The best plan is the best of 12 to 14 that we wrote.** The true best is higher.
+- **MC2 sends the others by a fixed rule.** They do not react to what the learner does, and it cannot call them.
+- **Fights are scripted, and mana was not varied.** MC2b shows being there, and not fighting well.
+- **Five minutes, gold, XP and a price.** Not a win.
+- **Groups of scenes were cut after the run.** Read their differences as questions.
+
+**Decisions for the owner.**
+
+| | Question | Our proposal |
+|---|---|---|
+| O-88 | What is a dragon worth? | Keep 1,298 and show 0 to 2,553 beside it. A better number needs several thousand scripted games, about two hours without training. |
+| O-89 | What comes first after this? | Experiments 1 and 2 of section 15, before MC3 |
+| O-90 | Is another training budget granted, and for what? | 25 minutes for experiment 3 when 1 and 2 are done. Nothing before. |
+| O-81, O-85, O-87 | One kit for ten, a delay of the observation, laners at camps | Unchanged. Nothing in MC1 or MC2 forces them. |
+
+## 17. The repository
+
+GROWTH
