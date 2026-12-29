@@ -1,6 +1,7 @@
 // The full map as a whole: a game is determined by its rules, seed and commands, its two sides are
 // images of each other, and its lanes do not disturb each other.
 #include <algorithm>
+#include <cstring>
 #include <span>
 
 #include "rift_replay.hpp"

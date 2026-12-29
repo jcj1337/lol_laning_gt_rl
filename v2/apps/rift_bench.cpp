@@ -262,7 +262,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     const std::string data = argv[1];
-    const int runs = argc > 2 ? std::max(1, std::atoi(argv[2])) : 5;
+    const int runs = argc > 2 ? std::max(1, static_cast<int>(std::strtol(argv[2], nullptr, 10))) : 5;
     std::printf("one core, %d runs of each. A state has %zu bytes. Ticks per second in thousands: median (slowest to fastest)\n", runs, sizeof(RiftState));
     std::printf("%-28s %7s %8s %9s %9s  %-24s %-24s\n", "scene", "ticks", "minions", "champions", "monsters", "engine alone", "with scripted players");
     std::vector<RiftState> states;
