@@ -6,10 +6,13 @@ length of each decision. The parts here are shared by all studies of this folder
 
   Work        which seat learns, which jobs it may name, and how long an episode can be
   play        lets any chooser play a list of starts, and keeps the records: agents, rules and fixed plans alike
-  train       PPO for one Work, with the clock of the ledger
+  train       PPO for one Work, with the clock of the ledger. Each round plays 64 starts from beginning to end
+
+The first runs of MC1a, MC1b and MC2 used another `train` (commit 0817bee), in which a review found three faults.
+Their networks load only with the code of that commit. docs/v2/mc1_mc2.md section 8 says what was wrong.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -28,6 +31,8 @@ SECTION = {name: at for name, at, _, _ in rift.RIFT_SECTIONS}
 OBS = rift.RIFT_OBS_SIZE
 EXTRAS = 1
 """What the learner sees besides the observation: the time that is left in the episode."""
+FAR = 3.0
+"""Minutes. A camp that comes later comes after the end of every episode here, so the learner reads any later time as this one."""
 
 
 def farm(lane: int) -> int:
@@ -174,14 +179,14 @@ class Played:
         return self.champions[looks, np.arange(len(looks))]
 
 
-def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], choose: Chooser, style: tuple[rift.Style, rift.Style] = (rift.Style.FIRST, rift.Style.FIRST),
+def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], choose: Chooser, styles: Sequence[tuple[rift.Style, rift.Style]] = ((rift.Style.FIRST, rift.Style.FIRST),),
          then: float = 0.0, threads: int = 6, sent: np.ndarray | None = None) -> Played:
     """Plays every start once. The chooser has `seconds` of each, and then the script leads the seat for `then` seconds more. `sent` holds for the chooser's seconds.
 
-    A game that ends early keeps its last record.
+    Game g is played by `styles[g % len(styles)]`. A game that ends early keeps its last record and is not asked again.
     """
     count, longest = len(starts), int(np.ceil((max(seconds) + then) / SECONDS))
-    env = batch(setup, work, starts, [(longest + 1) * SECONDS] * count, count, [style], threads)
+    env = batch(setup, work, starts, [(longest + 1) * SECONDS] * count, count, styles, threads)
     holder, own = Holder(count, home_of(setup), work.hurt), np.asarray(seconds)
     actions = no_actions(work, count)
     champions, teams, jobs, asked, everybody = [env.champions.astype(np.float32)], [env.teams.astype(np.float32)], [], [], []
@@ -190,7 +195,7 @@ def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Se
     for look in range(longest):
         obs = env.obs[:, work.seat].copy()
         left = own - look * SECONDS
-        asks = holder.asks(obs) & (left > 0)
+        asks = holder.asks(obs) & (left > 0) & ~over
         job = holder.take(asks, choose(obs, left, look))
         actions[:, work.seat, 0] = np.where(left > 0, np.where(alive(obs), job, REST), SCRIPT)
         send(work, env.obs, sent & (left > 0)[:, None], actions)
@@ -206,8 +211,26 @@ def play(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Se
     return Played(np.array(champions), np.array(teams), np.array(jobs), np.array(asked), np.array(everybody))
 
 
+class Scaled(nn.Module):
+    """Gives every input a mean of 0 and a spread of 1, and cuts it at 5 spreads. `train` measures both in one round before it learns, and they stay."""
+
+    def __init__(self, inputs: int) -> None:
+        super().__init__()
+        self.register_buffer("mean", torch.zeros(inputs))
+        self.register_buffer("spread", torch.ones(inputs))
+
+    def measure(self, x: torch.Tensor) -> None:
+        spread = x.std(0)
+        self.mean.copy_(x.mean(0))
+        # An input that never changed keeps its size, and one that hardly changed is not blown up more than 20 times.
+        self.spread.copy_(torch.where(spread < 1e-6, torch.ones_like(spread), spread.clamp(min=0.05)))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return ((x - self.mean) / self.spread).clamp(-5.0, 5.0)
+
+
 def layers(inputs: int, out: int, last: float) -> nn.Sequential:
-    net = nn.Sequential(nn.Linear(inputs, 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh(), nn.Linear(128, out))
+    net = nn.Sequential(Scaled(inputs), nn.Linear(inputs, 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh(), nn.Linear(128, out))
     nn.init.orthogonal_(net[-1].weight, last)
     return net
 
@@ -222,7 +245,7 @@ class CampActor(nn.Module):
 
     def __init__(self, work: Work) -> None:
         super().__init__()
-        self.trunk = nn.Sequential(nn.Linear(OBS + EXTRAS, 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh())
+        self.trunk = nn.Sequential(Scaled(OBS + EXTRAS), nn.Linear(OBS + EXTRAS, 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh())
         self.jobs = nn.Linear(128, len(work.jobs))
         self.mark = nn.Parameter(torch.zeros(16, 8))
         self.score = nn.Sequential(nn.Linear(128 + 5 + 8, 64), nn.Tanh(), nn.Linear(64, 64), nn.Tanh(), nn.Linear(64, 1))
@@ -243,7 +266,10 @@ class CampActor(nn.Module):
 
 
 def inputs_of(obs: np.ndarray, left: np.ndarray) -> torch.Tensor:
-    return torch.from_numpy(np.concatenate([obs, np.asarray(left, dtype=np.float32)[:, None] / 60.0], axis=1).astype(np.float32))
+    x = np.concatenate([obs, np.asarray(left, dtype=np.float32)[:, None] / 60.0], axis=1).astype(np.float32)
+    minutes = x[:, SECTION["camps"] + 4 : SECTION["camps"] + 80 : 5]
+    np.minimum(minutes, FAR, out=minutes)
+    return torch.from_numpy(x)
 
 
 def agent(work: Work, actor: nn.Module) -> Chooser:
@@ -256,18 +282,16 @@ def agent(work: Work, actor: nn.Module) -> Chooser:
     return choose
 
 
-def lasting_gae(reward: np.ndarray, value: np.ndarray, asked: np.ndarray, ended: np.ndarray, after: np.ndarray, discount: float, trace: float) -> np.ndarray:
-    """GAE for decisions that last, shape (looks, games). `asked` marks the looks at which one begins.
+def lasting_gae(reward: np.ndarray, value: np.ndarray, asked: np.ndarray, discount: float, trace: float) -> np.ndarray:
+    """GAE for decisions that last, over complete episodes, shape (looks, games). `asked` marks the looks at which one begins.
 
     The reward of a decision is the discounted sum of its looks, and the value after it is discounted by its
-    length. An episode that ended leaves nothing after it. `after` is the critic's value at the end of the
-    rollout, where a decision may still be going on.
+    length. The last decision of an episode gets all that is paid until its end, and nothing comes after that.
     """
-    paid, carried = np.zeros(reward.shape[1]), np.zeros(reward.shape[1])
-    lasts, following = np.zeros(reward.shape[1]), after.astype(float)
+    games = reward.shape[1]
+    paid, carried, lasts, following = np.zeros(games), np.zeros(games), np.zeros(games), np.zeros(games)
     advantage = np.zeros(reward.shape)
     for t in range(len(reward) - 1, -1, -1):
-        paid, lasts, following, carried = (np.where(ended[t], 0.0, x) for x in (paid, lasts, following, carried))
         paid = reward[t] + discount * paid
         lasts = lasts + 1
         factor = discount**lasts
@@ -281,8 +305,7 @@ def lasting_gae(reward: np.ndarray, value: np.ndarray, asked: np.ndarray, ended:
 @dataclass(frozen=True)
 class Settings:
     games: int = 64
-    looks: int = 24
-    """Looks of one rollout, 5 s each."""
+    """Episodes of one round. Each is played to its end, and then the networks change."""
     threads: int = 6
     rate: float = 5e-4
     entropy: float = 0.01
@@ -296,84 +319,112 @@ Pay = Callable[[np.ndarray, np.ndarray, np.ndarray, np.ndarray], np.ndarray]
 """The learner's reward in each game from (champions, teams) before and after a look."""
 
 
-def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], styles: Sequence[tuple[rift.Style, rift.Style]], pay: Pay, clock: Clock, s: Settings,
-          stop: Callable[[nn.Module, int], bool] | None = None, check_every: float = 2.0, tail: float = 0.0, actor: nn.Module | None = None, critic: nn.Module | None = None, sent: np.ndarray | None = None) -> tuple[nn.Module, nn.Module, list[dict]]:
-    """Trains until `stop` says that the criterion is met, asked every `check_every` minutes, or until the clock is over.
+@dataclass
+class Decisions:
+    """What a round leaves to learn from, a row for each decision."""
+
+    x: torch.Tensor
+    job: torch.Tensor
+    logp: torch.Tensor
+    value: torch.Tensor
+    advantage: torch.Tensor
+
+
+def rounds(starts: int, games: int, rng: np.random.Generator) -> Iterator[np.ndarray]:
+    """The numbers of the starts of each round, without end. Every start comes once before any of them comes again."""
+    waiting = np.zeros(0, dtype=int)
+    while True:
+        while len(waiting) < games:
+            waiting = np.concatenate([waiting, rng.permutation(starts)])
+        yield waiting[:games]
+        waiting = waiting[games:]
+
+
+def practise(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], sent: np.ndarray, seconds: float, tail: float, styles: Sequence[tuple[rift.Style, rift.Style]], pay: Pay, actor: nn.Module, critic: nn.Module, normalizer: ReturnNormalizer, s: Settings) -> tuple[Decisions, float]:
+    """Plays every start once to its end with jobs drawn from the policy. Returns the decisions and what was paid in all."""
+    jobs = np.array(work.jobs)
+    looks: list[tuple[torch.Tensor, ...]] = []
+
+    def explore(obs: np.ndarray, left: np.ndarray, look: int) -> np.ndarray:
+        x = inputs_of(obs, np.maximum(left, 0.0))
+        with torch.no_grad():
+            chosen = torch.distributions.Categorical(logits=actor(x))
+            job = chosen.sample()
+            looks.append((x, job, chosen.log_prob(job), critic(x)[:, 0] * normalizer.std + normalizer.mean))
+        return jobs[job.numpy()]
+
+    played = play(setup, work, starts, [seconds] * len(starts), explore, styles, tail, s.threads, sent)
+    paid = pay(played.champions[:-1], played.teams[:-1], played.champions[1:], played.teams[1:])
+    x, job, logp, value = (torch.stack(part) for part in zip(*looks, strict=True))
+    advantage = torch.from_numpy(lasting_gae(paid, value.numpy(), played.asked, work.discount, s.trace)).float()
+    asked = torch.from_numpy(played.asked)
+    return Decisions(x[asked], job[asked], logp[asked], value[asked], advantage[asked]), float(paid.sum())
+
+
+def improve(actor: nn.Module, critic: nn.Module, optimizer: torch.optim.Optimizer, normalizer: ReturnNormalizer, d: Decisions, s: Settings) -> tuple[float, float]:
+    """One update of PPO. Returns the entropy of the policy and how much of the returns the critic had foreseen."""
+    target = d.advantage + d.value
+    fit = explained_variance(d.value, target)
+    normalizer.update(target)
+    goal = ((target - normalizer.mean) / normalizer.std).float()
+    advantage = (d.advantage - d.advantage.mean()) / (d.advantage.std() + 1e-8)
+    for _ in range(s.epochs):
+        for part in torch.randperm(len(d.x)).chunk(s.parts):
+            now = torch.distributions.Categorical(logits=actor(d.x[part]))
+            ratio = (now.log_prob(d.job[part]) - d.logp[part]).exp()
+            loss = -torch.min(ratio * advantage[part], ratio.clamp(0.8, 1.2) * advantage[part]).mean() + 0.5 * (critic(d.x[part])[:, 0] - goal[part]).square().mean() - s.entropy * now.entropy().mean()
+            optimizer.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_([*actor.parameters(), *critic.parameters()], 0.5)
+            optimizer.step()
+    return float(now.entropy().mean().detach()), fit
+
+
+def measure_inputs(x: torch.Tensor, *networks: nn.Module) -> None:
+    for network in networks:
+        for part in network.modules():
+            if isinstance(part, Scaled):
+                part.measure(x)
+
+
+def train(setup: rift.RiftSetup, work: Work, starts: Sequence[bytes], seconds: Sequence[float], styles: Sequence[tuple[rift.Style, rift.Style]], pay: Pay, clock: Clock, s: Settings, actor: nn.Module,
+          stop: Callable[[nn.Module, int], bool] | None = None, check_every: float = 2.0, tail: float = 0.0, sent: np.ndarray | None = None) -> tuple[nn.Module, list[dict]]:
+    """Trains `actor` until `stop` says that the criterion is met, asked every `check_every` minutes, or until the clock is over. Returns the critic and the curve.
 
     Checks count as training time. The learner decides for `seconds` of each start. Then the script leads its
     seat for `tail` seconds more, whose pay belongs to the last decision, so that a decision answers for what
-    it leaves behind. Give an actor and a critic to go on with trained ones.
+    it leaves behind.
     """
     torch.manual_seed(s.seed)
     torch.set_num_threads(3)
-    actor = layers(OBS + EXTRAS, len(work.jobs), 0.01) if actor is None else actor
-    critic = layers(OBS + EXTRAS, 1, 1.0) if critic is None else critic
+    critic = layers(OBS + EXTRAS, 1, 1.0)
     optimizer = torch.optim.Adam([*actor.parameters(), *critic.parameters()], lr=s.rate)
-    normalizer = ReturnNormalizer()
-    env = batch(setup, work, starts, [t + tail for t in seconds], s.games, styles, s.threads)
-    holder, jobs_of = Holder(s.games, home_of(setup), work.hurt), np.array(work.jobs)
-    lengths = np.asarray(seconds)
+    normalizer, lengths = ReturnNormalizer(), np.asarray(seconds, dtype=float)
     sent = np.zeros((len(starts), rift.RIFT_SEATS), dtype=bool) if sent is None else sent
-    start_of = np.arange(s.games) % len(starts)
-    left = lengths[start_of].astype(float)
-    actions = no_actions(work, s.games)
+
+    def play_round(numbers: np.ndarray) -> tuple[Decisions, float]:
+        """Starts with the same deadline are played together, so that no game waits for a longer one."""
+        parts, paid = [], 0.0
+        for length in np.unique(lengths[numbers]):
+            of = numbers[lengths[numbers] == length]
+            decisions, sum_paid = practise(setup, work, [starts[n] for n in of], sent[of], float(length), tail, styles, pay, actor, critic, normalizer, s)
+            parts.append(decisions)
+            paid += sum_paid
+        return Decisions(*(torch.cat([getattr(p, name) for p in parts]) for name in Decisions.__dataclass_fields__)), paid
+
+    order = rounds(len(starts), s.games, np.random.default_rng(s.seed))
+    measure_inputs(play_round(next(order))[0].x, actor, critic)
     log: list[dict] = []
-    decisions = looks = episodes = 0
-    next_check = check_every
+    decisions, episodes, played_seconds, next_check = 0, 0, 0.0, check_every
     while not clock.over():
-        kept: dict[str, list] = {name: [] for name in ("x", "a", "logp", "value", "pay", "asked", "ended")}
-        for _ in range(s.looks):
-            obs = env.obs[:, work.seat].copy()
-            before = env.champions.copy(), env.teams.copy()
-            asks = holder.asks(obs) & (left > 0)
-            x = inputs_of(obs, np.maximum(left, 0.0))
-            with torch.no_grad():
-                chosen = torch.distributions.Categorical(logits=actor(x))
-                a = chosen.sample()
-                value = critic(x)[:, 0].numpy() * normalizer.std + normalizer.mean
-            job = holder.take(asks, jobs_of[a.numpy()])
-            actions[:, work.seat, 0] = np.where(left > 0, np.where(alive(obs), job, REST), SCRIPT)
-            send(work, env.obs, sent[start_of] & (left > 0)[:, None], actions)
-            env.step(actions)
-            ended = np.asarray(env.ended) != int(rift.RiftEnd.NONE)
-            after = np.where(ended[:, None, None], env.final_champions, env.champions), np.where(ended[:, None, None], env.final_teams, env.teams)
-            for name, what in zip(kept, (x, a, chosen.log_prob(a), value, pay(*before, *after), asks, ended), strict=True):
-                kept[name].append(what)
-            left = left - SECONDS
-            if ended.any():
-                # Episode e of game g begins from start (g + e) modulo their number.
-                start_of[ended] = (start_of[ended] + 1) % len(starts)
-                left[ended] = lengths[start_of[ended]]
-                holder.begin_again(ended)
-                episodes += int(ended.sum())
-        with torch.no_grad():
-            last = critic(inputs_of(env.obs[:, work.seat].copy(), np.maximum(left, 0.0)))[:, 0].numpy() * normalizer.std + normalizer.mean
-        reward, asked = np.array(kept["pay"]), np.array(kept["asked"])
-        advantage = lasting_gae(reward, np.array(kept["value"]), asked, np.array(kept["ended"]), last, work.discount, s.trace)
-        used = torch.from_numpy(asked)
-        adv = torch.from_numpy(advantage[asked]).float()
-        old_value = torch.from_numpy(np.array(kept["value"])[asked]).float()
-        target = adv + old_value
-        fit = explained_variance(old_value, target)
-        normalizer.update(target)
-        x, a, old = torch.stack(kept["x"])[used], torch.stack(kept["a"])[used], torch.stack(kept["logp"])[used]
-        goal = ((target - normalizer.mean) / normalizer.std).float()
-        adv = (adv - adv.mean()) / (adv.std() + 1e-8)
-        for _ in range(s.epochs):
-            for part in torch.randperm(len(x)).chunk(s.parts):
-                now = torch.distributions.Categorical(logits=actor(x[part]))
-                ratio = (now.log_prob(a[part]) - old[part]).exp()
-                loss = -torch.min(ratio * adv[part], ratio.clamp(0.8, 1.2) * adv[part]).mean() + 0.5 * (critic(x[part])[:, 0] - goal[part]).square().mean() - s.entropy * now.entropy().mean()
-                optimizer.zero_grad()
-                loss.backward()
-                nn.utils.clip_grad_norm_([*actor.parameters(), *critic.parameters()], 0.5)
-                optimizer.step()
-        decisions, looks = decisions + len(x), looks + s.looks * s.games
-        paid = float(reward.sum() / max(np.array(kept["ended"]).sum(), 1))
-        log.append({"minutes": round(clock.minutes(), 2), "episodes": episodes, "decisions": decisions, "looks": looks, "paid_per_episode": round(paid, 3), "entropy": round(float(now.entropy().mean().detach()), 3), "critic_fit": round(fit, 3)})
+        numbers = next(order)
+        d, paid = play_round(numbers)
+        entropy, fit = improve(actor, critic, optimizer, normalizer, d, s)
+        decisions, episodes, played_seconds = decisions + len(d.x), episodes + len(numbers), played_seconds + float((lengths[numbers] + tail).sum())
+        log.append({"minutes": round(clock.minutes(), 2), "episodes": episodes, "decisions": decisions, "paid_per_episode": round(paid / len(numbers), 3), "entropy": round(entropy, 3), "critic_fit": round(fit, 3)})
         if stop is not None and clock.minutes() >= next_check:
             next_check = clock.minutes() + check_every
             if stop(actor, len(log)):
                 break
-    clock.notes |= {"episodes": episodes, "decisions": decisions, "game_hours": round(looks * SECONDS / 3600.0, 1)}
-    return actor, critic, log
+    clock.notes |= {"episodes": episodes, "decisions": decisions, "game_hours": round(played_seconds / 3600.0, 1)}
+    return critic, log

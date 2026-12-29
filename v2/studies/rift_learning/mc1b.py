@@ -24,17 +24,32 @@ Written on 2026-12-29, after the values of the fixed plans on the validation boo
   What would speak against choosing by circumstance: one kind of job takes nearly the same share of the time in every
   probe, or a fixed plan does as well as the learner.
 
-    "$LANESIM_PY" studies/rift_learning/mc1b.py            # the learner that is paid for the team
-    "$LANESIM_PY" studies/rift_learning/mc1b.py --own      # the same learner paid for its own gold and XP
-    "$LANESIM_PY" studies/rift_learning/mc1b.py --judge    # both on the final book, once, and the probes
+BOTH RUNS MISSED: 128 +-113 and 119 +-112 behind the script. A review then found faults in the learner (commit 0817bee). It
+trained on 493 of its 1,536 scenes, half of its episodes were not paid for their last 60 s, and a camp that is gone put 25 into
+an input whose others are near 1. control.py shows what the last one did here: paid to go home when hurt, by a whole spread of luck,
+the learner never did. The repaired one took 77 to 93% of what there was to gain. So "it ignored its health" was no result
+about the game. Written after that and before the third run:
+
+  --again     the first run once more with the repaired learner.py. Same pay, seed, pass line and rule to stop. 15 minutes
+              at most, because 30.8 of the 120 are left and MC2 needs the other half. It is judged on 288 new final scenes ("again", 96 in
+              each cell with 2 displacements), for which nobody has seen a value.
+              Expected: a pass at 30%. A linear rule on the circumstances gained nothing (circumstances.py), so what is left to
+              find is small or not simple. It goes home at least 10 points more often with 35% HP than with 95%. It farms
+              the lane at least 10 points more when the laner is at home. If neither moves although the learner
+              can see them, the circumstances do not matter much to this pay, and that is then a result.
+
+    "$LANESIM_PY" studies/rift_learning/mc1b.py --again    # the run that counts
+    "$LANESIM_PY" studies/rift_learning/mc1b.py --judge    # it on the book "again", once, and the probes
+
+The runs before it need the code of commit 0817bee: `mc1b.py`, `mc1b.py --own` and `mc1b.py --judge` there.
 """
 
 import argparse
 
 from crossroads import CAMP, OWN, PROBLEM, THEIRS, Scene, simple_rules
-from decide import judge, load, own_pay, print_probe, probe, run, team_pay, write
+from decide import judge, load, print_probe, probe, run, team_pay, write
 from learner import REST, SCRIPT, Settings, agent, clear, farm, hunt, push
-from scenes import NEVER, OWN_VALUE, TEAM_VALUE, V2
+from scenes import NEVER, TEAM_VALUE, V2
 from values import read
 
 from lanesim import rift
@@ -74,14 +89,14 @@ def lanes_group(s: Scene) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--own", action="store_true")
+    parser.add_argument("--again", action="store_true")
     parser.add_argument("--judge", action="store_true")
     args = parser.parse_args()
     setup = rift.load_setup(V2 / "data")
     if args.judge:
-        agents = {"paid for the team": load(PROBLEM, "mc1b_team"), "paid for itself": load(PROBLEM, "mc1b_own")}
+        agents = {"paid for the team": load(PROBLEM, "mc1b_again")}
         choosers = {n: agent(PROBLEM.work, a) for n, a in agents.items()}
-        record = judge(setup, PROBLEM, choosers | simple_rules(setup), "script", 0.0, lanes_group, ("the laner is there", "the laner is at home"))
+        record = judge(setup, PROBLEM, choosers | simple_rules(setup), "script", 0.0, lanes_group, ("the laner is there", "the laner is at home"), "again")
         row = record["table"]["paid for the team"]
         record["passed"] = row["ahead"] > row["half"]
         print("PASS" if record["passed"] else "MISS")
@@ -89,16 +104,13 @@ def main() -> None:
         for n, probes in record["probes"].items():
             print(f"\n{n}")
             print_probe(probes)
-        write("mc1b_judged", record | {"learners": list(agents)})
+        write("mc1b_again_judged", record | {"learners": list(agents)})
         return
-    script = read(setup, PROBLEM, "validation")["script"]
-    if args.own:
-        goal, base = (lambda v: v[..., OWN_VALUE].mean() >= base + 100.0), script[..., OWN_VALUE].mean()
-        done = run(setup, PROBLEM, "mc1b_own", 10.0, own_pay(PROBLEM.work.seat), 0.0, goal, Settings())
-    else:
-        goal, base = (lambda v: v[..., TEAM_VALUE].mean() >= base + 150.0), script[..., TEAM_VALUE].mean()
-        done = run(setup, PROBLEM, "mc1b_team", 20.0, team_pay(0.0), 0.0, goal, Settings())
-    write("mc1b_own" if args.own else "mc1b_team", {"ruleset": setup.hash.hex(), "seed": 0, **done.notes, "script_on_validation": round(float(base), 1), "checks": done.checks, "curve": done.curve})
+    if not args.again:
+        raise SystemExit("name --again or --judge. The first two runs need the code of commit 0817bee")
+    base = read(setup, PROBLEM, "validation")["script"][..., TEAM_VALUE].mean()
+    done = run(setup, PROBLEM, "mc1b_again", 15.0, team_pay(0.0), 0.0, lambda v: v[..., TEAM_VALUE].mean() >= base + 150.0, Settings())
+    write("mc1b_again", {"ruleset": setup.hash.hex(), "seed": 0, **done.notes, "script_on_validation": round(float(base), 1), "checks": done.checks, "curve": done.curve})
 
 
 if __name__ == "__main__":

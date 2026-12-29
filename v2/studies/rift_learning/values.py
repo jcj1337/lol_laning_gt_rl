@@ -4,8 +4,9 @@
     "$LANESIM_PY" studies/rift_learning/values.py crossroads            # the validation and the final book, 5 to 10 minutes
     "$LANESIM_PY" studies/rift_learning/values.py crossroads --table    # the validation book again
     "$LANESIM_PY" studies/rift_learning/values.py objective
+    "$LANESIM_PY" studies/rift_learning/values.py crossroads --book again    # one book alone
 
-The final book is only written here and never printed. mc1b.py and mc2.py read it once, after training.
+A final book is only written here and never printed. mc1b.py and mc2.py read it once, after training.
 
 The best plan of a scene is not known exactly, because a value contains luck. Two numbers bound it. "In
 hindsight" takes the highest mean of a scene, so it counts luck as skill and is too high. "Tested" picks the
@@ -85,6 +86,7 @@ def main() -> None:
     parser.add_argument("problem", choices=tuple(PROBLEMS))
     parser.add_argument("--look", action="store_true")
     parser.add_argument("--table", action="store_true")
+    parser.add_argument("--book")
     args = parser.parse_args()
     setup, problem, began = rift.load_setup(V2 / "data"), PROBLEMS[args.problem], time.perf_counter()
     if args.look:
@@ -97,7 +99,7 @@ def main() -> None:
         print_table(read(setup, problem, "validation"), price_of(problem))
     else:
         KEPT.mkdir(parents=True, exist_ok=True)
-        for book in problem.books:
+        for book in [args.book] if args.book else problem.books:
             cells = {}
             for name, (scenes, states) in book_of(setup, problem, book).items():
                 enemy = next(c.enemy for c in CELLS if c.name == name)

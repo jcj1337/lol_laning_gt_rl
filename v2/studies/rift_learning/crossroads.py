@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from learner import REST, SCRIPT, SECTION, Chooser, Work, camp_rows, clear, farm, hunt, place, push
-from scenes import NEVER, WINDOW, Problem, along, extra_wave, put, set_camps
+from scenes import BOOKS, NEVER, WINDOW, Problem, along, extra_wave, put, set_camps
 
 from lanesim import rift
 from lanesim.rift import BOT, CAMP_NAMES, DRAGON, MID, PIT, TOP, RiftCommand, RiftGame, RiftRecorder, RiftTag, Task
@@ -184,4 +184,5 @@ def simple_rules(setup: rift.RiftSetup) -> dict[str, Chooser]:
     }
 
 
-PROBLEM = Problem("crossroads", WORK, (5.0, 11.0), draw, arrange, combination, plans)
+PROBLEM = Problem("crossroads", WORK, (5.0, 11.0), draw, arrange, combination, plans, books=BOOKS | {"again": (96, 2, 1_100_000)})
+"""The book "again" is the final one of the repaired learner. It has more scenes and fewer displacements, because scenes differ more than repeats do."""

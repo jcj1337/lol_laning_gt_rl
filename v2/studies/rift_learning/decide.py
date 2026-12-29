@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from learner import CampActor, Chooser, Pay, Settings, agent, train
 from ledger import training
-from scenes import CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, RESULTS, TEAM_VALUE, WINDOW, Built, Problem, base_states, book_of, build_all, draw_book, measure, own_worth, play_on, team_lead
+from scenes import CELLS, DEATHS, DRAGONS, KEPT, MEASURES, OWN_VALUE, RESULTS, TEAM_VALUE, WINDOW, Built, Problem, base_states, book_of, build_all, draw_book, measure, play_on, team_lead
 from values import interval, print_table, read, score, tested_best
 
 from lanesim import rift
@@ -31,12 +31,6 @@ def team_pay(price: float) -> Pay:
     def pay(champions: np.ndarray, teams: np.ndarray, champions_after: np.ndarray, teams_after: np.ndarray) -> np.ndarray:
         dragons = teams_after[..., TEAM["dragons"]] - teams[..., TEAM["dragons"]]
         return (team_lead(champions_after) - team_lead(champions) + price * (dragons[..., 0] - dragons[..., 1])) / 1000.0
-    return pay
-
-
-def own_pay(seat: int) -> Pay:
-    def pay(champions: np.ndarray, teams: np.ndarray, champions_after: np.ndarray, teams_after: np.ndarray) -> np.ndarray:
-        return (own_worth(champions_after, seat) - own_worth(champions, seat)) / 100.0
     return pay
 
 
@@ -68,9 +62,9 @@ def run(setup: rift.RiftSetup, problem: Problem, name: str, limit: float, pay: P
         return len(checks) >= 2 and checks[-1]["met"] and checks[-2]["met"]
 
     torch.manual_seed(settings.seed)
-    first = CampActor(problem.work)
+    actor = CampActor(problem.work)
     with training(name, limit) as clock:
-        actor, critic, log = train(setup, problem.work, starts.states, [WINDOW] * len(starts), OPPONENTS, pay, clock, settings, stop, check_every=check_every, tail=TAIL, actor=first, sent=starts.sent)
+        critic, log = train(setup, problem.work, starts.states, [WINDOW] * len(starts), OPPONENTS, pay, clock, settings, actor, stop, check_every, TAIL, starts.sent)
     KEPT.mkdir(parents=True, exist_ok=True)
     torch.save({"actor": actor.state_dict(), "critic": critic.state_dict()}, KEPT / f"{name}.pt")
     notes = {"minutes": round(clock.minutes(), 2), **clock.notes}
@@ -84,10 +78,10 @@ def load(problem: Problem, name: str) -> torch.nn.Module:
     return actor
 
 
-def judge(setup: rift.RiftSetup, problem: Problem, choosers: dict[str, Chooser], reference: str, price: float, groups: Callable[[Any], int], names: Sequence[str]) -> dict:
-    """Reads the final book: the choosers and all plans on the same states. `reference` was chosen on the validation book."""
-    book, times = book_of(setup, problem, "final"), problem.books["final"][1]
-    plans = read(setup, problem, "final")
+def judge(setup: rift.RiftSetup, problem: Problem, choosers: dict[str, Chooser], reference: str, price: float, groups: Callable[[Any], int], names: Sequence[str], final: str = "final") -> dict:
+    """Reads a final book: the choosers and all plans on the same states. `reference` was chosen on the validation book."""
+    book, times = book_of(setup, problem, final), problem.books[final][1]
+    plans = read(setup, problem, final)
     values = {n: value_on(setup, problem, book, choose, times) for n, choose in choosers.items()} | plans
     print_table(plans, price)
     best = tested_best(np.stack([score(v, price) for v in plans.values()]))
@@ -105,8 +99,8 @@ def judge(setup: rift.RiftSetup, problem: Problem, choosers: dict[str, Chooser],
                     "dragons": round(float(v[..., DRAGONS].mean()), 3), "deaths": round(float(v[..., DEATHS].mean()), 3), "by_cell": cells, "by_group": [[round(x, 1) for x in p] for p in parts]}
         print(f"{n:34s}{ahead:+7.0f} ±{half:4.0f}{table[n]['regret']:14.0f}{table[n]['own']:7.0f}{table[n]['dragons']:+9.2f}{table[n]['deaths']:8.2f}   " + "  ".join(f"{c:+5.0f}" for c in cells) + "     " + "  ".join(f"{a:+5.0f} ±{h:3.0f}" for a, h in parts))
     gain, half = interval(best - base)
-    np.savez_compressed(KEPT / f"final_{problem.name}.npz", **{n: v.astype(np.float32) for n, v in values.items()})
-    return {"ruleset": setup.hash.hex(), "reference": reference, "price_of_a_dragon": price, "scenes": len(best), "displacements": times, "groups": list(names), "plans": list(plans), "best_plan_ahead": round(gain, 1), "best_plan_half": round(half, 1), "table": table}
+    np.savez_compressed(KEPT / f"{final}_{problem.name}.npz", **{n: v.astype(np.float32) for n, v in values.items()})
+    return {"ruleset": setup.hash.hex(), "book": final, "reference": reference, "price_of_a_dragon": price, "scenes": len(best), "displacements": times, "groups": list(names), "plans": list(plans), "best_plan_ahead": round(gain, 1), "best_plan_half": round(half, 1), "table": table}
 
 
 Label = Callable[[int], str]

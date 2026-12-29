@@ -195,7 +195,7 @@ def dragon_lead(teams: np.ndarray) -> np.ndarray:
 
 
 def play_on(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style, then: float = THEN) -> Played:
-    return play(setup, problem.work, built.states, [WINDOW] * len(built), choose, (Style.REACTIVE, enemy), then, threads=8, sent=built.sent)
+    return play(setup, problem.work, built.states, [WINDOW] * len(built), choose, [(Style.REACTIVE, enemy)], then, threads=8, sent=built.sent)
 
 
 def measure(setup: rift.RiftSetup, problem: Problem, built: Built, choose: Chooser, enemy: Style) -> np.ndarray:

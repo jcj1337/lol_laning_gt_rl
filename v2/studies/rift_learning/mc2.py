@@ -28,9 +28,18 @@ Written on 2026-12-29, after the values of the fixed plans and rules on the vali
   What would speak against choosing by circumstance: the dragon takes nearly the same share of the time in every probe, or a
   rule does as well as the learner.
 
-    "$LANESIM_PY" studies/rift_learning/mc2.py            # the pay counts a dragon's lasting bonus at its price
-    "$LANESIM_PY" studies/rift_learning/mc2.py --blind    # the pay is gold and XP alone
-    "$LANESIM_PY" studies/rift_learning/mc2.py --judge    # both on the final book, once, and the probes
+THE FIRST RUN ended at -279 on the validation book after 20 minutes, behind the rule's -232. It was not judged, because a review found
+faults in the learner while it trained (commit 0817bee and mc1b.py). The final book is still closed. Written after that and before
+the second run:
+
+  --again    the first run once more with the repaired learner.py. Same pay, seed, pass line, rule to stop and final book. 15 minutes
+             at most. In these scenes the old inputs did not blind the learner (control.py), so the repair helps less than in
+             MC1b: other starts and the pay of the last 60 s. We keep the 25% for a pass and expectations 2, 3 and 5.
+  --blind    is not run. It would take the minutes of MC1b's repaired run. What a score without the dragon does
+             is read from the values of the plans instead (sensitivity.py). So expectation 4 stays open.
+
+    "$LANESIM_PY" studies/rift_learning/mc2.py --again    # the run that counts
+    "$LANESIM_PY" studies/rift_learning/mc2.py --judge    # it on the final book, once, and the probes
 """
 
 import argparse
@@ -39,7 +48,7 @@ from decide import judge, load, print_probe, probe, run, team_pay, value_on, wri
 from learner import REST, SCRIPT, Settings, agent, clear, farm, hunt, push
 from objective import CATEGORIES, PROBLEM, category, dragon_price, simple_rules
 from scenes import V2, book_of
-from values import read, score
+from values import score
 
 from lanesim import rift
 from lanesim.rift import DRAGON, MID, PIT
@@ -73,12 +82,12 @@ CHANGES = {
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--blind", action="store_true")
+    parser.add_argument("--again", action="store_true")
     parser.add_argument("--judge", action="store_true")
     args = parser.parse_args()
     setup, price = rift.load_setup(V2 / "data"), dragon_price()
     if args.judge:
-        agents = {"the dragon at its price": load(PROBLEM, "mc2_priced"), "gold and XP alone": load(PROBLEM, "mc2_blind")}
+        agents = {"the dragon at its price": load(PROBLEM, "mc2_again")}
         choosers = {n: agent(PROBLEM.work, a) for n, a in agents.items()}
         record = judge(setup, PROBLEM, choosers | simple_rules(setup), REFERENCE, price, category, CATEGORIES)
         row = record["table"]["the dragon at its price"]
@@ -90,12 +99,11 @@ def main() -> None:
             print_probe(probes)
         write("mc2_judged", record | {"learners": list(agents)})
         return
-    name, limit, paid = ("mc2_blind", 20.0, 0.0) if args.blind else ("mc2_priced", 20.0, price)
-    rules = simple_rules(setup)
-    values = value_on(setup, PROBLEM, book_of(setup, PROBLEM, "validation"), rules[REFERENCE], PROBLEM.books["validation"][1]) if REFERENCE in rules else read(setup, PROBLEM, "validation")[REFERENCE]
-    base = float(score(values, paid).mean())
-    done = run(setup, PROBLEM, name, limit, team_pay(paid), paid, lambda v: score(v, paid).mean() >= base + AHEAD, Settings())
-    write(name, {"ruleset": setup.hash.hex(), "seed": 0, **done.notes, "price_of_a_dragon": paid, "reference_on_validation": round(base, 1), "checks": done.checks, "curve": done.curve})
+    if not args.again:
+        raise SystemExit("name --again or --judge. The first run needs the code of commit 0817bee")
+    base = float(score(value_on(setup, PROBLEM, book_of(setup, PROBLEM, "validation"), simple_rules(setup)[REFERENCE], PROBLEM.books["validation"][1]), price).mean())
+    done = run(setup, PROBLEM, "mc2_again", 15.0, team_pay(price), price, lambda v: score(v, price).mean() >= base + AHEAD, Settings())
+    write("mc2_again", {"ruleset": setup.hash.hex(), "seed": 0, **done.notes, "price_of_a_dragon": price, "reference_on_validation": round(base, 1), "checks": done.checks, "curve": done.curve})
 
 
 if __name__ == "__main__":

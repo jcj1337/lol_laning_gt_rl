@@ -51,6 +51,10 @@ THE THIRD RUN MISSED with 11.4%. Its last two checks lost 10.3%, so the cause wa
 of the better camp rose to 0.01. mc1a_teacher.py then taught the network from exact values, and it became no better either.
 MC1b keeps the bonus of 0.01, as the rule above says.
 
+A review later found faults in the learner that all three runs had (learner.py). Their results need the code of commit 0817bee,
+and so do mc1a_why.py, mc1a_choices.py and mc1a_teacher.py. With today's learner each command below would be a new experiment.
+None of them was run, because the minutes were needed for MC1b and MC2.
+
     "$LANESIM_PY" studies/rift_learning/sequence.py; "$LANESIM_PY" studies/rift_learning/sequence.py --validation    # first
     "$LANESIM_PY" studies/rift_learning/mc1a.py            # at most 10 minutes of training
     "$LANESIM_PY" studies/rift_learning/mc1a.py --again    # at most 10 minutes of training
@@ -136,7 +140,8 @@ def main() -> None:
         if args.orders:
             actor, log = orders.train(setup, WORK, states, seconds, pay, clock, orders.OrderSettings(), stop)
         else:
-            actor, _, log = train(setup, WORK, states, seconds, [(rift.Style.FIRST, rift.Style.FIRST)], pay, clock, Settings(entropy=0.05) if args.third else Settings(), stop, check_every=1.5, actor=first_actor if by_camp else None)
+            actor = first_actor
+            _, log = train(setup, WORK, states, seconds, [(rift.Style.FIRST, rift.Style.FIRST)], pay, clock, Settings(entropy=0.05) if args.third else Settings(), actor, stop, check_every=1.5)
     KEPT.mkdir(parents=True, exist_ok=True)
     torch.save(actor.state_dict(), KEPT / f"{name}.pt")
     got = value(actor, final_starts, final_states)
