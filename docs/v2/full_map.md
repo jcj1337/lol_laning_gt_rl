@@ -139,7 +139,8 @@ The job control is the piece that makes macro learning affordable. It is also a 
 | Gold by source against gold earned, over scripted games | Adds up exactly |
 | Lanes without champions, 60 minutes | A standstill with at most 17 minions of a team in a lane, no structure lost |
 | Bases opened by hand, no champions | Super minions win after 14 minutes, at most 67 minions of a team at once, nothing overflows |
-| Twelve situations from the independent review | Each test failed before its correction (`test_rift_edges.cpp`) |
+| Twelve scenes for the faults that the independent review found | Each failed before its correction (`test_rift_edges.cpp`) |
+| Super minions in the mirrored game, 90 s | The same bytes |
 
 **Faults found on the way,** and worth knowing because each was invisible to ordinary tests:
 
@@ -149,6 +150,13 @@ The job control is the piece that makes macro learning affordable. It is also a 
 4. *The browser computed other digests.* One table counted in 8 bytes natively and in 4 in WebAssembly. The game was the same, its fingerprint was not.
 5. *Five rules did not say what their source says.* Super minions broke a base five times too fast, for example. No test can find this, because the test is written by the one who misread. An independent reviewer compared rule by rule with [rift_reference.md](rift_reference.md) (D-157).
 6. *A jungler was healed out of its death* by the monster it killed in the same tick. The reviewer found this and seven more faults by reading. All needed two events in one tick or a sight that no script uses.
+
+**Known and not corrected yet.** Another reviewer read the corrections. These four are small. We correct them together with the next change of the rules, because every such change means that all studies run again:
+
+- *Minions and monsters that two teammates kill in the same instant* go to a fixed seat and not to one drawn by chance. The team's gold is the same. A learner that is paid for its own gold would see a small advantage of the seat. How often it happens was not measured.
+- *The mountain soul's shield* is ready at the moment the soul is won, also for a champion that was hurt a tick before.
+- *A jungler that dies in the tick in which it takes a buff* passes the buff to its killer, in full length.
+- *A team that sees the empty pit* while the enemy holds the dragon outside of it believes the dragon gone until it sees it again. The rule is right for camps. In the pits every death is announced, so there the team should go on believing.
 
 ## 10. How to watch it
 

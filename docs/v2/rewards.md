@@ -81,7 +81,7 @@ If the game ends at T and we set φ to 0 after the end, the sum is −φ(s₀). 
 | The γ inside F is the learner's γ | Otherwise the terms do not cancel | In our example the best play then never ends the game |
 | φ = 0 after a true end | Otherwise the final state's potential is a prize for ending there | The best play waits for a larger lead: worth 89% of the best at a half-life of 180 s, 86% at 300 s |
 | A cut of an episode is not an end | The game goes on. The learner must add γᵀ times its own value of the state at the cut, and that value already contains −φ | A cut would act as an end, with a prize or a fine of φ |
-| φ depends on the state, and on the time if we like | A decay with game time must belong to φ at its own moment | Until this session our code multiplied the whole step by one factor, which is not a potential. It is corrected and tested. |
+| φ depends on the state, and on the time if we like | A decay with game time must belong to φ at its own moment | Our code first multiplied the whole step by one factor, which is not a potential. That is corrected and tested. |
 | φ stays finite, and γ < 1 or the game ends | So that the sum exists | |
 
 **Partial observability is no obstacle.** The proof looks at one played game and not at what the player saw. φ may therefore use facts that the player does not know. They reach the player only through training, as they do through a critic that sees everything.

@@ -213,6 +213,12 @@ std::optional<RiftRules> RiftRules::parse(const RiftSources& sources, std::strin
             return std::nullopt;
         }
     }
+    const auto values = std::bit_cast<RiftValues>(numbers);
+    // What grows in a straight line is divided by the time that it takes.
+    if (values.pit.baron_from_ms >= values.pit.baron_until_ms || values.dragon.elder_burn_from_ms >= values.dragon.elder_burn_until_ms) {
+        error = "a value that grows between two times needs the second to be later";
+        return std::nullopt;
+    }
     MapPlaces places{};
     if (!read_places(sources.map, places, error)) {
         return std::nullopt;
@@ -221,7 +227,7 @@ std::optional<RiftRules> RiftRules::parse(const RiftSources& sources, std::strin
     if (map == nullptr) {
         return std::nullopt;
     }
-    return RiftRules(*base, std::bit_cast<RiftValues>(numbers), std::move(map), std::make_shared<const RiftSources>(sources));
+    return RiftRules(*base, values, std::move(map), std::make_shared<const RiftSources>(sources));
 }
 
 }  // namespace lanesim

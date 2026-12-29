@@ -170,6 +170,16 @@ TEST_CASE("a team that looks at an empty camp does not learn whether its monster
         advance(seen, t, {});
     }
     CHECK(seen.camps[camp].believed_alive[1] == 1);
+
+    // Also far from the camp, whose place nobody looks at.
+    RiftState met = game.state();
+    met.camps[camp].believed_alive[1] = 0;
+    met.monsters[CAMP_SLOTS[camp]].pos = {0.0f, 0.0f};
+    met.champions[1][0].pos = {400.0f, 0.0f};
+    for (std::uint32_t tick = 0; tick < seconds(2); ++tick) {
+        advance(met, t, {});
+    }
+    CHECK(met.camps[camp].believed_alive[1] == 1);
 }
 
 TEST_CASE("a super minion does an eighth of its damage to an inhibitor and three fifths to a tower") {
@@ -328,6 +338,33 @@ TEST_CASE("a wave has a siege minion or a super minion, also when the inhibitor 
         }
         CHECK(sieges == (falls ? 1 : 0));
         CHECK(supers == (falls ? 0 : 1));
+    }
+}
+
+TEST_CASE("super minions walk in the mirrored game as they do in the game") {
+    const auto setup = rift_setup("game.objectives=0\ngame.jungle=0");
+    RiftGame game(setup, 5);
+    RiftGame image(setup, 5);
+    const std::size_t lane = 0;
+    run_ticks(game, 1, {tool(RiftTag::RemoveStructure, 1, 0, static_cast<std::uint32_t>(FIRST_INHIBITOR + lane), 0)});
+    run_ticks(image, 1, {tool(RiftTag::RemoveStructure, 0, 0, static_cast<std::uint32_t>(FIRST_INHIBITOR + mirrored_lane(lane)), 0)});
+    run_ticks(game, seconds(90));
+    run_ticks(image, seconds(90));
+    CHECK(game.state().super_lanes[0] == 1);
+    CHECK(std::any_of(game.state().minions[0].begin(), game.state().minions[0].end(), [](const Minion& m) { return m.alive == 1 && m.kind == MinionKind::Super; }));
+    CHECK(support::same_bytes(mirrored(game.state()), image.state()));
+
+    RiftState broken = game.state();
+    broken.super_lanes[1] = 1U << LANE_COUNT;
+    CHECK(rift_state_error(broken, setup->rules(), game.tuning()) != "");
+}
+
+TEST_CASE("a value that grows between two equal times is refused, since the growth would be divided by nothing") {
+    for (const std::string overrides : {"dragon.elder_burn_from_ms=2700000", "pit.baron_until_ms=0"}) {
+        CAPTURE(overrides);
+        std::string error;
+        CHECK_FALSE(RiftRules::parse(rift_sources(overrides), error).has_value());
+        CHECK(error == "a value that grows between two times needs the second to be later");
     }
 }
 
