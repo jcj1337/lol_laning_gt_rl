@@ -137,6 +137,8 @@ void RiftVecEnv::step_game(std::size_t g, std::span<const std::int32_t> actions)
         }
         const std::optional<RiftCommand> command = rift_command_of(run.game.state(), t, seat, action, run.units[seat]);
         if (!command) {
+            // The Orb at a structure. The unit head cannot rule it out, since one mask serves every verb that reads it.
+            counts.refused_orders += verb == RiftVerb::CastAtUnit ? 1U : 0U;
             continue;
         }
         if (rift_command_error(*command, setup_->rules(), t, run.game.state()).empty()) {

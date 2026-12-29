@@ -77,11 +77,6 @@ bool any_minion_sees(const RiftState& s, const RiftTuning& t, const Roster<RiftS
     return false;
 }
 
-std::uint8_t with_bit(std::uint8_t bits, std::size_t team, bool on) {
-    const std::uint32_t bit = 1U << team;
-    return static_cast<std::uint8_t>(on ? bits | bit : bits & ~bit);
-}
-
 // Marks the minions that stand near a champion of their team with the Baron's buff.
 void strengthen_minions(RiftState& s, const RiftTuning& t, const Rosters<RiftState>& rosters) {
     const std::uint32_t now = now_subticks(s);
@@ -105,21 +100,31 @@ void strengthen_minions(RiftState& s, const RiftTuning& t, const Rosters<RiftSta
     }
 }
 
-// What a team that looks at a camp's place learns, and what it expects when it knew the time.
+bool sees_a_monster_of(const RiftState& s, std::size_t camp, std::size_t team) {
+    for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
+        if (s.monsters[slot].alive == 1 && has_bit(s.monsters[slot].seen_by, team)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// What a team that looks at a camp's place learns, and what it expects when it knew the time. A
+// place where it sees no monster is empty to it, also while somebody holds the monsters elsewhere.
 void update_camp_knowledge(RiftState& s, const RiftTuning& t, const std::array<Eyes, TEAMS>& eyes) {
     const std::uint32_t now = now_subticks(s);
     for (std::size_t camp = 0; camp < CAMPS; ++camp) {
         Camp& c = s.camps[camp];
-        const bool alive = camp_is_alive(s, camp);
         for (std::size_t team = 0; team < TEAMS; ++team) {
             if (c.known_spawn_at[team] != 0 && c.known_spawn_at[team] <= now) {
                 c.known_spawn_at[team] = 0;
                 c.believed_alive[team] = 1;
             }
-            const bool looks = t.rift.game.fog == 0 || any_eye_sees(t, eyes[team], eyes[team].champions_and_wards, t.camps[camp], t.map->brush_at(t.camps[camp]));
-            if (looks) {
-                c.believed_alive[team] = alive ? 1 : 0;
-                c.known_spawn_at[team] = alive ? 0 : c.known_spawn_at[team];
+            if (sees_a_monster_of(s, camp, team)) {
+                c.believed_alive[team] = 1;
+                c.known_spawn_at[team] = 0;
+            } else if (t.rift.game.fog == 0 || any_eye_sees(t, eyes[team], eyes[team].champions_and_wards, t.camps[camp], t.map->brush_at(t.camps[camp]))) {
+                c.believed_alive[team] = 0;
             }
         }
     }

@@ -15,6 +15,11 @@ differences of less than ten points, because scripts seldom turn a lead into a w
 
 Added after the first run, which had "leave it" behind "go at once" by nine points with an interval
 of nine: `--again` plays only these two, on variants 240 to 719, and keeps its result apart from the first.
+In the repetition the two won equally often (46% and 47%).
+
+Added before both runs were repeated under the corrected rules of mechanics version 2 (decision D-157).
+We expect no difference between the two: less than five points over all 720 pairs. We expect the grubs
+to win least often of the four in the other situation, as before, by ten points or more behind the fight.
 """
 
 import argparse

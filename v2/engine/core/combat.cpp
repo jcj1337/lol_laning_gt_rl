@@ -34,7 +34,7 @@ void land_minion_attack(S& s, const T& t, Team team, EntityRef target, std::int3
             note_hit(damage, {.began = began, .amount = amount, .kind = RefKind::Minion, .team = enemy, .slot = target.slot, .champion = NO_CHAMPION});
         }
     } else if (target.kind == RefKind::Tower && tower_is_exposed(s, enemy, target.slot)) {
-        const std::int32_t amount = share_of(after_resistance(attack_damage, tower_armor(s, t, enemy, target.slot)), kind.tower_damage_share);
+        const std::int32_t amount = share_of(after_resistance(attack_damage, tower_armor(s, t, enemy, target.slot)), structure_damage_share(t, attacker, target.slot));
         damage.towers[enemy][target.slot] += tower_takes(s, t, enemy, target.slot, amount);
     } else if (target.kind == RefKind::Champion && champions_of(s, enemy)[target.slot].alive == 1) {
         const std::int32_t armor = defences_of(s, t, enemy, target.slot).armor;

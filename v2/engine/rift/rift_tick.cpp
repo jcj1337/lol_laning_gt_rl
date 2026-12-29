@@ -167,13 +167,14 @@ void share_gold(RiftState& s, const RiftTuning& t, Team team, Vec2 place, std::i
     }
 }
 
-std::int32_t plate_gold(const RiftTuning& t, std::uint32_t now) {
+// What one plate pays. An outer tower's lose worth with every full minute after a set time.
+std::int32_t plate_gold(const RiftTuning& t, std::size_t slot, std::uint32_t now) {
     const StructuresValues& v = t.rift.structures;
     const std::uint32_t from = subticks(v.plate_gold_decay_from_ms);
-    if (now < from) {
+    if (slot % 3 != 0 || now < from) {
         return v.plate_gold;
     }
-    const std::uint32_t minutes = 1 + (now - from) / subticks(60'000);
+    const std::uint32_t minutes = (now - from) / subticks(60'000);
     return v.plate_gold - static_cast<std::int32_t>(std::min<std::int64_t>(std::int64_t{minutes} * v.plate_gold_decay_per_minute, v.plate_gold_decay_max));
 }
 
@@ -186,7 +187,7 @@ void break_plates(RiftState& s, const RiftTuning& t, Team team, std::size_t slot
     std::uint8_t& broken = s.sides[team].plates[slot];
     while (broken < breaks_at.size() && missing >= breaks_at[broken]) {
         broken += 1;
-        share_gold(s, t, enemy_of(team), t.structures[team][slot], plate_gold(t, now_subticks(s)));
+        share_gold(s, t, enemy_of(team), t.structures[team][slot], plate_gold(t, slot, now_subticks(s)));
     }
 }
 
@@ -195,10 +196,7 @@ void pay_for_structure(RiftState& s, const RiftTuning& t, Team team, std::size_t
     const Team enemy = enemy_of(team);
     const Vec2 place = t.structures[team][slot];
     const std::array<std::int32_t, 3> lane_gold{v.outer_gold, v.inner_gold, v.inhibitor_tower_gold};
-    const std::int32_t gold = slot < LANE_TOWERS       ? lane_gold[slot % 3]
-                              : slot < FIRST_INHIBITOR ? v.nexus_tower_gold
-                              : slot < NEXUS           ? v.inhibitor_gold
-                                                       : 0;
+    const std::int32_t gold = slot < LANE_TOWERS ? lane_gold[slot % 3] : slot < FIRST_INHIBITOR ? v.nexus_tower_gold : 0;
     const auto range = static_cast<float>(v.share_range);
     for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
         if (s.fighters[enemy][i].present == 1) {
@@ -213,6 +211,8 @@ void pay_for_structure(RiftState& s, const RiftTuning& t, Team team, std::size_t
         if (first) {
             share_gold(s, t, enemy, place, v.first_tower_gold);
         }
+    } else if (slot < NEXUS) {
+        share_gold(s, t, enemy, place, v.inhibitor_gold);
     }
 }
 
@@ -265,28 +265,39 @@ void mend_structures(RiftState& s, const RiftTuning& t) {
 
 // Kills. As in the lane, every death of the tick is paid from the state in which all still stood.
 
-// The champion that is credited with a kill: of those that hurt the victim within the credit time,
-// the one that did so last. NO_CHAMPION for an execution.
-std::uint8_t killer_of_champion(const RiftTuning& t, const Fighter& victim, std::uint32_t now) {
-    std::uint8_t killer = NO_CHAMPION;
-    std::uint32_t last = 0;
-    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
-        const std::uint32_t at = victim.hit_by_at[i];
-        if (at > last && now - at <= t.kill_credit) {
-            killer = static_cast<std::uint8_t>(i);
-            last = at;
+// The champions as they stood when the deaths of a tick were found.
+struct Standing {
+    std::array<std::array<Champion, TEAM_SIZE>, TEAMS> champions;
+    std::array<std::array<Fighter, TEAM_SIZE>, TEAMS> fighters;
+};
+
+// The champion that is credited with the kill of champion `i`: of those that hurt it within the
+// credit time, the one that did so last. When several did in one tick, chance picks one of them, by
+// a number that both teams share. NO_CHAMPION for an execution.
+std::uint8_t killer_of_champion(const RiftTuning& t, const Fighter& victim, std::size_t i, std::uint64_t seed, std::uint32_t now) {
+    std::array<std::uint8_t, TEAM_SIZE> last_ones{};
+    std::uint32_t count = 0;
+    std::uint32_t last = 1;  // 0 stands for never
+    for (std::size_t a = 0; a < TEAM_SIZE; ++a) {
+        const std::uint32_t at = victim.hit_by_at[a];
+        if (at < last || now - at > t.kill_credit) {
+            continue;
         }
+        count = at > last ? 0 : count;
+        last = at;
+        last_ones[count] = static_cast<std::uint8_t>(a);
+        count += 1;
     }
-    return killer;
+    return count == 0 ? NO_CHAMPION : last_ones[draw(seed, Draw::LastHitTie, victim.ledger.deaths * std::uint32_t{TEAM_SIZE} + static_cast<std::uint32_t>(i)) % count];
 }
 
-void pay_for_champion(RiftState& s, const RiftTuning& t, const std::array<std::array<Champion, TEAM_SIZE>, TEAMS>& before, Team team, std::size_t i, bool first) {
+void pay_for_champion(RiftState& s, const RiftTuning& t, const Standing& stood, Team team, std::size_t i, std::uint8_t killer, bool first) {
     const std::uint32_t now = now_subticks(s);
     const RewardsValues& r = t.rift.rewards;
     const Team enemy = enemy_of(team);
+    const std::array<std::array<Champion, TEAM_SIZE>, TEAMS>& before = stood.champions;
     const Champion& victim = before[team][i];
-    const Fighter& f = s.fighters[team][i];
-    const std::uint8_t killer = killer_of_champion(t, f, now);
+    const Fighter& f = stood.fighters[team][i];
     std::array<bool, TEAM_SIZE> assists{};
     std::array<bool, TEAM_SIZE> learns{};
     std::int32_t assist_count = 0;
@@ -354,14 +365,15 @@ void kill_champions(RiftState& s, const RiftTuning& t) {
     if (!any) {
         return;
     }
-    const std::array<std::array<Champion, TEAM_SIZE>, TEAMS> before = s.champions;
+    const Standing stood{.champions = s.champions, .fighters = s.fighters};
+    // Every kill of the first tick with a kill counts as the first, for either team.
     const bool first = s.first_blood == 0;
     for (std::size_t team = 0; team < TEAMS; ++team) {
         for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
             if (dies[team][i]) {
-                const bool killed = killer_of_champion(t, s.fighters[team][i], now) != NO_CHAMPION;
-                pay_for_champion(s, t, before, static_cast<Team>(team), i, first);
-                s.first_blood = killed ? 1 : s.first_blood;
+                const std::uint8_t killer = killer_of_champion(t, stood.fighters[team][i], i, s.seed, now);
+                pay_for_champion(s, t, stood, static_cast<Team>(team), i, killer, first);
+                s.first_blood = killer != NO_CHAMPION ? 1 : s.first_blood;
             }
         }
     }
@@ -388,7 +400,8 @@ void kill_champions(RiftState& s, const RiftTuning& t) {
     }
 }
 
-// The mountain soul's shield takes the first part of the tick's damage, when it is ready.
+// The mountain soul's shield takes the first part of the tick's damage, when its champion has not
+// been hurt for a while.
 void raise_shields(RiftState& s, const RiftTuning& t, RiftDamage& damage) {
     const std::uint32_t now = now_subticks(s);
     for (std::size_t team = 0; team < TEAMS; ++team) {
@@ -397,10 +410,13 @@ void raise_shields(RiftState& s, const RiftTuning& t, RiftDamage& damage) {
         }
         for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
             Fighter& f = s.fighters[team][i];
-            if (damage.champions[team][i] > 0 && f.soul_ready_at <= now) {
-                damage.champions[team][i] = std::max<std::int64_t>(damage.champions[team][i] - t.rift.dragon.soul_mountain_block, 0);
-                f.soul_ready_at = now + subticks(t.rift.dragon.soul_mountain_ms);
+            if (damage.champions[team][i] <= 0) {
+                continue;
             }
+            if (f.soul_ready_at <= now) {
+                damage.champions[team][i] = std::max<std::int64_t>(damage.champions[team][i] - t.rift.dragon.soul_mountain_block, 0);
+            }
+            f.soul_ready_at = now + subticks(t.rift.dragon.soul_mountain_ms);
         }
     }
 }
@@ -609,8 +625,8 @@ bool apply_commands(RiftState& s, const RiftTuning& t, std::span<const RiftComma
     return true;
 }
 
-// Phase 2. One schedule for all lanes. While an enemy inhibitor is down, a super minion walks at
-// the front of each wave of its lane in place of the siege minion, and two while all three are.
+// Phase 2. One schedule for all lanes. A wave that begins while the enemy inhibitor of its lane is
+// down has a super minion at its front in place of the siege minion, and two while all three are.
 bool spawn_waves(RiftState& s, const RiftTuning& t) {
     const std::uint32_t now = now_subticks(s);
     const std::array<std::int32_t, LANE_COUNT> plays{t.rift.game.lane_top, t.rift.game.lane_mid, t.rift.game.lane_bot};
@@ -621,7 +637,12 @@ bool spawn_waves(RiftState& s, const RiftTuning& t) {
         for (std::size_t side = 0; side < TEAMS; ++side) {
             const Team team = static_cast<Team>(side);
             const std::array<Tower, STRUCTURES>& enemy = s.towers[1 - side];
-            const bool all_down = enemy[FIRST_INHIBITOR].alive == 0 && enemy[FIRST_INHIBITOR + 1].alive == 0 && enemy[FIRST_INHIBITOR + 2].alive == 0;
+            if (w.wave_spawned == 0) {
+                s.super_lanes[team] = 0;
+                for (std::size_t lane = 0; lane < LANE_COUNT; ++lane) {
+                    s.super_lanes[team] = with_bit(s.super_lanes[team], lane, enemy[FIRST_INHIBITOR + lane].alive == 0);
+                }
+            }
             for (std::size_t k = 0; k < LANE_COUNT; ++k) {
                 // The second team goes through its lanes backwards, so that a mirrored game
                 // gives the mirrored minions the same numbers.
@@ -631,8 +652,8 @@ bool spawn_waves(RiftState& s, const RiftTuning& t) {
                 }
                 const LanePath& path = t.paths[team][lane];
                 const auto lane_number = static_cast<std::uint8_t>(lane);
-                const bool super = enemy[FIRST_INHIBITOR + lane].alive == 0;
-                const std::size_t supers = w.wave_spawned != 0 || !super ? 0 : all_down ? 2 : 1;
+                const bool super = has_bit(s.super_lanes[team], lane);
+                const std::size_t supers = w.wave_spawned != 0 || !super ? 0 : s.super_lanes[team] == (1U << LANE_COUNT) - 1 ? 2 : 1;
                 for (std::size_t n = 0; n < supers; ++n) {
                     const float ahead = 130.0f * static_cast<float>(n + 1);
                     const Vec2 pos{path.points[0].x + path.along[0].x * ahead, path.points[0].y + path.along[0].y * ahead};

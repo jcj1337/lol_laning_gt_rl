@@ -46,8 +46,8 @@ std::shared_ptr<const RiftSetup> RiftSetup::make(const RiftSources& sources, std
     if (!rules) {
         return nullptr;
     }
-    // The constructor is private, which make_shared cannot call.
-    return std::shared_ptr<const RiftSetup>(new RiftSetup(std::move(*rules)));
+    // The constructor is private, so make_shared cannot call it. It can move from a setup that is built here.
+    return std::make_shared<const RiftSetup>(RiftSetup(std::move(*rules)));
 }
 
 RiftGame::RiftGame(std::shared_ptr<const RiftSetup> setup, std::uint64_t seed) : setup_(std::move(setup)), state_(first_state(*setup_, seed)) {}

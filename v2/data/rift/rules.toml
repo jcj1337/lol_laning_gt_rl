@@ -86,7 +86,7 @@ plate_5_missing = 10000
 share_range = 1200
 backdoor_share = 8000
 provenance = "reference"
-source = "Dossier: E13a, E14, E15a, E16b, I1 to I4, N1, N2. Radii are pathfinding radii, the only ones in the files."
+source = "Dossier: E13a, E14, E15a, E16b, I1 to I4, N1, N2. Radii are pathfinding radii, the only ones in the files. Tower gold goes to every champion of the team. An inhibitor's goes to the champions near it in equal parts, a simplification of the last hit. Only the plates of outer towers lose worth."
 
 [structures_assumed]
 backdoor_range = 1350
@@ -112,8 +112,9 @@ gold_per_upgrade = 100
 xp = 7500
 tower_shot_share = 700
 tower_damage_share = 6000
+base_damage_share = 1250
 provenance = "reference"
-source = "Dossier: U1, A2d, A4e, A4i, A4j, A5a. Growth is a straight line through the wiki's range over 60 upgrades. The aura and the negative magic resistance are left out."
+source = "Dossier: U1, A2d, A4e, A4i, A4j, A5a. Growth is a straight line through the wiki's range over 60 upgrades. The aura and the negative magic resistance are left out. base_damage_share is against inhibitors and the Nexus."
 
 [homeguard]
 start_share = 8000
@@ -227,10 +228,13 @@ soul_hextech_damage = 2500
 soul_hextech_damage_per_level = 147
 soul_hextech_ms = 8000
 elder_buff_ms = 150000
-elder_burn = 22500
+elder_burn = 7500
+elder_burn_max = 22500
+elder_burn_from_ms = 1500000
+elder_burn_until_ms = 2700000
 elder_execute_share = 2000
 provenance = "reference"
-source = "Dossier: D1 to D9, D40 to D48, and the table of stacks. Shares are per stack."
+source = "Dossier: D1 to D9, D40 to D48, and the table of stacks. Shares are per stack. The Elder's burn grows between two times. The parts of the souls that grow with attributes are left out."
 
 [dragon_assumed]
 leash = 900

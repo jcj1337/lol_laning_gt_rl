@@ -149,9 +149,15 @@ def play_all(setup: rift.RiftSetup, variants: int, threads: int) -> None:
     print(f"{len(todo) * LAST * TICKS_PER_SECOND / 1e6:.0f} million ticks in {time.perf_counter() - began:.0f} s")
 
 
+def student(count: int) -> float:
+    """How many standard errors a 95% interval reaches with so few values: 2.07 for 24, 1.96 for very many. A series in 1 / (count - 1)."""
+    z, n = 1.959964, count - 1
+    return z + (z**3 + z) / (4 * n) + (5 * z**5 + 16 * z**3 + 3 * z) / (96 * n**2)
+
+
 def interval(values: np.ndarray) -> tuple[float, float]:
     """The mean and half of its 95% interval over variants."""
-    return float(values.mean()), float(1.96 * values.std(ddof=1) / np.sqrt(len(values)))
+    return float(values.mean()), float(student(len(values)) * values.std(ddof=1) / np.sqrt(len(values)))
 
 
 def read() -> dict:
@@ -173,7 +179,10 @@ def read() -> dict:
             }
         out["situations"].append(entry)
     SUMMARY.parent.mkdir(exist_ok=True)
-    SUMMARY.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
+    # One line for each situation. An indented file of these numbers has 50,000 lines.
+    head = json.dumps({k: v for k, v in out.items() if k != "situations"})[:-1]
+    lines = ",\n".join(json.dumps(entry, separators=(",", ":")) for entry in out["situations"])
+    SUMMARY.write_text(f'{head}, "situations": [\n{lines}\n]}}\n', encoding="utf-8", newline="\n")
     return out
 
 

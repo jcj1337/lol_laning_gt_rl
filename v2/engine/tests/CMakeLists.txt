@@ -21,6 +21,7 @@ set(TEST_SOURCES
   test_properties.cpp
   test_replay.cpp
   test_rift_bots.cpp
+  test_rift_edges.cpp
   test_rift_env.cpp
   test_rift_game.cpp
   test_rift_map.cpp

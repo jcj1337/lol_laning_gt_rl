@@ -59,6 +59,7 @@ inline std::int32_t tower_armor(const State& s, const Tuning& t, Team, std::size
 
 // What a hit that `amount` is left of after armor takes from a tower.
 inline std::int32_t tower_takes(const State&, const Tuning&, Team, std::size_t, std::int32_t amount) { return amount; }
+inline std::int32_t structure_damage_share(const Tuning& t, MinionKind kind, std::size_t) { return t.kinds[static_cast<std::size_t>(kind)].tower_damage_share; }
 
 // Where a team's champions appear at the start, after a recall and after a death.
 inline Vec2 fountain_position(const Tuning& t, Team team) { return {team == 0 ? -t.fountain_x : t.fountain_x, 0.0f}; }

@@ -63,7 +63,7 @@ TEST_CASE("the scripted players play by the rules, and do not look at what is hi
 TEST_CASE("the scripted game is the one on record, in every build") {
     // Changed only together with RIFT_MECHANICS_VERSION or the rules, as test_golden.cpp for the lane.
     const auto setup = rift_setup();
-    CHECK(to_hex(setup->rules().hash()) == "61e9d76c9f38e1fe9accdd73937e30af96cd2f17433522681d2823e3732d7185");
+    CHECK(to_hex(setup->rules().hash()) == "2cbec1a88e4c79f99872468e619f4554fe93385a1700b6ad49383c98f733a4a4");
     RiftGame game(setup, 1);
     std::vector<RiftCommand> orders;
     while (game.state().tick < 18000) {
@@ -74,10 +74,10 @@ TEST_CASE("the scripted game is the one on record, in every build") {
         }
         REQUIRE(game.step(orders) == RiftStep::Advanced);
         if (game.state().tick == 3000) {
-            CHECK(to_hex(game.digest()) == "a85c4f7781ac677185bf60d154dbd9143a87daa00b59108b25c03e90a61d7990");
+            CHECK(to_hex(game.digest()) == "81ffcaacba868e83a94b08a5d66b47dd8dda72c9dae96a2442769668a3f846bd");
         }
     }
-    CHECK(to_hex(game.digest()) == "76c1329958c1193ac8baf760f0d16ceb09328c03a71e592c7969b67cff39cb2a");
+    CHECK(to_hex(game.digest()) == "26522e23447a9a1bebc72ca1e54d2dc904f7381ced9d6ee3cc816cbef1a5c168");
 }
 
 TEST_CASE("a study can give one champion another job and leaves the others alone") {

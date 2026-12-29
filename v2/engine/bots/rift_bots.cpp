@@ -551,11 +551,11 @@ void act(const RiftState& s, const RiftTuning& t, Team team, std::size_t i, cons
         }
     }
     const Odds odds = odds_near(l, i);
-    smite_if_worth_it(l, i, hand);
     if (job.task == Task::Rest) {
         go_home(l, i, odds, hand);
         return;
     }
+    smite_if_worth_it(l, i, hand);
     ward_if_passing(l, i, hand);
 
     // Fights come before every job. How bold a champion is changes a little from minute to minute.

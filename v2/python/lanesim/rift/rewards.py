@@ -13,10 +13,10 @@ There are two ways to turn scores into a reward, and the difference matters more
   difference   r = score(s') - score(s)
   potential    r = g * score(s') - score(s), and score = 0 after the end of the game
 
-with g the discount from s to s'. The sum of discounted differences is the sum for the potential plus
-(1 - g) * score(s') in every step. That second part pays a team for holding a lead, so it changes what is
-best. The potential alone changes nothing about what is best (section 4 of the document, with the
-conditions under which this holds).
+with g the discount from s to s'. A difference pays for a lead at the moment it grows, and keeps what it
+paid when the game ends. So it can be better to let a lead grow first and win later, and that changes
+what is best. A lead that stays as it is pays nothing. The potential changes nothing about what is best
+(section 4 of the document, with the conditions under which this holds).
 """
 
 from collections.abc import Mapping
@@ -138,8 +138,9 @@ def returns(rewards: np.ndarray, discounts: np.ndarray, last: np.ndarray | float
 
 
 # Gold that one XP is worth: what a level from 9 to 12 adds to HP, mana, attack, armor and speed, at the
-# price items ask for the same. The average over all levels is 0.45. It is too low for the first nine
+# price items ask for the same. The average over all levels is 0.67. It is too low for the first nine
 # levels, which also make the Orb stronger and are worth about 1.5 (studies/rift_rewards/prices.py).
+# Nearly half of a level's value is priced with items that this game's shop does not sell.
 XP_IN_GOLD = 0.42
 
 GOLD = RewardSpec("gold", champion={"gold": 0.01})

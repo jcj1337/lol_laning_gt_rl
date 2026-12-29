@@ -28,7 +28,7 @@ struct Ledger {
     std::array<std::int32_t, GOLD_SOURCES> gold;      // hundredths, by GoldSource. Its sum is Champion::gold.
     std::array<std::int64_t, DAMAGE_TARGETS> damage;  // hundredths, by DamageTo, at most what the target had left
     std::int64_t damage_taken;                        // hundredths, from every source
-    std::int64_t healed;                              // hundredths, in any way but respawning and levelling
+    std::int64_t healed;                              // hundredths, by monsters, dragons and buffs. Not by regeneration, the fountain or items.
     std::uint32_t assists;
     std::uint32_t deaths;
     std::uint32_t monsters;        // killed, small ones included
@@ -158,7 +158,7 @@ struct RiftState {
     std::uint8_t first_tower;      // 1 once a tower fell
     Element rift_element;          // of the third dragon and every later one, None before
     PitStage pit_stage;
-    std::array<std::uint8_t, 2> reserved;  // always 0
+    std::array<std::uint8_t, TEAMS> super_lanes;  // by team: bit k is 1 when the wave of lane k that began last has super minions
     // The one source of chance, for the elements of the dragons and the side of the river on which
     // a scuttler returns. A draw is a hash of the seed and a count, so what a champion does can
     // change when a draw is made and never what it gives.

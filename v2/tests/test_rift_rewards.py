@@ -90,6 +90,23 @@ def test_a_difference_is_a_potential_and_a_dividend_on_the_lead(trajectory):
     assert np.allclose(difference, potential + (1 - g) * lead, atol=1e-9)
 
 
+def test_at_a_true_end_a_difference_keeps_the_whole_lead_that_a_potential_gives_back(trajectory):
+    import dataclasses
+
+    spec = rewards.GOLD_XP
+    g = float(rewards.discount_for(2.0, 60.0))
+    champions, teams = with_an_end(trajectory)
+    gap = step_rewards(spec, (champions, teams)) - step_rewards(dataclasses.replace(spec, potential=True), (champions, teams), g)
+    lead = rewards.blend(rewards.score(spec, champions[1:], teams[1:]), 0.0, True)
+    assert np.allclose(gap[:-1], (1 - g) * lead[:-1], atol=1e-9) and np.allclose(gap[-1], lead[-1], atol=1e-9)
+
+
+def test_a_lead_that_stays_as_it_is_pays_nothing_by_its_difference(trajectory):
+    champions, teams = (np.repeat(part[-1:], 5, axis=0) for part in trajectory)
+    assert np.abs(rewards.score(rewards.GOLD_XP, champions, teams)).max() > 1.0
+    assert not step_rewards(rewards.GOLD_XP, (champions, teams)).any()
+
+
 def test_the_winner_is_paid_once(trajectory):
     champions, teams = with_an_end(trajectory)
     values = step_rewards(rewards.WIN, (champions, teams))

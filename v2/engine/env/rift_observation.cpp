@@ -92,11 +92,13 @@ public:
         const bool alive = me_.alive == 1;
         const bool can_cast = alive && stats_.orb_rank > 0 && me_.mana >= stats_.orb_mana && me_.orb_ready_at <= now_;
         bool any_unit = false;
+        bool any_orb = false;  // the Orb does nothing to a structure
         bool any_smite = false;
         for (std::size_t u = 0; u < RIFT_UNIT_CHOICES; ++u) {
             const bool there = alive && units[u].kind != RefKind::None;
             mask[RIFT_VERBS + u] = there ? 1 : 0;
             any_unit = any_unit || there;
+            any_orb = any_orb || (there && units[u].kind != RefKind::Tower);
             any_smite = any_smite || (there && accepted(RiftTag::Smite, units[u]));
         }
         allow(RiftVerb::Continue, true);
@@ -104,7 +106,7 @@ public:
         allow(RiftVerb::Move, alive);
         allow(RiftVerb::Attack, any_unit);
         allow(RiftVerb::Recall, alive);
-        allow(RiftVerb::CastAtUnit, can_cast && any_unit);
+        allow(RiftVerb::CastAtUnit, can_cast && any_orb);
         allow(RiftVerb::CastAtPoint, can_cast);
         allow(RiftVerb::Ward, alive && fighter_.wards > 0);
         allow(RiftVerb::Smite, any_smite);

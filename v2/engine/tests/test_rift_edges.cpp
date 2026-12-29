@@ -1,0 +1,371 @@
+// Edges of the full map's rules: several things in one tick, and what happens in the middle of a
+// change. Most scenes begin from a state that the test has edited, since play reaches them seldom.
+#include <algorithm>
+#include <set>
+
+#include "rift_bots.hpp"
+#include "rift_env.hpp"
+#include "rift_support.hpp"
+
+using namespace lanesim;
+
+namespace {
+
+constexpr std::string_view QUIET = "game.lane_top=0\ngame.lane_mid=0\ngame.lane_bot=0\ngame.jungle=0\ngame.objectives=0\n";
+
+std::uint32_t seconds(std::uint32_t n) { return n * TICKS_PER_SECOND; }
+
+// The state after one more tick.
+RiftState next(RiftState s, const RiftTuning& t, std::vector<RiftCommand> commands = {}) {
+    advance(s, t, commands);
+    REQUIRE(s.failure == Failure::None);
+    return s;
+}
+
+RiftCommand smite(const Monster& m) {
+    RiftCommand c = attack(0, 1, RefKind::Monster, m.serial);
+    c.tag = RiftTag::Smite;
+    return c;
+}
+
+// The blue jungler beside its Gromp, which is alone in its camp, with the camp's monster fighting it.
+RiftGame beside_gromp() {
+    RiftGame game(rift_setup(std::string(QUIET) + "game.jungle=1\n"), 1);
+    run_ticks(game, seconds(120));
+    std::size_t camp = 0;
+    while (camp_kind(camp) != CampKind::Gromp) {
+        camp += 1;
+    }
+    const Vec2 home = game.tuning().homes[CAMP_SLOTS[camp]];
+    run_ticks(game, 1, {tool(RiftTag::SetChampionLevel, 0, 1, 0, 6)});
+    run_ticks(game, 1, {place(0, 1, {home.x + 200.0f, home.y})});
+    run_ticks(game, VISION_EVERY);
+    run_ticks(game, 1, {attack(0, 1, RefKind::Monster, game.state().monsters[CAMP_SLOTS[camp]].serial)});
+    return game;
+}
+
+std::size_t slot_of_gromp(const RiftState& s) {
+    return static_cast<std::size_t>(std::find_if(s.monsters.begin(), s.monsters.end(), [](const Monster& m) { return m.alive == 1 && m.kind == MonsterKind::Gromp; }) - s.monsters.begin());
+}
+
+// `victim` has no HP left, and `by` are the enemies that hurt it in this moment.
+void fell(RiftState& s, Team team, std::size_t victim, std::initializer_list<std::size_t> by) {
+    s.champions[team][victim].hp = 0;
+    for (const std::size_t i : by) {
+        s.fighters[team][victim].hit_by_at[i] = now_subticks(s);
+    }
+}
+
+std::size_t only_killer(const RiftState& s, Team team) {
+    std::size_t killer = TEAM_SIZE;
+    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+        if (s.champions[team][i].kills == 1) {
+            REQUIRE(killer == TEAM_SIZE);
+            killer = i;
+        }
+    }
+    REQUIRE(killer < TEAM_SIZE);
+    return killer;
+}
+
+}  // namespace
+
+TEST_CASE("a jungler that falls in the tick in which it takes a monster stays down") {
+    RiftGame game = beside_gromp();
+    const RiftTuning& t = game.tuning();
+    // The first tick in which the monster's attack arrives.
+    RiftState before = game.state();
+    while (game.state().champions[0][1].hp >= before.champions[0][1].hp) {
+        before = game.state();
+        run_ticks(game, 1);
+        REQUIRE(game.state().tick < seconds(160));
+    }
+    const std::size_t slot = slot_of_gromp(before);
+    before.champions[0][1].hp = 1;
+    before.monsters[slot].hp = 1;
+    const RiftState after = next(before, t, {smite(before.monsters[slot])});
+    CHECK(after.monsters[slot].alive == 0);
+    CHECK(after.fighters[0][1].ledger.monsters == before.fighters[0][1].ledger.monsters + 1);
+    CHECK(after.champions[0][1].alive == 0);
+    CHECK(after.fighters[0][1].ledger.deaths == 1);
+}
+
+TEST_CASE("when several champions hurt the victim last, chance decides who gets the kill, for both teams alike") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    run_ticks(game, 30);
+    std::set<std::size_t> killers;
+    for (std::uint32_t deaths = 0; deaths < 40; ++deaths) {
+        std::array<std::size_t, TEAMS> killer{};
+        for (std::size_t side = 0; side < TEAMS; ++side) {
+            const Team team = static_cast<Team>(side);
+            RiftState s = game.state();
+            s.fighters[team][3].ledger.deaths = deaths;
+            fell(s, team, 3, {1, 2, 4});
+            killer[side] = only_killer(next(s, game.tuning()), enemy_of(team));
+        }
+        CHECK(killer[0] == killer[1]);
+        killers.insert(killer[0]);
+    }
+    CHECK(killers == std::set<std::size_t>{1, 2, 4});
+}
+
+TEST_CASE("a buff goes to the one who killed its holder and no further in the same tick") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    run_ticks(game, 30);
+    for (std::size_t side = 0; side < TEAMS; ++side) {
+        const Team first = static_cast<Team>(side);
+        const Team second = enemy_of(first);
+        RiftState s = game.state();
+        s.fighters[first][0].blue_until = now_subticks(s) + 100'000;
+        fell(s, first, 0, {1});
+        fell(s, second, 1, {2});
+        const RiftState after = next(s, game.tuning());
+        CHECK(after.champions[first][2].kills == 1);
+        CHECK(after.fighters[first][2].blue_until == 0);
+        // The one who took it has died as well, and a death ends every buff.
+        CHECK(after.fighters[second][1].blue_until == 0);
+    }
+}
+
+TEST_CASE("a team that looks at an empty camp does not learn whether its monsters still live elsewhere") {
+    RiftGame game(rift_setup(std::string(QUIET) + "game.jungle=1\n"), 1);
+    run_ticks(game, seconds(120));
+    const RiftTuning& t = game.tuning();
+    for (std::size_t camp = 0; camp < DRAGON_CAMP; ++camp) {
+        if (!camp_is_alive(game.state(), camp)) {
+            continue;
+        }
+        CAPTURE(camp);
+        RiftState pulled = game.state();
+        const Vec2 home = t.camps[camp];
+        pulled.champions[1][0].pos = t.map->nearest_open({home.x + 150.0f, home.y}, 1.0f);
+        // Somebody has pulled them out of sight and holds them there.
+        const Vec2 away = t.fountains[0];
+        for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
+            pulled.monsters[slot].pos = away;
+        }
+        RiftState dead = pulled;
+        for (std::size_t slot = CAMP_SLOTS[camp]; slot < CAMP_SLOTS[camp + 1]; ++slot) {
+            dead.monsters[slot] = Monster{};
+        }
+        dead.camps[camp].spawns_at = now_subticks(dead) + 1'000'000;
+        for (std::uint32_t tick = 0; tick < seconds(2); ++tick) {
+            advance(pulled, t, {});
+            advance(dead, t, {});
+        }
+        REQUIRE(camp_is_alive(pulled, camp));
+        CHECK(pulled.camps[camp].believed_alive[1] == 0);
+        CHECK(dead.camps[camp].believed_alive[1] == 0);
+        CHECK(pulled.camps[camp].known_spawn_at[1] == dead.camps[camp].known_spawn_at[1]);
+    }
+    // The monsters themselves are what a team believes in, wherever it sees them.
+    RiftState seen = game.state();
+    std::size_t camp = 0;
+    while (camp_kind(camp) != CampKind::Gromp) {
+        camp += 1;
+    }
+    seen.camps[camp].believed_alive[1] = 0;
+    seen.champions[1][0].pos = t.map->nearest_open({t.camps[camp].x + 300.0f, t.camps[camp].y}, 1.0f);
+    for (std::uint32_t tick = 0; tick < seconds(2); ++tick) {
+        advance(seen, t, {});
+    }
+    CHECK(seen.camps[camp].believed_alive[1] == 1);
+}
+
+TEST_CASE("a super minion does an eighth of its damage to an inhibitor and three fifths to a tower") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    const RiftTuning& t = game.tuning();
+    const auto first_hit = [&](std::size_t slot) {
+        RiftGame scene = game;
+        const Vec2 there = t.structures[1][slot];
+        RiftCommand super = tool(RiftTag::PlaceMinion, 0, 0, 0, 1 * 8 + static_cast<std::int32_t>(MinionKind::Super));
+        super.pos = {there.x - 400.0f, there.y - 400.0f};
+        run_ticks(scene, 1, {super});
+        const std::int32_t full = scene.state().towers[1][slot].hp;
+        while (scene.state().towers[1][slot].hp == full) {
+            run_ticks(scene, 1);
+            REQUIRE(scene.state().tick < seconds(60));
+        }
+        return full - scene.state().towers[1][slot].hp;
+    };
+    const std::int32_t ad = t.rift.super.ad;
+    CHECK(first_hit(lane_tower(1, 0)) == share_of(after_resistance(ad, tower_armor(game.state(), t, 1, lane_tower(1, 0))), 6000));
+    for (std::uint32_t slot = 3; slot < 6; ++slot) {
+        run_ticks(game, 1, {tool(RiftTag::RemoveStructure, 1, 0, slot, 0)});
+    }
+    CHECK(first_hit(FIRST_INHIBITOR + 1) == share_of(after_resistance(ad, t.rift.structures.base_armor), 1250));
+}
+
+TEST_CASE("an inhibitor pays 50 gold in all, to those who are near") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    const std::size_t slot = FIRST_INHIBITOR + 1;
+    const Vec2 there = game.tuning().structures[1][slot];
+    run_ticks(game, 1, {place(0, 0, {there.x - 500.0f, there.y - 500.0f}), place(0, 3, {there.x - 500.0f, there.y - 600.0f})});
+    RiftState s = game.state();
+    s.towers[1][slot].hp = 0;
+    const RiftState after = next(s, game.tuning());
+    CHECK(after.towers[1][slot].alive == 0);
+    CHECK(after.champions[0][0].gold == 2500);
+    CHECK(after.champions[0][3].gold == 2500);
+    CHECK(after.champions[0][1].gold == 0);
+}
+
+TEST_CASE("the plates of outer towers pay less from minute to minute after 11:00, and those of the others do not") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    const RiftTuning& t = game.tuning();
+    const auto one_plate = [&](std::size_t slot) {
+        const Vec2 there = t.structures[1][slot];
+        RiftState s = game.state();
+        s.champions[0][0].pos = {there.x - 700.0f, there.y - 700.0f};
+        s.towers[1][slot].hp = structure_max_hp(t, slot) * 89 / 100;
+        return next(s, t).champions[0][0].gold - s.champions[0][0].gold;
+    };
+    for (const auto& [second, outer] : {std::pair{659U, 12'000}, {690U, 12'000}, {720U, 11'000}, {899U, 9'000}, {900U, 8'000}, {1200U, 8'000}}) {
+        CAPTURE(second);
+        run_ticks(game, seconds(second) - game.state().tick);
+        CHECK(one_plate(lane_tower(1, 0)) == outer);
+        CHECK(one_plate(lane_tower(1, 1)) == 12'000);
+        CHECK(one_plate(lane_tower(1, 2)) == 12'000);
+    }
+}
+
+TEST_CASE("the mountain soul's shield comes back after five seconds without damage, and not in the middle of a fight") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    run_ticks(game, 1, {tool(RiftTag::SetChampionLevel, 0, 0, 0, 18)});
+    run_ticks(game, 1, {place(0, 0, {0.0f, 0.0f})});
+    RiftState s = game.state();
+    s.sides[0].soul = Element::Mountain;
+    const auto blocked_ticks = [&](std::uint32_t ticks, std::uint32_t every) {
+        std::uint32_t blocked = 0;
+        for (std::uint32_t tick = 0; tick < ticks; ++tick) {
+            // A small shot of a caster minion that lands in this tick.
+            const bool hit = tick % every == 0;
+            const std::int64_t taken = s.fighters[0][0].ledger.damage_taken;
+            if (hit) {
+                Projectile& p = s.projectiles[1][0];
+                p = Projectile{};
+                p.pos = s.champions[0][0].pos;
+                p.target = {.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
+                p.attack_damage = 1'000;
+                p.source = ProjectileSource::Caster;
+                p.alive = 1;
+            }
+            advance(s, game.tuning(), {});
+            REQUIRE(s.failure == Failure::None);
+            blocked += hit && s.fighters[0][0].ledger.damage_taken == taken ? 1U : 0U;
+        }
+        return blocked;
+    };
+    CHECK(blocked_ticks(seconds(20), seconds(1)) == 1);
+    for (std::uint32_t tick = 0; tick < seconds(5); ++tick) {
+        advance(s, game.tuning(), {});
+    }
+    CHECK(blocked_ticks(seconds(3), seconds(1)) == 1);
+}
+
+TEST_CASE("the Elder's burn grows from 25:00 to 45:00") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    run_ticks(game, 30);
+    const RiftTuning& t = game.tuning();
+    RiftState s = game.state();
+    s.champions[0][2].level = 1;
+    const auto burn_at = [&](std::uint32_t minute) {
+        s.tick = seconds(minute * 60);
+        s.fighters[0][2].elder_until = now_subticks(s) + 1;
+        RiftState copy = s;
+        return bonus_on_hit(copy, t, 0, 2);
+    };
+    const std::int64_t part = std::min<std::int64_t>(t.champion[1].attack_period, subticks(2250));
+    CHECK(burn_at(20) == 7'500 * part / subticks(2250));
+    CHECK(burn_at(25) == 7'500 * part / subticks(2250));
+    CHECK(burn_at(35) == 15'000 * part / subticks(2250));
+    CHECK(burn_at(50) == 22'500 * part / subticks(2250));
+}
+
+TEST_CASE("a wave has a siege minion or a super minion, also when the inhibitor falls or returns while it appears") {
+    for (const bool falls : {true, false}) {
+        CAPTURE(falls);
+        RiftGame game(rift_setup("game.lane_top=0\ngame.lane_bot=0\ngame.jungle=0\ngame.objectives=0"), 1);
+        const std::size_t slot = FIRST_INHIBITOR + 1;
+        while (game.state().spawner.wave_has_siege == 0 || game.state().spawner.wave_spawned != 0) {
+            run_ticks(game, 1);
+            // The moment before the first siege wave begins cannot be seen from outside, so look back.
+            if (game.state().spawner.wave_has_siege == 1) {
+                break;
+            }
+        }
+        // The wave's first minion stands already. Go on to the next siege wave from its very beginning.
+        const std::uint32_t started = game.state().spawner.waves_started;
+        RiftState s = game.state();
+        while (s.spawner.waves_started == started || s.spawner.wave_has_siege == 0) {
+            RiftState later = s;
+            if (!falls && later.towers[1][slot].alive == 1) {
+                advance(later, game.tuning(), std::array{tool(RiftTag::RemoveStructure, 1, 0, slot, 0)});
+            } else {
+                advance(later, game.tuning(), {});
+            }
+            REQUIRE(later.failure == Failure::None);
+            s = later;
+        }
+        const std::uint32_t from = s.next_serial[0];
+        if (falls) {
+            advance(s, game.tuning(), std::array{tool(RiftTag::RemoveStructure, 1, 0, slot, 0)});
+        } else {
+            s.sides[1].inhibitor_back_at[1] = now_subticks(s);
+            advance(s, game.tuning(), {});
+            CHECK(s.towers[1][slot].alive == 1);
+        }
+        while (s.spawner.wave_size != 0) {
+            advance(s, game.tuning(), {});
+        }
+        int sieges = 0;
+        int supers = 0;
+        for (const Minion& m : s.minions[0]) {
+            // The super minion appears together with the first minion of its wave.
+            const bool this_wave = m.alive == 1 && m.serial + 2 >= from;
+            sieges += this_wave && m.kind == MinionKind::Siege ? 1 : 0;
+            supers += this_wave && m.kind == MinionKind::Super ? 1 : 0;
+        }
+        CHECK(sieges == (falls ? 1 : 0));
+        CHECK(supers == (falls ? 0 : 1));
+    }
+}
+
+TEST_CASE("a jungler that is told to go home beside a fight for a camp gives orders that fit into one tick") {
+    RiftGame game = beside_gromp();
+    const RiftTuning& t = game.tuning();
+    RiftState s = game.state();
+    const std::size_t slot = slot_of_gromp(s);
+    // Its top laner fights the monster, and the jungler has been calm for a while.
+    s.champions[0][0].pos = {s.monsters[slot].pos.x + 200.0f, s.monsters[slot].pos.y + 100.0f};
+    s.monsters[slot].target = 0;
+    s.fighters[0][1].combat_at = 0;
+    s.champions[0][1].order = Order::None;
+    s.champions[0][1].action = Action::Free;
+    s.fighters[0][1].smites = 2;
+    std::vector<RiftCommand> orders;
+    bots::act(s, t, 0, 1, {bots::Task::Rest, 0, {0.0f, 0.0f}}, orders);
+    REQUIRE(std::any_of(orders.begin(), orders.end(), [](const RiftCommand& c) { return c.tag == RiftTag::Recall; }));
+    CHECK(orders.size() == 1);
+}
+
+TEST_CASE("the Orb is offered at a unit only when there is one beside a structure") {
+    RiftGame game(rift_setup(std::string(QUIET)), 1);
+    const Vec2 tower = game.tuning().structures[1][lane_tower(1, 0)];
+    run_ticks(game, 1, {tool(RiftTag::SetChampionLevel, 0, 2, 0, 9)});
+    run_ticks(game, 1, {place(0, 2, {tower.x - 700.0f, tower.y - 700.0f})});
+    run_ticks(game, VISION_EVERY);
+    const auto allowed = [&game](env::RiftVerb verb) {
+        std::array<float, env::RIFT_OBS_SIZE> obs{};
+        std::array<std::uint8_t, env::RIFT_MASK_SIZE> mask{};
+        env::RiftUnitRefs units{};
+        REQUIRE(env::observe_rift(game.state(), game.setup()->rules(), game.tuning(), 2, obs, mask, units));
+        return mask[static_cast<std::size_t>(verb)] == 1;
+    };
+    CHECK(allowed(env::RiftVerb::Attack));
+    CHECK(allowed(env::RiftVerb::CastAtPoint));
+    CHECK_FALSE(allowed(env::RiftVerb::CastAtUnit));
+    run_ticks(game, 1, {place(1, 2, {tower.x - 500.0f, tower.y - 500.0f})});
+    run_ticks(game, VISION_EVERY);
+    CHECK(allowed(env::RiftVerb::CastAtUnit));
+}

@@ -95,6 +95,7 @@ struct SuperValues {
     std::int32_t xp;
     std::int32_t tower_shot_share;
     std::int32_t tower_damage_share;
+    std::int32_t base_damage_share;
 };
 struct HomeguardValues {
     std::int32_t start_share;
@@ -191,6 +192,9 @@ struct DragonValues {
     std::int32_t soul_hextech_ms;
     std::int32_t elder_buff_ms;
     std::int32_t elder_burn;
+    std::int32_t elder_burn_max;
+    std::int32_t elder_burn_from_ms;
+    std::int32_t elder_burn_until_ms;
     std::int32_t elder_execute_share;
     std::int32_t leash;
 };
@@ -304,7 +308,7 @@ struct RiftValues {
 
 // The name of every number, in the order in which RiftValues holds them. RiftValues has nothing
 // but 32-bit integers in it, so number i of the struct is the one that name i describes.
-inline constexpr std::size_t RIFT_VALUE_COUNT = 617;
+inline constexpr std::size_t RIFT_VALUE_COUNT = 621;
 inline constexpr std::array<std::string_view, RIFT_VALUE_COUNT> RIFT_KEYS{
     "game.champion_top",
     "game.champion_jungle",
@@ -382,6 +386,7 @@ inline constexpr std::array<std::string_view, RIFT_VALUE_COUNT> RIFT_KEYS{
     "super.xp",
     "super.tower_shot_share",
     "super.tower_damage_share",
+    "super.base_damage_share",
     "homeguard.start_share",
     "homeguard.end_share",
     "homeguard.decay_ms",
@@ -466,6 +471,9 @@ inline constexpr std::array<std::string_view, RIFT_VALUE_COUNT> RIFT_KEYS{
     "dragon.soul_hextech_ms",
     "dragon.elder_buff_ms",
     "dragon.elder_burn",
+    "dragon.elder_burn_max",
+    "dragon.elder_burn_from_ms",
+    "dragon.elder_burn_until_ms",
     "dragon.elder_execute_share",
     "dragon_assumed.leash",
     "pit.grubs_ms",

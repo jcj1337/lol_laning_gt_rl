@@ -231,7 +231,7 @@ std::string_view rift_state_error(const RiftState& s, const RiftRules& rules, co
         return "the state was made under different rules";
     }
     if (s.tick > MAX_TICK || static_cast<std::uint8_t>(s.failure) >= FAILURE_COUNT || s.winner > 3 || s.first_blood > 1 || s.first_tower > 1 ||
-        s.rift_element > Element::Hextech || s.pit_stage > PitStage::Baron || !is_zero(s.reserved) || s.next_serial[0] == 0 || s.next_serial[1] == 0) {
+        s.rift_element > Element::Hextech || s.pit_stage > PitStage::Baron || s.super_lanes[0] >= 1U << LANE_COUNT || s.super_lanes[1] >= 1U << LANE_COUNT || s.next_serial[0] == 0 || s.next_serial[1] == 0) {
         return "a field of the game as a whole is invalid";
     }
     const WaveSpawner& w = s.spawner;
@@ -261,6 +261,10 @@ RiftState mirrored(const RiftState& s) {
     for (std::size_t team = 0; team < TEAMS; ++team) {
         const std::size_t other = 1 - team;
         out.next_serial[team] = s.next_serial[other];
+        out.super_lanes[team] = 0;
+        for (std::uint8_t lane = 0; lane < LANE_COUNT; ++lane) {
+            out.super_lanes[team] = with_bit(out.super_lanes[team], mirrored_lane(lane), has_bit(s.super_lanes[other], lane));
+        }
         out.champions[team] = s.champions[other];
         out.fighters[team] = s.fighters[other];
         out.areas[team] = s.areas[other];

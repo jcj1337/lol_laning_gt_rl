@@ -169,6 +169,14 @@ static std::int32_t limited_speed(std::int64_t raw) {
     return static_cast<std::int32_t>(limited);
 }
 
+// What grows in a straight line from `low` to `high` between two times, and stays there.
+static std::int32_t growing(std::int32_t low, std::int32_t high, std::int32_t from_ms, std::int32_t until_ms, std::uint32_t now) {
+    const std::int64_t from = subticks(from_ms);
+    const std::int64_t until = subticks(until_ms);
+    const std::int64_t part = std::clamp<std::int64_t>(now, from, until) - from;
+    return low + static_cast<std::int32_t>((high - low) * part / (until - from));
+}
+
 ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::size_t i) {
     const Champion& c = s.champions[team][i];
     const Fighter& f = s.fighters[team][i];
@@ -182,15 +190,10 @@ ChampionStats stats_of(const RiftState& s, const RiftTuning& t, Team team, std::
     stats.attack_damage = share_of(stats.attack_damage, role.ad_share);
     if (f.baron_until > now) {
         const PitValues& pit = t.rift.pit;
-        const std::int64_t from = subticks(pit.baron_from_ms);
-        const std::int64_t until = subticks(pit.baron_until_ms);
-        const std::int64_t part = std::clamp<std::int64_t>(now, from, until) - from;
-        const auto between = [part, from, until](std::int32_t low, std::int32_t high) {
-            return low + static_cast<std::int32_t>((high - low) * part / (until - from));
-        };
-        stats.attack_damage += between(pit.baron_ad, pit.baron_ad_max);
+        stats.attack_damage += growing(pit.baron_ad, pit.baron_ad_max, pit.baron_from_ms, pit.baron_until_ms, now);
         if (stats.orb_rank > 0) {
-            stats.orb_damage += share_of(between(pit.baron_ap, pit.baron_ap_max), t.values.orb_ability_power_share);
+            const std::int32_t power = growing(pit.baron_ap, pit.baron_ap_max, pit.baron_from_ms, pit.baron_until_ms, now);
+            stats.orb_damage += share_of(power, t.values.orb_ability_power_share);
         }
     }
     const std::int32_t might = SHARE_SCALE + t.rift.dragon.infernal_share * slain(Element::Infernal);
@@ -289,6 +292,10 @@ std::int32_t tower_armor(const RiftState& s, const RiftTuning& t, Team, std::siz
     return static_cast<std::int32_t>(std::max<std::int64_t>(t.tower_armor - lost, 0));
 }
 
+std::int32_t structure_damage_share(const RiftTuning& t, MinionKind kind, std::size_t slot) {
+    return kind == MinionKind::Super && slot >= FIRST_INHIBITOR ? t.rift.super.base_damage_share : t.kinds[static_cast<std::size_t>(kind)].tower_damage_share;
+}
+
 // A tower that no enemy minion stands near loses only a fifth of a hit.
 std::int32_t tower_takes(const RiftState& s, const RiftTuning& t, Team team, std::size_t slot, std::int32_t amount) {
     if (slot >= FIRST_INHIBITOR) {
@@ -382,7 +389,8 @@ std::int32_t bonus_on_hit(RiftState& s, const RiftTuning& t, Team team, std::uin
     if (f.elder_until > now) {
         // A burn that lasts longer than the time between two attacks is renewed, not added.
         const std::int64_t part = std::min<std::int64_t>(t.champion[c.level].attack_period, subticks(2250));
-        bonus += static_cast<std::int32_t>(std::int64_t{d.elder_burn} * part / subticks(2250));
+        const std::int32_t burn = growing(d.elder_burn, d.elder_burn_max, d.elder_burn_from_ms, d.elder_burn_until_ms, now);
+        bonus += static_cast<std::int32_t>(std::int64_t{burn} * part / subticks(2250));
     }
     const Element soul = s.sides[team].soul;
     if (f.soul_ready_at <= now && (soul == Element::Infernal || soul == Element::Hextech)) {
@@ -489,6 +497,9 @@ void give_xp(RiftState& s, Team team, std::size_t i, std::int64_t amount) {
 
 void heal(RiftState& s, const RiftTuning& t, Team team, std::size_t i, std::int64_t amount) {
     Champion& c = s.champions[team][i];
+    if (c.hp <= 0) {
+        return;  // it has fallen in this tick, and nothing brings it back
+    }
     const std::int64_t room = std::max<std::int64_t>(stats_of(s, t, team, i).max_hp - c.hp, 0);
     const std::int64_t healed = std::min(room, amount);
     c.hp += static_cast<std::int32_t>(healed);

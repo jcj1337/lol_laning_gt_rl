@@ -13,7 +13,8 @@ namespace lanesim {
 // Changes whenever a rule of the full map changes in code. It is counted apart from the lane's
 // MECHANICS_VERSION. A rule that both share changes both (decision D-147).
 // 1: three lanes, ten champions, jungle, objectives, vision, structures.
-inline constexpr std::uint32_t RIFT_MECHANICS_VERSION = 1;
+// 2: what an independent review corrected in the rules of a tick and in what they pay (decision D-157).
+inline constexpr std::uint32_t RIFT_MECHANICS_VERSION = 2;
 
 // Lanes are named as a map shows them, with team 0's base at the bottom left: the top lane runs
 // along the left and the upper edge. The half turn that swaps the teams swaps top and bottom too.

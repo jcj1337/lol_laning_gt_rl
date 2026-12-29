@@ -289,6 +289,7 @@ PYBIND11_MODULE(_core, m) {
         .value("MINION", RefKind::Minion)
         .value("TOWER", RefKind::Tower)
         .value("CHAMPION", RefKind::Champion)
+        .value("MONSTER", RefKind::Monster)
         .finalize();
     py::native_enum<Order>(m, "Order", "enum.IntEnum")
         .value("NONE", Order::None)

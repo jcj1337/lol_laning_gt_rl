@@ -96,6 +96,8 @@ bool tower_is_exposed(const RiftState& s, Team team, std::size_t slot);
 inline bool tower_takes_damage(const RiftState& s, Team team, std::size_t slot) { return tower_is_exposed(s, team, slot); }
 std::int32_t tower_armor(const RiftState& s, const RiftTuning& t, Team team, std::size_t slot);
 std::int32_t tower_takes(const RiftState& s, const RiftTuning& t, Team team, std::size_t slot, std::int32_t amount);
+// The share of its damage that a minion does to a structure. A super minion does little to inhibitors and the Nexus.
+std::int32_t structure_damage_share(const RiftTuning& t, MinionKind kind, std::size_t slot);
 
 inline Vec2 fountain_position(const RiftTuning& t, Team team) { return t.fountains[team]; }
 Vec2 champion_spawn(const RiftTuning& t, Team team, std::size_t i);
@@ -150,7 +152,7 @@ void give_xp(RiftState& s, Team team, std::size_t i, std::int64_t amount);
 void heal(RiftState& s, const RiftTuning& t, Team team, std::size_t i, std::int64_t amount);
 
 // A number that depends only on the seed, on what is drawn and on how often it was drawn before.
-enum class Draw : std::uint8_t { Element = 1, ScuttlerSide = 2, KillTie = 3 };
+enum class Draw : std::uint8_t { Element = 1, ScuttlerSide = 2, KillTie = 3, LastHitTie = 4 };
 std::uint32_t draw(std::uint64_t seed, Draw what, std::uint32_t count);
 
 // The lane whose path passes closest to a point, and the piece of the path that does.

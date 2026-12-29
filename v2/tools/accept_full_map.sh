@@ -48,13 +48,17 @@ step "the 720 orders of the first jungle clear are what is on record"
 
 if [ -d viewer/node_modules ]; then
   step "viewer: the page of the full map in headless Edge"
+  # The page opens files of its own library, which git ignores.
+  library=viewer/public/replays/rift
+  mkdir -p "$library" && cp "$cross/clang.rift" "$library/acceptance.rift"
   (cd viewer && npm run --silent build 2>&1 | tail -1)
   (cd viewer && exec node node_modules/vite/bin/vite.js preview --port 5185 --strictPort >/dev/null 2>&1) &
   preview=$!
   trap 'kill $preview 2>/dev/null || true' EXIT
   sleep 3
-  (cd viewer && node scripts/check-rift-page.mjs http://localhost:5185/rift.html "$(cygpath -m "$cross")/shots" "$(cygpath -m "$cross")/clang.rift" | tail -12)
+  (cd viewer && node scripts/check-rift-page.mjs http://localhost:5185/rift.html "$(cygpath -m "$cross")/shots" acceptance.rift | tail -40)
   kill $preview 2>/dev/null || true
+  rm -f "$library/acceptance.rift"
 else
   echo "FAILED: the viewer is not installed. Run 'npm install' in v2/viewer first."
   exit 1

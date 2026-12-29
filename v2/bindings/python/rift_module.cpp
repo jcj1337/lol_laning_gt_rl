@@ -199,6 +199,19 @@ Rows minion_rows(const RiftGame& game) {
     return Rows({static_cast<py::ssize_t>(values.size() / 6), py::ssize_t{6}}, values.data());
 }
 
+// Living monsters as (serial, camp, x, y, hp), without fog. An Attack or Smite command names a monster by its serial.
+Rows monster_rows(const RiftGame& game) {
+    std::vector<double> values;
+    for (std::size_t slot = 0; slot < MONSTER_SLOTS; ++slot) {
+        const Monster& m = game.state().monsters[slot];
+        if (m.alive == 1) {
+            values.insert(values.end(), {static_cast<double>(m.serial), static_cast<double>(camp_of_slot(slot)), static_cast<double>(m.pos.x), static_cast<double>(m.pos.y),
+                                         static_cast<double>(m.hp) / HP_SCALE});
+        }
+    }
+    return Rows({static_cast<py::ssize_t>(values.size() / 5), py::ssize_t{5}}, values.data());
+}
+
 // What a game and a recorded game have in common.
 template <typename T>
 void add_game(py::class_<Guarded<T>>& cls) {
@@ -221,6 +234,7 @@ void add_game(py::class_<Guarded<T>>& cls) {
         .def("teams", read(&team_rows), "An array (2, fields of TEAM_FIELDS).")
         .def("camps", read(&camp_rows), "An array (16, 3): monsters alive, their HP, seconds until the camp appears.")
         .def("minions", read(&minion_rows), "An array (living minions, 6): team, lane, kind, x, y, HP.")
+        .def("monsters", read(&monster_rows), "An array (living monsters, 5): serial, camp, x, y, HP.")
         .def("plan", [](Guarded<T>& self, std::uint8_t team) {
                  const InUse in_use(self.in_use);
                  if (team >= TEAMS) {

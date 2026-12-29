@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from lanesim import rift
+from lanesim import RefKind, rift
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 CHAMPION = {name: i for i, name in enumerate(rift.CHAMPION_FIELDS)}
@@ -64,6 +64,20 @@ def test_commands_are_checked(setup):
     assert game.tick == 0
     game.step([rift.RiftCommand(rift.RiftTag.GIVE_GOLD, 0, 1, amount=100_000)])
     assert game.champions()[1, CHAMPION["gold_to_spend"]] == 1500.0
+
+
+def test_a_command_can_name_a_monster():
+    alone = {"game.lane_top": 0, "game.lane_mid": 0, "game.lane_bot": 0, "game.objectives": 0}
+    game = rift.RiftGame(rift.load_setup(DATA, alone), 1)
+    game.step([], 2400)
+    camp = rift.CAMP_NAMES.index("blue_side_gromp")
+    x, y = game.setup.camps[camp]
+    game.step([rift.RiftCommand(rift.RiftTag.PLACE_CHAMPION, 0, 1, x=x + 300, y=y)])
+    game.step([], 4)
+    (serial,) = [int(m[0]) for m in game.monsters() if m[1] == camp]
+    before = game.champions()[1, CHAMPION["damage_monsters"]]
+    game.step([rift.RiftCommand(rift.RiftTag.ATTACK, 0, 1, target_kind=RefKind.MONSTER, serial=serial)], 90)
+    assert game.champions()[1, CHAMPION["damage_monsters"]] > before
 
 
 def test_the_batch_plays_agents_jobs_and_scripts(setup):
