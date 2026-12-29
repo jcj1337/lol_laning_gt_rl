@@ -1,5 +1,5 @@
 {
- "ruleset": "61e9d76c9f38e1fe9accdd73937e30af96cd2f17433522681d2823e3732d7185",
+ "ruleset": "2cbec1a88e4c79f99872468e619f4554fe93385a1700b6ad49383c98f733a4a4",
  "variants": 48,
  "seconds": 300,
  "situations": [
@@ -8,16 +8,16 @@
    "enemy": "they stay at the dragon",
    "policy": "script",
    "best_other": "farm",
-   "fight_ahead_by": 445,
-   "half_interval": 340,
-   "verdict": "fight for it",
+   "fight_ahead_by": 313,
+   "half_interval": 374,
+   "verdict": "too close",
    "gold_xp": {
-    "fight for it": 826,
-    "take the grubs": -107,
-    "push the lanes": -537,
-    "farm": 380
+    "fight for it": 743,
+    "take the grubs": -77,
+    "push the lanes": -585,
+    "farm": 430
    },
-   "kills_when_fighting": 1.12,
+   "kills_when_fighting": 1.06,
    "dragons_when_fighting": 0.88
   },
   {
@@ -25,33 +25,33 @@
    "enemy": "they stay at the dragon",
    "policy": "quiet",
    "best_other": "farm",
-   "fight_ahead_by": 1108,
-   "half_interval": 332,
+   "fight_ahead_by": 1137,
+   "half_interval": 320,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 934,
-    "take the grubs": -397,
-    "push the lanes": -1410,
-    "farm": -173
+    "fight for it": 962,
+    "take the grubs": -392,
+    "push the lanes": -1371,
+    "farm": -174
    },
-   "kills_when_fighting": 1.17,
-   "dragons_when_fighting": 0.88
+   "kills_when_fighting": 1.25,
+   "dragons_when_fighting": 0.85
   },
   {
    "situation": "contest__four_of_us_near",
    "enemy": "they stay at the dragon",
    "policy": "only we act",
    "best_other": "farm",
-   "fight_ahead_by": 796,
-   "half_interval": 298,
+   "fight_ahead_by": 725,
+   "half_interval": 337,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 370,
-    "take the grubs": -766,
-    "push the lanes": -1519,
-    "farm": -427
+    "fight for it": 319,
+    "take the grubs": -794,
+    "push the lanes": -1544,
+    "farm": -406
    },
-   "kills_when_fighting": 1.44,
+   "kills_when_fighting": 1.33,
    "dragons_when_fighting": 0.88
   },
   {
@@ -59,31 +59,31 @@
    "enemy": "they stay at the dragon",
    "policy": "only they act",
    "best_other": "farm",
-   "fight_ahead_by": 1235,
-   "half_interval": 291,
+   "fight_ahead_by": 1178,
+   "half_interval": 302,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 1710,
-    "take the grubs": 114,
-    "push the lanes": -191,
-    "farm": 476
+    "fight for it": 1717,
+    "take the grubs": 136,
+    "push the lanes": -231,
+    "farm": 539
    },
-   "kills_when_fighting": 0.98,
-   "dragons_when_fighting": 0.88
+   "kills_when_fighting": 0.94,
+   "dragons_when_fighting": 0.85
   },
   {
    "situation": "contest__four_of_us_near",
    "enemy": "two of them turn",
    "policy": "script",
    "best_other": "farm",
-   "fight_ahead_by": -87,
-   "half_interval": 504,
+   "fight_ahead_by": -124,
+   "half_interval": 501,
    "verdict": "too close",
    "gold_xp": {
-    "fight for it": 593,
-    "take the grubs": 98,
-    "push the lanes": -195,
-    "farm": 681
+    "fight for it": 590,
+    "take the grubs": 40,
+    "push the lanes": -235,
+    "farm": 714
    },
    "kills_when_fighting": 0.9,
    "dragons_when_fighting": 0.62
@@ -93,16 +93,16 @@
    "enemy": "two of them turn",
    "policy": "quiet",
    "best_other": "farm",
-   "fight_ahead_by": 1007,
-   "half_interval": 432,
+   "fight_ahead_by": 909,
+   "half_interval": 411,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 1032,
-    "take the grubs": -212,
-    "push the lanes": -776,
-    "farm": 25
+    "fight for it": 979,
+    "take the grubs": -157,
+    "push the lanes": -756,
+    "farm": 69
    },
-   "kills_when_fighting": 1.33,
+   "kills_when_fighting": 1.23,
    "dragons_when_fighting": 0.67
   },
   {
@@ -110,16 +110,16 @@
    "enemy": "two of them turn",
    "policy": "only we act",
    "best_other": "farm",
-   "fight_ahead_by": 313,
-   "half_interval": 420,
+   "fight_ahead_by": 360,
+   "half_interval": 395,
    "verdict": "too close",
    "gold_xp": {
-    "fight for it": 182,
-    "take the grubs": -522,
-    "push the lanes": -1003,
-    "farm": -131
+    "fight for it": 146,
+    "take the grubs": -560,
+    "push the lanes": -1054,
+    "farm": -214
    },
-   "kills_when_fighting": 1.31,
+   "kills_when_fighting": 1.38,
    "dragons_when_fighting": 0.69
   },
   {
@@ -127,16 +127,16 @@
    "enemy": "two of them turn",
    "policy": "only they act",
    "best_other": "farm",
-   "fight_ahead_by": 906,
-   "half_interval": 519,
+   "fight_ahead_by": 817,
+   "half_interval": 522,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 1924,
-    "take the grubs": 411,
-    "push the lanes": 359,
-    "farm": 1018
+    "fight for it": 1938,
+    "take the grubs": 498,
+    "push the lanes": 277,
+    "farm": 1121
    },
-   "kills_when_fighting": 1.48,
+   "kills_when_fighting": 1.52,
    "dragons_when_fighting": 0.62
   },
   {
@@ -144,16 +144,16 @@
    "enemy": "they stay at the dragon",
    "policy": "script",
    "best_other": "farm",
-   "fight_ahead_by": 580,
-   "half_interval": 418,
+   "fight_ahead_by": 457,
+   "half_interval": 440,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 937,
-    "take the grubs": -476,
-    "push the lanes": -374,
-    "farm": 357
+    "fight for it": 910,
+    "take the grubs": -371,
+    "push the lanes": -590,
+    "farm": 453
    },
-   "kills_when_fighting": 0.9,
+   "kills_when_fighting": 0.94,
    "dragons_when_fighting": 0.88
   },
   {
@@ -161,16 +161,16 @@
    "enemy": "they stay at the dragon",
    "policy": "quiet",
    "best_other": "farm",
-   "fight_ahead_by": 1472,
-   "half_interval": 370,
+   "fight_ahead_by": 1601,
+   "half_interval": 414,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 1159,
-    "take the grubs": -589,
-    "push the lanes": -1318,
-    "farm": -313
+    "fight for it": 1241,
+    "take the grubs": -629,
+    "push the lanes": -1393,
+    "farm": -360
    },
-   "kills_when_fighting": 1.12,
+   "kills_when_fighting": 1.19,
    "dragons_when_fighting": 0.9
   },
   {
@@ -178,16 +178,16 @@
    "enemy": "they stay at the dragon",
    "policy": "only we act",
    "best_other": "farm",
-   "fight_ahead_by": 1074,
-   "half_interval": 332,
+   "fight_ahead_by": 948,
+   "half_interval": 377,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 506,
-    "take the grubs": -926,
-    "push the lanes": -1625,
-    "farm": -568
+    "fight for it": 353,
+    "take the grubs": -891,
+    "push the lanes": -1741,
+    "farm": -595
    },
-   "kills_when_fighting": 1.5,
+   "kills_when_fighting": 1.44,
    "dragons_when_fighting": 0.9
   },
   {
@@ -195,16 +195,16 @@
    "enemy": "they stay at the dragon",
    "policy": "only they act",
    "best_other": "farm",
-   "fight_ahead_by": 1327,
-   "half_interval": 377,
+   "fight_ahead_by": 1222,
+   "half_interval": 370,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 2017,
-    "take the grubs": 114,
-    "push the lanes": -125,
-    "farm": 691
+    "fight for it": 1985,
+    "take the grubs": 251,
+    "push the lanes": -200,
+    "farm": 763
    },
-   "kills_when_fighting": 1.25,
+   "kills_when_fighting": 1.21,
    "dragons_when_fighting": 0.88
   },
   {
@@ -212,68 +212,68 @@
    "enemy": "two of them turn",
    "policy": "script",
    "best_other": "farm",
-   "fight_ahead_by": -106,
-   "half_interval": 428,
+   "fight_ahead_by": -113,
+   "half_interval": 434,
    "verdict": "too close",
    "gold_xp": {
-    "fight for it": 562,
-    "take the grubs": -118,
-    "push the lanes": -267,
-    "farm": 668
+    "fight for it": 593,
+    "take the grubs": -98,
+    "push the lanes": -250,
+    "farm": 707
    },
-   "kills_when_fighting": 0.75,
-   "dragons_when_fighting": 0.67
+   "kills_when_fighting": 0.77,
+   "dragons_when_fighting": 0.75
   },
   {
    "situation": "contest__two_of_us_at_home",
    "enemy": "two of them turn",
    "policy": "quiet",
    "best_other": "farm",
-   "fight_ahead_by": 784,
-   "half_interval": 332,
+   "fight_ahead_by": 775,
+   "half_interval": 366,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 783,
-    "take the grubs": -389,
-    "push the lanes": -902,
-    "farm": -1
+    "fight for it": 798,
+    "take the grubs": -423,
+    "push the lanes": -990,
+    "farm": 23
    },
-   "kills_when_fighting": 0.79,
-   "dragons_when_fighting": 0.6
+   "kills_when_fighting": 0.85,
+   "dragons_when_fighting": 0.69
   },
   {
    "situation": "contest__two_of_us_at_home",
    "enemy": "two of them turn",
    "policy": "only we act",
    "best_other": "farm",
-   "fight_ahead_by": 61,
-   "half_interval": 408,
+   "fight_ahead_by": 54,
+   "half_interval": 446,
    "verdict": "too close",
    "gold_xp": {
-    "fight for it": -37,
-    "take the grubs": -495,
-    "push the lanes": -1087,
-    "farm": -98
+    "fight for it": -35,
+    "take the grubs": -521,
+    "push the lanes": -1214,
+    "farm": -89
    },
-   "kills_when_fighting": 0.83,
-   "dragons_when_fighting": 0.67
+   "kills_when_fighting": 0.88,
+   "dragons_when_fighting": 0.75
   },
   {
    "situation": "contest__two_of_us_at_home",
    "enemy": "two of them turn",
    "policy": "only they act",
    "best_other": "farm",
-   "fight_ahead_by": 572,
-   "half_interval": 390,
+   "fight_ahead_by": 616,
+   "half_interval": 394,
    "verdict": "fight for it",
    "gold_xp": {
-    "fight for it": 1334,
-    "take the grubs": -83,
-    "push the lanes": 160,
-    "farm": 762
+    "fight for it": 1381,
+    "take the grubs": -26,
+    "push the lanes": 146,
+    "farm": 765
    },
-   "kills_when_fighting": 0.54,
-   "dragons_when_fighting": 0.58
+   "kills_when_fighting": 0.56,
+   "dragons_when_fighting": 0.67
   }
  ]
 }

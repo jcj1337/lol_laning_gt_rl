@@ -11,17 +11,17 @@ The programs are in `v2/studies/rift_rewards/`, and each one runs in at most a f
 | `prices.py` | How much gold is one XP worth? | 3 |
 | `shaping.py` | What does a potential change, on a game small enough to solve? | 4 |
 | `horizons.py` | How far does each discount and each trace look? | 6 |
-| `games.py`, `signals.py` | Does a score know the later winner? Whose doing is a reward? | 5, 7 |
+| `games.py`, `signals.py` | Does a score know the later winner? Whose gains move a reward? | 5, 7 |
 | `exploits.py` | What can be collected without playing well? | 8 |
 
 ## 1. The short answer
 
 1. **Pay for the win, and guide with a potential.** The reward is ±W when a Nexus falls, plus γφ(s′) − φ(s), where φ is the lead in gold and XP. The guide cannot change which play is best (section 4).
-2. **Do not pay for the lead by its plain difference and call it harmless.** That form pays a team a steady dividend for holding a lead. In our solved example it makes the best player put off winning. In six scripted games that were ahead, it paid blue about twice as much for farming on as for ending the game.
+2. **Do not pay for the lead by its plain difference and call it harmless.** That form pays a team for letting its lead grow before it ends the game, and never takes the pay back. In our solved example it makes the best player put off winning. We have not measured this on the map itself.
 3. **Pay for the lead by its difference only in a short scenario that has no winner,** and say so. Then the lead is the objective, and there is nothing to distort.
 4. **Use a half-life of 180 to 300 s for macro, not 60 s.** With 60 s, a dragon that comes in five minutes weighs 3%.
 5. **State GAE's trace in seconds.** The usual 0.95 per step looks 3.5 s ahead at our decision interval. Macro needs about 0.99 (17 s) to 0.998 (61 s).
-6. **Begin with a team spirit of 0.3 to 0.6 when several learners share a team.** With 0, a sacrifice never pays. With 1, 5% of what a champion is paid comes from what it did itself.
+6. **Begin with a team spirit of 0.3 when several learners share a team, and raise it once they can farm.** With 0, a sacrifice never pays. With 1, almost all changes in a champion's reward come from what others earn. Where one policy moves the whole team, use 1 from the start.
 7. **Predict the win beside the value, and never pay for the prediction.**
 
 ## 2. Four layers that stay apart
@@ -54,9 +54,11 @@ A record shows both teams without fog. A policy must not read it.
 | 12 to 15 | 0.35 |
 | 15 to 18 | 0.31 |
 
-The first nine levels also make the Orb stronger, and each of them costs little XP. We use **0.42** everywhere (`XP_IN_GOLD`), the price in the middle of a game. It is `assumed` as one number for all levels, and it is too low before level 9. It is calibrated against the shop and not against who wins.
+The first nine levels also make the Orb stronger, and each of them costs little XP. We use **0.42** everywhere (`XP_IN_GOLD`), the price in the middle of a game. The average over all levels is 0.67. So 0.42 is `assumed` as one number for all levels, and it is too low before level 9.
 
-**No score here sees a dragon.** A dragon pays 75 gold and gives its team a lasting bonus. The gold is counted and the bonus is not. Section 5 shows what that hides.
+Two weaknesses of this price are worth knowing. Nearly half of what a level gives is attack, armor, magic resistance and attack speed. Our shop sells none of these, so we priced them by basic items of the reference game, from general knowledge. And the price is calibrated against a shop and not against who wins. The choice matters little for the macro decisions that we have. At 1.5 gold for a point of XP the best alternative changes in 2 of 56 cells, both of them close ([macro_results.md](macro_results.md) §3).
+
+**No score here sees all of a dragon.** A dragon pays its killer 75 gold, those near it 220 XP at level 9, and gives the team a lasting bonus. The gold and XP are counted. The bonus is not. Section 5 says what we know about that.
 
 ## 4. Potential-based shaping
 
@@ -88,17 +90,19 @@ If the game ends at T and we set φ to 0 after the end, the sum is −φ(s₀). 
 
 ### 4.3 What the plain difference does
 
-OpenAI Five, and our lane agents so far, use the difference of a score without γ:
+OpenAI Five, and our lane agents so far, use the difference of a score without γ, φ(s′) − φ(s). It pays for a lead at the moment the lead grows. **A lead that stays as it is pays nothing.** The trouble is at the end: the harmless potential gives the whole lead back there, and the difference keeps it.
 
-> φ(s′) − φ(s) = [γφ(s′) − φ(s)] + (1 − γ) φ(s′)
+To see what that changes, add up a game that ends at T. Each φ(sₜ) in the middle appears once with the weight γᵗ⁻¹ and once with −γᵗ, and the last one appears once:
 
-The bracket is the harmless potential. What is left, **(1 − γ) φ(s′), pays the holder of a lead in every step for having it.** We call it the dividend. Over a time T it adds up to about φ · T / H, where H is the horizon of section 6. A team that is ahead is paid for not ending the game.
+> Σ γᵗ (φ(sₜ₊₁) − φ(sₜ)) = −φ(s₀) + (1 − γ) · [φ(s₁) + γφ(s₂) + … + γᵀ⁻² φ(s_T₋₁)] + γᵀ⁻¹ φ(s_T)
 
-When does ending the game still pay? Suppose the lead grows by g per second while we stay. Staying is worth about g · H in rewards still to come. Ending pays at once when
+The first term is the constant that a potential leaves. The other two are extra, and a player can move them. **They pay for having a large lead early and for ending with a large one.** A team that is ahead may therefore earn more by letting the lead grow and winning later.
 
-> W > g · H + (what is lost by not winning later, which is small when the win is safe)
+When does ending the game still pay? Suppose the win is safe and the lead grows by g per second for as long as we stay. Staying for good is worth about g · H, where H is the horizon of section 6. Ending now is worth W. So ending pays when
 
-So a longer horizon asks for a larger win reward. We looked at six scripted games in which blue led with an inhibitor down. For the gold and XP difference, W would have to be about 42 at a half-life of 180 s, in units of 100 gold for each champion, before ending paid more on average. We had set it to 10. Six games are an illustration and not an estimate.
+> W > g · H
+
+If waiting also raises the chance to win, W must be larger still, by what that chance is worth. A longer horizon therefore asks for a larger win reward. **We have no measured value of W for this map.** Section 8 says what we tried.
 
 ### 4.4 The two forms on a game that can be solved
 
@@ -141,29 +145,31 @@ This is a tabular learner with 21 states. We expect the same direction with our 
 
 | Variant | What it pays | Our reading |
 |---|---|---|
-| Gold difference | earned gold | The simplest. It misses XP, which is a third to a half of what a lane pays early. |
+| Gold difference | earned gold | The simplest. It misses XP, which is 56 to 66% of what a lane pays early. |
 | Gold and XP difference | gold + 0.42 XP | **For scenarios without a winner.** The objective of the first experiments. |
 | Territory | gold, XP, and what stands of the base | Useful as a second measure. A tower's gold and its fall are both paid, so its weight is a choice. |
-| OpenAI Five's | 13 weights from Dota 2 | A reference. Its weights were set for another game's gold and pace, and we have no reason to believe them here. |
+| OpenAI Five's | 14 weights from Dota 2, with the win | A reference. Its weights were set for another game's gold and pace, and we have no reason to believe them here. |
 | Combat | gold, XP and every point of damage | **Rejected.** It can be farmed (section 8). |
 | Win alone | ±1 at the end | The truth, and nearly silent: one signal per game. OpenAI's own run with it still learned, with a horizon of one hour and far more compute than we have. |
-| Win and gold and XP by difference | both | Works only while W is large enough (section 4.3). |
+| Win and gold and XP by difference | both | Works only while W is large enough (section 4.3), and we do not know how large that is. |
 | **Win and a gold and XP potential** | both, the second as a potential | **For whole games.** |
 
-We checked the OpenAI Five weights against the paper (arXiv 1912.06680, appendix G, table 5). Mana, denies, lane assignment, courier, shrines and the unlocking of mega creeps have no counterpart here and are left out. The Aegis is put on the Baron.
+We checked the OpenAI Five weights against the paper (arXiv 1912.06680, appendix G, table 5). Mana, denies, lane assignment, courier, shrines, gold spent and the unlocking of mega creeps are left out, most of them because they have no counterpart here. The Aegis is put on the Baron.
 
-**Does a score know who will win?** We recorded 96 scripted games, and 85 ended within an hour. The table is the chance that the later winner is ahead of a later loser, and 0.50 is a coin:
+**Does a score know who will win?** We recorded 96 scripted games, and 76 ended within an hour. The table is the chance that the later winner is ahead of a later loser, and 0.50 is a coin:
 
 | Lead in | 5:00 | 10:00 | 15:00 | 20:00 | 25:00 | 30:00 | 35:00 | 40:00 |
 |---|---|---|---|---|---|---|---|---|
-| Gold | 0.64 | 0.63 | 0.61 | 0.70 | 0.71 | 0.78 | 0.83 | 0.84 |
-| Gold and XP | 0.64 | 0.60 | 0.56 | 0.69 | 0.72 | 0.78 | 0.82 | 0.84 |
-| Territory | 0.64 | 0.60 | 0.56 | 0.66 | 0.66 | 0.75 | 0.81 | 0.86 |
-| OpenAI Five's | 0.59 | 0.57 | 0.50 | 0.63 | 0.66 | 0.78 | 0.81 | 0.87 |
+| Gold | 0.42 | 0.42 | 0.44 | 0.50 | 0.51 | 0.61 | 0.66 | 0.71 |
+| Gold and XP | 0.41 | 0.44 | 0.47 | 0.52 | 0.50 | 0.62 | 0.67 | 0.70 |
+| Territory | 0.41 | 0.46 | 0.47 | 0.55 | 0.52 | 0.61 | 0.68 | 0.77 |
+| OpenAI Five's | 0.43 | 0.40 | 0.44 | 0.52 | 0.52 | 0.64 | 0.70 | 0.77 |
 
-With 85 games a value has a standard error of about 0.06, so **the scores cannot be told apart, and before 20:00 none of them says much.** That is a fact about these scripts, which seldom turn a lead into a win. It is no fact about good play.
+A value has a standard error of about 0.06. **Before 25:00 no score says who will win.** That is a fact about these scripts, which seldom turn a lead into a win. It is no fact about good play. The same 96 seeds under the first version of the rules gave 0.64 for the gold lead at 5:00 (D-157). We cannot say how much of that difference is the rules and how much is chance, so we would not read a trend into one set of games of this size.
 
-**Does more score mean more wins for one decision?** We played one decision to the end of the game, 720 times each way ([macro_results.md](macro_results.md) §6). Sending four champions to a dragon left our team 1,230 gold and XP behind the alternative of farming on, after five minutes. It won as often: 2.6 points more, with an interval of 5.0. So the gold and XP score has a blind spot at least the size of a dragon. This is the best reason we have to **judge decisions about objectives by the winner,** and to put the win itself into the reward as soon as whole games are trained.
+All scores were computed on the same games, so a difference between two of them is known better, to 0.02 to 0.06. None of the three is ahead of or behind gold by more than two such errors at any minute.
+
+**Does more score mean more wins for one decision?** We played one decision to the end of the game, 720 times each way ([macro_results.md](macro_results.md) §6). Sending four champions to a dragon left our team 1,230 gold and XP behind the alternative of farming on, after five minutes. It won 2.2 points less often, with an interval of 5.0. So a clear lead in the score was no visible lead in wins. Either the dragon is worth about as much as the lead, or a lead at this time hardly matters in these games. The second is true at least in part: five minutes after the decision, the later winner had the larger lead in 52% of the pairs. No score here counts what a dragon gives beyond its gold and XP, so we **judge decisions about objectives by the winner as well,** and put the win itself into the reward as soon as whole games are trained.
 
 ## 6. How far ahead
 
@@ -190,7 +196,7 @@ so their 180 s is our 125 s. Mixing the two up is an error of 44%.
 |---|---|---|---|---|---|---|
 | Seconds | 1.7 | 3.5 | 8.7 | 17 | 31 | 61 |
 
-A walk from the middle to the bottom takes 23 s. With λ = 0.95 the learner has stopped listening long before it arrives, and the critic has to carry the credit alone. Fewer and longer decisions help as well: a learner that names a job every two seconds has 7.5 times the reach with the same λ.
+A walk from the middle to the bottom takes 23 s. With λ = 0.95 the learner has stopped listening long before it arrives, and the critic has to carry the credit alone. Fewer and longer decisions help as well. A learner that names a job every two seconds decides 7.5 times less often. With the same λ its weight halves after 6.6 times as many seconds at λ = 0.95, 4.7 times at 0.99 and 2.3 times at 0.998. The gain shrinks because the discount cuts the reach as well.
 
 **Rollout and memory are a third.** 128 decisions of 8 ticks are 34 s. OpenAI Five's rollouts were 256 steps of 4 ticks, also 34 s, and its recurrent network was unrolled for 16 steps, about 2 s. Long credit came from the critic and from a very large batch, not from a long unroll.
 
@@ -214,34 +220,36 @@ The team's sum stays the same for every τ. Tests check that, and that all ten r
 
 A support that protects its carry, or a jungler that gives up a camp for a gank, needs a high τ to want that. **Kill stealing goes the other way:** the last hit moves gold inside the team, so the team's sum does not change, and the thief gains (1 − τ) times the difference.
 
-**What a high τ costs.** The learner is paid for what others did. We measured, for steps of ten seconds in the scripted games, whose doing a champion's gold and XP reward is:
+**What a high τ costs.** The learner is paid for what others earn. We measured this for steps of ten seconds in the scripted games. The table splits the *variance* of a champion's gold and XP reward by the ledger it comes from. It says whose gains move the reward up and down. It does not say who caused them, and it is no share of the pay itself.
 
-| τ | Its own | Its teammates' | The enemies' |
+| τ | Its own ledger | Its teammates' | The enemies' |
 |---|---|---|---|
-| 0 | 71% | 0% | 29% |
-| 0.3 | 57% | 3% | 40% |
+| 0 | 72% | 0% | 28% |
+| 0.3 | 58% | 3% | 40% |
 | 0.6 | 35% | 13% | 52% |
-| 1 | 5% | 39% | 56% |
+| 1 | 6% | 39% | 56% |
 
-The rest is noise to this learner until its critic can explain it. So τ trades a right incentive against a clear signal, which is why OpenAI raised it during training from 0.3 to 1.0. Our proposal is to start at 0.3 where five learners share a team, and to raise it only after farming is learned. **Where one policy moves the whole team, or where a single champion learns beside scripts, use τ = 1 or the team's sum**: there is no selfish teammate to guard against.
+The rest is noise to this learner until its critic can explain it. So τ trades a right incentive against a clear signal, which is why OpenAI raised it during training from 0.3 to 1.0. Our proposal is the same where several learners share a team: start at 0.3, and raise it only after farming is learned. **Where one policy moves the whole team, or where a single champion learns beside scripts, use τ = 1 or the team's sum**: there is no selfish teammate to guard against.
 
-Roles do not need rewards of their own. At 20:00 the scripted roles had earned, in gold and XP: top 5,400, jungle 6,400, middle 5,600, carry 4,100, support 5,300. The scripted support takes more than a support should, which is a flaw of the scripts.
+Roles do not need rewards of their own. At 20:00 the scripted roles had earned, in gold and XP: top 5,400, jungle 6,400, middle 5,600, carry 4,100, support 5,400. The support is that high mostly by a rule: 53% of its gold is the income that its role has. That income goes to one team member whatever it does, so a reward should not count it as an achievement. In a zero-sum difference between two teams that both have a support it cancels.
 
 ## 8. How each reward could be cheated
 
 | Behaviour | Which reward pays it | What we know |
 |---|---|---|
-| Hold the lead, never end | every plain difference | **Measured.** In 4 of 6 won games, farming on paid more at 180 s of half-life: 4.4 against 2.0 per champion. For the win alone it paid less. Solved exactly in section 4.4. |
-| Hit a camp, step back, let it heal, repeat | anything that pays for damage | **Measured.** 0.78 a minute with the combat reward against 5.43 for clearing camps. The loop pays, and honest play pays more. It could become attractive when no camp is alive, which we did not test. |
+| Let the lead grow, end later | every plain difference | **Solved** on the small game of section 4.4, and **not measured on the map.** We tried: in seven scripted games in which blue led with an inhibitor down, blue went on by script or only farmed. Farming collected more gold and XP reward in five of the seven. But it also won as often (4 of 7) and as soon, because these scripts do not know how to end a game. So this compares two ways of not ending it. |
+| Hit a camp, step back, let it heal, repeat | anything that pays for damage | **Measured,** for three minutes. The loop earned 0.78 a minute with the combat reward, and clearing camps earned 5.43. About 0.54 of the 0.78 is honest pay, because the loop killed the camp once. The damage itself earned about 0.24. We did not test it with no other camp alive, where it would be most tempting. |
 | Trade damage and heal, both sides | damage dealt without the zero-sum form | Argued. With the zero-sum form the two cancel. |
-| Ignore dragons | every score here | **Measured.** A dragon's bonus pays 0 in all of them. Its 75 gold is all a learner sees. |
+| Ignore dragons | every score here | Computed. A learner sees the gold and XP of a dragon, 1.7 for the team, and nothing of its bonus. |
 | Take the last hit from a teammate | τ < 1 | Computed in section 7. |
-| Die for a small gain | difference rewards without a cost for death | Computed. A death costs the victim nothing of its own. It costs what the enemy gains: 0.85 for each member and 4.26 for the team in gold and XP. A short half-life hides the lost time. |
-| Give up a champion for a monster | a large fixed prize for an objective | Computed. With OpenAI's weights the Baron pays a team 26.8 and one death costs it 2.8. Nine deaths would be a fair price. |
-| Count a tower twice | gold and structure terms together | Computed. An outer tower pays the team 1.5 in gold and XP and 20.3 in the territory score. The weight is a choice and not a price. |
+| Die for a small gain | difference rewards without a cost for death | Computed at level 9. A death costs the victim nothing of its own. It costs what the enemy gains: 1.1 for each member and 5.3 for the team in gold and XP. A short half-life hides the lost time. |
+| Give up champions for a monster | a large fixed prize for an objective | Computed. With OpenAI's weights the Baron pays a team 36.6 and one death costs it 3.4, so eleven deaths would be a fair price. In gold and XP the two are 22.2 and 5.3, about four deaths. |
+| Count a tower twice | gold and structure terms together | Computed at 15:00. An outer tower pays the team 2.5 in gold and XP, and 6.5 with its five plates. In the territory score it pays 21 to 25. The weight is a choice and not a price. |
 | Make the game long | rewards per minute without a discount or without an end | Argued. Zero-sum rewards remove it for the pair of teams and not for the team in front. |
 | Use the cut of an episode | a cut that is treated as an end | Excluded by construction. The environment marks a cut and an end differently, and keeps the last observation. |
 | Fresh resources at a new start | rewards for absolute amounts | Excluded. A record at a start is the base of the first difference. |
+
+The amounts are in units of 100 gold. `exploits.py` reads them from the two rule files.
 
 ## 9. What a network should put out
 
@@ -254,7 +262,7 @@ Four numbers are easily confused, and an advisor needs them apart:
 | Win chance P(o) | how often games like this one are won under π | the advisor's first sentence, and a check of every score |
 | Value of a decision, Q(s, a) − Q(s, b) | the difference that a decision makes | **advice.** We compute it by branching the game and playing both ways (research_framework.md §3), not from a head. |
 
-**A win predictor is not a reward.** A small model on our recorded games (six leads, held-out games) has a log loss of 0.59 against 0.69 for a coin. It gives 1,000 gold a weight of 0.17, a tower 0.19 and a dragon 0.17. These are associations among scripted games. A dragon goes along with winning partly because the stronger side takes it. If a learner is paid for the prediction, it finds whatever moves the prediction without moving the game.
+**A win predictor is not a reward.** A small model on our recorded games (six leads, held-out games) has a log loss of 0.67 against 0.69 for a coin, so it knows next to nothing. Its weights are associations among scripted games in any case. A tower goes along with winning partly because the stronger side takes it. If a learner is paid for the prediction, it finds whatever moves the prediction without moving the game.
 
 We propose to train the win chance as an extra head with a small weight on the shared body, as OpenAI Five did, or on a separate network, to log it from the first run, and to compare it with branches. Paying for it is excluded unless it is used as a potential. There it is harmless by section 4, however wrong it is.
 
@@ -262,7 +270,7 @@ We propose to train the win chance as an extra head with a small weight on the s
 
 | Experiment | Reward | Half-life | Why |
 |---|---|---|---|
-| A scenario of up to ten minutes with no winner | gold and XP difference, zero-sum for the team | 180 s, with a value at the cut | The lead is the question asked. The dividend is small over a short episode, and we report the undiscounted lead beside it. |
+| A scenario of up to ten minutes with no winner | gold and XP difference, zero-sum for the team | 180 s, with a value at the cut | The lead is the question asked, and there is no end that a larger lead could put off. We report the undiscounted lead beside it. |
 | A scenario about an objective | the same, and **judged by the winner** | 300 s | The score does not see a dragon. See section 5. |
 | The whole game | win ±W, and a gold and XP potential | 300 s, later more | Nothing that guides can change what is best. |
 | Advice to a player | no reward at all | none | Report the gold, the structures and the win share of the branches. |
@@ -274,5 +282,5 @@ We propose to train the win chance as an extra head with a small weight on the s
 - Whether a potential helps our network learn on the full map. The toy says it should when the trace is short.
 - What a dragon, a tower or a level is worth for winning when both sides play well.
 - Whether 0.42 gold per XP holds for early decisions. Values below level 9 should be read with 0.42 and with 1.5.
-- How large W has to be. We gave one number from six games.
+- How large W has to be before ending a won game pays under a plain difference. The solved example shows the effect, and no measurement on the map does.
 - Every measured number on this page comes from scripted players.

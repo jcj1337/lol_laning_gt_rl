@@ -8,11 +8,12 @@ Last updated: 2026-12-29, at the end of the unattended session that built the fu
 
 - **The full map runs, on the branch `v2/full-map`. Stop here for the owner's review. Do not start substantial training on it and do not merge into `main`.** The owner accepted F1 and F1.5 for exploratory feasibility and asked for this step (D-146).
 - **What is there:** three lanes, bases with towers, inhibitors and a Nexus, walls, brush, river, the jungle, dragons, grubs, Herald and Baron, sight with wards, gold for structures and objectives, ten champions with roles, and an end ([full_map.md](full_map.md)). Scripts play whole games, and a viewer page shows them.
+- **It is at mechanics version 2.** Two independent reviews, of the engine and of the claims, corrected 13 defects and many sentences (D-157). Every study was run again after that. Only the first four pilot runs are from version 1.
 - **The lane is untouched.** Its ruleset hash, its golden digests and its speed are the same. Both worlds are compiled from one text of the shared rules (D-147, [walkthroughs/e5_full_map.md](walkthroughs/e5_full_map.md)).
 - **Rewards:** ±W for the win and gold + 0.42 XP as a potential for whole games, the plain difference only for scenarios without a winner ([rewards.md](rewards.md), D-155).
-- **Macro values by script:** 14 situations. Ten answers are the same for every way of playing on. Eight of our 14 expectations were wrong. A lead in gold and XP did not mean more wins where a dragon was the price ([macro_results.md](macro_results.md)).
-- **One learning pilot** passed: a jungler's next camp, 1.9% behind the exact best on two seeds, once a decision lasted until the camp was gone ([macro_curriculum.md](macro_curriculum.md)). Training that night: 12 of 30 authorized minutes.
-- **Speed:** 46,000 to 62,000 ticks a second on one core, 214,000 agent transitions a second on eight threads, on a busy machine. The learner is the limit ([rift_benchmark.md](rift_benchmark.md)).
+- **Macro values by script:** 14 situations. Ten best answers are the same for every way of playing on, and three are surely so. Eight of our 14 expectations were wrong. The correction of the rules changed 3 of 56 best answers and none that was sure. Leaving a dragon gave 1,230 gold and XP more and no visible advantage in wins (+2.2 ± 5.0 points) ([macro_results.md](macro_results.md)).
+- **One learning pilot** met its line after a fault in its starts was corrected: a jungler's next camp, 1.4% behind the exact best on 96 starts that no run had seen, once a decision lasted until the camp was gone. It is not shown to be better than "nearest camp first" ([macro_curriculum.md](macro_curriculum.md)). Training that night: about 15 of 30 authorized minutes.
+- **Speed:** 46,000 to 63,000 ticks a second on one core, 210,000 to 240,000 agent transitions a second on eight to twelve threads, on a busy machine. The learner is the limit ([rift_benchmark.md](rift_benchmark.md)).
 - Nothing on the full map was compared with real games. The final evaluation books are unread. S0 to S3 are on `main`, F0 to F1.5 on `v2/f0-checkpoint-a`.
 
 ## What V2 is
@@ -33,12 +34,13 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 
 1. **The owner's review.** Watch the replays first (`studies/rift_map/make_replays.py`, then `/rift.html` in the viewer), then read full_map.md §5, rewards.md §1 and macro_results.md.
 2. If approved: **experiment 1 of macro_curriculum.md** (O-80). One learner names jobs among nine scripts, a job is held until it is done, one seed, at most an hour. Write the situations and the pass line before training.
-3. Before it, or beside it: a second script that chases, defends an invaded jungler and groups after a won fight (O-83, O-84). Macro values and learners both need another opponent.
-4. A benchmark in the dedicated profile on a quiet machine.
+3. Before it, or beside it: a second script that turns against a poke, defends an invaded jungler and groups after a won fight (O-83, O-84). Macro values and learners both need another opponent.
+4. One measured first clear of the current season, then the jungler's damage to monsters once more (O-86). The range that it was set with is from before patch 26.1.
+5. A benchmark in the dedicated profile on a quiet machine.
 
 ## Waiting on the owner
 
-- **The review of D-147 to D-156** and the answers to **O-79 to O-85**: the merge, the first experiment, one kit for ten, more items, the length of scripted games, a second script, the observation delay.
+- **The review of D-147 to D-157** and the answers to **O-79 to O-86**: the merge, the first experiment, one kit for ten, more items, the length of scripted games, a second script, the observation delay, the time of a first clear.
 - **The values of the full map** (`v2/data/rift/rules.toml`): 11 tables are `assumed`. rift_reference.md lists the sources of the rest.
 - **The review of D-126 to D-145,** and of D-73 to D-119.
 - **The item values** were read through a summarizing tool. They need a check by eye, with the rest of review H0.
@@ -51,8 +53,9 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
   - The sandbox tool that clears a camp does not tell the team. A start state must let somebody look at the empty camp for 30 ticks.
   - `RiftVecEnv` seats play orders, jobs or the script. A job is best held until it is done. `lasting_gae` in `studies/rift_pilot/next_camp.py` counts the length of a decision.
   - Seats 0 to 4 are blue top, jungle, mid, carry, support, and 5 to 9 red. A half turn swaps top and bottom.
-  - Values of a decision about an objective need the winner. A difference of five points takes about 700 pairs of whole games, some 15 minutes.
-  - An enumeration, a trace and the viewer each found a fault that tests had missed. Use them on every new rule.
+  - Values of a decision about an objective need the winner. To see a difference of five points with a chance of 80% takes about 1,500 pairs of whole games. 720 pairs give an interval of five points.
+  - An enumeration, a trace, the viewer and a reader with the sources beside the code each found faults that tests had missed. Use them on every new rule.
+  - A change of a rule moves the full map's digests and refuses old replays. Record the replays again (`studies/rift_map/make_replays.py`) and run the studies again. They take about an hour.
   - `size_t` differs between native and WebAssembly. A struct whose bytes enter a digest uses fixed widths.
 - "V2" means this simulator. `GameConfig.v2()` in `lanegame` is an unrelated V1 preset.
 - V2 code must not import `lanegame` or `experiments`. Production code never includes `v2/spikes/`.
@@ -101,4 +104,4 @@ V2 is a real-time 2D simulator of a 1v1 mid lane with individually simulated min
 | 2026-12-28 | Checkpoint C. The owner settled the mechanical questions, and kill gold and experience were built. Self-play from scratch failed and was paused. A second run from the B2 agent met C1. |
 | 2026-12-28 | Checkpoint C accepted. Checkpoint D: ten decisions valued under seven ways to play on, F0 closed out, a minimal F1 proposed (O-77). No training. Old build folders and temporary browser profiles of this project removed. |
 | 2026-12-28 | Checkpoint D and F0 accepted. F1: the Orb, eight situations with scripts, one pilot that passed. F1.5: eight items, eleven situations and six purses with scripts, no training. The roadmap got its second dimension. O-78 opened. |
-| 2026-12-29 | F1 and F1.5 accepted. One unattended night: the full map, its scripts, interface and viewer page, the reward layers and their mathematics, 14 macro situations, a benchmark, one small pilot. D-146 to D-156, O-79 to O-85. |
+| 2026-12-29 | F1 and F1.5 accepted. One unattended night: the full map, its scripts, interface and viewer page, the reward layers and their mathematics, 14 macro situations, a benchmark, one small pilot. Two independent reviews, mechanics version 2 of the full map, every study again. D-146 to D-157, O-79 to O-86. |

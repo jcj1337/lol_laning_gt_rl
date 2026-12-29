@@ -298,6 +298,7 @@ radii 70, 30, 213.75 and 304.
 9. Inhibitor and Nexus armor: absent from the raw records, 20 from the wiki.
 10. Hand of Baron AD and AP by minute, and the minion bonuses: only two fields were found raw (splash 200, missile 1600). The rest is wiki source text last changed in 9.2 and 9.23.
 11. Live patch notes 26.23 and 26.24 mention no monster, Smite, inhibitor or Nexus change. Notes 26.2 to 26.10 and 26.12 to 26.22 were not read one by one: the raw files already hold their result, but wiki-only rows could be stale.
+12. How long a first clear takes in the current season: not found. A guide of 2026-03-24 (dodge.gg, "Jungle Guide for League of Legends (2026)") says "a clean full clear finishes around 3:15 to 3:30" and, in the same text, "scuttle crab spawns at 3:30". The second is the timing from before patch 26.1 (C13a), so the first belongs to it as well. `role.jungle.monster_share` was set with that range (O-86).
 
 ### Reproduce
 

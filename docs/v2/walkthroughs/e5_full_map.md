@@ -92,11 +92,23 @@ draw(s.seed, Draw::Element, i)
 
 This is a hash: a function that turns the seed, the purpose and a count into a number that looks random. The fourth dragon has the same element whatever happened before. Two branches of a counterfactual therefore meet the same luck, and their difference is caused by the decision alone.
 
-## 7. Two faults and what they teach
+## 7. Three faults and what they teach
 
 **The first clear that nobody finished.** Tests of the camps passed. Then a study played all 720 orders in which a jungler can take six camps, and 607 did not finish. A monster gave up on a champion who hit it from the edge of its range. The leash was measured from centre to centre and the attack range from edge to edge. *Two distances that are compared must be measured in the same way.*
 
 **The jungler who was visible through the fog.** An attacked unit reveals its attacker for two seconds. Monsters were units too, so clearing a camp showed the jungler to the enemy. No test had asked. We saw it in the viewer. *Watch the thing that you built.*
+
+**The buff that passed through two kills.** Champion A holds the blue buff. In one tick, B kills A and C kills B. The buff should be lost: it goes to B, who dies in the same tick, and C hit B before B had it. Our loop paid the deaths one after the other, each from the state that the last one had left. So C got the buff if A came first in the loop, and not otherwise. An independent reviewer found it by reading.
+
+```cpp
+struct Standing {
+    std::array<std::array<Champion, TEAM_SIZE>, TEAMS> champions;
+    std::array<std::array<Fighter, TEAM_SIZE>, TEAMS> fighters;
+};
+const Standing stood{.champions = s.champions, .fighters = s.fighters};
+```
+
+`stood` is a copy of all champions from before the first death is paid. Every kill of the tick now reads from `stood` and writes to `s`. A `const` copy cannot be changed by mistake, because the compiler refuses. The copy costs little: it is made only in ticks in which somebody dies. *Things that happen at the same moment must read the same moment.*
 
 ## 8. Check yourself
 

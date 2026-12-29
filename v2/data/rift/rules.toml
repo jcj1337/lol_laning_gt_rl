@@ -691,7 +691,8 @@ source = "Community Dragon 16.24, CharacterRecords. Dossier section 4. The abili
 
 # What tells the five champions of a team apart. They share one kit (docs/v2/full_map.md section 4). These
 # numbers are small on purpose. The jungler's share of damage to monsters was set so that a scripted
-# first clear ends near the 3:15 to 3:30 that guides give, a low-level measurement of the reference.
+# first clear ends near the 3:15 to 3:30 that guides give. That range is from before patch 26.1 and probably
+# 35 s too late today (open question O-86).
 [role.top]
 hp_share = 11000
 ad_share = 10000

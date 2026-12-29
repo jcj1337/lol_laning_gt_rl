@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lanesim.rift.rewards import CHAMPION, TEAM, blend, score
+from lanesim.rift.rewards import CHAMPION, TEAM, XP_IN_GOLD, blend, score
 
 sys.path[:0] = [str(Path(__file__).resolve().parent)]
 from games import load  # noqa: E402
@@ -32,6 +32,16 @@ def rank_agreement(values: np.ndarray, won: np.ndarray) -> float:
     if len(a) == 0 or len(b) == 0:
         return float("nan")
     return float(((a[:, None] > b).mean() + 0.5 * (a[:, None] == b).mean()))
+
+
+def error_of_difference(a: np.ndarray, b: np.ndarray, won: np.ndarray, draws: int = 400) -> float:
+    """The standard error of how much better `a` ranks the winners than `b` in the same games, by drawing the games again."""
+    rng = np.random.default_rng(0)
+    out = []
+    for _ in range(draws):
+        pick = rng.integers(len(won), size=len(won))
+        out.append(rank_agreement(a[pick], won[pick]) - rank_agreement(b[pick], won[pick]))
+    return float(np.nanstd(out))
 
 
 def lead(name: str, champions: np.ndarray, teams: np.ndarray) -> np.ndarray:
@@ -95,20 +105,24 @@ def win_model(games: list, won: np.ndarray, out: dict) -> None:
 def main() -> None:
     games = [g for g in load() if g[1][-1, 0, TEAM["over"]] > 0 and g[1][-1, :, TEAM["won"]].sum() == 1]
     won = np.array([t[-1, 0, TEAM["won"]] > 0 for _, t in games])
-    out: dict = {"games": len(games), "won_by_blue": int(won.sum()), "agreement": {}, "team_spirit": []}
+    out: dict = {"games": len(games), "won_by_blue": int(won.sum()), "agreement": {}, "ahead_of_gold": {}, "team_spirit": []}
     print(f"{len(games)} games with a winner. Chance that a later winner is ahead of a later loser, by the lead of each score at a minute:")
     print("  minute       " + "  ".join(f"{m:5d}" for m in MINUTES))
     print("  games        " + "  ".join(f"{sum(len(t) > m * ROWS_PER_MINUTE for _, t in games):5d}" for m in MINUTES))
     for name in ("gold", "gold_xp", "territory", "openai_five", "combat"):
-        row = []
+        row, apart = [], []
         for m in MINUTES:
             live = [n for n, (_, t) in enumerate(games) if len(t) > m * ROWS_PER_MINUTE]
-            values = np.array([lead(name, *(part[m * ROWS_PER_MINUTE] for part in games[n])) for n in live])
+            values, gold = (np.array([lead(which, *(part[m * ROWS_PER_MINUTE] for part in games[n])) for n in live]) for which in (name, "gold"))
             row.append(rank_agreement(values, won[live]))
+            apart.append({"by": round(row[-1] - rank_agreement(gold, won[live]), 3), "standard_error": round(error_of_difference(values, gold, won[live]), 3)})
         out["agreement"][name] = [round(v, 3) for v in row]
         print(f"  {name:12s} " + "  ".join(f"{v:5.2f}" for v in row))
+        if name != "gold":
+            out["ahead_of_gold"][name] = apart
+            print("    against gold " + "  ".join(f"{a['by']:+.2f}±{a['standard_error']:.2f}" for a in apart))
 
-    print("\nWhose doing a champion's reward is, for steps of ten seconds: share of its variance from itself, its four teammates, the enemies")
+    print("\nWhose ledger moves a champion's reward, for steps of ten seconds: share of its variance from its own, its four teammates', the enemies'")
     for name in ("gold_xp", "openai_five"):
         raw = [np.diff(score(VARIANTS[name], c, t), axis=0) for c, t in games]
         raw = np.concatenate(raw)
@@ -127,6 +141,13 @@ def main() -> None:
             print(f"  {name:12s} team spirit {spirit:.1f}: {shares[0]:4.0%} {shares[1]:4.0%} {shares[2]:4.0%}")
 
     roles = ("top", "jungle", "mid", "carry", "support")
+    out["xp_share_of_lane_pay"], out["income_share_of_support_gold"] = {}, {}
+    for m in (5, 10, 20):
+        rows = np.array([c[m * ROWS_PER_MINUTE] for c, _ in games if len(c) > m * ROWS_PER_MINUTE]).reshape(-1, 5, len(CHAMPION))
+        gold, xp = rows[..., CHAMPION["gold"]].mean(axis=0), XP_IN_GOLD * rows[..., CHAMPION["xp"]].mean(axis=0)
+        out["xp_share_of_lane_pay"][str(m)] = {roles[r]: round(float(xp[r] / (gold[r] + xp[r])), 2) for r in (0, 2, 3)}
+        out["income_share_of_support_gold"][str(m)] = round(float(rows[:, 4, CHAMPION["gold_income"]].mean() / gold[4]), 2)
+    print(f"\nXP in the pay of a lane, by minute: {out['xp_share_of_lane_pay']}. Income in the support's gold: {out['income_share_of_support_gold']}")
     ends = np.array([score(replace(VARIANTS["gold_xp"], team_spirit=0.0), c[min(len(c) - 1, 120)], t[min(len(t) - 1, 120)]) for c, t in games]).reshape(-1, 5).mean(axis=0)
     out["by_role_at_20_minutes"] = {r: round(float(v), 1) for r, v in zip(roles, ends, strict=True)}
     print("\nGold and XP of a role at 20 minutes, in units of 100 gold: " + ", ".join(f"{r} {v:.0f}" for r, v in zip(roles, ends, strict=True)))

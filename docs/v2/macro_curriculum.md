@@ -35,14 +35,14 @@ One jungler, six camps, nobody else on the map. There are 720 orders, and `studi
 
 - The fastest full clear is blue, gromp, wolves, raptors, red, krugs: 182.7 s, that is 3:03. The median order takes 3:42.
 - Walking always to the nearest camp that is left, starting at the blue one, gives this same order.
-- **With a deadline the answer changes.** A jungler that must be free at 1:45 does best with red and krugs, which are close together and pay well. At 2:00 it is raptors, red, krugs. Starting on the blue side costs up to 55 gold and XP at 3:00, and nothing from 3:15.
-- A random order loses 155 to 290 at the same deadlines.
+- **With a deadline the answer changes.** A jungler that must be free at 1:45 does best with red and krugs, which are close together and pay well. At 2:00 it is raptors, red, krugs. From 2:15 on the best orders start at blue again, but they leave out other camps for each deadline.
+- **Following the fastest full clear without looking at the clock costs 15 to 55 gold and XP** at deadlines up to 3:00, and nothing from 3:15. The median order costs 158 to 290 at the same deadlines.
 
-So the "best route" is a property of the next appointment and not of the jungle. This is the pattern we expect in the larger questions.
+So the "best route" depends on the next appointment, and not on the jungle alone. This is the pattern we expect in the larger questions.
 
 **The learning pilot** `studies/rift_pilot/next_camp.py` asks whether a learner finds such an allocation from the full map's observation. The jungler stands at a random place at 2:00, some camps are there, and it has two minutes. The exact best is known for each start.
 
-It learns by PPO with a small network, is paid the difference in gold and XP, and is judged on 24 starts that it has not seen. The pass line, written before training: lose at most 5% of the best, and less than the rule "nearest camp first".
+It learns by PPO with a small network, is paid the difference in gold and XP, and is judged on 24 starts that it was not trained on. The starts are not far from the training starts: 14 of the 24, and 75 of the 96 fresh ones below, share the set of camps and the place with one of them, and differ only by some hundred units of position. The pass line, written before training: lose at most 5% of the best, and less than the rule "nearest camp first".
 
 | Run, 8,000 episodes of two minutes | Lost against the exact best | Decisions | Training | |
 |---|---:|---:|---:|---|
@@ -53,24 +53,36 @@ It learns by PPO with a small network, is paid the difference in gold and XP, an
 | Starts corrected, **a decision lasts until the camp is gone** | **1.9%** | 69,000 | 113 s | **pass** |
 | The same with a second seed | 1.9% | 70,000 | 116 s | pass |
 
-*The fault.* The tool that removes a camp did not tell the team, so the learner saw every missing camp as present. The first policy walked one memorised route. Correcting it alone did not help, as we had expected.
+**Once more, on starts that no run had seen.** The four runs above used mechanics version 1 and were all judged on the same 24 starts. So we trained once more under version 2 and judged it on 96 other starts, with the pass line and the expectation written before.
 
-*What helped* was the length of a decision. Reaching and clearing a camp takes three to five decisions of 5 s, and choosing the same camp that often in a row is rare by chance. With a held decision, one choice is one camp, and credit goes where it belongs. **A macro learner should decide when something has happened, and not on a clock.** This is the lesson for all later levels. The return and GAE have to count the length of each decision then (`lasting_gae` in the script).
+| 96 fresh starts, mechanics version 2 | Lost against the exact best |
+|---|---:|
+| Any order, the middle one | 15.1% |
+| Nearest camp first | 2.0% |
+| Trained, a decision lasts until the camp is gone (68,000 decisions, 189 s on a busy machine) | **1.4%**, pass |
 
-*What it does not show.* The learner is better than the simple rule only on average (0.09 ± 0.23 and 0.09 ± 0.22 hundreds of gold). Looked at afterwards, the rule fails badly on three of the 24 starts, where it loses 19%, and there both seeds lose less than 1%. On the other starts the rule is slightly better. The script itself earns 10% more than the "best", because its choice is not limited to these six camps. And one jungler alone on an empty map is far from a game.
+*The fault.* The tool that removes a camp did not tell the team, so the learner saw every missing camp as present. The first policy walked one memorised route (seen by hand, no record kept). Correcting it alone did not help, as we had expected.
+
+*What helped in this task* was the length of a decision. Reaching and clearing a camp takes three to five decisions of 5 s, and choosing the same camp that often in a row is rare by chance. With a held decision, one choice is one camp. The return and GAE have to count the length of each decision then (`lasting_gae` in the script).
+
+**We take this as the default for the next experiment, and not as a proven rule.** It is one toy task, and the run without holding had one seed. Holding also changes how much the learner explores and how far credit travels back, and we did not separate the three. A longer fixed interval was not tried.
+
+*What it does not show.* **The learner is not shown to be better than the simple rule.** On the 96 fresh starts it is ahead by 4 ± 8 gold and XP. Looked at afterwards, the two fail in different places. The rule loses 16 to 21% on six starts, and the learner at most 2% there. The learner loses 6 to 17% on five others, and the rule at most 2% there. On the other 85 starts both are close to the best.
+
+*Where it left its own registration.* The pilot was registered with one seed and no second run. The first run had a fault, and three more on the same 24 starts looked for the cause. The run on the 96 fresh starts is the one to quote. The script itself earns 10% more than the "best", because its choice is not limited to these six camps. And one jungler alone on an empty map is far from a game.
 
 ## The first learning experiments we propose
 
-None of these has been run. The owner decides. Times are projections for one seed, from the 70,000 to 116,000 ticks a second that [rift_benchmark.md](rift_benchmark.md) measured for scripted games. How many games a learner needs is a guess, scaled up from the pilot. The rule of minimum necessary compute holds (D-120): a run stops when it passes.
+None of these has been run. The owner decides. Times are projections for one seed, from the 70,000 to 145,000 ticks a second that [rift_benchmark.md](rift_benchmark.md) measured for scripted games on all threads. How many games a learner needs is a guess, scaled up from the pilot. The rule of minimum necessary compute holds (D-120): a run stops when it passes.
 
 | Order | Experiment | Learner | Reward | Pass line, to be fixed before | Size |
 |---|---|---|---|---|---|
-| 1 | **MC1, wave or camp.** One jungler or middle learns jobs, nine others are scripts. Starts from recorded games. | one seat, a job held until it is done or its reason is gone | gold and XP difference of its team, half-life 180 s | regret on held-out starts below that of the best simple rule | 20,000 games of 5 min, 26 to 43 min |
-| 2 | **MC2, an objective in 90 seconds.** The same learner, from starts before a dragon. | one seat, then the four of the bottom half | the same, judged by the winner | the chosen alternative agrees with the branch values where those are stable | 20,000 games of 3 min, 16 to 26 min for one seat |
-| 3 | **MC3 and MC6, one policy names the jobs of all five.** | five seats, one network with a role input, τ from 0.5 to 1 | the same | beats the script at even starts, and does not lose to the counter-scripts | 40,000 games of 5 min, 50 to 90 min |
+| 1 | **MC1, wave or camp.** One jungler or middle learns jobs, nine others are scripts. Starts from recorded games. | one seat, a job held until it is done or its reason is gone | gold and XP difference of its team, half-life 180 s | regret on held-out starts below that of the best simple rule | 20,000 games of 5 min, 21 to 43 min |
+| 2 | **MC2, an objective in 90 seconds.** The same learner, from starts before a dragon. | one seat, then the four of the bottom half | the same with a half-life of 300 s, judged by the winner | the chosen alternative agrees with the branch values where those are stable | 20,000 games of 3 min, 12 to 26 min for one seat |
+| 3 | **MC3 and MC6, one policy names the jobs of all five.** | five seats, one network with a role input, each seat paid for itself with a team spirit τ from 0.3 up to 1 | the same | beats the script at even starts, and does not lose to the counter-scripts | 40,000 games of 5 min, 41 to 86 min |
 | 4 | Orders instead of jobs for one seat, the rest scripted | flat PPO at 8 ticks | the same | keeps the value of experiment 1 | 20,000 games of 5 min, 35 to 50 min |
 
-**Why jobs first.** A job such as "clear this camp" is carried out by a script. The learner then chooses among 29 things every few seconds, and not among orders four times a second. That keeps the macro question and drops most of the cost. What it gives up is that the learner can be no better than the hand that carries the job out. Experiment 4 measures how much that is.
+**Why jobs first.** A job such as "clear this camp" is carried out by a script. The learner then chooses among 29 things when the last job is done, which is every few seconds to half a minute, and not among orders four times a second. That keeps the macro question and drops most of the cost. What it gives up is that the learner can be no better than the hand that carries the job out. Experiment 4 measures how much that is.
 
 ## What is still missing for the later levels
 
