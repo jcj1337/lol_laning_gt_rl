@@ -42,18 +42,6 @@ RiftCommand command(RiftTag tag, Team team, std::size_t i) {
 
 // ------------------------------------------------------------------------------------ the lanes
 
-// How far along its lane's path a point is, seen by the team that walks it.
-float progress_of(const RiftTuning& t, Team team, std::size_t lane, Vec2 p) {
-    const LanePath& path = t.paths[team][lane];
-    const LanePlace place = place_in_lane(t, team, static_cast<std::uint8_t>(lane), p);
-    float sum = 0.0f;
-    for (std::size_t leg = 0; leg < place.leg; ++leg) {
-        sum += path.length[leg];
-    }
-    const Vec2 from = path.points[place.leg];
-    return sum + std::clamp((p.x - from.x) * path.along[place.leg].x + (p.y - from.y) * path.along[place.leg].y, 0.0f, path.length[place.leg]);
-}
-
 Vec2 point_on_lane(const RiftTuning& t, Team team, std::size_t lane, float progress) {
     const LanePath& path = t.paths[team][lane];
     std::size_t leg = 0;
@@ -89,23 +77,23 @@ LaneView look_at_lane(const Look& l, std::size_t lane) {
     LaneView view;
     for (const Minion& m : l.s.minions[l.team]) {
         if (m.alive == 1 && m.lane == lane) {
-            view.own_front = std::max(view.own_front, progress_of(l.t, l.team, lane, m.pos));
+            view.own_front = std::max(view.own_front, progress_in_lane(l.t, l.team, lane, m.pos));
         }
     }
     for (const Minion& m : l.s.minions[l.enemy]) {
         if (l.sees(m) && m.lane == lane) {
-            view.enemy_front = std::min(view.enemy_front, progress_of(l.t, l.team, lane, m.pos));
+            view.enemy_front = std::min(view.enemy_front, progress_in_lane(l.t, l.team, lane, m.pos));
             view.enemy_minions += 1;
         }
     }
     for (std::size_t tier = 0; tier < 3; ++tier) {
         if (l.s.towers[l.team][lane_tower(lane, tier)].alive == 1) {
-            view.own_line = progress_of(l.t, l.team, lane, l.t.structures[l.team][lane_tower(lane, tier)]);
+            view.own_line = progress_in_lane(l.t, l.team, lane, l.t.structures[l.team][lane_tower(lane, tier)]);
             break;
         }
     }
     view.target = next_structure(l, lane);
-    view.enemy_line = progress_of(l.t, l.team, lane, l.t.structures[l.enemy][view.target]);
+    view.enemy_line = progress_in_lane(l.t, l.team, lane, l.t.structures[l.enemy][view.target]);
     return view;
 }
 
@@ -433,7 +421,7 @@ void work_lane(const Look& l, std::size_t i, std::size_t lane, bool push, Hand& 
     const float reach = attack_range_of(l.s, l.t, l.team, i) + l.t.champion_radius;
     const bool support = l.fighter(i).role == Role::Support;
 
-    if (l.fighter(i).eye_until > l.now && view.enemy_line - progress_of(l.t, l.team, lane, me.pos) < 3000.0f && nearest_lane(l.t, l.team, me.pos).distance < 600.0f) {
+    if (l.fighter(i).eye_until > l.now && view.enemy_line - progress_in_lane(l.t, l.team, lane, me.pos) < 3000.0f && nearest_lane(l.t, l.team, me.pos).distance < 600.0f) {
         hand.add(command(RiftTag::CallHerald, l.team, i));
     }
 
@@ -830,7 +818,7 @@ Jobs plan(const RiftState& s, const RiftTuning& t, Team team) {
             if (l.sees(foe)) {
                 const Vec2 pos = s.champions[l.enemy][foe].pos;
                 const LanePlace place = nearest_lane(t, team, pos);
-                const float progress = progress_of(t, team, place.lane, pos);
+                const float progress = progress_in_lane(t, team, place.lane, pos);
                 if (place.distance < 900.0f && progress < deepest) {
                     deepest = progress;
                     lane = place.lane;
@@ -861,7 +849,7 @@ Jobs plan(const RiftState& s, const RiftTuning& t, Team team) {
     // An inhibitor tower or what lies behind it under attack calls home whoever is alive and near enough.
     for (std::uint8_t lane = 0; lane < LANE_COUNT; ++lane) {
         const LaneView view = look_at_lane(l, lane);
-        const float base = progress_of(t, team, lane, t.structures[team][lane_tower(lane, 2)]);
+        const float base = progress_in_lane(t, team, lane, t.structures[team][lane_tower(lane, 2)]);
         if (view.enemy_front < base + 700.0f && view.enemy_minions >= 3) {
             for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
                 if (l.own(i).alive == 1 && distance(l.own(i).pos, t.structures[team][NEXUS]) < 6500.0f) {

@@ -161,6 +161,9 @@ struct LanePlace {
 };
 LanePlace place_in_lane(const RiftTuning& t, Team team, std::uint8_t lane, Vec2 p);
 LanePlace nearest_lane(const RiftTuning& t, Team team, Vec2 p);
+// How far along a lane's path the point of the path nearest to `p` is, as the minions of `team` walk it.
+float progress_in_lane(const RiftTuning& t, Team team, std::size_t lane, Vec2 p);
+float lane_length(const RiftTuning& t, Team team, std::size_t lane);
 
 // ------------------------------------------------------------------- monsters (rift_monsters.cpp)
 inline std::size_t camp_of_slot(std::size_t slot) {

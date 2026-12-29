@@ -6,18 +6,16 @@
 // depend on how many threads there are.
 #pragma once
 
-#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
-#include <mutex>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
-#include <thread>
 #include <vector>
 
 #include "lane_env.hpp"
+#include "worker_pool.hpp"
 
 namespace lanesim::env {
 
@@ -31,7 +29,7 @@ public:
     // `starts` is the start book (lane_env.hpp): at most MAX_STARTS states that have each
     // passed start_error, or none for games that all begin at tick 0.
     VecEnv(const Ruleset& rules, std::size_t games, const EnvConfig& config, std::size_t threads, std::vector<State> starts = {});
-    ~VecEnv();
+    ~VecEnv() = default;
     VecEnv(const VecEnv&) = delete;
     VecEnv& operator=(const VecEnv&) = delete;
     VecEnv(VecEnv&&) = delete;
@@ -81,9 +79,7 @@ private:
     enum class Job : std::uint8_t { Reset, Step };
 
     GameArrays arrays_of(std::size_t game);
-    void run_share(std::size_t share, Job job, const std::int32_t* actions);
     void run_all(Job job, const std::int32_t* actions);
-    void work(std::size_t share);
 
     EnvConfig config_;
     // Never changed after construction: every game reads it from its own thread.
@@ -98,18 +94,7 @@ private:
     std::vector<float> final_info_;
     std::vector<EpisodeEnd> ended_;
 
-    // The threads wait on `start_` for `round_` to change, do their share, and count
-    // themselves off `unfinished_`. Every field below is read and written under `mutex_`.
-    std::size_t shares_;
-    std::mutex mutex_;
-    std::condition_variable start_;
-    std::condition_variable done_;
-    std::uint64_t round_ = 0;
-    std::size_t unfinished_ = 0;
-    Job job_ = Job::Reset;
-    const std::int32_t* actions_ = nullptr;
-    bool closing_ = false;
-    std::vector<std::thread> threads_;
+    WorkerPool pool_;  // last, so that its threads end before anything they use
 };
 
 }  // namespace lanesim::env

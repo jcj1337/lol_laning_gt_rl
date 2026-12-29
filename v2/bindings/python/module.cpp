@@ -10,14 +10,12 @@
 // Everything that comes from Python is checked here, at the boundary: a bad ruleset, an
 // invalid command, a damaged snapshot or replay raises ValueError and changes nothing.
 #include <array>
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <memory>
 #include <optional>
 #include <span>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -30,40 +28,14 @@
 #include "bots.hpp"
 #include "replay.hpp"
 #include "ruleset_toml.hpp"
+#include "shared.hpp"
 #include "vec_env.hpp"
 #include "view.hpp"
 
-namespace py = pybind11;
 using namespace lanesim;
+using namespace lanesim::python;
 
 namespace {
-
-// Held for the length of one call into an object. Raises if another call is inside.
-class InUse {
-public:
-    explicit InUse(std::atomic_flag& flag) : flag_(flag) {
-        if (flag_.test_and_set(std::memory_order_acquire)) {
-            throw std::runtime_error("this object is in use by another thread");
-        }
-    }
-    ~InUse() { flag_.clear(std::memory_order_release); }
-    InUse(const InUse&) = delete;
-    InUse& operator=(const InUse&) = delete;
-    InUse(InUse&&) = delete;
-    InUse& operator=(InUse&&) = delete;
-
-private:
-    std::atomic_flag& flag_;
-};
-
-// An engine object together with its "in use" flag. The flag cannot be copied or moved, so
-// neither can a Guarded: the factories below build each one in place behind a unique_ptr.
-template <typename T>
-struct Guarded {
-    explicit Guarded(T initial) : value(std::move(initial)) {}
-    T value;
-    std::atomic_flag in_use;
-};
 
 Ruleset ruleset_from_text(std::string_view text) {
     std::string error;
@@ -73,14 +45,6 @@ Ruleset ruleset_from_text(std::string_view text) {
     }
     return *rules;
 }
-
-py::bytes to_bytes(std::span<const std::byte> bytes) {
-    return py::bytes(reinterpret_cast<const char*>(bytes.data()), bytes.size());
-}
-
-py::bytes to_bytes(const Digest& digest) { return to_bytes(std::as_bytes(std::span(digest))); }
-
-std::span<const std::byte> as_span(const std::string& bytes) { return std::as_bytes(std::span(bytes)); }
 
 py::array_t<MinionView> minions_of(const Game& game) {
     MinionViews views{};
@@ -263,15 +227,6 @@ struct Batch {
     env::VecEnv value;
     std::atomic_flag in_use;
 };
-
-// A read-only NumPy array over memory the batch owns. It copies nothing, so it shows the
-// latest step, and it keeps the batch alive.
-template <typename T>
-py::array_t<T> view_of(std::span<const T> values, std::vector<py::ssize_t> shape, py::handle owner) {
-    py::array_t<T> array(std::move(shape), values.data(), owner);
-    array.attr("setflags")(false);
-    return array;
-}
 
 // The start book of a batch from the snapshots Python gave. Raises ValueError for an entry
 // the engine would not restore.
@@ -700,4 +655,6 @@ PYBIND11_MODULE(_core, m) {
             return view_of(b.final_info(), {static_cast<py::ssize_t>(b.games()), env::SEATS, env::INFO_SIZE}, self);
         })
         .def_property_readonly("ended", [](const py::object& self) { return ended_of(self.cast<Batch&>().value, self); });
+
+    add_rift(m);
 }

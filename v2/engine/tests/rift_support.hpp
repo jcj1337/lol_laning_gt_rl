@@ -17,6 +17,10 @@ namespace lanesim {
 std::shared_ptr<const RiftSetup> rift_setup(const std::string& overrides = "");
 RiftSources rift_sources(const std::string& overrides = "");
 
+// The same state with everything changed that `team` cannot see: hidden champions, minions,
+// monsters and wards, and when camps return. What `team` does or observes must not change.
+RiftState with_other_secrets(const RiftState& s, Team team);
+
 inline RiftCommand order(RiftTag tag, Team team, std::uint8_t champion) {
     return {.tag = tag, .team = team, .champion = champion, .target_kind = RefKind::None, .pos = {0.0f, 0.0f}, .serial = 0, .amount = 0};
 }

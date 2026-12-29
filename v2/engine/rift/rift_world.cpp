@@ -549,6 +549,26 @@ LanePlace place_in_lane(const RiftTuning& t, Team team, std::uint8_t lane, Vec2 
     return best;
 }
 
+float progress_in_lane(const RiftTuning& t, Team team, std::size_t lane, Vec2 p) {
+    const LanePath& path = t.paths[team][lane];
+    const LanePlace place = place_in_lane(t, team, static_cast<std::uint8_t>(lane), p);
+    float before = 0.0f;
+    for (std::size_t leg = 0; leg < place.leg; ++leg) {
+        before += path.length[leg];
+    }
+    const Vec2 from = path.points[place.leg];
+    return before + std::clamp((p.x - from.x) * path.along[place.leg].x + (p.y - from.y) * path.along[place.leg].y, 0.0f, path.length[place.leg]);
+}
+
+float lane_length(const RiftTuning& t, Team team, std::size_t lane) {
+    const LanePath& path = t.paths[team][lane];
+    float sum = 0.0f;
+    for (std::size_t leg = 0; leg + 1 < path.count; ++leg) {
+        sum += path.length[leg];
+    }
+    return sum;
+}
+
 LanePlace nearest_lane(const RiftTuning& t, Team team, Vec2 p) {
     LanePlace best = place_in_lane(t, team, 0, p);
     for (std::uint8_t lane = 1; lane < LANE_COUNT; ++lane) {

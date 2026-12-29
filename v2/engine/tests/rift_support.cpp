@@ -37,4 +37,39 @@ std::shared_ptr<const RiftSetup> rift_setup(const std::string& overrides) {
     return setup;
 }
 
+// The same state with everything changed that `team` cannot see: hidden champions, minions,
+// monsters and wards, and when camps return.
+RiftState with_other_secrets(const RiftState& s, Team team) {
+    RiftState out = s;
+    const Team enemy = enemy_of(team);
+    for (std::size_t i = 0; i < TEAM_SIZE; ++i) {
+        Champion& c = out.champions[enemy][i];
+        if (c.alive == 1 && !sees_champion(s, team, i)) {
+            c.pos = {c.pos.x * 0.5f, c.pos.y * 0.5f};
+            c.hp = 1 + c.hp / 3;
+            c.gold += 100'000;
+            c.items = {};
+        }
+    }
+    for (Minion& m : out.minions[enemy]) {
+        if (m.alive == 1 && ((m.marks >> team) & 1) == 0) {
+            m.hp = 1;
+            m.pos = {0.0f, 0.0f};
+        }
+    }
+    for (Monster& m : out.monsters) {
+        if (m.alive == 1 && ((m.seen_by >> team) & 1) == 0) {
+            m.hp = 1 + m.hp / 5;
+            m.pos = {0.0f, 0.0f};
+        }
+    }
+    for (Camp& camp : out.camps) {
+        camp.spawns_at += camp.spawns_at == 0 ? 0 : 12'345;
+    }
+    for (Ward& ward : out.wards[enemy]) {
+        ward = Ward{};
+    }
+    return out;
+}
+
 }  // namespace lanesim
