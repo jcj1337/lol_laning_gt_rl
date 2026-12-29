@@ -160,7 +160,7 @@ export async function startBrowser({ base, out, ready }) {
       browser.kill();
       await sleep(500);
       for (const folder of [profile, downloads]) {
-        rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+        rmSync(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
       }
     }
     console.log(failures.length === 0 ? '\nall page checks passed' : `\n${failures.length} page check(s) failed`);

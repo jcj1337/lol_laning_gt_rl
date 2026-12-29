@@ -97,10 +97,25 @@ def play_branch(setup: rift.RiftSetup, state: bytes, situation: Situation, optio
     game = rift.RiftGame(setup, 1)
     game.restore(state)
     start = game.tick
+    rows = [measure(game)]
+
+    def note(second: int, now: rift.RiftGame) -> None:
+        if watch is not None:
+            watch(second, now)
+        if second % EVERY == 0:
+            rows.append(measure(now))
+
+    go_on(game, situation, option, policy, last, note)
+    if game.tick - start != last * TICKS_PER_SECOND and game.winner is None:
+        raise RuntimeError(f"{situation.name}, {option}: the game stopped, failure {game.failure}")
+    return np.array(rows)
+
+
+def go_on(game: rift.RiftGame | rift.RiftRecorder, situation: Situation, option: str, policy: str, seconds: int, note=lambda second, game: None) -> None:
+    """Plays an alternative and then the policies, and calls `note` after every second."""
     ours = Orders(situation.options.get(option, {}))
     theirs = Orders(situation.enemy)
-    rows = [measure(game)]
-    for second in range(last):
+    for second in range(seconds):
         given: list = [None] * 10
         for team, name in enumerate(POLICIES[policy]):
             if name == "quiet":
@@ -109,13 +124,7 @@ def play_branch(setup: rift.RiftSetup, state: bytes, situation: Situation, optio
         for seat, job in {**ours.jobs(second, camps), **theirs.jobs(second, camps)}.items():
             given[seat] = job
         game.play(TICKS_PER_SECOND, given)
-        if watch is not None:
-            watch(second + 1, game)
-        if (second + 1) % EVERY == 0:
-            rows.append(measure(game))
-    if game.tick - start != last * TICKS_PER_SECOND and game.winner is None:
-        raise RuntimeError(f"{situation.name}, {option}: the game stopped, failure {game.failure}")
-    return np.array(rows)
+        note(second + 1, game)
 
 
 def branches(situation: Situation) -> list[str]:

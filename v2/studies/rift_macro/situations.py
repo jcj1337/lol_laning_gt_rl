@@ -287,10 +287,10 @@ def quiet_jobs(game: RiftGame, team: int) -> list[Job]:
     return jobs
 
 
-def base_state(setup: rift.RiftSetup, variant: int) -> bytes:
+def play_quietly(game: RiftGame | rift.RiftRecorder, variant: int) -> None:
     """A quiet game to 8:20, or a little later when somebody is dead then. The variants differ in where everybody stood at 1:40."""
+    setup = game.setup
     rng = np.random.default_rng([2026_12_29, variant])
-    game = RiftGame(setup, variant + 1)
     while game.tick < 100 * TICKS_PER_SECOND:
         game.play(TICKS_PER_SECOND, [*quiet_jobs(game, 0), *quiet_jobs(game, 1)])
     champions = game.champions()
@@ -301,11 +301,21 @@ def base_state(setup: rift.RiftSetup, variant: int) -> bytes:
     game.step(moves)
     while game.tick < START or not (game.champions()[:, CHAMPION["alive"]] > 0).all():
         game.play(TICKS_PER_SECOND, [*quiet_jobs(game, 0), *quiet_jobs(game, 1)])
+
+
+def base_state(setup: rift.RiftSetup, variant: int) -> bytes:
+    game = RiftGame(setup, variant + 1)
+    play_quietly(game, variant)
     return game.snapshot()
+
+
+def arrange(game: RiftGame | rift.RiftRecorder, situation: Situation, variant: int) -> None:
+    """Gives the commands of the recipe."""
+    game.step(situation.commands(Board(game, np.random.default_rng([2026_12_30, variant]))))
 
 
 def situation_state(setup: rift.RiftSetup, situation: Situation, base: bytes, variant: int) -> bytes:
     game = RiftGame(setup, 1)
     game.restore(base)
-    game.step(situation.commands(Board(game, np.random.default_rng([2026_12_30, variant]))))
+    arrange(game, situation, variant)
     return game.snapshot()
