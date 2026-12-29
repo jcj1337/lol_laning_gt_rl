@@ -31,6 +31,8 @@ Only `trade_even` is new. It gives `trade_outnumbered` a partner that differs in
 
 The rules aim at the place where the target was seen, 5 ticks ago. They do not lead a target, and no player dodges. Both are limits of this study.
 
+**No player starts a fight under a tower.** An attack or a cast at the champion is not made from inside the range of a standing enemy tower, because a tower turns to whoever hits its champion.
+
 **The two alternatives** are those of F0, with one change. "Push" now takes a last hit when there is one, and attacks the nearest minion otherwise. The old one never waited for a last hit, so it was worse than it had to be. Wave: push and last-hit, or last-hit only. Contest: stand forward for every last hit, or stay out of the champion's reach. Trade: attack the champion for 8 s, or keep farming. The window is 30 s.
 
 ## 4. What is measured
