@@ -181,7 +181,7 @@ TEST_CASE("restore refuses every kind of damaged state and leaves the game uncha
         CHECK(restore_damaged(game, [](State& s) { first_living(s).pos.x = -7633.0f; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).alive = 2; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).kind = static_cast<MinionKind>(3); }) != "");
-        CHECK(restore_damaged(game, [](State& s) { first_living(s).reserved[0] = 1; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { first_living(s).lane = 1; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).serial = 0; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).serial = s.next_serial[0]; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).alive = 0; }) != "");
@@ -222,7 +222,7 @@ TEST_CASE("restore refuses every kind of damaged state and leaves the game uncha
                                                            .alive = 1,
                                                            .source = ProjectileSource::Caster,
                                                            .tower_slot = 0,
-                                                           .reserved = 0};
+                                                           .champion = 0};
         }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).target.kind = static_cast<RefKind>(4); }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_living(s).target.reserved = 1; }) != "");
@@ -263,7 +263,7 @@ TEST_CASE("restore refuses every kind of damaged state and leaves the game uncha
     }
     SUBCASE("a projectile") {
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).alive = 2; }) != "");
-        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).reserved = 1; }) != "");
+        CHECK(restore_damaged(game, [](State& s) { first_projectile(s).champion = 1; }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).source = static_cast<ProjectileSource>(0); }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).source = static_cast<ProjectileSource>(5); }) != "");
         CHECK(restore_damaged(game, [](State& s) { first_projectile(s).attack_damage = -1; }) != "");

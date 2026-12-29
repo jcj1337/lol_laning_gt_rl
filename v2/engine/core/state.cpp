@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "command.hpp"
+#include "lane_world.hpp"
 #include "phases.hpp"
 
 namespace lanesim {
@@ -47,6 +48,8 @@ bool is_valid_ref(EntityRef ref, bool may_be_tower) {
             return may_be_tower && ref.serial == 0 && ref.slot < TOWERS_PER_TEAM;
         case RefKind::Champion:
             return ref.serial == 0 && ref.slot == 0;
+        case RefKind::Monster:
+            return false;
     }
     return false;
 }
@@ -70,7 +73,7 @@ std::string_view minions_error(const State& state, const RulesetValues& v) {
                 }
                 continue;
             }
-            if (m.alive != 1 || m.reserved != std::array<std::uint8_t, 3>{} || static_cast<std::size_t>(m.kind) >= MINION_KINDS) {
+            if (m.alive != 1 || m.lane != 0 || m.leg != 0 || m.seen_by != 0 || static_cast<std::size_t>(m.kind) >= MINION_KINDS) {
                 return "a minion has an invalid flag or kind";
             }
             if (m.serial == 0 || m.serial >= state.next_serial[team]) {
@@ -147,7 +150,7 @@ std::string_view projectiles_error(const State& state, const RulesetValues& v) {
             const std::int32_t most_damage =
                 std::max({v.melee_ad_max, v.caster_ad_max, v.siege_ad_max, v.tower_ad_max, v.tower_inner_ad_max,
                           champion_level_stats(v, CHAMPION_MAX_LEVEL).attack_damage});
-            if (p.alive != 1 || p.reserved != 0 || !known_source || p.attack_damage < 0 || p.attack_damage > most_damage ||
+            if (p.alive != 1 || p.champion != 0 || !known_source || p.attack_damage < 0 || p.attack_damage > most_damage ||
                 p.began_at > LATEST_TIME || p.tower_slot >= TOWERS_PER_TEAM || (p.source != ProjectileSource::Tower && p.tower_slot != 0)) {
                 return "a projectile has an invalid flag, source, damage or time";
             }
@@ -358,12 +361,25 @@ bool at_shop(const State& state, const RulesetValues& v, Team team) {
     return c.alive == 0 || distance_squared(c.pos, {team == 0 ? -x : x, 0.0f}) <= r * r;
 }
 
-const Minion* find_minion(const State& state, Team team, EntityRef ref) {
-    if (ref.kind != RefKind::Minion) {
-        return nullptr;
+// The living unit an Attack command names, or an empty reference.
+EntityRef command_target(const State& s, const Command& command) {
+    const Team enemy = enemy_of(command.team);
+    if (command.target_kind == RefKind::Minion) {
+        for (std::size_t slot = 0; slot < MINIONS_PER_TEAM; ++slot) {
+            const Minion& m = s.minions[enemy][slot];
+            if (m.alive == 1 && m.serial == command.serial) {
+                return {.serial = m.serial, .kind = RefKind::Minion, .slot = static_cast<std::uint8_t>(slot), .reserved = 0};
+            }
+        }
+        return {};
     }
-    const Minion& m = state.minions[team][ref.slot];
-    return m.alive == 1 && m.serial == ref.serial ? &m : nullptr;
+    if (command.target_kind == RefKind::Tower && command.serial < TOWERS_PER_TEAM && tower_is_exposed(s, enemy, command.serial)) {
+        return {.serial = 0, .kind = RefKind::Tower, .slot = static_cast<std::uint8_t>(command.serial), .reserved = 0};
+    }
+    if (command.target_kind == RefKind::Champion && command.serial == 0 && s.champions[enemy].alive == 1) {
+        return {.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
+    }
+    return {};
 }
 
 namespace {

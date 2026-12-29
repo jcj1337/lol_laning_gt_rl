@@ -7,13 +7,13 @@
 #include <array>
 #include <cmath>
 
+#include "lane_world.hpp"
 #include "phases.hpp"
 
 namespace lanesim {
 namespace {
 
-float march_step(const State& s, const Tuning& t) {
-    const std::uint32_t now = now_subticks(s);
+float march_step(const Tuning& t, std::uint32_t now) {
     std::uint32_t steps = 0;
     if (now >= t.speed_first_step) {
         steps = std::min(t.speed_max_steps, 1 + (now - t.speed_first_step) / t.speed_step_interval);
@@ -21,14 +21,13 @@ float march_step(const State& s, const Tuning& t) {
     return t.march_per_tick[std::min<std::size_t>(steps, MAX_SPEED_STEPS)];
 }
 
-// Team 0 walks toward positive x, and "left" for it is positive y. Team 1 is the mirror image.
-float side_of(std::size_t team) { return team == 0 ? 1.0f : -1.0f; }
-
-Vec2 walk(const State& before, const Tuning& t, std::size_t team, const Minion& m, float step) {
+// Where `m` stands after this tick's walk. Marching along its lane can move its `leg` on.
+template <class S, class T>
+Vec2 walk(const S& before, const T& t, std::size_t team, Minion& m, float step) {
     const KindTuning& kind = t.kinds[static_cast<std::size_t>(m.kind)];
     const TargetSpot target = locate_target(before, t, static_cast<Team>(team), m.target);
     if (target.found) {
-        const float reach = kind.attack_range + kind.radius + target.radius;
+        const float reach = minion_attack_range(t, m) + kind.radius + target.radius;
         const float dx = target.pos.x - m.pos.x;
         const float dy = target.pos.y - m.pos.y;
         const float distance = std::sqrt(dx * dx + dy * dy);
@@ -39,11 +38,9 @@ Vec2 walk(const State& before, const Tuning& t, std::size_t team, const Minion& 
         const float move = std::min(step, distance - reach + 0.5f);
         return {m.pos.x + dx / distance * move, m.pos.y + dy / distance * move};
     }
-    // Marching: toward the centre line of the lane, a fixed distance ahead.
-    const float dx = side_of(team) * t.march_lookahead;
-    const float dy = -m.pos.y;
-    const float length = std::sqrt(dx * dx + dy * dy);
-    return {m.pos.x + dx / length * step, m.pos.y + dy / length * step};
+    const Vec2 ahead = march_direction(t, static_cast<Team>(team), m);
+    const float length = std::sqrt(ahead.x * ahead.x + ahead.y * ahead.y);
+    return {m.pos.x + ahead.x / length * step, m.pos.y + ahead.y / length * step};
 }
 
 // The push on minion `m` from one overlapping minion `other`. The two push apart along the
@@ -53,7 +50,7 @@ Vec2 walk(const State& before, const Tuning& t, std::size_t team, const Minion& 
 // behind another would stay behind it for good. So the offset is given one unit of y by a
 // rule that maps through the mirror: of two allies the one with the higher serial goes to
 // the side its serial's parity names, and the other goes the opposite way. Of two enemies
-// each goes to its own team's left.
+// each goes to its own team's left: "left" is positive y for team 0, which walks toward positive x.
 Vec2 push_from(const Tuning& t, std::size_t team, const Minion& m, std::size_t other_team, const Minion& other) {
     const float room = t.kinds[static_cast<std::size_t>(m.kind)].collision_radius +
                        t.kinds[static_cast<std::size_t>(other.kind)].collision_radius;
@@ -82,54 +79,84 @@ Vec2 push_from(const Tuning& t, std::size_t team, const Minion& m, std::size_t o
 
 }  // namespace
 
-void move_minions(State& s, const Tuning& t) {
-    const float step = march_step(s, t);
-    {
-        const State before = s;
-        for (std::size_t team = 0; team < TEAMS; ++team) {
-            for (Minion& m : s.minions[team]) {
-                if (m.alive == 1 && m.action == Action::Free) {
-                    m.pos = walk(before, t, team, m, step);
-                }
+template <class S, class T>
+void move_minions(S& s, const T& t, const Rosters<S>& rosters) {
+    const float step = march_step(t, now_subticks(s));
+    // Where each living minion stands after walking. Nobody reads another's new position
+    // before all have walked.
+    std::array<std::array<Vec2, S::MINIONS>, TEAMS> walked;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+            for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {
+                const std::uint8_t slot = rosters[team].slots[lane][n];
+                Minion& m = s.minions[team][slot];
+                walked[team][slot] = m.action == Action::Free ? walk(s, t, team, m, minion_step(s, t, static_cast<Team>(team), m, step)) : m.pos;
+            }
+        }
+    }
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+            for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {
+                const std::uint8_t slot = rosters[team].slots[lane][n];
+                s.minions[team][slot].pos = walked[team][slot];
             }
         }
     }
 
-    const auto walked = s.minions;
+    std::array<std::array<Vec2, S::MINIONS>, TEAMS>& pushed = walked;  // the same memory, now for the second half
     for (std::size_t team = 0; team < TEAMS; ++team) {
-        for (std::size_t i = 0; i < MINIONS_PER_TEAM; ++i) {
-            Minion& m = s.minions[team][i];
-            if (m.alive == 0) {
-                continue;
-            }
-            if (m.action == Action::Free) {
-                Vec2 push{0.0f, 0.0f};
-                // Allies first, then enemies. A sum of floats depends on its order, so both
-                // teams must add their pushes up in the same one to stay mirror images.
-                const std::array<std::size_t, TEAMS> allies_then_enemies{team, 1 - team};
-                for (const std::size_t other_team : allies_then_enemies) {
-                    for (std::size_t j = 0; j < MINIONS_PER_TEAM; ++j) {
-                        const Minion& other = walked[other_team][j];
-                        if (other.alive == 1 && !(other_team == team && j == i)) {
-                            const Vec2 p = push_from(t, team, walked[team][i], other_team, other);
-                            push.x += p.x;
-                            push.y += p.y;
+        for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+            for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {
+                const std::uint8_t i = rosters[team].slots[lane][n];
+                const Minion& m = s.minions[team][i];
+                Vec2 to = m.pos;
+                if (m.action == Action::Free) {
+                    Vec2 push{0.0f, 0.0f};
+                    const bool all_lanes = lanes_meet(t, m.pos);
+                    // Allies first, then enemies. A sum of floats depends on its order, so both
+                    // teams must add their pushes up in the same one to stay mirror images. For
+                    // the same reason the own lane comes first, and then the others from the top
+                    // lane down for team 0 and from the bottom lane up for team 1.
+                    const std::array<std::size_t, TEAMS> allies_then_enemies{team, 1 - team};
+                    for (const std::size_t other_team : allies_then_enemies) {
+                        for (std::size_t k = 0; k <= S::LANES; ++k) {
+                            const std::size_t other_lane = k == 0 ? lane : team == 0 ? k - 1 : S::LANES - k;
+                            if (k > 0 && (other_lane == lane || !all_lanes)) {
+                                continue;
+                            }
+                            for (std::size_t o = 0; o < rosters[other_team].count[other_lane]; ++o) {
+                                const std::uint8_t j = rosters[other_team].slots[other_lane][o];
+                                if (other_team == team && j == i) {
+                                    continue;
+                                }
+                                const Vec2 p = push_from(t, team, m, other_team, s.minions[other_team][j]);
+                                push.x += p.x;
+                                push.y += p.y;
+                            }
                         }
                     }
+                    const float length = std::sqrt(push.x * push.x + push.y * push.y);
+                    if (length > t.separation_per_tick) {
+                        push.x = push.x / length * t.separation_per_tick;
+                        push.y = push.y / length * t.separation_per_tick;
+                    }
+                    to.x += push.x;
+                    to.y += push.y;
                 }
-                const float length = std::sqrt(push.x * push.x + push.y * push.y);
-                if (length > t.separation_per_tick) {
-                    push.x = push.x / length * t.separation_per_tick;
-                    push.y = push.y / length * t.separation_per_tick;
-                }
-                m.pos.x += push.x;
-                m.pos.y += push.y;
+                pushed[team][i] = keep_minion_inside(t, m.pos, to);
             }
-            // The lane's sides and ends are walls.
-            m.pos.x = std::clamp(m.pos.x, -t.spawn_x, t.spawn_x);
-            m.pos.y = std::clamp(m.pos.y, -t.half_width, t.half_width);
+        }
+    }
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+            for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {
+                const std::uint8_t slot = rosters[team].slots[lane][n];
+                s.minions[team][slot].pos = pushed[team][slot];
+            }
         }
     }
 }
+
+template void move_minions(State&, const Tuning&, const Rosters<State>&);
 
 }  // namespace lanesim

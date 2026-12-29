@@ -30,6 +30,8 @@ inline constexpr std::uint32_t MAX_TICK = 4'000'000;
 inline constexpr std::size_t TEAMS = 2;
 inline constexpr std::size_t MINIONS_PER_TEAM = 48;
 inline constexpr std::size_t MINION_KINDS = 3;
+// The full map (engine/rift) adds two kinds. Tables that both worlds use have room for them.
+inline constexpr std::size_t MINION_KIND_SLOTS = 5;
 inline constexpr std::size_t TOWERS_PER_TEAM = 2;
 inline constexpr std::size_t PROJECTILES_PER_TEAM = 64;
 // One champion per team. A champion's level runs from 1 to this.
@@ -54,7 +56,8 @@ inline constexpr std::int32_t SHARE_SCALE = 10'000;
 // Team 0 has its base at negative x and marches toward positive x. Team 1 is its mirror image.
 using Team = std::uint8_t;
 
-enum class MinionKind : std::uint8_t { Melee = 0, Caster = 1, Siege = 2 };
+// Super minions and the summoned Herald walk on the full map only.
+enum class MinionKind : std::uint8_t { Melee = 0, Caster = 1, Siege = 2, Super = 3, Herald = 4 };
 
 // A team's towers, from the lane outward to its base.
 inline constexpr std::size_t OUTER_TOWER = 0;
@@ -78,12 +81,13 @@ struct Vec2 {
 // What an attacker is aiming at. A reference always names a unit of the other team, so it
 // does not store a team. `serial` makes a stale reference detectable: when the minion dies
 // and its slot is reused, the new minion has another serial (decision D-47).
-enum class RefKind : std::uint8_t { None = 0, Minion = 1, Tower = 2, Champion = 3 };
+// Monsters are on the full map only. They belong to neither team.
+enum class RefKind : std::uint8_t { None = 0, Minion = 1, Tower = 2, Champion = 3, Monster = 4 };
 
 struct EntityRef {
-    std::uint32_t serial;  // the minion's serial. 0 for a tower, a champion and None.
+    std::uint32_t serial;  // the minion's or the monster's serial. 0 for a tower, a champion and None.
     RefKind kind;
-    std::uint8_t slot;     // the minion slot, or OUTER_TOWER or INNER_TOWER. 0 for a champion.
+    std::uint8_t slot;     // the unit's place in its team's array. 0 for the lane's one champion.
     std::uint16_t reserved;  // always 0
 };
 

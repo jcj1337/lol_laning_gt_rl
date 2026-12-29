@@ -232,6 +232,9 @@ MinionKindValues kind_values(const RulesetValues& v, MinionKind kind) {
                 .tower_shot_share = v.siege_tower_shot_share,
                 .tower_damage_share = v.siege_tower_damage_share,
             };
+        case MinionKind::Super:
+        case MinionKind::Herald:
+            break;  // the full map's own rules hold their values (engine/rift)
     }
     return {};
 }
@@ -260,6 +263,9 @@ std::int32_t minion_gold(const RulesetValues& v, MinionKind kind, std::int32_t u
             return static_cast<std::int32_t>(std::min<std::int64_t>(v.caster_gold + n * v.caster_gold_per_upgrade, v.caster_gold_max));
         case MinionKind::Siege:
             return static_cast<std::int32_t>(std::min<std::int64_t>(v.siege_gold + n * v.siege_gold_per_upgrade, v.siege_gold_max));
+        case MinionKind::Super:
+        case MinionKind::Herald:
+            break;
     }
     return 0;
 }
@@ -272,6 +278,9 @@ std::int32_t minion_xp(const RulesetValues& v, MinionKind kind) {
             return v.caster_xp;
         case MinionKind::Siege:
             return v.siege_xp;
+        case MinionKind::Super:
+        case MinionKind::Herald:
+            break;
     }
     return 0;
 }

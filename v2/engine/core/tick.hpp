@@ -62,8 +62,8 @@ struct Tuning {
     std::int32_t grace_hp_share;
     std::int32_t grace_max_damage;
 
-    std::array<KindTuning, MINION_KINDS> kinds;
-    std::array<std::array<MinionStats, MAX_UPGRADES + 1>, MINION_KINDS> stats;  // by [kind][upgrades]
+    std::array<KindTuning, MINION_KIND_SLOTS> kinds;  // the lane ruleset sets the first MINION_KINDS
+    std::array<std::array<MinionStats, MAX_UPGRADES + 1>, MINION_KIND_SLOTS> stats;  // by [kind][upgrades]
 
     float tower_radius;
     float tower_attack_range;  // to the target's edge
@@ -108,6 +108,7 @@ struct Tuning {
 ChampionStats champion_stats(const Tuning& t, const Champion& c);
 
 float per_tick(std::int32_t units_per_second);
+std::uint32_t subticks(std::int32_t milliseconds);
 
 // How many stat upgrades a minion that appears at `time` (sub-ticks) has.
 std::uint8_t upgrades_at(const Tuning& t, std::uint32_t time);

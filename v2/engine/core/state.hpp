@@ -40,7 +40,10 @@ struct Minion {
     Action action;
     std::uint8_t engaged;   // 1 once it has begun an attack on its current target
     std::uint8_t upgrades;  // stat steps that had passed when it spawned
-    std::array<std::uint8_t, 3> reserved;  // always 0
+    // The full map only. In the lane game all three are always 0.
+    std::uint8_t lane;     // which lane it marches along
+    std::uint8_t leg;      // which straight piece of that lane's path it is on
+    std::uint8_t seen_by;  // bit t is 1 while team t sees it
 };
 
 // A tower's position is in the ruleset. The inner tower cannot be damaged (decision D-13),
@@ -72,7 +75,7 @@ struct Projectile {
     std::uint8_t alive;  // 1 or 0. An empty slot is all zero bytes.
     ProjectileSource source;
     std::uint8_t tower_slot;  // which tower fired it, 0 for every other source
-    std::uint8_t reserved;    // always 0
+    std::uint8_t champion;    // which champion of its team fired it, 0 for every other source
 };
 
 // A champion is never an empty slot: it keeps its gold, experience and level while dead.
@@ -136,7 +139,18 @@ struct WaveSpawner {
     std::array<std::uint8_t, 3> reserved;  // always 0
 };
 
+// The lane game. The full map has its own state, RiftState (engine/rift/rift_state.hpp), built
+// from the same units. The rules of a tick are written once, as function templates over the two
+// (docs/v2/walkthroughs/e5_full_map.md). The constants say how much of each unit there is.
 struct State {
+    static constexpr bool FULL_MAP = false;
+    static constexpr std::size_t LANES = 1;
+    static constexpr std::size_t CHAMPIONS = 1;  // per team, as are the next three
+    static constexpr std::size_t MINIONS = MINIONS_PER_TEAM;
+    static constexpr std::size_t TOWERS = TOWERS_PER_TEAM;
+    static constexpr std::size_t PROJECTILES = PROJECTILES_PER_TEAM;
+    static constexpr std::size_t MONSTERS = 0;  // in all
+
     std::uint32_t mechanics_version;
     std::uint32_t tick;
     Digest ruleset_hash;
@@ -185,9 +199,5 @@ std::int64_t spendable_gold(const State& state, const RulesetValues& v, Team tea
 
 // Whether a champion can shop: it stands in its own fountain, or it is dead.
 bool at_shop(const State& state, const RulesetValues& v, Team team);
-
-// The living minion a reference names among `team`'s minions, or nullptr when the
-// reference is not to a minion, or that minion has died.
-const Minion* find_minion(const State& state, Team team, EntityRef ref);
 
 }  // namespace lanesim

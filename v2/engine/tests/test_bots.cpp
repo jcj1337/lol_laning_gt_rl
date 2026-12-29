@@ -6,6 +6,7 @@
 #include <doctest/doctest.h>
 
 #include "bots.hpp"
+#include "phases.hpp"
 #include "support.hpp"
 
 using namespace lanesim;

@@ -10,6 +10,7 @@
 
 #include "bots.hpp"
 #include "env_support.hpp"
+#include "phases.hpp"
 #include "support.hpp"
 
 using namespace lanesim;

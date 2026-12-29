@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "lane_world.hpp"
 #include "phases.hpp"
 
 namespace lanesim::env {

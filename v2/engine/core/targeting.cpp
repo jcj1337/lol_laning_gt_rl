@@ -8,8 +8,10 @@
 // Champions enter the list at both ends. An enemy champion is the last choice, unless it
 // has just attacked the allied champion near this minion: then it is the first. That is the
 // reference game's "call for help", and it is read from physical state only.
+#include <array>
 #include <limits>
 
+#include "lane_world.hpp"
 #include "phases.hpp"
 
 namespace lanesim {
@@ -19,13 +21,13 @@ namespace {
 // state only: whom it targets and whether it has begun an attack on that target.
 enum class Priority : std::uint8_t {
     None = 0,
-    ClosestChampion = 1,                // the enemy champion
+    ClosestChampion = 1,                // an enemy champion
     Tower = 2,                          // an enemy tower that can be attacked
     ClosestMinion = 3,                  // an enemy minion
     TowerAttackingAlly = 4,             // an enemy tower that is attacking an allied minion
     MinionAttackingAlly = 5,            // an enemy minion that is attacking an allied minion
-    MinionAttackingAlliedChampion = 6,  // an enemy minion that is attacking the allied champion
-    ChampionAttackingAlliedChampion = 7,  // the enemy champion, while the call for help lasts
+    MinionAttackingAlliedChampion = 6,  // an enemy minion that is attacking an allied champion
+    ChampionAttackingAlliedChampion = 7,  // an enemy champion, while the call for help lasts
 };
 
 struct Candidate {
@@ -44,9 +46,12 @@ bool is_better(const Candidate& a, const Candidate& b) {
     return a.ref.serial < b.ref.serial;
 }
 
-// `before` is the state when the phase began. "Attacking an allied minion" is read from it.
-Priority minion_priority(const State& before, Team team_of_candidate, const Minion& candidate) {
-    if (candidate.engaged == 1 && candidate.target.kind == RefKind::Champion && before.champions[enemy_of(team_of_candidate)].alive == 1) {
+// "Attacking an allied minion" is read from the state at the beginning of the phase, as is
+// everything else here: select_targets writes nothing back before every unit has chosen.
+template <class S>
+Priority minion_priority(const S& before, Team team_of_candidate, const Minion& candidate) {
+    if (candidate.engaged == 1 && candidate.target.kind == RefKind::Champion &&
+        champions_of(before, enemy_of(team_of_candidate))[candidate.target.slot].alive == 1) {
         return Priority::MinionAttackingAlliedChampion;
     }
     const bool attacking_a_minion = candidate.engaged == 1 && candidate.target.kind == RefKind::Minion &&
@@ -54,25 +59,28 @@ Priority minion_priority(const State& before, Team team_of_candidate, const Mini
     return attacking_a_minion ? Priority::MinionAttackingAlly : Priority::ClosestMinion;
 }
 
-// The rank of the enemy champion for minion `m` of `team`, or None when that champion is
-// dead or outside the minion's acquisition range. The same range decides whether a minion
+// The rank of enemy champion `i` for minion `m` of `team`, or None when that champion is
+// dead, unseen or outside the minion's acquisition range. The same range decides whether a minion
 // keeps a champion as its target, so a champion that walks away is let go (decision D-81).
-Priority champion_priority(const State& before, const Tuning& t, Team team, const Minion& m) {
-    const Champion& foe = before.champions[enemy_of(team)];
+template <class S, class T>
+Priority champion_priority(const S& before, const T& t, Team team, const Minion& m, std::size_t i) {
+    const Team enemy = enemy_of(team);
+    const Champion& foe = champions_of(before, enemy)[i];
     const float acquisition = t.kinds[static_cast<std::size_t>(m.kind)].acquisition_range;
-    if (foe.alive == 0 || distance_squared(m.pos, foe.pos) > acquisition * acquisition) {
+    if (foe.alive == 0 || distance_squared(m.pos, foe.pos) > acquisition * acquisition || !sees_champion(before, team, i)) {
         return Priority::None;
     }
-    // The call for help: the enemy champion has begun an attack on the allied champion, and
+    // The call for help: the enemy champion has begun an attack on an allied champion, and
     // that ally stands near this minion. A minion that is attacking a tower does not answer.
-    const Champion& ally = before.champions[team];
+    const Champion& ally = champions_of(before, team)[attacked_ally(before, enemy, i)];
     const bool attacking_a_tower = m.engaged == 1 && m.target.kind == RefKind::Tower;
     const bool called = foe.help_until > now_subticks(before) && ally.alive == 1 && !attacking_a_tower &&
                         distance_squared(m.pos, ally.pos) <= t.help_range * t.help_range;
     return called ? Priority::ChampionAttackingAlliedChampion : Priority::ClosestChampion;
 }
 
-Priority tower_priority(const State& before, Team team_of_tower, std::size_t slot) {
+template <class S>
+Priority tower_priority(const S& before, Team team_of_tower, std::size_t slot) {
     const Tower& tower = before.towers[team_of_tower][slot];
     const bool attacking_a_minion = tower.engaged == 1 && tower.target.kind == RefKind::Minion &&
                                     find_minion(before, enemy_of(team_of_tower), tower.target) != nullptr;
@@ -80,11 +88,12 @@ Priority tower_priority(const State& before, Team team_of_tower, std::size_t slo
 }
 
 // The rank of minion `m`'s current target. None when the target is gone.
-Priority priority_of(const State& before, const Tuning& t, Team team, const Minion& m) {
+template <class S, class T>
+Priority priority_of(const S& before, const T& t, Team team, const Minion& m) {
     const Team enemy = enemy_of(team);
     const EntityRef ref = m.target;
     if (ref.kind == RefKind::Champion) {
-        return champion_priority(before, t, team, m);
+        return champion_priority(before, t, team, m, ref.slot);
     }
     if (ref.kind == RefKind::Minion) {
         const Minion* target = find_minion(before, enemy, ref);
@@ -96,33 +105,39 @@ Priority priority_of(const State& before, const Tuning& t, Team team, const Mini
     return Priority::None;
 }
 
-// The best target within the acquisition range of a minion of `team` standing at `pos`.
-Candidate best_for_minion(const State& before, const Tuning& t, Team team, const Minion& m) {
+// The best target within the acquisition range of a minion of `team`. Minions of another lane
+// count only where lanes meet, which is in the bases of the full map.
+template <class S, class T>
+Candidate best_for_minion(const S& before, const T& t, const Rosters<S>& rosters, Team team, const Minion& m) {
     const Vec2 pos = m.pos;
     const float acquisition = t.kinds[static_cast<std::size_t>(m.kind)].acquisition_range;
     const Team enemy = enemy_of(team);
     Candidate best;
-    for (std::size_t slot = 0; slot < MINIONS_PER_TEAM; ++slot) {
-        const Minion& other = before.minions[enemy][slot];
-        if (other.alive == 0) {
+    const bool all_lanes = lanes_meet(t, pos);
+    for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+        if (lane != m.lane && !all_lanes) {
             continue;
         }
-        const float d2 = distance_squared(pos, other.pos);
-        if (d2 > acquisition * acquisition) {
-            continue;
-        }
-        const Candidate candidate{.ref = {.serial = other.serial, .kind = RefKind::Minion, .slot = static_cast<std::uint8_t>(slot), .reserved = 0},
-                                  .priority = minion_priority(before, enemy, other),
-                                  .distance_squared = d2};
-        if (is_better(candidate, best)) {
-            best = candidate;
+        for (std::size_t n = 0; n < rosters[enemy].count[lane]; ++n) {
+            const std::uint8_t slot = rosters[enemy].slots[lane][n];
+            const Minion& other = before.minions[enemy][slot];
+            const float d2 = distance_squared(pos, other.pos);
+            if (d2 > acquisition * acquisition) {
+                continue;
+            }
+            const Candidate candidate{.ref = {.serial = other.serial, .kind = RefKind::Minion, .slot = slot, .reserved = 0},
+                                      .priority = minion_priority(before, enemy, other),
+                                      .distance_squared = d2};
+            if (is_better(candidate, best)) {
+                best = candidate;
+            }
         }
     }
-    for (std::size_t slot = 0; slot < TOWERS_PER_TEAM; ++slot) {
+    for (std::size_t slot = 0; slot < S::TOWERS; ++slot) {
         if (!tower_is_exposed(before, enemy, slot)) {
             continue;
         }
-        const float reach = acquisition + t.tower_radius;
+        const float reach = acquisition + tower_radius(t, slot);
         const float d2 = distance_squared(pos, tower_position(t, enemy, slot));
         if (d2 > reach * reach) {
             continue;
@@ -134,25 +149,39 @@ Candidate best_for_minion(const State& before, const Tuning& t, Team team, const
             best = candidate;
         }
     }
-    const Candidate champion{.ref = {.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0},
-                             .priority = champion_priority(before, t, team, m),
-                             .distance_squared = distance_squared(pos, before.champions[enemy].pos)};
-    if (champion.priority != Priority::None && is_better(champion, best)) {
-        best = champion;
+    for (std::size_t i = 0; i < S::CHAMPIONS; ++i) {
+        const Candidate champion{.ref = {.serial = 0, .kind = RefKind::Champion, .slot = static_cast<std::uint8_t>(i), .reserved = 0},
+                                 .priority = champion_priority(before, t, team, m, i),
+                                 .distance_squared = distance_squared(pos, champions_of(before, enemy)[i].pos)};
+        if (champion.priority != Priority::None && is_better(champion, best)) {
+            best = champion;
+        }
     }
     return best;
 }
 
-void select_for_minion(Minion& m, const State& before, const Tuning& t, Team team) {
+// Whether an enemy champion that `m` can answer has just attacked an allied champion near it.
+template <class S, class T>
+bool is_called(const S& before, const T& t, Team team, const Minion& m) {
+    for (std::size_t i = 0; i < S::CHAMPIONS; ++i) {
+        if (champion_priority(before, t, team, m, i) == Priority::ChampionAttackingAlliedChampion) {
+            return true;
+        }
+    }
+    return false;
+}
+
+template <class S, class T>
+void select_for_minion(Minion& m, const S& before, const T& t, const Rosters<S>& rosters, Team team) {
     const std::uint32_t now = now_subticks(before);
     const Priority current = priority_of(before, t, team, m);
     if (current != Priority::None) {
         // A minion looks for something better at intervals, never in the middle of an attack,
         // and switches only to a higher rank. A call for help does not wait for the interval.
-        const bool called = current != Priority::ChampionAttackingAlliedChampion &&
-                            champion_priority(before, t, team, m) == Priority::ChampionAttackingAlliedChampion;
-        if (m.action == Action::Free && (now >= m.retarget_at || called)) {
-            const Candidate best = best_for_minion(before, t, team, m);
+        const bool may_switch = m.action == Action::Free &&
+                                (now >= m.retarget_at || (current != Priority::ChampionAttackingAlliedChampion && is_called(before, t, team, m)));
+        if (may_switch) {
+            const Candidate best = best_for_minion(before, t, rosters, team, m);
             if (best.priority > current) {
                 m.target = best.ref;
                 m.engaged = 0;
@@ -169,7 +198,7 @@ void select_for_minion(Minion& m, const State& before, const Tuning& t, Team tea
         m.action = Action::Free;
     }
     m.engaged = 0;
-    m.target = best_for_minion(before, t, team, m).ref;
+    m.target = best_for_minion(before, t, rosters, team, m).ref;
     if (m.target.kind != RefKind::None) {
         m.retarget_at = now + t.retarget_interval;
     }
@@ -179,6 +208,8 @@ void select_for_minion(Minion& m, const State& before, const Tuning& t, Team tea
 int tower_tier(MinionKind kind) {
     switch (kind) {
         case MinionKind::Siege:
+        case MinionKind::Super:
+        case MinionKind::Herald:
             return 0;
         case MinionKind::Melee:
             return 1;
@@ -198,23 +229,51 @@ bool tower_reaches_champion(const Tuning& t, Vec2 tower_pos, const Champion& c) 
     return c.alive == 1 && distance_squared(tower_pos, c.pos) <= reach * reach;
 }
 
+inline constexpr std::size_t NOBODY = 255;
+
+// The closest enemy champion the tower reaches, of all of them or of those that damaged an
+// allied champion near the tower in the last tick. NOBODY when there is none.
+template <class S, class T>
+std::size_t closest_champion(const S& before, const T& t, Team team, Vec2 tower_pos, bool only_attackers) {
+    const Team enemy = enemy_of(team);
+    std::size_t best = NOBODY;
+    float best_d2 = std::numeric_limits<float>::infinity();
+    for (std::size_t i = 0; i < S::CHAMPIONS; ++i) {
+        const Champion& foe = champions_of(before, enemy)[i];
+        if (!tower_reaches_champion(t, tower_pos, foe) || !sees_champion(before, team, i)) {
+            continue;
+        }
+        bool counts = !only_attackers;
+        for (std::size_t a = 0; a < S::CHAMPIONS && !counts; ++a) {
+            const Champion& ally = champions_of(before, team)[a];
+            counts = was_hit_last_tick(before, team, a, i) && ally.alive == 1 &&
+                     distance_squared(tower_pos, ally.pos) <= t.tower_switch_range * t.tower_switch_range;
+        }
+        const float d2 = distance_squared(tower_pos, foe.pos);
+        if (counts && d2 < best_d2) {
+            best = i;
+            best_d2 = d2;
+        }
+    }
+    return best;
+}
+
+EntityRef champion_ref(std::size_t i) { return {.serial = 0, .kind = RefKind::Champion, .slot = static_cast<std::uint8_t>(i), .reserved = 0}; }
+
 // A tower keeps its target until the target dies or leaves its range, with one exception:
-// an enemy champion that has just damaged the allied champion near the tower becomes the
+// an enemy champion that has just damaged an allied champion near the tower becomes the
 // target at once. The tower does not remember: an attacker that was out of its range when the
 // damage landed is let go, and only new damage calls the tower again (decision D-131).
-void select_for_tower(Tower& tower, const State& before, const Tuning& t, Team team, std::size_t slot) {
+template <class S, class T>
+void select_for_tower(Tower& tower, const S& before, const T& t, const Rosters<S>& rosters, Team team, std::size_t slot) {
     const Team enemy = enemy_of(team);
     const Vec2 pos = tower_position(t, team, slot);
-    const Champion& foe = before.champions[enemy];
-    const Champion& ally = before.champions[team];
-    const EntityRef champion_ref{.serial = 0, .kind = RefKind::Champion, .slot = 0, .reserved = 0};
-    const bool hit_last_tick = ally.champion_hit_at != 0 && now_subticks(before) - ally.champion_hit_at == SUBTICKS_PER_TICK;
-    const bool defends = hit_last_tick && ally.alive == 1 && tower_reaches_champion(t, pos, foe) &&
-                         distance_squared(pos, ally.pos) <= t.tower_switch_range * t.tower_switch_range;
+    const std::size_t attacker = closest_champion(before, t, team, pos, true);
     const Minion* current = find_minion(before, enemy, tower.target);
     const bool keeps = (current != nullptr && tower_reaches(t, pos, *current)) ||
-                       (tower.target.kind == RefKind::Champion && tower_reaches_champion(t, pos, foe));
-    if (keeps && !(defends && tower.target.kind != RefKind::Champion)) {
+                       (tower.target.kind == RefKind::Champion && sees_champion(before, team, tower.target.slot) &&
+                        tower_reaches_champion(t, pos, champions_of(before, enemy)[tower.target.slot]));
+    if (keeps && !(attacker != NOBODY && tower.target.kind != RefKind::Champion)) {
         return;
     }
     if (tower.action == Action::WindingUp) {
@@ -224,37 +283,44 @@ void select_for_tower(Tower& tower, const State& before, const Tuning& t, Team t
     }
     tower.engaged = 0;
     tower.target = {};
-    if (defends) {
-        tower.target = champion_ref;
+    if (attacker != NOBODY) {
+        tower.target = champion_ref(attacker);
         return;
     }
     int best_tier = 3;
     float best_d2 = std::numeric_limits<float>::infinity();
-    for (std::size_t i = 0; i < MINIONS_PER_TEAM; ++i) {
-        const Minion& m = before.minions[enemy][i];
-        if (m.alive == 0 || !tower_reaches(t, pos, m)) {
-            continue;
-        }
-        const int tier = tower_tier(m.kind);
-        const float d2 = distance_squared(pos, m.pos);
-        const bool better = tier != best_tier ? tier < best_tier
-                            : d2 != best_d2   ? d2 < best_d2
-                                              : m.serial < tower.target.serial;
-        if (better) {
-            best_tier = tier;
-            best_d2 = d2;
-            tower.target = {.serial = m.serial, .kind = RefKind::Minion, .slot = static_cast<std::uint8_t>(i), .reserved = 0};
+    for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+        for (std::size_t n = 0; n < rosters[enemy].count[lane]; ++n) {
+            const std::uint8_t i = rosters[enemy].slots[lane][n];
+            const Minion& m = before.minions[enemy][i];
+            if (!tower_reaches(t, pos, m)) {
+                continue;
+            }
+            const int tier = tower_tier(m.kind);
+            const float d2 = distance_squared(pos, m.pos);
+            const bool better = tier != best_tier ? tier < best_tier
+                                : d2 != best_d2   ? d2 < best_d2
+                                                  : m.serial < tower.target.serial;
+            if (better) {
+                best_tier = tier;
+                best_d2 = d2;
+                tower.target = {.serial = m.serial, .kind = RefKind::Minion, .slot = i, .reserved = 0};
+            }
         }
     }
     // A champion is a tower's last choice.
-    if (tower.target.kind == RefKind::None && tower_reaches_champion(t, pos, foe)) {
-        tower.target = champion_ref;
+    if (tower.target.kind == RefKind::None) {
+        const std::size_t closest = closest_champion(before, t, team, pos, false);
+        if (closest != NOBODY) {
+            tower.target = champion_ref(closest);
+        }
     }
 }
 
 }  // namespace
 
-TargetSpot locate_target(const State& s, const Tuning& t, Team team, EntityRef ref) {
+template <class S, class T>
+TargetSpot locate_target(const S& s, const T& t, Team team, EntityRef ref) {
     const Team enemy = enemy_of(team);
     if (ref.kind == RefKind::Minion) {
         const Minion* target = find_minion(s, enemy, ref);
@@ -262,27 +328,47 @@ TargetSpot locate_target(const State& s, const Tuning& t, Team team, EntityRef r
             return {true, target->pos, t.kinds[static_cast<std::size_t>(target->kind)].radius};
         }
     } else if (ref.kind == RefKind::Tower && tower_is_exposed(s, enemy, ref.slot)) {
-        return {true, tower_position(t, enemy, ref.slot), t.tower_radius};
-    } else if (ref.kind == RefKind::Champion && s.champions[enemy].alive == 1) {
-        return {true, s.champions[enemy].pos, t.champion_radius};
+        return {true, tower_position(t, enemy, ref.slot), tower_radius(t, ref.slot)};
+    } else if (ref.kind == RefKind::Champion && champions_of(s, enemy)[ref.slot].alive == 1) {
+        return {true, champions_of(s, enemy)[ref.slot].pos, t.champion_radius};
+    } else if constexpr (S::MONSTERS > 0) {
+        return locate_monster(s, t, ref);
     }
     return {false, {}, 0.0f};
 }
 
-void select_targets(State& s, const Tuning& t) {
-    const State before = s;
+template <class S, class T>
+void select_targets(S& s, const T& t, const Rosters<S>& rosters) {
+    // Every unit chooses into a copy, and the copies are written back at the end, so all of
+    // them read the state as it was when the phase began.
+    std::array<std::array<Minion, S::MINIONS>, TEAMS> minions;  // set for the living only
+    std::array<std::array<Tower, S::TOWERS>, TEAMS> towers = s.towers;
     for (std::size_t team = 0; team < TEAMS; ++team) {
-        for (Minion& m : s.minions[team]) {
-            if (m.alive == 1) {
-                select_for_minion(m, before, t, static_cast<Team>(team));
+        for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+            for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {
+                const std::uint8_t slot = rosters[team].slots[lane][n];
+                minions[team][slot] = s.minions[team][slot];
+                select_for_minion(minions[team][slot], s, t, rosters, static_cast<Team>(team));
             }
         }
-        for (std::size_t slot = 0; slot < TOWERS_PER_TEAM; ++slot) {
-            if (s.towers[team][slot].alive == 1) {
-                select_for_tower(s.towers[team][slot], before, t, static_cast<Team>(team), slot);
+        for (std::size_t slot = 0; slot < S::TOWERS; ++slot) {
+            if (towers[team][slot].alive == 1 && tower_shoots(slot)) {
+                select_for_tower(towers[team][slot], s, t, rosters, static_cast<Team>(team), slot);
+            }
+        }
+    }
+    s.towers = towers;
+    for (std::size_t team = 0; team < TEAMS; ++team) {
+        for (std::size_t lane = 0; lane < S::LANES; ++lane) {
+            for (std::size_t n = 0; n < rosters[team].count[lane]; ++n) {
+                const std::uint8_t slot = rosters[team].slots[lane][n];
+                s.minions[team][slot] = minions[team][slot];
             }
         }
     }
 }
+
+template TargetSpot locate_target(const State&, const Tuning&, Team, EntityRef);
+template void select_targets(State&, const Tuning&, const Rosters<State>&);
 
 }  // namespace lanesim
