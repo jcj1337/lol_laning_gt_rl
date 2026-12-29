@@ -147,8 +147,8 @@ def prior_of(points: np.ndarray, fixed: int) -> Prior:
     return Prior(lead.mean((1, 2)), scene, np.maximum(luck, 1.0))
 
 
-def prior_of_draws(prior: Prior, points: np.ndarray, fixed: int) -> Prior:
-    """The same for drawn states, whose games differ by what is hidden and not only by luck. Their spread is taken from the draws themselves, and no true value goes in."""
+def prior_of_games(prior: Prior, points: np.ndarray, fixed: int) -> Prior:
+    """The same mean, with the spreads of the planner's own games. Drawn states differ by what is hidden and by their dice, so their luck is larger than that of displacements. No true value goes in."""
     lead = points - points[fixed]
     luck = np.maximum(lead.var(2, ddof=1).mean(1), 1.0)
     return Prior(prior.mean, np.maximum(lead.mean(2).var(1, ddof=1) - luck / lead.shape[2], 1.0), luck)
@@ -213,7 +213,7 @@ def results(setup: rift.RiftSetup, problem: Problem, network: str) -> dict:
         fixed = int(points["validation"].mean((1, 2))[: len(plans)].argmax())
         prior = prior_of(points["validation"], fixed)
         some = Prior(prior.mean[: len(plans)], prior.scene[: len(plans)], prior.luck[: len(plans)])
-        priors = {"drawn": prior_of_draws(prior, points["drawn"], fixed), "no fog": some, "hindsight": some}
+        priors = {"drawn": prior_of_games(prior, points["drawn"], fixed)} | {w: prior_of_games(some, points[w], fixed) for w in ("no fog", "hindsight")}
         return fixed, {w: choose_by(priors[w], points[w], fixed) for w in priors}, points["true"].mean(2), priors, points
 
     price, out = price_of(problem), {"scenes": len(rows), "drawn": raw["drawn"].shape[2], "without fog": raw["no fog"].shape[2], "draws that look like the true game": round(float(played["fits"].mean()), 3)}
