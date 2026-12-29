@@ -142,6 +142,9 @@ if(LANESIM_BUILD_TESTS)
     # What the learning interface costs beside the tick (criterion B2 of learning_interface.md).
     add_executable(lanesim_env_bench apps/env_bench.cpp)
     target_link_libraries(lanesim_env_bench PRIVATE lanesim_env lanesim_flags)
+    # The full map, scene by scene (docs/v2/rift_benchmark.md).
+    add_executable(lanesim_rift_bench apps/rift_bench.cpp)
+    target_link_libraries(lanesim_rift_bench PRIVATE lanesim_env lanesim_flags)
   endif()
 endif()
 
