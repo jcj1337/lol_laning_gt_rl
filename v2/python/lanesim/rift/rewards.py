@@ -132,8 +132,9 @@ def returns(rewards: np.ndarray, discounts: np.ndarray, last: np.ndarray | float
     return out
 
 
-# Gold that 100 XP are worth. It comes from the rules and not from a strategy: what a level adds to
-# HP, armor, attack and the Orb at the price items ask for the same (studies/rift_rewards/prices.py).
+# Gold that one XP is worth: what a level from 9 to 12 adds to HP, mana, attack, armor and speed, at the
+# price items ask for the same. The average over all levels is 0.45. It is too low for the first nine
+# levels, which also make the Orb stronger and are worth about 1.5 (studies/rift_rewards/prices.py).
 XP_IN_GOLD = 0.42
 
 GOLD = RewardSpec("gold", champion={"gold": 0.01})
