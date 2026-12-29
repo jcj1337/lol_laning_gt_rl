@@ -1,6 +1,7 @@
 // The playback loop: one open replay, advanced with a fixed timestep and an accumulator, as ../sim.ts does
 // for the lane. Nothing here touches the page, so the tests drive it under Node with the real engine.
-import { itemsOf, type Item } from '../engine';
+import { type Item } from '../engine';
+import { riftItemsOf } from './items';
 import {
   RiftEngine,
   unitKey,
@@ -109,7 +110,7 @@ export class Playback {
       return false;
     }
     const map = this.engine.map();
-    this.replay = { name, map, items: itemsOf(map.rules) };
+    this.replay = { name, map, items: riftItemsOf(map.rules) };
     this.notice = null;
     this.selection = null;
     this.events = [];

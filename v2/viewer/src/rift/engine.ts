@@ -589,7 +589,7 @@ function readEvent(r: Reader): RiftEvent {
 // RecordKind of rift_exports.cpp: the place in this list is the number. `bytes` is the record's size.
 const RECORDS = {
   game: { kind: 0, bytes: 60, read: readGame },
-  champion: { kind: 1, bytes: 260, read: readChampion },
+  champion: { kind: 1, bytes: 288, read: readChampion },
   minion: { kind: 2, bytes: 36, read: readMinion },
   structure: { kind: 3, bytes: 44, read: readStructure },
   monster: { kind: 4, bytes: 36, read: readMonster },
