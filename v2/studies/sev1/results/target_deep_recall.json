@@ -1,0 +1,202 @@
+{
+ "target": "deep recall",
+ "scenes": 80,
+ "games": 67,
+ "futures of each": 32,
+ "reference": "home now",
+ "leads": {
+  "another wave": {
+   "gold at 300 s": [
+    38.23,
+    48.01
+   ],
+   "xp at 300 s": [
+    -37.22,
+    64.92
+   ],
+   "their deaths at 120 s": [
+    0.01,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.04,
+    0.05
+   ],
+   "dragons at 300 s": [
+    0.03,
+    0.04
+   ],
+   "their monsters at 120 s": [
+    -5.0,
+    5.07
+   ],
+   "gold from champions at 300 s": [
+    -0.81,
+    35.79
+   ],
+   "gold from minions at 300 s": [
+    5.39,
+    22.14
+   ],
+   "gold from structures at 300 s": [
+    23.32,
+    13.02
+   ]
+  },
+  "visit the bottom": {
+   "gold at 300 s": [
+    -173.63,
+    40.48
+   ],
+   "xp at 300 s": [
+    -476.59,
+    58.93
+   ],
+   "their deaths at 120 s": [
+    0.06,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.03,
+    0.05
+   ],
+   "dragons at 300 s": [
+    -0.0,
+    0.03
+   ],
+   "their monsters at 120 s": [
+    -0.81,
+    3.64
+   ],
+   "gold from champions at 300 s": [
+    1.25,
+    30.78
+   ],
+   "gold from minions at 300 s": [
+    -124.06,
+    23.83
+   ],
+   "gold from structures at 300 s": [
+    -49.87,
+    9.05
+   ]
+  }
+ },
+ "claims": [],
+ "parts of gold": {
+  "another wave": {
+   "mean": 38.2,
+   "spread by the dice": 746,
+   "spread by the scene": 175,
+   "and at most": 223,
+   "share of the scene": 0.052
+  },
+  "visit the bottom": {
+   "mean": -173.6,
+   "spread by the dice": 760,
+   "spread by the scene": 121,
+   "and at most": 170,
+   "share of the scene": 0.025
+  }
+ },
+ "playing out for gold": {
+  "gain": [
+   34.2,
+   32.4
+  ],
+  "leaves the fixed plan in": 0.33
+ },
+ "risk of gold": {
+  "home now": {
+   "spread within a scene": 666,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "another wave": {
+   "spread within a scene": 690,
+   "at 10%": [
+    6.0,
+    62.0
+   ],
+   "at 90%": [
+    77.0,
+    72.0
+   ]
+  },
+  "visit the bottom": {
+   "spread within a scene": 704,
+   "at 10%": [
+    -240.0,
+    74.0
+   ],
+   "at 90%": [
+    -98.0,
+    62.0
+   ]
+  }
+ },
+ "parts of xp": {
+  "another wave": {
+   "mean": -37.2,
+   "spread by the dice": 860,
+   "spread by the scene": 250,
+   "and at most": 296,
+   "share of the scene": 0.078
+  },
+  "visit the bottom": {
+   "mean": -476.6,
+   "spread by the dice": 881,
+   "spread by the scene": 237,
+   "and at most": 293,
+   "share of the scene": 0.068
+  }
+ },
+ "playing out for xp": {
+  "gain": [
+   63.1,
+   37.9
+  ],
+  "leaves the fixed plan in": 0.39
+ },
+ "risk of xp": {
+  "home now": {
+   "spread within a scene": 725,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "another wave": {
+   "spread within a scene": 737,
+   "at 10%": [
+    -27.0,
+    90.0
+   ],
+   "at 90%": [
+    -21.0,
+    83.0
+   ]
+  },
+  "visit the bottom": {
+   "spread within a scene": 749,
+   "at 10%": [
+    -498.0,
+    91.0
+   ],
+   "at 90%": [
+    -460.0,
+    77.0
+   ]
+  }
+ }
+}

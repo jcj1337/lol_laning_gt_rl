@@ -20,5 +20,7 @@
 {"run": "target deep invade", "began": "2026-12-29 22:18", "limit": 9.0, "minutes": 5.96, "scenes": 80, "futures": 7680, "commit": "f569d5d"},
 {"run": "target deep priority", "began": "2026-12-29 22:24", "limit": 9.0, "minutes": 6.15, "scenes": 80, "futures": 7680, "commit": "f569d5d"},
 {"run": "target deep skirmish", "began": "2026-12-29 22:30", "limit": 9.0, "minutes": 5.81, "scenes": 80, "futures": 7680, "commit": "d9101e5"},
-{"run": "target deep roam", "began": "2026-12-29 22:36", "limit": 9.0, "minutes": null}
+{"run": "target deep roam", "began": "2026-12-29 22:36", "limit": 9.0, "minutes": 6.87, "scenes": 80, "futures": 7680, "commit": "1a48141"},
+{"run": "target deep recall", "began": "2026-12-29 22:43", "limit": 9.0, "minutes": 7.48, "scenes": 80, "futures": 7680, "commit": "1a48141"},
+{"run": "whole priority", "began": "2026-12-29 22:51", "limit": 24.0, "minutes": null}
 ]

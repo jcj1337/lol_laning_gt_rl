@@ -323,60 +323,6 @@
     -66.91,
     9.5
    ]
-  ],
-  "gold at 10%": [
-   [
-    "concede",
-    373,
-    null
-   ],
-   [
-    "shove later",
-    5,
-    null
-   ],
-   [
-    "farm and react",
-    0,
-    null
-   ],
-   [
-    "go home",
-    -36,
-    null
-   ],
-   [
-    "shove now",
-    -59,
-    null
-   ]
-  ],
-  "gold at 90%": [
-   [
-    "concede",
-    78,
-    null
-   ],
-   [
-    "farm and react",
-    0,
-    null
-   ],
-   [
-    "go home",
-    -28,
-    null
-   ],
-   [
-    "shove later",
-    -40,
-    null
-   ],
-   [
-    "shove now",
-    -69,
-    null
-   ]
   ]
  },
  "recall": {
@@ -642,50 +588,6 @@
     "visit the bottom",
     -111.54,
     8.18
-   ]
-  ],
-  "gold at 10%": [
-   [
-    "until pressed",
-    35,
-    null
-   ],
-   [
-    "home now",
-    0,
-    null
-   ],
-   [
-    "another wave",
-    -55,
-    null
-   ],
-   [
-    "visit the bottom",
-    -241,
-    null
-   ]
-  ],
-  "gold at 90%": [
-   [
-    "until pressed",
-    3,
-    null
-   ],
-   [
-    "home now",
-    0,
-    null
-   ],
-   [
-    "another wave",
-    -4,
-    null
-   ],
-   [
-    "visit the bottom",
-    -182,
-    null
    ]
   ]
  },
@@ -953,50 +855,6 @@
     -102.53,
     9.31
    ]
-  ],
-  "gold at 10%": [
-   [
-    "stay",
-    0,
-    null
-   ],
-   [
-    "threaten",
-    -103,
-    null
-   ],
-   [
-    "shove, then roam",
-    -144,
-    null
-   ],
-   [
-    "roam now",
-    -229,
-    null
-   ]
-  ],
-  "gold at 90%": [
-   [
-    "stay",
-    0,
-    null
-   ],
-   [
-    "shove, then roam",
-    -92,
-    null
-   ],
-   [
-    "threaten",
-    -104,
-    null
-   ],
-   [
-    "roam now",
-    -203,
-    null
-   ]
   ]
  },
  "skirmish": {
@@ -1262,50 +1120,6 @@
     "go now",
     -42.23,
     8.38
-   ]
-  ],
-  "gold at 10%": [
-   [
-    "stay",
-    0,
-    null
-   ],
-   [
-    "come close",
-    -43,
-    null
-   ],
-   [
-    "wave first",
-    -50,
-    null
-   ],
-   [
-    "go now",
-    -70,
-    null
-   ]
-  ],
-  "gold at 90%": [
-   [
-    "come close",
-    112,
-    null
-   ],
-   [
-    "go now",
-    24,
-    null
-   ],
-   [
-    "stay",
-    0,
-    null
-   ],
-   [
-    "wave first",
-    -17,
-    null
    ]
   ]
  },
@@ -1632,60 +1446,6 @@
     "bottom lane",
     -116.14,
     5.92
-   ]
-  ],
-  "gold at 10%": [
-   [
-    "own jungle",
-    0,
-    null
-   ],
-   [
-    "red first, then invade",
-    -1,
-    null
-   ],
-   [
-    "invade now",
-    -42,
-    null
-   ],
-   [
-    "look and leave",
-    -69,
-    null
-   ],
-   [
-    "bottom lane",
-    -419,
-    null
-   ]
-  ],
-  "gold at 90%": [
-   [
-    "own jungle",
-    0,
-    null
-   ],
-   [
-    "invade now",
-    -15,
-    null
-   ],
-   [
-    "red first, then invade",
-    -17,
-    null
-   ],
-   [
-    "look and leave",
-    -128,
-    null
-   ],
-   [
-    "bottom lane",
-    -285,
-    null
    ]
   ]
  }

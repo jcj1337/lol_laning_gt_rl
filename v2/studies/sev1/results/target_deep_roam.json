@@ -1,0 +1,202 @@
+{
+ "target": "deep roam",
+ "scenes": 80,
+ "games": 71,
+ "futures of each": 32,
+ "reference": "stay",
+ "leads": {
+  "roam now": {
+   "gold at 300 s": [
+    -202.75,
+    60.91
+   ],
+   "xp at 300 s": [
+    -416.49,
+    94.13
+   ],
+   "their deaths at 120 s": [
+    0.13,
+    0.05
+   ],
+   "our deaths at 120 s": [
+    0.18,
+    0.06
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -7.38,
+    5.93
+   ],
+   "gold from champions at 300 s": [
+    -10.09,
+    36.37
+   ],
+   "gold from minions at 300 s": [
+    -143.75,
+    27.19
+   ],
+   "gold from structures at 300 s": [
+    -57.27,
+    16.89
+   ]
+  },
+  "shove, then roam": {
+   "gold at 300 s": [
+    -116.71,
+    47.95
+   ],
+   "xp at 300 s": [
+    -192.33,
+    67.16
+   ],
+   "their deaths at 120 s": [
+    0.05,
+    0.04
+   ],
+   "our deaths at 120 s": [
+    0.08,
+    0.04
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -6.8,
+    5.16
+   ],
+   "gold from champions at 300 s": [
+    -5.98,
+    24.39
+   ],
+   "gold from minions at 300 s": [
+    -87.35,
+    25.46
+   ],
+   "gold from structures at 300 s": [
+    -31.88,
+    15.3
+   ]
+  }
+ },
+ "claims": [],
+ "parts of gold": {
+  "roam now": {
+   "mean": -202.8,
+   "spread by the dice": 692,
+   "spread by the scene": 257,
+   "and at most": 308,
+   "share of the scene": 0.122
+  },
+  "shove, then roam": {
+   "mean": -116.7,
+   "spread by the dice": 643,
+   "spread by the scene": 193,
+   "and at most": 245,
+   "share of the scene": 0.083
+  }
+ },
+ "playing out for gold": {
+  "gain": [
+   0.3,
+   14.0
+  ],
+  "leaves the fixed plan in": 0.25
+ },
+ "risk of gold": {
+  "stay": {
+   "spread within a scene": 584,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "roam now": {
+   "spread within a scene": 602,
+   "at 10%": [
+    -252.0,
+    81.0
+   ],
+   "at 90%": [
+    -170.0,
+    72.0
+   ]
+  },
+  "shove, then roam": {
+   "spread within a scene": 595,
+   "at 10%": [
+    -166.0,
+    61.0
+   ],
+   "at 90%": [
+    -110.0,
+    59.0
+   ]
+  }
+ },
+ "parts of xp": {
+  "roam now": {
+   "mean": -416.5,
+   "spread by the dice": 783,
+   "spread by the scene": 408,
+   "and at most": 468,
+   "share of the scene": 0.214
+  },
+  "shove, then roam": {
+   "mean": -192.3,
+   "spread by the dice": 746,
+   "spread by the scene": 283,
+   "and at most": 337,
+   "share of the scene": 0.126
+  }
+ },
+ "playing out for xp": {
+  "gain": [
+   20.9,
+   25.4
+  ],
+  "leaves the fixed plan in": 0.28
+ },
+ "risk of xp": {
+  "stay": {
+   "spread within a scene": 593,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "roam now": {
+   "spread within a scene": 617,
+   "at 10%": [
+    -426.0,
+    105.0
+   ],
+   "at 90%": [
+    -361.0,
+    102.0
+   ]
+  },
+  "shove, then roam": {
+   "spread within a scene": 605,
+   "at 10%": [
+    -200.0,
+    78.0
+   ],
+   "at 90%": [
+    -159.0,
+    84.0
+   ]
+  }
+ }
+}

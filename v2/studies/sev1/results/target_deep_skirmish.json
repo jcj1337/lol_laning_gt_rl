@@ -1,0 +1,202 @@
+{
+ "target": "deep skirmish",
+ "scenes": 80,
+ "games": 66,
+ "futures of each": 32,
+ "reference": "stay",
+ "leads": {
+  "go now": {
+   "gold at 300 s": [
+    -52.68,
+    65.59
+   ],
+   "xp at 300 s": [
+    -35.07,
+    80.23
+   ],
+   "their deaths at 120 s": [
+    0.08,
+    0.06
+   ],
+   "our deaths at 120 s": [
+    0.19,
+    0.07
+   ],
+   "dragons at 300 s": [
+    -0.01,
+    0.03
+   ],
+   "their monsters at 120 s": [
+    -11.01,
+    7.51
+   ],
+   "gold from champions at 300 s": [
+    -50.53,
+    52.7
+   ],
+   "gold from minions at 300 s": [
+    13.71,
+    29.29
+   ],
+   "gold from structures at 300 s": [
+    -14.81,
+    10.77
+   ]
+  },
+  "come close": {
+   "gold at 300 s": [
+    11.46,
+    59.66
+   ],
+   "xp at 300 s": [
+    112.3,
+    80.91
+   ],
+   "their deaths at 120 s": [
+    0.02,
+    0.04
+   ],
+   "our deaths at 120 s": [
+    0.2,
+    0.06
+   ],
+   "dragons at 300 s": [
+    -0.01,
+    0.03
+   ],
+   "their monsters at 120 s": [
+    -2.35,
+    5.62
+   ],
+   "gold from champions at 300 s": [
+    -83.79,
+    45.32
+   ],
+   "gold from minions at 300 s": [
+    97.18,
+    29.26
+   ],
+   "gold from structures at 300 s": [
+    11.86,
+    10.05
+   ]
+  }
+ },
+ "claims": [],
+ "parts of gold": {
+  "go now": {
+   "mean": -52.7,
+   "spread by the dice": 750,
+   "spread by the scene": 255,
+   "and at most": 306,
+   "share of the scene": 0.103
+  },
+  "come close": {
+   "mean": 11.5,
+   "spread by the dice": 747,
+   "spread by the scene": 229,
+   "and at most": 281,
+   "share of the scene": 0.086
+  }
+ },
+ "playing out for gold": {
+  "gain": [
+   74.2,
+   33.5
+  ],
+  "leaves the fixed plan in": 0.56
+ },
+ "risk of gold": {
+  "stay": {
+   "spread within a scene": 734,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "go now": {
+   "spread within a scene": 762,
+   "at 10%": [
+    -59.0,
+    78.0
+   ],
+   "at 90%": [
+    -26.0,
+    84.0
+   ]
+  },
+  "come close": {
+   "spread within a scene": 757,
+   "at 10%": [
+    -2.0,
+    82.0
+   ],
+   "at 90%": [
+    56.0,
+    73.0
+   ]
+  }
+ },
+ "parts of xp": {
+  "go now": {
+   "mean": -35.1,
+   "spread by the dice": 1173,
+   "spread by the scene": 278,
+   "and at most": 334,
+   "share of the scene": 0.053
+  },
+  "come close": {
+   "mean": 112.3,
+   "spread by the dice": 1137,
+   "spread by the scene": 266,
+   "and at most": 338,
+   "share of the scene": 0.052
+  }
+ },
+ "playing out for xp": {
+  "gain": [
+   12.4,
+   48.4
+  ],
+  "leaves the fixed plan in": 0.36
+ },
+ "risk of xp": {
+  "stay": {
+   "spread within a scene": 1282,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "go now": {
+   "spread within a scene": 1256,
+   "at 10%": [
+    -40.0,
+    106.0
+   ],
+   "at 90%": [
+    -37.0,
+    129.0
+   ]
+  },
+  "come close": {
+   "spread within a scene": 1261,
+   "at 10%": [
+    124.0,
+    112.0
+   ],
+   "at 90%": [
+    103.0,
+    118.0
+   ]
+  }
+ }
+}

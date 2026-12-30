@@ -338,6 +338,10 @@
       620.4,
       95.5
      ],
+     "xp": [
+      537.7,
+      95.5
+     ],
      "dragons given up": [
       1.06,
       0.08
@@ -345,6 +349,10 @@
      "price": [
       585,
       108
+     ],
+     "price with XP at par": [
+      1092,
+      184
      ]
     }
    },
@@ -434,6 +442,10 @@
       380.6,
       86.6
      ],
+     "xp": [
+      392.3,
+      100.8
+     ],
      "dragons given up": [
       1.28,
       0.08
@@ -441,6 +453,10 @@
      "price": [
       298,
       74
+     ],
+     "price with XP at par": [
+      605,
+      130
      ]
     }
    },
@@ -530,6 +546,10 @@
       236.3,
       102.2
      ],
+     "xp": [
+      301.9,
+      114.5
+     ],
      "dragons given up": [
       1.42,
       0.08
@@ -537,6 +557,10 @@
      "price": [
       166,
       75
+     ],
+     "price with XP at par": [
+      378,
+      141
      ]
     }
    }
@@ -678,6 +702,24 @@
      ]
     },
     "best": "concede",
+    "leads with XP at par": {
+     "shove now": [
+      -220.0,
+      59.0
+     ],
+     "shove later": [
+      -102.0,
+      54.0
+     ],
+     "go home": [
+      -188.0,
+      60.0
+     ],
+     "concede": [
+      419.0,
+      62.0
+     ]
+    },
     "choosing gains": {
      "player": [
       18.0,
@@ -716,6 +758,24 @@
      ]
     },
     "best": "go home",
+    "leads with XP at par": {
+     "shove now": [
+      -217.0,
+      62.0
+     ],
+     "shove later": [
+      -99.0,
+      56.0
+     ],
+     "go home": [
+      -172.0,
+      63.0
+     ],
+     "concede": [
+      68.0,
+      64.0
+     ]
+    },
     "choosing gains": {
      "player": [
       40.0,
@@ -754,6 +814,24 @@
      ]
     },
     "best": "go home",
+    "leads with XP at par": {
+     "shove now": [
+      -213.0,
+      67.0
+     ],
+     "shove later": [
+      -97.0,
+      60.0
+     ],
+     "go home": [
+      -154.0,
+      67.0
+     ],
+     "concede": [
+      -317.0,
+      70.0
+     ]
+    },
     "choosing gains": {
      "player": [
       6.0,
@@ -792,6 +870,24 @@
      ]
     },
     "best": "go home",
+    "leads with XP at par": {
+     "shove now": [
+      -208.0,
+      74.0
+     ],
+     "shove later": [
+      -95.0,
+      65.0
+     ],
+     "go home": [
+      -135.0,
+      73.0
+     ],
+     "concede": [
+      -720.0,
+      79.0
+     ]
+    },
     "choosing gains": {
      "player": [
       -1.0,
@@ -830,6 +926,24 @@
      ]
     },
     "best": "go home",
+    "leads with XP at par": {
+     "shove now": [
+      -197.0,
+      100.0
+     ],
+     "shove later": [
+      -88.0,
+      86.0
+     ],
+     "go home": [
+      -83.0,
+      95.0
+     ],
+     "concede": [
+      -1822.0,
+      111.0
+     ]
+    },
     "choosing gains": {
      "player": [
       -14.0,
