@@ -1,6 +1,7 @@
 """Two plans of one scenario, each played on to the end of the game (docs/v2/sev1.md section 8).
 
     "$LANESIM_PY" studies/sev1/whole.py play priority "concede" "farm and react" --set allies=go "enemies=go late" --scenes 1300 --limit 22
+    "$LANESIM_PY" studies/sev1/whole.py play priority "concede" "farm and react" --set allies=go "enemies=go late" --scenes 2000 --limit 38 --book again
     "$LANESIM_PY" studies/sev1/whole.py read
 
 About two whole games fit into a second, so only a few pairs of plans are played out. The question is whether what a
@@ -13,31 +14,43 @@ with 7.4 more points of winning, 1,000 XP with 3.9 and 1,000 gold with -2.0 (res
 confirming book with allies "go" and enemies "go late", conceding moves the lead by 1.23 dragons. (A first version of
 this text said 5 points. It had used the dragons of all scenes, also those in which nobody contests. A reviewer found it
 before the book was played.)
+
+It won 4.0 +-3.6 points less often. An interval that only just leaves out zero is thin ground for saying that five minutes of
+gold rank these plans wrongly. So the decision is played again with `--book again`, in 2,000 new scenes from scripted games
+that no other book used. Before that was played we expected 4 points again. If its interval holds zero, the report says so.
 """
 
 import argparse
 import json
+from pathlib import Path
+from typing import Any
 
 import compute
+import moments
 import numpy as np
-from playout import KEPT, MARKS, RESULTS, Book, draw_scene, load, play_book, save
+from playout import KEPT, MARKS, RESULTS, Book, Scenario, draw_scene, join, load, play_book, save
 from reading import estimate, gained
 from scenarios import SCENARIOS
-from study import bench_for, games_of, pair
+from study import commit, games_of, pair
 
-FIRST_SCENE = 200_000
+BOOKS = {"first": (moments.FRESH, 200_000), "again": (1_320_000, 210_000)}
+"""The first scripted game that the moments of a book come from, and its first scene."""
 
 
-def play(name: str, plans: list[str], scenes: int, limit: float, fixed: dict[str, str]) -> None:
-    scenario, file = SCENARIOS[name], KEPT / f"whole_{name}.npz"
+def file_of(name: str, which: str) -> Path:
+    return KEPT / (f"whole_{name}.npz" if which == "first" else f"whole_{name}_{which}.npz")
+
+
+def play(name: str, plans: list[str], scenes: int, limit: float, fixed: dict[str, str], which: str) -> None:
+    scenario, file, (games, first) = SCENARIOS[name], file_of(name, which), BOOKS[which]
     if file.exists():
         raise SystemExit(f"{file} is there already. A book is played once.")
     levels = {key: next(level for level in scenario.circumstance(key).levels if str(level) == value) for key, value in fixed.items()}
-    with compute.simulation(f"whole {name}", limit) as clock:
-        bench = bench_for(scenario, "confirm")
-        drawn = [draw_scene(scenario, FIRST_SCENE + n, len(bench.bank), levels) for n in range(scenes)]
+    with compute.simulation(f"whole {name}" + ("" if which == "first" else f" {which}"), limit) as clock:
+        bench = moments.bench(scenario, first=games)
+        drawn = [draw_scene(scenario, first + n, len(bench.bank), levels) for n in range(scenes)]
         book = play_book(bench.setup, scenario, drawn, bench.bank, plans=plans, whole=True, over=clock.over, chunk=32)
-        clock.notes |= {"scenes": len(book.scenes), "futures": len(book.scenes) * len(plans)}
+        clock.notes |= {"scenes": len(book.scenes), "futures": len(book.scenes) * len(plans), "commit": commit()}
     save(book, file, bench.ruleset)
     print(f"{len(book.scenes)} scenes x {len(plans)} plans to the end in {clock.minutes():.1f} minutes")
 
@@ -63,30 +76,35 @@ def slopes(x: np.ndarray, won: np.ndarray, game: np.ndarray) -> list[list[float]
     return [[round(100 * float(s), 1), round(198 * float(e), 1)] for s, e in zip(slope[1:], error[1:], strict=True)]
 
 
-def read() -> dict:
-    out: dict = {}
-    parts = []
+def results(book: Book, scenario: Scenario, game: np.ndarray) -> dict[str, Any]:
+    won, strength = book.extra[:, :, 0, 2].astype(float), np.array([s.facts.get("team_strength", 0) for s in book.scenes])
+    of = {measure: gained(book, scenario.seat, measure, 300)[:, 0, 0] - gained(book, scenario.seat, measure, 300)[:, 1, 0] for measure in ("gold", "xp", "dragons")}
+    more = 100 * (won[:, 0] - won[:, 1])
+    leads = after_five_minutes(book, scenario.seat).reshape(len(book.scenes), len(book.plans), 3)
+    return {
+        "plans": list(book.plans), "scenes": len(book.scenes), "won": [round(float(v), 3) for v in won.mean(0)],
+        "first plan wins more often by (points)": pair(estimate(more, game)),
+        "the same, by the strength of our team": {str(v): pair(estimate(more, game, strength == v)) for v in np.unique(strength)},
+        "our team wins (percent), by its strength at the decision": {str(v): pair(estimate(100 * won.mean(1), game, strength == v)) for v in np.unique(strength)},
+        "after five minutes the first plan leads by": {measure: pair(estimate(lead, game), 2) for measure, lead in of.items()},
+        "points of winning for a lead that one plan has over the other after five minutes": dict(zip(("1,000 gold", "1,000 XP", "a dragon"), slopes(leads[:, 0] - leads[:, 1], won[:, 0] - won[:, 1], game), strict=True)),
+        "length in minutes": round(float(np.median(book.extra[..., 1])), 1), "not over": round(float((won == 0.5).mean()), 3),
+    }
+
+
+def read() -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for name, scenario in SCENARIOS.items():
-        file = KEPT / f"whole_{name}.npz"
-        if not file.exists():
-            continue
-        bench = bench_for(scenario, "confirm")
-        book = load(file, bench.ruleset)
-        game, won = games_of(book, bench), book.extra[:, :, 0, 2].astype(float)
-        out[name] = {"plans": list(book.plans), "scenes": len(book.scenes), "won": [round(float(v), 3) for v in won.mean(0)], "first plan wins more often by (points)": pair(estimate(100 * (won[:, 0] - won[:, 1]), game)),
-                     "gold after five minutes": pair(estimate(gained(book, scenario.seat, "gold", 300)[:, 0, 0] - gained(book, scenario.seat, "gold", 300)[:, 1, 0], game)),
-                     "length in minutes": round(float(np.median(book.extra[..., 1])), 1), "not over": round(float((won == 0.5).mean()), 3)}
-        if name == "priority":
-            strength = np.array([s["team_strength"] for s in book.scenes])
-            out[name]["first plan wins more often by (points), by the strength of our team"] = {str(v): pair(estimate(100 * (won[:, 0] - won[:, 1]), game, strength == v)) for v in (-1, 0, 1)}
-            out[name]["our team wins (percent), by its strength at the decision"] = {str(v): pair(estimate(100 * won.mean(1), game, strength == v)) for v in (-1, 0, 1)}
-        out[name]["dragons after five minutes"] = pair(estimate(gained(book, scenario.seat, "dragons", 300)[:, 0, 0] - gained(book, scenario.seat, "dragons", 300)[:, 1, 0], game), 2)
-        out[name]["XP after five minutes"] = pair(estimate(gained(book, scenario.seat, "xp", 300)[:, 0, 0] - gained(book, scenario.seat, "xp", 300)[:, 1, 0], game))
-        leads = after_five_minutes(book, scenario.seat).reshape(len(book.scenes), len(book.plans), 3)
-        parts.append((leads[:, 0] - leads[:, 1], won[:, 0] - won[:, 1], game + 10_000 * scenario.code))
-    if parts:
-        x, won, game = (np.concatenate([p[k] for p in parts]) for k in range(3))
-        out["points of winning for a lead that one plan has over the other after five minutes"] = {"pairs": len(won)} | dict(zip(("1,000 gold", "1,000 XP", "a dragon"), slopes(x, won, game), strict=True))
+        books, games = [], []
+        for n, (which, (first, _)) in enumerate(BOOKS.items()):
+            if not file_of(name, which).exists():
+                continue
+            bench = moments.bench(scenario, first=first)
+            books.append(load(file_of(name, which), bench.ruleset))
+            games.append(games_of(books[-1], bench) + 1_000 * n)
+            out.setdefault(name, {})[which] = results(books[-1], scenario, games[-1])
+        if len(books) == 2:
+            out[name]["together"] = results(join(*books), scenario, np.concatenate(games))
     return out
 
 
@@ -98,11 +116,12 @@ def main() -> None:
     parser.add_argument("--set", nargs="*", default=[], help="circumstance=level, for some circumstances")
     parser.add_argument("--scenes", type=int, default=500)
     parser.add_argument("--limit", type=float, default=12.0)
+    parser.add_argument("--book", choices=tuple(BOOKS), default="first")
     args = parser.parse_args()
     if args.what == "play":
         if len(args.plans) != 2:
             parser.error("two plans are needed")
-        play(args.scenario, args.plans, args.scenes, args.limit, dict(item.split("=") for item in args.set))
+        play(args.scenario, args.plans, args.scenes, args.limit, dict(item.split("=") for item in args.set), args.book)
     else:
         out = read()
         print(json.dumps(out, indent=1))

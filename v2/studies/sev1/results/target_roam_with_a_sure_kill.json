@@ -1,0 +1,141 @@
+{
+ "target": "roam with a sure kill",
+ "scenes": 1000,
+ "games": 251,
+ "futures of each": 1,
+ "reference": "stay",
+ "leads": {
+  "roam now": {
+   "gold at 300 s": [
+    -290.48,
+    48.22
+   ],
+   "xp at 300 s": [
+    -647.33,
+    60.81
+   ],
+   "their deaths at 120 s": [
+    0.19,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.07,
+    0.04
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -4.26,
+    3.03
+   ],
+   "gold from champions at 300 s": [
+    65.78,
+    31.51
+   ],
+   "gold from minions at 300 s": [
+    -257.75,
+    22.38
+   ],
+   "gold from structures at 300 s": [
+    -110.2,
+    14.54
+   ]
+  },
+  "roam, a sure kill": {
+   "gold at 300 s": [
+    50.9,
+    46.71
+   ],
+   "xp at 300 s": [
+    -511.56,
+    61.83
+   ],
+   "their deaths at 120 s": [
+    0.9,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.05,
+    0.03
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -4.79,
+    3.15
+   ],
+   "gold from champions at 300 s": [
+    330.55,
+    30.06
+   ],
+   "gold from minions at 300 s": [
+    -217.21,
+    22.62
+   ],
+   "gold from structures at 300 s": [
+    -73.28,
+    13.67
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "K1",
+   "says": "In the best case a roam with a sure kill beats staying",
+   "measure": "gold at 300 s",
+   "value": [
+    50.9,
+    46.71
+   ],
+   "scenes": 1000,
+   "verdict": "supported, but small"
+  },
+  {
+   "code": "K2",
+   "says": "Such a roam kills more enemies than a plain one",
+   "measure": "their deaths at 120 s",
+   "value": [
+    0.71,
+    0.04
+   ],
+   "scenes": 1000,
+   "verdict": "supported"
+  }
+ ],
+ "the two targets": {
+  "stay": {
+   "one died within 60 s": [
+    0.048,
+    0.014
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.327,
+    0.03
+   ]
+  },
+  "roam now": {
+   "one died within 60 s": [
+    0.232,
+    0.026
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.51,
+    0.03
+   ]
+  },
+  "roam, a sure kill": {
+   "one died within 60 s": [
+    0.909,
+    0.018
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.347,
+    0.031
+   ]
+  }
+ }
+}
