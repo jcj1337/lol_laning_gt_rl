@@ -1,0 +1,120 @@
+{
+ "target": "honest answer",
+ "scenes": 1200,
+ "games": 250,
+ "futures of each": 1,
+ "reference": "stay",
+ "leads": {
+  "go now": {
+   "gold at 300 s": [
+    48.05,
+    44.89
+   ],
+   "xp at 300 s": [
+    74.03,
+    67.4
+   ],
+   "their deaths at 120 s": [
+    0.09,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.19,
+    0.04
+   ],
+   "dragons at 300 s": [
+    -0.0,
+    0.04
+   ],
+   "their monsters at 120 s": [
+    -15.13,
+    3.67
+   ],
+   "gold from champions at 300 s": [
+    -15.63,
+    35.28
+   ],
+   "gold from minions at 300 s": [
+    67.47,
+    19.95
+   ],
+   "gold from structures at 300 s": [
+    1.9,
+    9.81
+   ]
+  },
+  "come close": {
+   "gold at 300 s": [
+    52.5,
+    42.46
+   ],
+   "xp at 300 s": [
+    118.09,
+    59.65
+   ],
+   "their deaths at 120 s": [
+    0.01,
+    0.02
+   ],
+   "our deaths at 120 s": [
+    0.17,
+    0.03
+   ],
+   "dragons at 300 s": [
+    0.01,
+    0.04
+   ],
+   "their monsters at 120 s": [
+    -8.53,
+    3.45
+   ],
+   "gold from champions at 300 s": [
+    -52.72,
+    34.64
+   ],
+   "gold from minions at 300 s": [
+    105.4,
+    20.62
+   ],
+   "gold from structures at 300 s": [
+    7.4,
+    9.06
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "U1",
+   "says": "Against an enemy that turns round, coming close gains XP on staying",
+   "measure": "xp at 300 s",
+   "value": [
+    118.09,
+    59.65
+   ],
+   "scenes": 1200,
+   "verdict": "supported"
+  },
+  {
+   "code": "U2",
+   "says": "Against an enemy that turns round, coming close gains gold on staying",
+   "measure": "gold at 300 s",
+   "value": [
+    52.5,
+    42.46
+   ],
+   "scenes": 1200,
+   "verdict": "supported, but small"
+  },
+  {
+   "code": "U3",
+   "says": "Against an enemy that turns round, going now gains gold on coming close",
+   "measure": "gold at 300 s",
+   "value": [
+    -4.44,
+    49.46
+   ],
+   "scenes": 1200,
+   "verdict": "negligible"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "best case": {
+  "scenes": 400,
+  "our mid laner comes within 1500 of a target": 0.925,
+  "within 650, near enough to attack": 0.36,
+  "nearest it comes, median": 680,
+  "the first second it is close, median": 18,
+  "a target was below 32% HP before that": 0.608,
+  "one of our three is within 650 while our mid laner is close": 0.535,
+  "a target died within 60 s": 0.233,
+  "died, of those that our mid laner reached": 0.257,
+  "died, of those that it did not reach": 0.219
+ },
+ "drawn": {
+  "scenes": 400,
+  "our mid laner comes within 1500 of a target": 0.743,
+  "within 650, near enough to attack": 0.345,
+  "nearest it comes, median": 795,
+  "the first second it is close, median": 17,
+  "a target was below 32% HP before that": 0.401,
+  "one of our three is within 650 while our mid laner is close": 0.422,
+  "a target died within 60 s": 0.14,
+  "died, of those that our mid laner reached": 0.232,
+  "died, of those that it did not reach": 0.092
+ }
+}

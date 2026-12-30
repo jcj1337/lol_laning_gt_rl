@@ -146,6 +146,17 @@ def test_a_held_target_stays_where_it_was_caught_and_only_once(setup, moment):
     assert held >= 2
 
 
+def test_a_sure_kill_mostly_kills(setup, moment):
+    target = targeted.TARGETS["roam with a sure kill"]
+    fell = {"roam now": 0, "roam, a sure kill": 0}
+    for number in range(8):
+        scene = playout.draw_scene(target.scenario, number, 1, target.fixed)
+        for plan in fell:
+            last = list(follow(setup, target.scenario, scene, moment, plan, 60))[-1]
+            fell[plan] += int(last.game.champions()[[m.THEIR_CARRY, m.THEIR_SUPPORT], m.CHAMPION["deaths"]].sum())
+    assert fell["roam, a sure kill"] >= fell["roam now"] + 3, fell
+
+
 def test_an_honest_enemy_turns_round_when_ours_does(setup, moment):
     """Summed over scenes, because in some of them the enemy is dead or at home either way."""
     scenario = targeted.TARGETS["honest answer"].scenario

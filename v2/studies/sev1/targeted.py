@@ -5,7 +5,7 @@
 
 Each target changes one thing in a scenario of SEV1 and says before it is played what we expect of it. Its scenes begin at
 300,000, so none of the large books has them. Two targets of one scenario begin with the same scenes and dice: "roam with a hold"
-repeats the first 1,000 scenes of the best case, so what it says about going and staying is no second test of that.
+and "roam with a sure kill" repeat the first 1,000 scenes of the best case, so what they say about going and staying is no second test of that.
 
 - roam best case. In the exploratory book no kind of scene rewarded a roam. Here everything speaks for one: hurt targets at our
   tower that stay, an enemy mid who farms, no warning. If a roam loses here as well, the simulator has no good roams.
@@ -18,6 +18,13 @@ repeats the first 1,000 scenes of the best case, so what it says about going and
   one that can hold its target for 2 s has to kill more. The simulator has no such ability, so the study's own code puts the target
   back on its spot for two seconds, once. Being put back also ends an attack in its windup and a recall, so the hold is a little
   stronger than a root. We expect more kills, and we do not know whether they pay for the lost wave.
+- roam with a sure kill. The hold was played and moved little: 9 more kills in 100 roams, and the roam still lost 246 gold. `chase.py`
+  said why. Our mid laner comes near enough to attack in 36% of these roams, and only then could the hold begin. So this one asks
+  the other question: would a kill pay for the way? Once our mid laner is within 1,500 of the weaker target, which happens in nine of
+  ten roams, the study's own code drops that target in front of our carry with 2% of its HP. No rule of a game does that. It is an
+  upper mark for everything that could help a roam to its kill. By the first two books a roam costs 370 gold of minions and
+  structures, and a kill more than they get is worth about 500. We expect about three kills in four roams, and a result within 100 gold
+  of staying.
 - honest answer. The enemy mid laner of the large scuttler book went on for 50 s after ours had turned round. Here it goes home
   to its lane as soon as ours is back. We expect that coming close and going back gains nothing any more, so that U1 and U2 fail.
   The answers here come 0 to 10 s after us. In the same scenes of the large book the trick gained 135 gold and 295 XP.
@@ -69,8 +76,8 @@ def with_levels(scenario: Scenario, name: str, levels: tuple | None) -> tuple[Ci
     return tuple(replace(c, levels=levels, chances=None) if c.name == name else c for c in scenario.circumstances if c.name != name or levels is not None)
 
 
-HOLD, REACH = 2, 650.0
-"""Seconds for which the target is held, and how near our mid laner has to be. An attack reaches 550."""
+HOLD, REACH, CLOSE = 2, 650.0, 1500.0
+"""Seconds for which the target is held, how near our mid laner has to be for that (an attack reaches 550), and what counts as close."""
 
 
 def roam_and_hold(setup: rift.RiftSetup, scene: Scene) -> Orders:
@@ -86,6 +93,21 @@ def roam_and_hold(setup: rift.RiftSetup, scene: Scene) -> Orders:
             _, held, (x, y) = caught[0]
             now.game.step([RiftCommand(RiftTag.PLACE_CHAMPION, held // 5, held % 5, x=x, y=y)])
             return hunt(held % 5)
+        return walk.act(now, seat)
+    return {m.OUR_MID: [Step(act, 50.0, walk.until), Step(farm(MID), 50.0)]}
+
+
+def roam_for_a_sure_kill(setup: rift.RiftSetup, scene: Scene) -> Orders:
+    """`roam now`, and the weaker target stands in front of our carry with 2% of its HP once our mid laner is close. The kill itself is up to the champions."""
+    lookout, caught = m.Lookout(), []
+    walk = roam.roam(50.0, lookout)
+
+    def act(now: Now, seat: int) -> Job:
+        aim = lookout.weaker(now)
+        if not caught and aim is not None and now.seen(aim) and now.apart(seat, now.places[aim]) <= CLOSE and now.alive[m.OUR_CARRY]:
+            caught.append(aim)
+            x, y = now.places[m.OUR_CARRY]
+            now.game.step([RiftCommand(RiftTag.PLACE_CHAMPION, aim // 5, aim % 5, x=x + 200.0, y=y + 200.0), *m.health(now.game, {aim: 0.02})])
         return walk.act(now, seat)
     return {m.OUR_MID: [Step(act, 50.0, walk.until), Step(farm(MID), 50.0)]}
 
@@ -124,6 +146,7 @@ SCRIPTED_WAY = replace(invade.SCENARIO, circumstances=with_levels(replace(invade
 LADDER = replace(priority.SCENARIO, circumstances=with_levels(priority.SCENARIO, "team_strength", (-2, 2)), arrange=two_steps)
 
 HOLDING = replace(roam.SCENARIO, plans=dict(roam.SCENARIO.plans) | {"roam now and hold": roam_and_hold})
+KILLING = replace(roam.SCENARIO, plans=dict(roam.SCENARIO.plans) | {"roam, a sure kill": roam_for_a_sure_kill})
 HONEST = replace(skirmish.SCENARIO, circumstances=with_levels(skirmish.SCENARIO, "they_answer_in", (0, 3, 5, 10)), others=honest)
 BEST_CASE = {"targets": "at our tower", "their_bot_health": 0.4, "our_bot_health": 0.9, "they_leave_in": 75, "their_mid": "farms", "their_jungler": "far", "they_are_warned": False}
 
@@ -153,6 +176,10 @@ TARGETS: dict[str, Target] = {
         Claim("H1", "A roam that holds its target for 2 s kills more than one that does not", "roam now and hold", "roam now", measure="their deaths", second=120),
         Claim("H2", "In the best case a roam that holds its target beats staying", "roam now and hold", "stay"),
         Claim("H3", "Holding the target gains gold on a roam that does not", "roam now and hold", "roam now"),
+    )),
+    "roam with a sure kill": Target(KILLING, ("stay", "roam now", "roam, a sure kill"), 1000, BEST_CASE, (
+        Claim("K1", "In the best case a roam with a sure kill beats staying", "roam, a sure kill", "stay"),
+        Claim("K2", "Such a roam kills more enemies than a plain one", "roam, a sure kill", "roam now", measure="their deaths", second=120),
     )),
     "honest answer": Target(HONEST, ("stay", "go now", "come close"), 1200, {}, (
         Claim("U1", "Against an enemy that turns round, coming close gains XP on staying", "come close", "stay", measure="xp"),
@@ -292,7 +319,7 @@ def read(name: str) -> dict:
             out[f"choosing for {measure}"] = {view: {"gain": pair(worth_of_choosing(leads, rule, game)), "leaves the fixed plan in": round(float((rule.plan != rule.fixed).mean()), 2)} for view, rule in rules.items()}
             # Only where it was not shown. The player's rule hears "near" or "far" of a jungler that it saw, and not the camp.
             out[f"knowing its place where it was not shown, for {measure}"] = pair(estimate(leads[at, rules["state"].plan] - leads[at, rules["player"].plan], game, unseen))
-    if name in ("roam best case", "roam with a hold"):
+    if name.startswith("roam"):
         out["the two targets"] = {plan: escapes(book, n, game) for n, plan in enumerate(target.plans)}
     if name == "ladder":
         out["price of a dragon"] = {str(step): price_of_a_dragon(book, seat, game, let_in(book, {"team_strength": (step,)} | _CONTESTED)) for step in (-2, 2)}

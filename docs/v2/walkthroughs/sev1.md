@@ -55,7 +55,7 @@ How much this helps depends on how long the games stay alike. After five minutes
 - Taken as four scenes: the mean is 5, and the standard error is about 61.
 - Taken as two games: the sums of the deviations are 210 and −210. The standard error is 105.
 
-The second is right if the scenes of a game are alike. In our books the difference is small, 0 to 7%, and it is reported as *scenes that count for one*.
+The second is right if the scenes of a game are alike. In our books the difference is small, 0 to 11%, and it is reported as *scenes that count for one*.
 
 ## 5. Looking three times
 
@@ -88,6 +88,10 @@ The deep books play 80 scenes in 32 futures each. Two numbers come out (`parts_o
 
 If dice spread the lead by 1,000, an average of 32 still moves by 1,000 / √32 = 177. If the 80 averages spread by 177 as well, the scenes do not differ at all. Only what goes beyond that is worth looking at a scene for.
 
+In SEV1 the dice spread a lead in gold by 514 to 928, and the scenes by 121 to 351. The largest share of the scene is 39%, for the XP of an invasion.
+
+*The same books show risk, and one can read it wrongly.* Take the worst tenth of a whole book of 3,000 scenes. Conceding a dragon looks 373 gold better there. But 83% of that tenth are scenes in which chance had drawn a weaker team for us. The tenth sorted the scenes and not the luck. `risk` takes the worst tenth **of each scene's 32 futures** and averages that over the scenes.
+
 This is the check that [mc1_mc2_more.md](../mc1_mc2_more.md) §9 asked for before the next learner. **A learner can only learn from the scene.** The dice are noise to it.
 
 ## 8. A price instead of a sum
@@ -100,15 +104,32 @@ So we turn the question round. *How much would a dragon have to be worth, for bo
 
 If conceding gains 390 gold and gives up 1.2 dragons, ours that we do not get and theirs that they do, the price is 325. Whoever believes that a dragon is worth more contests it. Nobody has to agree with our 1,298 to use the table.
 
-## 9. Check yourself
+*Our first version left something out.* Conceding gains XP as well, about as many points as gold. A price in gold alone is then too low for everybody who thinks that XP is worth something. The table now has a second price that counts a point of XP as a point of gold. For a weaker team that doubles it, and one conclusion had to go.
+
+## 9. Taking one cause away
+
+A roam did not pay, and we thought we knew why: nobody can hold a target that walks home. *A plausible cause is still a guess.* The test is to take away that cause and nothing else, and to look whether the result moves.
+
+```python
+now.game.step([RiftCommand(RiftTag.PLACE_CHAMPION, held // 5, held % 5, x=x, y=y)])
+```
+
+The engine has no stun, and we did not add one. `roam_and_hold` uses the sandbox's own command to put the target back on its spot, for two seconds, once. The rules, the scripts and every other plan stay as they were, and no later study can meet this by accident.
+
+`honest` does the same for the scuttler. There the enemy went on for up to 50 s after ours had turned round. Now it turns round too.
+
+Two things to watch with such tests. **Say what should happen before you play it,** also when you expect a claim to fail. And **compare with the same kind of scenes:** the honest enemy answers 0 to 10 s after us, and the large book also had scenes in which it never comes.
+
+## 10. Check yourself
 
 1. Why does every plan of a scene get the same future, and why must that future not be the one of the scripted game?
 2. A book has 4,000 scenes from 40 games. Is that as good as 4,000 scenes from 400 games?
 3. An interval reaches from −30 to +60 gold. Is the effect negligible? What if it reached from −30 to +300?
 4. The rule that sees everything gains 15 gold more than the rule of the player. What does that say about scouting?
-5. In the invading experiment the enemy jungler's way was first drawn apart from its place. Why could tracking not pay there, whatever we measured?
+5. In the interventions of section 9, why would it be wrong to give every champion a stun and play all five books again?
+6. In the invading experiment the enemy jungler's way was first drawn apart from its place. Why could tracking not pay there, whatever we measured?
 
-## 10. Exercises
+## 11. Exercises
 
 Run these from the repository root after `source v2/env.sh`. None of them counts against the compute limit.
 

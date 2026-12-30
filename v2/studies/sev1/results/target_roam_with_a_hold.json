@@ -1,0 +1,152 @@
+{
+ "target": "roam with a hold",
+ "scenes": 1000,
+ "games": 251,
+ "futures of each": 1,
+ "reference": "stay",
+ "leads": {
+  "roam now": {
+   "gold at 300 s": [
+    -290.48,
+    48.22
+   ],
+   "xp at 300 s": [
+    -647.33,
+    60.81
+   ],
+   "their deaths at 120 s": [
+    0.19,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.07,
+    0.04
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -4.26,
+    3.03
+   ],
+   "gold from champions at 300 s": [
+    65.78,
+    31.51
+   ],
+   "gold from minions at 300 s": [
+    -257.75,
+    22.38
+   ],
+   "gold from structures at 300 s": [
+    -110.2,
+    14.54
+   ]
+  },
+  "roam now and hold": {
+   "gold at 300 s": [
+    -245.59,
+    52.54
+   ],
+   "xp at 300 s": [
+    -622.0,
+    61.66
+   ],
+   "their deaths at 120 s": [
+    0.28,
+    0.04
+   ],
+   "our deaths at 120 s": [
+    0.08,
+    0.04
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -3.55,
+    2.99
+   ],
+   "gold from champions at 300 s": [
+    99.85,
+    34.67
+   ],
+   "gold from minions at 300 s": [
+    -246.49,
+    23.27
+   ],
+   "gold from structures at 300 s": [
+    -109.55,
+    14.73
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "H1",
+   "says": "A roam that holds its target for 2 s kills more than one that does not",
+   "measure": "their deaths at 120 s",
+   "value": [
+    0.09,
+    0.02
+   ],
+   "scenes": 1000,
+   "verdict": "supported"
+  },
+  {
+   "code": "H2",
+   "says": "In the best case a roam that holds its target beats staying",
+   "measure": "gold at 300 s",
+   "value": [
+    -245.59,
+    52.54
+   ],
+   "scenes": 1000,
+   "verdict": "contradicted"
+  },
+  {
+   "code": "H3",
+   "says": "Holding the target gains gold on a roam that does not",
+   "measure": "gold at 300 s",
+   "value": [
+    44.89,
+    21.46
+   ],
+   "scenes": 1000,
+   "verdict": "supported, but small"
+  }
+ ],
+ "the two targets": {
+  "stay": {
+   "one died within 60 s": [
+    0.048,
+    0.014
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.327,
+    0.03
+   ]
+  },
+  "roam now": {
+   "one died within 60 s": [
+    0.232,
+    0.026
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.51,
+    0.03
+   ]
+  },
+  "roam now and hold": {
+   "one died within 60 s": [
+    0.299,
+    0.03
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.46,
+    0.029
+   ]
+  }
+ }
+}

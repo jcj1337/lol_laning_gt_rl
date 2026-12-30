@@ -79,6 +79,9 @@ def read() -> dict:
         if name == "priority":
             strength = np.array([s["team_strength"] for s in book.scenes])
             out[name]["first plan wins more often by (points), by the strength of our team"] = {str(v): pair(estimate(100 * (won[:, 0] - won[:, 1]), game, strength == v)) for v in (-1, 0, 1)}
+            out[name]["our team wins (percent), by its strength at the decision"] = {str(v): pair(estimate(100 * won.mean(1), game, strength == v)) for v in (-1, 0, 1)}
+        out[name]["dragons after five minutes"] = pair(estimate(gained(book, scenario.seat, "dragons", 300)[:, 0, 0] - gained(book, scenario.seat, "dragons", 300)[:, 1, 0], game), 2)
+        out[name]["XP after five minutes"] = pair(estimate(gained(book, scenario.seat, "xp", 300)[:, 0, 0] - gained(book, scenario.seat, "xp", 300)[:, 1, 0], game))
         leads = after_five_minutes(book, scenario.seat).reshape(len(book.scenes), len(book.plans), 3)
         parts.append((leads[:, 0] - leads[:, 1], won[:, 0] - won[:, 1], game + 10_000 * scenario.code))
     if parts:

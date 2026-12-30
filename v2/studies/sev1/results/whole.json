@@ -1,0 +1,74 @@
+{
+ "priority": {
+  "plans": [
+   "concede",
+   "farm and react"
+  ],
+  "scenes": 1300,
+  "won": [
+   0.492,
+   0.532
+  ],
+  "first plan wins more often by (points)": [
+   -4.0,
+   3.6
+  ],
+  "gold after five minutes": [
+   313.1,
+   59.3
+  ],
+  "length in minutes": 49.8,
+  "not over": 0.027,
+  "first plan wins more often by (points), by the strength of our team": {
+   "-1": [
+    -3.8,
+    6.2
+   ],
+   "0": [
+    -4.7,
+    6.5
+   ],
+   "1": [
+    -3.6,
+    6.1
+   ]
+  },
+  "our team wins (percent), by its strength at the decision": {
+   "-1": [
+    46.6,
+    3.5
+   ],
+   "0": [
+    50.9,
+    3.4
+   ],
+   "1": [
+    55.7,
+    3.0
+   ]
+  },
+  "dragons after five minutes": [
+   -1.22,
+   0.05
+  ],
+  "XP after five minutes": [
+   463.1,
+   76.4
+  ]
+ },
+ "points of winning for a lead that one plan has over the other after five minutes": {
+  "pairs": 1300,
+  "1,000 gold": [
+   4.1,
+   4.2
+  ],
+  "1,000 XP": [
+   2.9,
+   3.6
+  ],
+  "a dragon": [
+   3.2,
+   4.5
+  ]
+ }
+}
