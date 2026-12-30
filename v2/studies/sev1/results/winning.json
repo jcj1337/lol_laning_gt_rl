@@ -1,0 +1,24 @@
+{
+ "games": 384,
+ "loss on games not seen": 0.6952,
+ "loss of a coin": 0.6931,
+ "right on games not seen": 0.529,
+ "points of winning chance at even": {
+  "1,000 gold": [
+   -1.96,
+   7.12
+  ],
+  "1,000 XP": [
+   3.94,
+   4.38
+  ],
+  "a dragon": [
+   7.42,
+   4.62
+  ],
+  "a tower": [
+   -0.92,
+   11.27
+  ]
+ }
+}
