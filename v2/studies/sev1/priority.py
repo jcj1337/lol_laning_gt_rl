@@ -129,6 +129,7 @@ PLANS: Mapping = {"shove now": shove_now, "shove later": shove_later, "farm and 
 SCENARIO = Scenario("priority", 1, m.OUR_MID, (6.5, 12.0), CIRCUMSTANCES, arrange, others, PLANS, site=lambda setup, scene: setup.camps[DRAGON], key=lambda scene: scene["dragon_in"] - 5, reference="farm and react")
 
 _GO = {"allies": ("go",)}
+_CONTESTED = {"enemies": ("go late", "go early")}
 CLAIMS = (
     Claim("P1", "In neutral scenes the shove close to the spawn beats the shove at once", "shove later", "shove now", _GO | {"mid_strength": (0,), "team_strength": (0,)}),
     Claim("P2", "Priority helps to get the dragon: a later shove takes more dragons than farming and reacting", "shove later", "farm and react", _GO, measure="dragons"),
@@ -137,5 +138,10 @@ CLAIMS = (
     Claim("P5", "A much weaker team gains more by conceding than an equal one", "concede", "shove later", _GO | {"team_strength": (-1,)}, _GO | {"team_strength": (0,)}),
     Claim("P6", "A much weaker team is better off conceding than contesting", "concede", "shove later", _GO | {"team_strength": (-1,)}),
     Claim("P7", "Going home with 1,400 gold gains on farming, compared with going home without gold", "go home", "farm and react", {"purse": (1400,)}, {"purse": (0,)}),
+    Claim("P9", "Priority from the crash on takes more dragons than farming and reacting when the enemies contest", "shove now", "farm and react", _GO | _CONTESTED, measure="dragons", found=True),
+    Claim("P10", "Going home early and being back at the pit takes more dragons than farming and reacting when the enemies contest", "go home", "farm and react", _GO | _CONTESTED, measure="dragons", found=True),
+    Claim("P11", "Conceding gains gold on contesting", "concede", "farm and react", _GO | _CONTESTED, found=True),
+    Claim("P12", "Conceding gains more gold for a weaker team than for a stronger one", "concede", "farm and react", _GO | _CONTESTED | {"team_strength": (-1,)}, _GO | _CONTESTED | {"team_strength": (1,)}, found=True),
+    Claim("P13", "The shove at once costs XP against farming and reacting", "shove now", "farm and react", measure="xp", sign=-1, found=True),
     Claim("P8", "Priority is worth more when the enemies contest than when they stay away", "shove later", "farm and react", _GO | {"enemies": ("go late", "go early")}, _GO | {"enemies": ("stay",)}),
 )

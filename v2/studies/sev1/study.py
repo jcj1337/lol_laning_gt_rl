@@ -114,7 +114,7 @@ def results(book: Book, scenario: Scenario, game: np.ndarray, z: float) -> dict:
     for claim in CLAIMS[scenario.name]:
         of = test(book, seat, claim, game)
         beside = {f"{m} at {h} s": pair(test(book, seat, replace(claim, measure=m, second=h), game), 2) for m, h in (("gold", 120), ("gold", 300), ("xp", 300)) if (m, h) != (claim.measure, claim.second)}
-        out["claims"].append({"code": claim.code, "says": claim.says, "measure": f"{claim.measure} at {claim.second} s", "expected": "above zero" if claim.sign > 0 else "below zero", "value": pair(of, 2, z), "scenes": of.scenes, "games": of.games,
+        out["claims"].append({"code": claim.code, "says": claim.says, "found in the exploratory book": claim.found, "measure": f"{claim.measure} at {claim.second} s", "expected": "above zero" if claim.sign > 0 else "below zero", "value": pair(of, 2, z), "scenes": of.scenes, "games": of.games,
                               "verdict": verdict(of, claim.sign, SMALL.get(claim.measure, 0.0), z), "beside": beside})
     out["choosing"], out["knowing more"] = {}, {}
     looks_at = {view: features(book, scenario, view) for view in VIEWS}

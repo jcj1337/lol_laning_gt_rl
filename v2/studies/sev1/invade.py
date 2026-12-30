@@ -126,4 +126,9 @@ CLAIMS = (
     Claim("I6", "An invasion of a full camp takes monsters from the enemy", "invade now", "own jungle", _THERE, measure="their monsters", second=120, sign=-1),
     Claim("I7", "An invasion of a full camp with the enemy jungler far away beats the own jungle", "invade now", "own jungle", _THERE | {"their_jungler": ("krugs",)}),
     Claim("I8", "An invasion makes our jungler die more often when the enemy jungler is close", "invade now", "own jungle", {"their_jungler": ("wolves",)}, {"their_jungler": ("krugs",)}, measure="own deaths", second=120),
+    Claim("I9", "An invasion gains more XP when the enemy jungler goes to its red side", "invade now", "own jungle", _THERE | {"their_path": ("their red side",)}, _THERE | {"their_path": ("their blue side",)}, measure="xp", found=True),
+    Claim("I10", "An invasion gains more gold when the enemy jungler goes to its red side", "invade now", "own jungle", _THERE | {"their_path": ("their red side",)}, _THERE | {"their_path": ("their blue side",)}, found=True),
+    Claim("I11", "An invasion beats the own jungle in gold when the enemy jungler goes to its red side", "invade now", "own jungle", _THERE | {"their_path": ("their red side",)}, found=True),
+    Claim("I12", "An invasion loses gold against the own jungle when the enemy jungler goes to its blue side", "invade now", "own jungle", _THERE | {"their_path": ("their blue side",)}, sign=-1, found=True),
+    Claim("I13", "Going to the bottom lane loses gold against the own jungle", "bottom lane", "own jungle", sign=-1, found=True),
 )

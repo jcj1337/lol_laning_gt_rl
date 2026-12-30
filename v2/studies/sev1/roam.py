@@ -120,4 +120,8 @@ CLAIMS = (
     Claim("M6", "A roam pays less when the enemy mid follows", "roam now", "stay", {"their_mid": ("follows",)}, {"their_mid": ("farms",)}, sign=-1),
     Claim("M7", "A roam pays less when the targets are warned", "roam now", "stay", {"they_are_warned": (True,)}, {"they_are_warned": (False,)}, sign=-1),
     Claim("M8", "With hurt targets in the open, a roam beats staying", "roam now", "stay", {"their_bot_health": (0.4,), "targets": ("at our tower", "in the middle"), "they_leave_in": (75,)}),
+    Claim("M9", "A roam at once loses gold against staying", "roam now", "stay", sign=-1, found=True),
+    Claim("M10", "A roam after a shove loses gold against staying", "shove, then roam", "stay", sign=-1, found=True),
+    Claim("M11", "A roam at once kills more enemies than staying", "roam now", "stay", measure="their deaths", second=120, found=True),
+    Claim("M12", "Shoving first loses less XP than going at once", "shove, then roam", "roam now", measure="xp", found=True),
 )

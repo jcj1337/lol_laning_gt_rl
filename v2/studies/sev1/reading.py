@@ -30,6 +30,8 @@ class Claim:
     second: int = 300
     sign: int = 1
     """-1 when the claim says that the difference is below zero."""
+    found: bool = False
+    """The exploratory book suggested it, so that book is no evidence for it. The others were written before any value was computed."""
 
 
 # ------------------------------------------------------------------------------------------------ measures
@@ -83,7 +85,7 @@ MEASURES: dict[str, Callable[[Book, int], Values]] = {
 }
 """Ours minus theirs, except where the name says whose. What each one counts since the decision."""
 
-SMALL = {"gold": 100.0, "xp": 150.0, "own gold": 50.0, "own xp": 75.0, "own minions": 1.0, "own deaths": 0.05, "own kills": 0.05, "dragons": 0.05, "our dragons": 0.05, "their dragons": 0.05, "kills": 0.1, "towers": 0.1, "our monsters": 40.0, "their monsters": 40.0, "gold from monsters": 40.0}
+SMALL = {"gold": 100.0, "xp": 150.0, "own gold": 50.0, "own xp": 75.0, "own minions": 1.0, "own deaths": 0.05, "own kills": 0.05, "dragons": 0.05, "our dragons": 0.05, "their dragons": 0.05, "kills": 0.1, "towers": 0.1, "their deaths": 0.05, "our monsters": 40.0, "their monsters": 40.0, "gold from monsters": 40.0}
 """A difference is called negligible when its whole interval is smaller than this. 100 gold is a third of a kill (`assumed`)."""
 
 

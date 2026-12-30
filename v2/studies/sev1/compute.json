@@ -1,0 +1,8 @@
+[
+{"run": "explore priority", "began": "2026-12-29 20:30", "limit": 10.0, "minutes": 7.18, "scenes": 1600, "futures": 8000, "commit": "86dd936", "processors": 12},
+{"run": "explore recall", "began": "2026-12-29 20:37", "limit": 10.0, "minutes": 5.31, "scenes": 1600, "futures": 6400, "commit": "86dd936", "processors": 12},
+{"run": "explore roam", "began": "2026-12-29 20:43", "limit": 10.0, "minutes": 4.33, "scenes": 1600, "futures": 6400, "commit": "86dd936", "processors": 12},
+{"run": "explore skirmish", "began": "2026-12-29 20:47", "limit": 10.0, "minutes": 2.1},
+{"run": "explore invade", "began": "2026-12-29 20:49", "limit": 10.0, "minutes": 5.7, "scenes": 1600, "futures": 8000, "commit": "86dd936", "processors": 12},
+{"run": "explore skirmish", "began": "2026-12-29 20:57", "limit": 10.0, "minutes": 4.94, "scenes": 1600, "futures": 6400, "commit": "86dd936", "processors": 12}
+]

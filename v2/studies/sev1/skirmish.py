@@ -46,7 +46,7 @@ CIRCUMSTANCES = (
 
 
 def arrange(setup: rift.RiftSetup, game: RiftGame, scene: Scene, rng: np.random.Generator) -> None:
-    m.outfit(game, (1, 2, 6, 7), **m.edges(((2,), (7,), scene["mid_strength"]), ((1,), (6,), scene["jungle_strength"]), stronger=STRONGER))
+    m.outfit(game, range(10), **m.edges(((2,), (7,), scene["mid_strength"]), ((1,), (6,), scene["jungle_strength"]), stronger=STRONGER))
     x, y = setup.camps[SCUTTLER]
     places = m.in_lanes(setup, OUR_JUNGLE=(x - 1100.0, y - 500.0), THEIR_JUNGLE=(x + 500.0, y + 1100.0))
     if scene["they_answer_in"] == FIRST:
@@ -113,4 +113,9 @@ CLAIMS = (
     Claim("S6", "With their wave at our tower, finishing the wave first gains on going now", "wave first", "go now", {"wave": (-5,)}, {"wave": (5,)}),
     Claim("S7", "Staying earns the mid laner itself more minions than going now", "stay", "go now", measure="own minions", second=120),
     Claim("S8", "Going now gains more when the enemy jungler is hurt", "go now", "stay", {"their_jungler_health": (0.5,)}, {"their_jungler_health": (0.9,)}),
+    Claim("S9", "Coming close gains XP on staying", "come close", "stay", measure="xp", found=True),
+    Claim("S10", "Coming close gains more when the enemy mid takes 3 or 5 s than when it goes first", "come close", "stay", {"they_answer_in": (3, 5)}, {"they_answer_in": (FIRST,)}, found=True),
+    Claim("S11", "Going now loses against staying when the enemy mid is already on its way", "go now", "stay", {"they_answer_in": (FIRST,)}, sign=-1, found=True),
+    Claim("S12", "Going now gains more when the enemy mid takes 3 or 5 s than when it takes 10 s or never comes", "go now", "stay", {"they_answer_in": (3, 5)}, {"they_answer_in": (10, STAYS)}, found=True),
+    Claim("S13", "Going now gains more XP with our wave at their tower than with theirs at ours", "go now", "stay", {"wave": (5,)}, {"wave": (-5,)}, measure="xp", found=True),
 )

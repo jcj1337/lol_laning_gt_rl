@@ -1,0 +1,2931 @@
+{
+ "scenario": "invade",
+ "scenes": 1600,
+ "games": 256,
+ "reference": "own jungle",
+ "plans": {
+  "invade now": {
+   "spread of gold over scenes and luck": 667,
+   "gold at 10%": -883,
+   "gold at 90%": 832,
+   "alone": {
+    "gold": [
+     -17.03,
+     37.25
+    ],
+    "xp": [
+     489.7,
+     52.49
+    ],
+    "own gold": [
+     919.88,
+     8.42
+    ],
+    "own xp": [
+     2314.24,
+     18.81
+    ],
+    "own minions": [
+     3.26,
+     0.12
+    ],
+    "own deaths": [
+     0.06,
+     0.01
+    ],
+    "kills": [
+     -0.04,
+     0.04
+    ],
+    "our deaths": [
+     0.43,
+     0.03
+    ],
+    "gold from minions": [
+     -67.75,
+     21.76
+    ],
+    "gold from monsters": [
+     143.06,
+     10.23
+    ],
+    "gold from champions": [
+     -22.88,
+     18.19
+    ],
+    "gold from structures": [
+     -69.46,
+     13.52
+    ],
+    "our monsters": [
+     841.12,
+     6.62
+    ],
+    "their monsters": [
+     698.06,
+     5.66
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.07,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.052,
+   "advantage near the site": [
+    -0.0,
+    0.01
+   ],
+   "reaches the site": 1.0,
+   "arrives after": 13.0,
+   "enemies seen less ours seen": -0.56,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -156.45,
+      8.86
+     ],
+     "120": [
+      -92.44,
+      14.31
+     ],
+     "180": [
+      -39.78,
+      19.87
+     ],
+     "300": [
+      -52.82,
+      26.4
+     ]
+    },
+    "xp": {
+     "60": [
+      -271.9,
+      14.96
+     ],
+     "120": [
+      -64.4,
+      28.98
+     ],
+     "180": [
+      283.2,
+      36.85
+     ],
+     "300": [
+      245.5,
+      45.17
+     ]
+    },
+    "own gold": {
+     "60": [
+      -159.8,
+      4.27
+     ],
+     "120": [
+      -120.9,
+      6.62
+     ],
+     "180": [
+      -48.96,
+      7.39
+     ],
+     "300": [
+      -66.3,
+      8.89
+     ]
+    },
+    "own xp": {
+     "60": [
+      -335.83,
+      11.32
+     ],
+     "120": [
+      -298.88,
+      17.1
+     ],
+     "180": [
+      -113.16,
+      17.53
+     ],
+     "300": [
+      -180.33,
+      18.87
+     ]
+    },
+    "own minions": {
+     "60": [
+      -0.09,
+      0.03
+     ],
+     "120": [
+      -1.47,
+      0.11
+     ],
+     "180": [
+      -2.06,
+      0.14
+     ],
+     "300": [
+      -2.35,
+      0.18
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.05,
+      0.01
+     ],
+     "120": [
+      0.05,
+      0.01
+     ],
+     "180": [
+      0.04,
+      0.01
+     ],
+     "300": [
+      0.04,
+      0.01
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.06,
+      0.01
+     ],
+     "120": [
+      -0.05,
+      0.02
+     ],
+     "180": [
+      0.02,
+      0.03
+     ],
+     "300": [
+      0.02,
+      0.04
+     ]
+    },
+    "towers": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      -0.03,
+      0.0
+     ],
+     "180": [
+      -0.08,
+      0.01
+     ],
+     "300": [
+      -0.08,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      7.65,
+      2.48
+     ],
+     "120": [
+      -42.92,
+      5.63
+     ],
+     "180": [
+      -65.57,
+      8.4
+     ],
+     "300": [
+      -91.32,
+      12.62
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      -135.21,
+      4.92
+     ],
+     "120": [
+      -6.59,
+      9.71
+     ],
+     "180": [
+      82.39,
+      10.31
+     ],
+     "300": [
+      97.67,
+      11.78
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -28.44,
+      6.7
+     ],
+     "120": [
+      -24.17,
+      10.0
+     ],
+     "180": [
+      3.02,
+      14.61
+     ],
+     "300": [
+      4.93,
+      17.66
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -0.45,
+      1.21
+     ],
+     "120": [
+      -18.75,
+      3.45
+     ],
+     "180": [
+      -59.62,
+      5.39
+     ],
+     "300": [
+      -64.09,
+      7.94
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -158.69,
+      4.27
+     ],
+     "120": [
+      -90.69,
+      6.96
+     ],
+     "180": [
+      -2.05,
+      6.72
+     ],
+     "300": [
+      -17.59,
+      6.92
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -23.48,
+      2.62
+     ],
+     "120": [
+      -84.1,
+      4.82
+     ],
+     "180": [
+      -84.44,
+      4.93
+     ],
+     "300": [
+      -115.26,
+      6.54
+     ]
+    }
+   }
+  },
+  "red first, then invade": {
+   "spread of gold over scenes and luck": 647,
+   "gold at 10%": -859,
+   "gold at 90%": 828,
+   "alone": {
+    "gold": [
+     1.07,
+     36.07
+    ],
+    "xp": [
+     504.44,
+     49.56
+    ],
+    "own gold": [
+     932.37,
+     8.04
+    ],
+    "own xp": [
+     2354.22,
+     18.28
+    ],
+    "own minions": [
+     3.36,
+     0.14
+    ],
+    "own deaths": [
+     0.05,
+     0.01
+    ],
+    "kills": [
+     -0.05,
+     0.04
+    ],
+    "our deaths": [
+     0.42,
+     0.03
+    ],
+    "gold from minions": [
+     -57.54,
+     21.46
+    ],
+    "gold from monsters": [
+     151.64,
+     9.32
+    ],
+    "gold from champions": [
+     -30.07,
+     18.34
+    ],
+    "gold from structures": [
+     -62.96,
+     13.03
+    ],
+    "our monsters": [
+     851.67,
+     6.33
+    ],
+    "their monsters": [
+     700.04,
+     5.39
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.07,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.045,
+   "advantage near the site": [
+    -0.02,
+    0.01
+   ],
+   "reaches the site": 1.0,
+   "arrives after": 24.0,
+   "enemies seen less ours seen": -0.51,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -98.01,
+      7.83
+     ],
+     "120": [
+      -66.91,
+      13.53
+     ],
+     "180": [
+      -9.75,
+      20.27
+     ],
+     "300": [
+      -34.71,
+      27.34
+     ]
+    },
+    "xp": {
+     "60": [
+      -160.53,
+      13.21
+     ],
+     "120": [
+      -18.83,
+      24.93
+     ],
+     "180": [
+      316.19,
+      35.62
+     ],
+     "300": [
+      260.24,
+      42.7
+     ]
+    },
+    "own gold": {
+     "60": [
+      -114.06,
+      3.45
+     ],
+     "120": [
+      -98.96,
+      5.63
+     ],
+     "180": [
+      -31.81,
+      6.94
+     ],
+     "300": [
+      -53.8,
+      7.97
+     ]
+    },
+    "own xp": {
+     "60": [
+      -238.1,
+      8.78
+     ],
+     "120": [
+      -243.88,
+      14.54
+     ],
+     "180": [
+      -65.74,
+      16.03
+     ],
+     "300": [
+      -140.36,
+      17.62
+     ]
+    },
+    "own minions": {
+     "60": [
+      -0.09,
+      0.03
+     ],
+     "120": [
+      -1.46,
+      0.11
+     ],
+     "180": [
+      -1.81,
+      0.16
+     ],
+     "300": [
+      -2.24,
+      0.19
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.03,
+      0.01
+     ],
+     "120": [
+      0.04,
+      0.01
+     ],
+     "180": [
+      0.03,
+      0.01
+     ],
+     "300": [
+      0.03,
+      0.01
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.04,
+      0.01
+     ],
+     "120": [
+      -0.04,
+      0.02
+     ],
+     "180": [
+      0.02,
+      0.04
+     ],
+     "300": [
+      -0.0,
+      0.05
+     ]
+    },
+    "towers": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      -0.03,
+      0.0
+     ],
+     "180": [
+      -0.07,
+      0.01
+     ],
+     "300": [
+      -0.08,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      8.85,
+      2.07
+     ],
+     "120": [
+      -45.89,
+      5.82
+     ],
+     "180": [
+      -55.44,
+      8.16
+     ],
+     "300": [
+      -81.12,
+      13.36
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      -89.06,
+      4.12
+     ],
+     "120": [
+      15.28,
+      7.94
+     ],
+     "180": [
+      91.75,
+      9.84
+     ],
+     "300": [
+      106.25,
+      10.97
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -17.73,
+      5.79
+     ],
+     "120": [
+      -21.38,
+      9.11
+     ],
+     "180": [
+      4.48,
+      15.29
+     ],
+     "300": [
+      -2.26,
+      19.4
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -0.08,
+      1.04
+     ],
+     "120": [
+      -14.93,
+      3.44
+     ],
+     "180": [
+      -50.55,
+      5.6
+     ],
+     "300": [
+      -57.59,
+      7.89
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -113.35,
+      3.38
+     ],
+     "120": [
+      -69.58,
+      5.77
+     ],
+     "180": [
+      8.49,
+      6.13
+     ],
+     "300": [
+      -7.03,
+      6.44
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -24.29,
+      2.46
+     ],
+     "120": [
+      -84.86,
+      4.48
+     ],
+     "180": [
+      -83.26,
+      4.85
+     ],
+     "300": [
+      -113.28,
+      6.48
+     ]
+    }
+   }
+  },
+  "own jungle": {
+   "spread of gold over scenes and luck": 637,
+   "gold at 10%": -798,
+   "gold at 90%": 835,
+   "alone": {
+    "gold": [
+     35.78,
+     37.06
+    ],
+    "xp": [
+     244.2,
+     48.38
+    ],
+    "own gold": [
+     986.18,
+     5.93
+    ],
+    "own xp": [
+     2494.58,
+     11.15
+    ],
+    "own minions": [
+     5.61,
+     0.17
+    ],
+    "own deaths": [
+     0.02,
+     0.01
+    ],
+    "kills": [
+     -0.05,
+     0.04
+    ],
+    "our deaths": [
+     0.39,
+     0.03
+    ],
+    "gold from minions": [
+     23.58,
+     23.18
+    ],
+    "gold from monsters": [
+     45.39,
+     7.19
+    ],
+    "gold from champions": [
+     -27.81,
+     16.73
+    ],
+    "gold from structures": [
+     -5.37,
+     13.5
+    ],
+    "our monsters": [
+     858.71,
+     3.46
+    ],
+    "their monsters": [
+     813.32,
+     6.06
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     0.01,
+     0.02
+    ]
+   },
+   "dies within 120 s": 0.004,
+   "advantage near the site": [
+    -0.32,
+    0.01
+   ],
+   "reaches the site": 0.0,
+   "arrives after": 122.0,
+   "enemies seen less ours seen": -0.47,
+   "wards": 0.0
+  },
+  "look and leave": {
+   "spread of gold over scenes and luck": 628,
+   "gold at 10%": -831,
+   "gold at 90%": 746,
+   "alone": {
+    "gold": [
+     -48.31,
+     35.53
+    ],
+    "xp": [
+     161.86,
+     46.92
+    ],
+    "own gold": [
+     915.13,
+     6.71
+    ],
+    "own xp": [
+     2320.54,
+     13.99
+    ],
+    "own minions": [
+     3.9,
+     0.14
+    ],
+    "own deaths": [
+     0.01,
+     0.0
+    ],
+    "kills": [
+     0.0,
+     0.04
+    ],
+    "our deaths": [
+     0.33,
+     0.03
+    ],
+    "gold from minions": [
+     -32.18,
+     22.13
+    ],
+    "gold from monsters": [
+     14.4,
+     6.96
+    ],
+    "gold from champions": [
+     1.6,
+     16.74
+    ],
+    "gold from structures": [
+     -32.12,
+     13.08
+    ],
+    "our monsters": [
+     823.48,
+     4.01
+    ],
+    "their monsters": [
+     809.08,
+     5.9
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.03,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.001,
+   "advantage near the site": [
+    -0.27,
+    0.01
+   ],
+   "reaches the site": 1.0,
+   "arrives after": 13.0,
+   "enemies seen less ours seen": -0.47,
+   "wards": 0.99,
+   "lead": {
+    "gold": {
+     "60": [
+      -114.03,
+      4.69
+     ],
+     "120": [
+      -108.68,
+      7.76
+     ],
+     "180": [
+      -67.84,
+      15.6
+     ],
+     "300": [
+      -84.09,
+      25.47
+     ]
+    },
+    "xp": {
+     "60": [
+      -276.2,
+      8.97
+     ],
+     "120": [
+      -225.75,
+      13.48
+     ],
+     "180": [
+      -26.98,
+      23.62
+     ],
+     "300": [
+      -82.34,
+      29.89
+     ]
+    },
+    "own gold": {
+     "60": [
+      -114.59,
+      3.72
+     ],
+     "120": [
+      -102.64,
+      4.32
+     ],
+     "180": [
+      -66.86,
+      5.29
+     ],
+     "300": [
+      -71.05,
+      7.05
+     ]
+    },
+    "own xp": {
+     "60": [
+      -272.3,
+      8.37
+     ],
+     "120": [
+      -262.0,
+      9.44
+     ],
+     "180": [
+      -148.31,
+      9.97
+     ],
+     "300": [
+      -174.04,
+      12.38
+     ]
+    },
+    "own minions": {
+     "60": [
+      -0.09,
+      0.03
+     ],
+     "120": [
+      -1.33,
+      0.1
+     ],
+     "180": [
+      -0.92,
+      0.15
+     ],
+     "300": [
+      -1.71,
+      0.19
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      -0.0,
+      0.0
+     ],
+     "180": [
+      -0.01,
+      0.01
+     ],
+     "300": [
+      -0.01,
+      0.01
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "kills": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.03,
+      0.01
+     ],
+     "180": [
+      0.06,
+      0.03
+     ],
+     "300": [
+      0.06,
+      0.04
+     ]
+    },
+    "towers": {
+     "60": [
+      -0.0,
+      0.0
+     ],
+     "120": [
+      -0.02,
+      0.0
+     ],
+     "180": [
+      -0.03,
+      0.0
+     ],
+     "300": [
+      -0.03,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      -2.68,
+      1.33
+     ],
+     "120": [
+      -34.17,
+      4.16
+     ],
+     "180": [
+      -28.83,
+      6.87
+     ],
+     "300": [
+      -55.76,
+      13.17
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      -113.13,
+      3.73
+     ],
+     "120": [
+      -73.52,
+      4.3
+     ],
+     "180": [
+      -42.21,
+      4.93
+     ],
+     "300": [
+      -30.98,
+      4.77
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      2.01,
+      2.12
+     ],
+     "120": [
+      9.81,
+      5.72
+     ],
+     "180": [
+      27.49,
+      12.32
+     ],
+     "300": [
+      29.41,
+      16.12
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -0.22,
+      0.8
+     ],
+     "120": [
+      -10.8,
+      2.52
+     ],
+     "180": [
+      -24.3,
+      4.61
+     ],
+     "300": [
+      -26.76,
+      7.28
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -113.56,
+      3.7
+     ],
+     "120": [
+      -74.33,
+      4.31
+     ],
+     "180": [
+      -45.75,
+      4.07
+     ],
+     "300": [
+      -35.22,
+      4.01
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -0.43,
+      0.49
+     ],
+     "120": [
+      -0.81,
+      1.16
+     ],
+     "180": [
+      -3.55,
+      2.09
+     ],
+     "300": [
+      -4.24,
+      2.69
+     ]
+    }
+   }
+  },
+  "bottom lane": {
+   "spread of gold over scenes and luck": 723,
+   "gold at 10%": -1224,
+   "gold at 90%": 622,
+   "alone": {
+    "gold": [
+     -269.56,
+     40.31
+    ],
+    "xp": [
+     -89.15,
+     45.28
+    ],
+    "own gold": [
+     875.9,
+     7.74
+    ],
+    "own xp": [
+     2177.55,
+     12.8
+    ],
+    "own minions": [
+     3.52,
+     0.13
+    ],
+    "own deaths": [
+     0.07,
+     0.01
+    ],
+    "kills": [
+     -0.15,
+     0.05
+    ],
+    "our deaths": [
+     0.59,
+     0.04
+    ],
+    "gold from minions": [
+     -93.85,
+     21.19
+    ],
+    "gold from monsters": [
+     -41.73,
+     7.19
+    ],
+    "gold from champions": [
+     -59.8,
+     21.43
+    ],
+    "gold from structures": [
+     -74.18,
+     12.98
+    ],
+    "our monsters": [
+     771.74,
+     3.89
+    ],
+    "their monsters": [
+     813.47,
+     5.83
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.08,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.059,
+   "advantage near the site": [
+    -0.32,
+    0.01
+   ],
+   "reaches the site": 0.03,
+   "arrives after": 35.0,
+   "enemies seen less ours seen": -1.57,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -369.68,
+      17.28
+     ],
+     "120": [
+      -326.53,
+      21.75
+     ],
+     "180": [
+      -265.03,
+      28.85
+     ],
+     "300": [
+      -305.34,
+      36.46
+     ]
+    },
+    "xp": {
+     "60": [
+      -719.85,
+      21.66
+     ],
+     "120": [
+      -538.49,
+      25.66
+     ],
+     "180": [
+      -224.21,
+      35.88
+     ],
+     "300": [
+      -333.35,
+      42.06
+     ]
+    },
+    "own gold": {
+     "60": [
+      -222.86,
+      4.82
+     ],
+     "120": [
+      -157.41,
+      5.78
+     ],
+     "180": [
+      -86.74,
+      6.86
+     ],
+     "300": [
+      -110.28,
+      8.09
+     ]
+    },
+    "own xp": {
+     "60": [
+      -512.3,
+      6.46
+     ],
+     "120": [
+      -425.1,
+      9.46
+     ],
+     "180": [
+      -231.73,
+      11.08
+     ],
+     "300": [
+      -317.02,
+      12.67
+     ]
+    },
+    "own minions": {
+     "60": [
+      0.01,
+      0.04
+     ],
+     "120": [
+      -1.38,
+      0.11
+     ],
+     "180": [
+      -1.75,
+      0.15
+     ],
+     "300": [
+      -2.09,
+      0.2
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.06,
+      0.01
+     ],
+     "120": [
+      0.06,
+      0.01
+     ],
+     "180": [
+      0.05,
+      0.01
+     ],
+     "300": [
+      0.05,
+      0.02
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.18,
+      0.03
+     ],
+     "120": [
+      -0.12,
+      0.04
+     ],
+     "180": [
+      -0.08,
+      0.05
+     ],
+     "300": [
+      -0.09,
+      0.06
+     ]
+    },
+    "towers": {
+     "60": [
+      -0.01,
+      0.0
+     ],
+     "120": [
+      -0.06,
+      0.01
+     ],
+     "180": [
+      -0.09,
+      0.01
+     ],
+     "300": [
+      -0.09,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      -49.01,
+      4.73
+     ],
+     "120": [
+      -91.95,
+      8.04
+     ],
+     "180": [
+      -103.89,
+      10.48
+     ],
+     "300": [
+      -117.43,
+      15.62
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      -243.37,
+      2.94
+     ],
+     "120": [
+      -151.45,
+      4.51
+     ],
+     "180": [
+      -68.06,
+      4.77
+     ],
+     "300": [
+      -87.12,
+      4.93
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -67.41,
+      15.63
+     ],
+     "120": [
+      -44.42,
+      18.31
+     ],
+     "180": [
+      -24.98,
+      24.19
+     ],
+     "300": [
+      -31.99,
+      26.94
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -9.9,
+      2.91
+     ],
+     "120": [
+      -38.7,
+      5.1
+     ],
+     "180": [
+      -68.1,
+      7.23
+     ],
+     "300": [
+      -68.81,
+      9.7
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -245.45,
+      2.87
+     ],
+     "120": [
+      -150.32,
+      4.36
+     ],
+     "180": [
+      -68.52,
+      4.25
+     ],
+     "300": [
+      -86.97,
+      4.06
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -2.08,
+      0.82
+     ],
+     "120": [
+      1.13,
+      1.46
+     ],
+     "180": [
+      -0.46,
+      1.83
+     ],
+     "300": [
+      0.15,
+      2.56
+     ]
+    }
+   }
+  }
+ },
+ "scenes that count for one": 1.03,
+ "by circumstance": {
+  "their_jungler": {
+   "as it was": {
+    "scenes": 638,
+    "gold": {
+     "invade now": [
+      -54.0,
+      42.4
+     ],
+     "red first, then invade": [
+      -9.2,
+      43.9
+     ],
+     "look and leave": [
+      -87.1,
+      36.5
+     ],
+     "bottom lane": [
+      -292.2,
+      55.9
+     ]
+    },
+    "xp": {
+     "invade now": [
+      269.0,
+      67.8
+     ],
+     "red first, then invade": [
+      281.4,
+      64.8
+     ],
+     "look and leave": [
+      -75.6,
+      49.5
+     ],
+     "bottom lane": [
+      -321.3,
+      61.8
+     ]
+    }
+   },
+   "wolves": {
+    "scenes": 326,
+    "gold": {
+     "invade now": [
+      1.6,
+      61.2
+     ],
+     "red first, then invade": [
+      -32.3,
+      57.9
+     ],
+     "look and leave": [
+      -101.5,
+      53.5
+     ],
+     "bottom lane": [
+      -295.4,
+      83.8
+     ]
+    },
+    "xp": {
+     "invade now": [
+      315.8,
+      90.7
+     ],
+     "red first, then invade": [
+      281.5,
+      93.6
+     ],
+     "look and leave": [
+      -105.8,
+      66.6
+     ],
+     "bottom lane": [
+      -344.4,
+      105.0
+     ]
+    }
+   },
+   "raptors": {
+    "scenes": 292,
+    "gold": {
+     "invade now": [
+      -61.9,
+      63.0
+     ],
+     "red first, then invade": [
+      -45.7,
+      66.2
+     ],
+     "look and leave": [
+      -95.7,
+      58.4
+     ],
+     "bottom lane": [
+      -319.9,
+      89.9
+     ]
+    },
+    "xp": {
+     "invade now": [
+      267.9,
+      103.1
+     ],
+     "red first, then invade": [
+      241.5,
+      102.2
+     ],
+     "look and leave": [
+      -103.0,
+      62.3
+     ],
+     "bottom lane": [
+      -319.7,
+      92.3
+     ]
+    }
+   },
+   "krugs": {
+    "scenes": 344,
+    "gold": {
+     "invade now": [
+      -94.6,
+      59.9
+     ],
+     "red first, then invade": [
+      -75.0,
+      58.2
+     ],
+     "look and leave": [
+      -52.2,
+      61.8
+     ],
+     "bottom lane": [
+      -326.7,
+      80.2
+     ]
+    },
+    "xp": {
+     "invade now": [
+      116.2,
+      91.7
+     ],
+     "red first, then invade": [
+      216.8,
+      85.6
+     ],
+     "look and leave": [
+      -55.0,
+      68.6
+     ],
+     "bottom lane": [
+      -356.9,
+      91.5
+     ]
+    }
+   }
+  },
+  "shown": {
+   "False": {
+    "scenes": 845,
+    "gold": {
+     "invade now": [
+      -87.9,
+      36.3
+     ],
+     "red first, then invade": [
+      -77.0,
+      37.6
+     ],
+     "look and leave": [
+      -98.0,
+      33.2
+     ],
+     "bottom lane": [
+      -331.4,
+      54.5
+     ]
+    },
+    "xp": {
+     "invade now": [
+      207.1,
+      59.0
+     ],
+     "red first, then invade": [
+      208.3,
+      58.5
+     ],
+     "look and leave": [
+      -101.1,
+      40.7
+     ],
+     "bottom lane": [
+      -324.5,
+      60.3
+     ]
+    }
+   },
+   "True": {
+    "scenes": 755,
+    "gold": {
+     "invade now": [
+      -13.6,
+      39.9
+     ],
+     "red first, then invade": [
+      12.6,
+      39.4
+     ],
+     "look and leave": [
+      -68.5,
+      37.2
+     ],
+     "bottom lane": [
+      -276.2,
+      51.5
+     ]
+    },
+    "xp": {
+     "invade now": [
+      288.5,
+      62.6
+     ],
+     "red first, then invade": [
+      318.3,
+      59.1
+     ],
+     "look and leave": [
+      -61.3,
+      42.2
+     ],
+     "bottom lane": [
+      -343.2,
+      62.2
+     ]
+    }
+   }
+  },
+  "their_path": {
+   "their red side": {
+    "scenes": 813,
+    "gold": {
+     "invade now": [
+      32.6,
+      36.7
+     ],
+     "red first, then invade": [
+      28.3,
+      37.9
+     ],
+     "look and leave": [
+      -72.4,
+      34.1
+     ],
+     "bottom lane": [
+      -318.9,
+      53.6
+     ]
+    },
+    "xp": {
+     "invade now": [
+      564.5,
+      55.8
+     ],
+     "red first, then invade": [
+      505.8,
+      54.5
+     ],
+     "look and leave": [
+      -44.5,
+      43.4
+     ],
+     "bottom lane": [
+      -316.7,
+      62.7
+     ]
+    }
+   },
+   "their blue side": {
+    "scenes": 787,
+    "gold": {
+     "invade now": [
+      -141.1,
+      39.9
+     ],
+     "red first, then invade": [
+      -99.8,
+      42.5
+     ],
+     "look and leave": [
+      -96.1,
+      36.2
+     ],
+     "bottom lane": [
+      -291.4,
+      47.4
+     ]
+    },
+    "xp": {
+     "invade now": [
+      -84.1,
+      55.6
+     ],
+     "red first, then invade": [
+      6.5,
+      58.2
+     ],
+     "look and leave": [
+      -121.5,
+      41.8
+     ],
+     "bottom lane": [
+      -350.6,
+      57.3
+     ]
+    }
+   }
+  },
+  "their_blue": {
+   "True": {
+    "scenes": 1199,
+    "gold": {
+     "invade now": [
+      -14.9,
+      31.1
+     ],
+     "red first, then invade": [
+      -1.7,
+      32.4
+     ],
+     "look and leave": [
+      -81.0,
+      27.5
+     ],
+     "bottom lane": [
+      -293.8,
+      42.7
+     ]
+    },
+    "xp": {
+     "invade now": [
+      369.0,
+      52.1
+     ],
+     "red first, then invade": [
+      386.9,
+      49.1
+     ],
+     "look and leave": [
+      -83.4,
+      32.9
+     ],
+     "bottom lane": [
+      -312.2,
+      44.7
+     ]
+    }
+   },
+   "False": {
+    "scenes": 401,
+    "gold": {
+     "invade now": [
+      -166.3,
+      44.1
+     ],
+     "red first, then invade": [
+      -133.5,
+      43.3
+     ],
+     "look and leave": [
+      -93.3,
+      49.9
+     ],
+     "bottom lane": [
+      -339.9,
+      70.3
+     ]
+    },
+    "xp": {
+     "invade now": [
+      -123.7,
+      58.8
+     ],
+     "red first, then invade": [
+      -118.5,
+      55.5
+     ],
+     "look and leave": [
+      -79.2,
+      52.4
+     ],
+     "bottom lane": [
+      -396.7,
+      85.8
+     ]
+    }
+   }
+  },
+  "our_red": {
+   "whole": {
+    "scenes": 545,
+    "gold": {
+     "invade now": [
+      -62.3,
+      47.5
+     ],
+     "red first, then invade": [
+      -44.0,
+      46.6
+     ],
+     "look and leave": [
+      -90.5,
+      42.4
+     ],
+     "bottom lane": [
+      -330.4,
+      66.3
+     ]
+    },
+    "xp": {
+     "invade now": [
+      236.2,
+      67.2
+     ],
+     "red first, then invade": [
+      210.2,
+      63.9
+     ],
+     "look and leave": [
+      -129.5,
+      53.3
+     ],
+     "bottom lane": [
+      -386.0,
+      69.3
+     ]
+    }
+   },
+   "half": {
+    "scenes": 538,
+    "gold": {
+     "invade now": [
+      -55.5,
+      41.3
+     ],
+     "red first, then invade": [
+      -20.3,
+      46.7
+     ],
+     "look and leave": [
+      -94.9,
+      40.2
+     ],
+     "bottom lane": [
+      -272.2,
+      59.6
+     ]
+    },
+    "xp": {
+     "invade now": [
+      239.1,
+      76.0
+     ],
+     "red first, then invade": [
+      309.3,
+      69.9
+     ],
+     "look and leave": [
+      -87.5,
+      48.2
+     ],
+     "bottom lane": [
+      -341.4,
+      67.2
+     ]
+    }
+   },
+   "gone": {
+    "scenes": 517,
+    "gold": {
+     "invade now": [
+      -40.0,
+      50.8
+     ],
+     "red first, then invade": [
+      -40.0,
+      50.8
+     ],
+     "look and leave": [
+      -66.1,
+      45.1
+     ],
+     "bottom lane": [
+      -313.4,
+      63.9
+     ]
+    },
+    "xp": {
+     "invade now": [
+      262.0,
+      76.5
+     ],
+     "red first, then invade": [
+      262.0,
+      76.5
+     ],
+     "look and leave": [
+      -27.2,
+      50.9
+     ],
+     "bottom lane": [
+      -269.5,
+      78.3
+     ]
+    }
+   }
+  },
+  "wave": {
+   "-6": {
+    "scenes": 564,
+    "gold": {
+     "invade now": [
+      -59.6,
+      44.6
+     ],
+     "red first, then invade": [
+      -66.0,
+      45.3
+     ],
+     "look and leave": [
+      -90.2,
+      41.0
+     ],
+     "bottom lane": [
+      -311.3,
+      57.3
+     ]
+    },
+    "xp": {
+     "invade now": [
+      227.0,
+      74.5
+     ],
+     "red first, then invade": [
+      240.4,
+      72.3
+     ],
+     "look and leave": [
+      -118.9,
+      50.4
+     ],
+     "bottom lane": [
+      -399.1,
+      63.6
+     ]
+    }
+   },
+   "0": {
+    "scenes": 525,
+    "gold": {
+     "invade now": [
+      -43.9,
+      44.2
+     ],
+     "red first, then invade": [
+      4.6,
+      46.4
+     ],
+     "look and leave": [
+      -64.0,
+      41.6
+     ],
+     "bottom lane": [
+      -280.6,
+      66.9
+     ]
+    },
+    "xp": {
+     "invade now": [
+      270.0,
+      75.3
+     ],
+     "red first, then invade": [
+      314.6,
+      74.2
+     ],
+     "look and leave": [
+      -28.5,
+      51.3
+     ],
+     "bottom lane": [
+      -262.7,
+      73.0
+     ]
+    }
+   },
+   "6": {
+    "scenes": 511,
+    "gold": {
+     "invade now": [
+      -54.6,
+      47.0
+     ],
+     "red first, then invade": [
+      -40.5,
+      48.1
+     ],
+     "look and leave": [
+      -98.0,
+      42.4
+     ],
+     "bottom lane": [
+      -324.2,
+      60.5
+     ]
+    },
+    "xp": {
+     "invade now": [
+      240.8,
+      73.1
+     ],
+     "red first, then invade": [
+      226.3,
+      73.8
+     ],
+     "look and leave": [
+      -97.3,
+      53.2
+     ],
+     "bottom lane": [
+      -333.3,
+      78.7
+     ]
+    }
+   }
+  },
+  "bot_wave": {
+   "-6": {
+    "scenes": 555,
+    "gold": {
+     "invade now": [
+      -34.5,
+      42.1
+     ],
+     "red first, then invade": [
+      -9.5,
+      48.0
+     ],
+     "look and leave": [
+      -68.4,
+      45.3
+     ],
+     "bottom lane": [
+      -271.3,
+      63.4
+     ]
+    },
+    "xp": {
+     "invade now": [
+      275.5,
+      70.7
+     ],
+     "red first, then invade": [
+      313.4,
+      64.9
+     ],
+     "look and leave": [
+      -74.9,
+      53.1
+     ],
+     "bottom lane": [
+      -491.4,
+      65.7
+     ]
+    }
+   },
+   "0": {
+    "scenes": 555,
+    "gold": {
+     "invade now": [
+      -84.1,
+      44.4
+     ],
+     "red first, then invade": [
+      -55.5,
+      47.2
+     ],
+     "look and leave": [
+      -103.6,
+      39.1
+     ],
+     "bottom lane": [
+      -362.5,
+      66.5
+     ]
+    },
+    "xp": {
+     "invade now": [
+      213.3,
+      69.9
+     ],
+     "red first, then invade": [
+      219.5,
+      74.5
+     ],
+     "look and leave": [
+      -107.7,
+      51.4
+     ],
+     "bottom lane": [
+      -379.6,
+      74.7
+     ]
+    }
+   },
+   "6": {
+    "scenes": 490,
+    "gold": {
+     "invade now": [
+      -38.2,
+      55.3
+     ],
+     "red first, then invade": [
+      -39.7,
+      52.2
+     ],
+     "look and leave": [
+      -79.7,
+      44.0
+     ],
+     "bottom lane": [
+      -279.1,
+      66.5
+     ]
+    },
+    "xp": {
+     "invade now": [
+      248.0,
+      87.6
+     ],
+     "red first, then invade": [
+      246.2,
+      75.4
+     ],
+     "look and leave": [
+      -62.0,
+      47.5
+     ],
+     "bottom lane": [
+      -102.0,
+      76.0
+     ]
+    }
+   }
+  },
+  "jungle_strength": {
+   "-1": {
+    "scenes": 550,
+    "gold": {
+     "invade now": [
+      -80.2,
+      47.0
+     ],
+     "red first, then invade": [
+      -52.8,
+      48.2
+     ],
+     "look and leave": [
+      -103.8,
+      40.3
+     ],
+     "bottom lane": [
+      -320.4,
+      65.3
+     ]
+    },
+    "xp": {
+     "invade now": [
+      171.5,
+      72.7
+     ],
+     "red first, then invade": [
+      131.6,
+      64.6
+     ],
+     "look and leave": [
+      -120.2,
+      48.3
+     ],
+     "bottom lane": [
+      -365.0,
+      73.1
+     ]
+    }
+   },
+   "0": {
+    "scenes": 535,
+    "gold": {
+     "invade now": [
+      -76.9,
+      46.8
+     ],
+     "red first, then invade": [
+      -73.7,
+      49.0
+     ],
+     "look and leave": [
+      -91.6,
+      43.5
+     ],
+     "bottom lane": [
+      -338.2,
+      65.1
+     ]
+    },
+    "xp": {
+     "invade now": [
+      176.5,
+      74.4
+     ],
+     "red first, then invade": [
+      207.8,
+      74.9
+     ],
+     "look and leave": [
+      -111.4,
+      49.7
+     ],
+     "bottom lane": [
+      -373.0,
+      73.8
+     ]
+    }
+   },
+   "1": {
+    "scenes": 515,
+    "gold": {
+     "invade now": [
+      1.4,
+      50.3
+     ],
+     "red first, then invade": [
+      25.1,
+      51.2
+     ],
+     "look and leave": [
+      -55.2,
+      47.5
+     ],
+     "bottom lane": [
+      -255.2,
+      61.9
+     ]
+    },
+    "xp": {
+     "invade now": [
+      396.2,
+      75.0
+     ],
+     "red first, then invade": [
+      452.1,
+      73.5
+     ],
+     "look and leave": [
+      -11.8,
+      58.0
+     ],
+     "bottom lane": [
+      -258.4,
+      73.3
+     ]
+    }
+   }
+  },
+  "health": {
+   "0.5": {
+    "scenes": 780,
+    "gold": {
+     "invade now": [
+      -65.2,
+      37.6
+     ],
+     "red first, then invade": [
+      -68.7,
+      41.1
+     ],
+     "look and leave": [
+      -81.2,
+      34.1
+     ],
+     "bottom lane": [
+      -320.8,
+      49.9
+     ]
+    },
+    "xp": {
+     "invade now": [
+      178.6,
+      63.8
+     ],
+     "red first, then invade": [
+      194.9,
+      64.4
+     ],
+     "look and leave": [
+      -87.2,
+      41.9
+     ],
+     "bottom lane": [
+      -363.5,
+      57.7
+     ]
+    }
+   },
+   "0.9": {
+    "scenes": 820,
+    "gold": {
+     "invade now": [
+      -41.0,
+      35.7
+     ],
+     "red first, then invade": [
+      -2.4,
+      37.0
+     ],
+     "look and leave": [
+      -86.8,
+      33.0
+     ],
+     "bottom lane": [
+      -290.7,
+      52.0
+     ]
+    },
+    "xp": {
+     "invade now": [
+      309.2,
+      58.5
+     ],
+     "red first, then invade": [
+      322.4,
+      57.3
+     ],
+     "look and leave": [
+      -77.7,
+      39.6
+     ],
+     "bottom lane": [
+      -304.7,
+      60.3
+     ]
+    }
+   }
+  },
+  "their_bot_health": {
+   "0.4": {
+    "scenes": 822,
+    "gold": {
+     "invade now": [
+      -53.6,
+      37.7
+     ],
+     "red first, then invade": [
+      -51.5,
+      41.1
+     ],
+     "look and leave": [
+      -88.0,
+      34.9
+     ],
+     "bottom lane": [
+      -289.3,
+      49.3
+     ]
+    },
+    "xp": {
+     "invade now": [
+      246.7,
+      61.3
+     ],
+     "red first, then invade": [
+      258.4,
+      57.9
+     ],
+     "look and leave": [
+      -84.5,
+      40.6
+     ],
+     "bottom lane": [
+      -292.3,
+      59.3
+     ]
+    }
+   },
+   "0.9": {
+    "scenes": 778,
+    "gold": {
+     "invade now": [
+      -52.0,
+      41.0
+     ],
+     "red first, then invade": [
+      -17.0,
+      39.2
+     ],
+     "look and leave": [
+      -79.9,
+      35.5
+     ],
+     "bottom lane": [
+      -322.3,
+      57.2
+     ]
+    },
+    "xp": {
+     "invade now": [
+      244.2,
+      61.9
+     ],
+     "red first, then invade": [
+      262.2,
+      61.2
+     ],
+     "look and leave": [
+      -80.1,
+      42.9
+     ],
+     "bottom lane": [
+      -376.7,
+      60.4
+     ]
+    }
+   }
+  }
+ },
+ "claims": [
+  {
+   "code": "I1",
+   "says": "With the enemy jungler far away, finishing the red camp first beats invading at once",
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    39.14,
+    86.53
+   ],
+   "scenes": 170,
+   "games": 120,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     77.84,
+     53.63
+    ],
+    "xp at 300 s": [
+     203.86,
+     116.29
+    ]
+   }
+  },
+  {
+   "code": "I2",
+   "says": "Invading now gains on invading later when the enemy goes to its blue camp",
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -72.7,
+    82.19
+   ],
+   "scenes": 811,
+   "games": 248,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     -98.94,
+     49.29
+    ],
+    "xp at 300 s": [
+     -269.66,
+     101.38
+    ]
+   }
+  },
+  {
+   "code": "I3",
+   "says": "An invasion gains more with the enemy jungler far away than close by",
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -96.17,
+    83.5
+   ],
+   "scenes": 670,
+   "games": 232,
+   "verdict": "contradicted",
+   "beside": {
+    "gold at 120 s": [
+     -45.07,
+     41.93
+    ],
+    "xp at 300 s": [
+     -199.62,
+     122.07
+    ]
+   }
+  },
+  {
+   "code": "I4",
+   "says": "An invasion gains more with our minions ahead in mid and bottom than behind",
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    32.18,
+    76.3
+   ],
+   "scenes": 728,
+   "games": 240,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     17.45,
+     42.34
+    ],
+    "xp at 300 s": [
+     23.02,
+     127.15
+    ]
+   }
+  },
+  {
+   "code": "I5",
+   "says": "An invasion gains more when our jungler is the stronger one",
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    81.64,
+    70.42
+   ],
+   "scenes": 1065,
+   "games": 250,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     45.07,
+     33.55
+    ],
+    "xp at 300 s": [
+     224.71,
+     101.04
+    ]
+   }
+  },
+  {
+   "code": "I6",
+   "says": "An invasion of a full camp takes monsters from the enemy",
+   "measure": "their monsters at 120 s",
+   "expected": "below zero",
+   "value": [
+    -111.34,
+    5.57
+   ],
+   "scenes": 1199,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -75.57,
+     16.44
+    ],
+    "gold at 300 s": [
+     -14.87,
+     31.11
+    ],
+    "xp at 300 s": [
+     368.96,
+     52.14
+    ]
+   }
+  },
+  {
+   "code": "I7",
+   "says": "An invasion of a full camp with the enemy jungler far away beats the own jungle",
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -96.58,
+    72.29
+   ],
+   "scenes": 251,
+   "games": 154,
+   "verdict": "contradicted",
+   "beside": {
+    "gold at 120 s": [
+     -116.07,
+     37.0
+    ],
+    "xp at 300 s": [
+     192.68,
+     115.65
+    ]
+   }
+  },
+  {
+   "code": "I8",
+   "says": "An invasion makes our jungler die more often when the enemy jungler is close",
+   "measure": "own deaths at 120 s",
+   "expected": "above zero",
+   "value": [
+    -0.01,
+    0.04
+   ],
+   "scenes": 670,
+   "games": 232,
+   "verdict": "negligible",
+   "beside": {
+    "gold at 120 s": [
+     45.07,
+     41.93
+    ],
+    "gold at 300 s": [
+     96.17,
+     83.5
+    ],
+    "xp at 300 s": [
+     199.62,
+     122.07
+    ]
+   }
+  }
+ ],
+ "choosing": {
+  "gold": {
+   "player": {
+    "gain": [
+     8.9,
+     15.3
+    ],
+    "leaves the fixed plan in": 0.34,
+    "picks": {
+     "invade now": 0.06,
+     "red first, then invade": 0.27,
+     "own jungle": 0.66,
+     "look and leave": 0.01,
+     "bottom lane": 0.0
+    }
+   },
+   "state": {
+    "gain": [
+     15.0,
+     16.2
+    ],
+    "leaves the fixed plan in": 0.33,
+    "picks": {
+     "invade now": 0.07,
+     "red first, then invade": 0.25,
+     "own jungle": 0.68,
+     "look and leave": 0.01,
+     "bottom lane": 0.0
+    }
+   },
+   "orders": {
+    "gain": [
+     24.6,
+     18.0
+    ],
+    "leaves the fixed plan in": 0.45,
+    "picks": {
+     "invade now": 0.16,
+     "red first, then invade": 0.26,
+     "own jungle": 0.55,
+     "look and leave": 0.03,
+     "bottom lane": 0.0
+    }
+   }
+  },
+  "xp": {
+   "player": {
+    "gain": [
+     -5.1,
+     16.8
+    ],
+    "leaves the fixed plan in": 0.31,
+    "picks": {
+     "invade now": 0.3,
+     "red first, then invade": 0.69,
+     "own jungle": 0.0,
+     "look and leave": 0.0,
+     "bottom lane": 0.0
+    }
+   },
+   "state": {
+    "gain": [
+     20.3,
+     22.0
+    ],
+    "leaves the fixed plan in": 0.52,
+    "picks": {
+     "invade now": 0.35,
+     "red first, then invade": 0.48,
+     "own jungle": 0.14,
+     "look and leave": 0.03,
+     "bottom lane": 0.0
+    }
+   },
+   "orders": {
+    "gain": [
+     41.7,
+     24.6
+    ],
+    "leaves the fixed plan in": 0.63,
+    "picks": {
+     "invade now": 0.37,
+     "red first, then invade": 0.37,
+     "own jungle": 0.21,
+     "look and leave": 0.03,
+     "bottom lane": 0.01
+    }
+   }
+  }
+ },
+ "knowing more": {
+  "gold": {
+   "state over player": [
+    6.1,
+    13.5
+   ],
+   "orders over state": [
+    9.6,
+    13.6
+   ]
+  },
+  "xp": {
+   "state over player": [
+    25.4,
+    19.8
+   ],
+   "orders over state": [
+    21.4,
+    22.5
+   ]
+  }
+ }
+}

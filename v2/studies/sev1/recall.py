@@ -121,4 +121,8 @@ CLAIMS = (
     Claim("R6", "Going home at once gains when a dragon comes in 75 s", "home now", "another wave", {"dragon": (True,)}, {"dragon": (False,)}),
     Claim("R7", "Staying too long costs: until pressed is worse than going home at once", "until pressed", "home now", sign=-1),
     Claim("R8", "The visit to the bottom lane gains when their carry and support are hurt", "visit the bottom", "home now", {"their_bot_health": (0.45,)}, {"their_bot_health": (0.9,)}),
+    Claim("R9", "Staying gains XP when the enemy mid is hurt", "another wave", "home now", {"their_mid": ("in lane",), "their_health": (0.35,)}, {"their_mid": ("in lane",), "their_health": (0.9,)}, measure="xp", found=True),
+    Claim("R10", "Going home at once gains XP when a dragon comes in 75 s", "home now", "another wave", {"dragon": (True,)}, {"dragon": (False,)}, measure="xp", found=True),
+    Claim("R11", "The visit to the bottom lane loses gold against going home at once", "visit the bottom", "home now", sign=-1, found=True),
+    Claim("R12", "Going home at once beats another wave in XP", "home now", "another wave", measure="xp", found=True),
 )
