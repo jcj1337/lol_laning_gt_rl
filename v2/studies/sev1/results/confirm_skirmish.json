@@ -1,0 +1,2374 @@
+{
+ "scenario": "skirmish",
+ "scenes": 3000,
+ "games": 256,
+ "reference": "stay",
+ "plans": {
+  "go now": {
+   "spread of gold over scenes and luck": 815,
+   "gold at 10%": -1133,
+   "gold at 90%": 952,
+   "alone": {
+    "gold": [
+     -81.63,
+     29.55
+    ],
+    "xp": [
+     -42.99,
+     50.1
+    ],
+    "own gold": [
+     437.0,
+     7.4
+    ],
+    "own xp": [
+     1936.43,
+     14.04
+    ],
+    "own minions": [
+     19.64,
+     0.25
+    ],
+    "own deaths": [
+     0.21,
+     0.02
+    ],
+    "kills": [
+     -0.21,
+     0.04
+    ],
+    "our deaths": [
+     0.71,
+     0.03
+    ],
+    "gold from minions": [
+     -8.94,
+     15.21
+    ],
+    "gold from monsters": [
+     34.1,
+     5.54
+    ],
+    "gold from champions": [
+     -94.47,
+     18.15
+    ],
+    "gold from structures": [
+     -12.32,
+     6.39
+    ],
+    "our monsters": [
+     615.41,
+     4.61
+    ],
+    "their monsters": [
+     581.31,
+     4.52
+    ],
+    "our dragons": [
+     0.15,
+     0.01
+    ],
+    "their dragons": [
+     0.15,
+     0.01
+    ],
+    "towers": [
+     -0.02,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.147,
+   "advantage near the site": [
+    0.13,
+    0.01
+   ],
+   "reaches the site": 0.97,
+   "arrives after": 8.0,
+   "enemies seen less ours seen": -0.09,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      6.97,
+      12.65
+     ],
+     "120": [
+      9.12,
+      14.22
+     ],
+     "180": [
+      8.48,
+      19.13
+     ],
+     "300": [
+      -5.77,
+      26.83
+     ]
+    },
+    "xp": {
+     "60": [
+      -12.42,
+      19.85
+     ],
+     "120": [
+      -35.19,
+      20.22
+     ],
+     "180": [
+      -12.5,
+      28.74
+     ],
+     "300": [
+      -30.99,
+      41.89
+     ]
+    },
+    "own gold": {
+     "60": [
+      -31.59,
+      4.35
+     ],
+     "120": [
+      -21.48,
+      4.82
+     ],
+     "180": [
+      -29.09,
+      6.34
+     ],
+     "300": [
+      -42.23,
+      8.38
+     ]
+    },
+    "own xp": {
+     "60": [
+      -340.68,
+      10.05
+     ],
+     "120": [
+      -327.64,
+      10.57
+     ],
+     "180": [
+      -323.42,
+      12.06
+     ],
+     "300": [
+      -330.63,
+      16.37
+     ]
+    },
+    "own minions": {
+     "60": [
+      -3.37,
+      0.13
+     ],
+     "120": [
+      -2.69,
+      0.18
+     ],
+     "180": [
+      -2.74,
+      0.22
+     ],
+     "300": [
+      -3.13,
+      0.3
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.14,
+      0.01
+     ],
+     "120": [
+      0.14,
+      0.01
+     ],
+     "180": [
+      0.14,
+      0.02
+     ],
+     "300": [
+      0.14,
+      0.02
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      -0.01,
+      0.01
+     ],
+     "300": [
+      -0.02,
+      0.02
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.01,
+      0.01
+     ],
+     "300": [
+      0.01,
+      0.02
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.03,
+      0.02
+     ],
+     "120": [
+      -0.04,
+      0.03
+     ],
+     "180": [
+      -0.02,
+      0.04
+     ],
+     "300": [
+      -0.02,
+      0.05
+     ]
+    },
+    "towers": {
+     "60": [
+      -0.02,
+      0.0
+     ],
+     "120": [
+      -0.02,
+      0.0
+     ],
+     "180": [
+      -0.02,
+      0.0
+     ],
+     "300": [
+      -0.03,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      14.13,
+      4.89
+     ],
+     "120": [
+      17.62,
+      6.61
+     ],
+     "180": [
+      13.39,
+      9.09
+     ],
+     "300": [
+      4.52,
+      12.76
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      7.76,
+      1.84
+     ],
+     "120": [
+      7.25,
+      3.17
+     ],
+     "180": [
+      9.19,
+      3.24
+     ],
+     "300": [
+      7.1,
+      5.43
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -5.68,
+      11.87
+     ],
+     "120": [
+      -7.03,
+      13.63
+     ],
+     "180": [
+      1.58,
+      16.86
+     ],
+     "300": [
+      2.88,
+      22.19
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -9.24,
+      1.55
+     ],
+     "120": [
+      -8.72,
+      2.3
+     ],
+     "180": [
+      -15.68,
+      3.86
+     ],
+     "300": [
+      -20.28,
+      5.94
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -3.71,
+      1.28
+     ],
+     "120": [
+      -5.01,
+      2.43
+     ],
+     "180": [
+      -2.56,
+      2.47
+     ],
+     "300": [
+      0.51,
+      4.35
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -11.47,
+      1.05
+     ],
+     "120": [
+      -12.26,
+      2.32
+     ],
+     "180": [
+      -11.75,
+      2.44
+     ],
+     "300": [
+      -6.6,
+      4.54
+     ]
+    }
+   }
+  },
+  "wave first": {
+   "spread of gold over scenes and luck": 792,
+   "gold at 10%": -1113,
+   "gold at 90%": 911,
+   "alone": {
+    "gold": [
+     -94.37,
+     29.39
+    ],
+    "xp": [
+     -30.53,
+     52.62
+    ],
+    "own gold": [
+     448.56,
+     7.18
+    ],
+    "own xp": [
+     2058.11,
+     13.96
+    ],
+    "own minions": [
+     21.45,
+     0.27
+    ],
+    "own deaths": [
+     0.18,
+     0.01
+    ],
+    "kills": [
+     -0.27,
+     0.04
+    ],
+    "our deaths": [
+     0.71,
+     0.03
+    ],
+    "gold from minions": [
+     13.3,
+     16.19
+    ],
+    "gold from monsters": [
+     27.41,
+     5.65
+    ],
+    "gold from champions": [
+     -129.68,
+     17.58
+    ],
+    "gold from structures": [
+     -5.4,
+     6.5
+    ],
+    "our monsters": [
+     609.78,
+     4.53
+    ],
+    "their monsters": [
+     582.37,
+     4.39
+    ],
+    "our dragons": [
+     0.16,
+     0.01
+    ],
+    "their dragons": [
+     0.15,
+     0.01
+    ],
+    "towers": [
+     -0.01,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.127,
+   "advantage near the site": [
+    0.01,
+    0.01
+   ],
+   "reaches the site": 0.83,
+   "arrives after": 19.0,
+   "enemies seen less ours seen": -0.04,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -26.88,
+      9.27
+     ],
+     "120": [
+      -11.03,
+      10.95
+     ],
+     "180": [
+      -12.32,
+      15.87
+     ],
+     "300": [
+      -18.51,
+      25.48
+     ]
+    },
+    "xp": {
+     "60": [
+      -59.87,
+      12.74
+     ],
+     "120": [
+      -25.29,
+      15.38
+     ],
+     "180": [
+      -26.57,
+      22.98
+     ],
+     "300": [
+      -18.53,
+      38.97
+     ]
+    },
+    "own gold": {
+     "60": [
+      -31.68,
+      3.33
+     ],
+     "120": [
+      -12.78,
+      4.26
+     ],
+     "180": [
+      -19.12,
+      5.56
+     ],
+     "300": [
+      -30.66,
+      8.1
+     ]
+    },
+    "own xp": {
+     "60": [
+      -238.96,
+      8.58
+     ],
+     "120": [
+      -200.72,
+      9.57
+     ],
+     "180": [
+      -204.16,
+      10.83
+     ],
+     "300": [
+      -208.95,
+      16.4
+     ]
+    },
+    "own minions": {
+     "60": [
+      -2.11,
+      0.11
+     ],
+     "120": [
+      -0.86,
+      0.18
+     ],
+     "180": [
+      -0.96,
+      0.22
+     ],
+     "300": [
+      -1.32,
+      0.3
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.11,
+      0.01
+     ],
+     "120": [
+      0.12,
+      0.01
+     ],
+     "180": [
+      0.12,
+      0.02
+     ],
+     "300": [
+      0.11,
+      0.02
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      -0.0,
+      0.01
+     ],
+     "300": [
+      -0.01,
+      0.02
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.01,
+      0.01
+     ],
+     "300": [
+      0.01,
+      0.02
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.06,
+      0.02
+     ],
+     "120": [
+      -0.07,
+      0.02
+     ],
+     "180": [
+      -0.07,
+      0.03
+     ],
+     "300": [
+      -0.07,
+      0.04
+     ]
+    },
+    "towers": {
+     "60": [
+      -0.01,
+      0.0
+     ],
+     "120": [
+      -0.02,
+      0.0
+     ],
+     "180": [
+      -0.02,
+      0.0
+     ],
+     "300": [
+      -0.02,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      8.59,
+      3.5
+     ],
+     "120": [
+      32.09,
+      5.68
+     ],
+     "180": [
+      29.67,
+      7.96
+     ],
+     "300": [
+      26.76,
+      12.25
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      1.83,
+      1.48
+     ],
+     "120": [
+      -3.05,
+      2.67
+     ],
+     "180": [
+      0.79,
+      3.04
+     ],
+     "300": [
+      0.41,
+      5.25
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -28.42,
+      8.34
+     ],
+     "120": [
+      -31.43,
+      9.39
+     ],
+     "180": [
+      -31.45,
+      13.59
+     ],
+     "300": [
+      -32.32,
+      19.87
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -8.88,
+      1.37
+     ],
+     "120": [
+      -8.64,
+      2.0
+     ],
+     "180": [
+      -11.32,
+      3.39
+     ],
+     "300": [
+      -13.36,
+      5.43
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -6.13,
+      1.07
+     ],
+     "120": [
+      -12.92,
+      2.06
+     ],
+     "180": [
+      -8.79,
+      2.28
+     ],
+     "300": [
+      -5.12,
+      4.2
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -7.96,
+      0.84
+     ],
+     "120": [
+      -9.87,
+      1.99
+     ],
+     "180": [
+      -9.57,
+      2.39
+     ],
+     "300": [
+      -5.53,
+      4.51
+     ]
+    }
+   }
+  },
+  "stay": {
+   "spread of gold over scenes and luck": 776,
+   "gold at 10%": -1063,
+   "gold at 90%": 928,
+   "alone": {
+    "gold": [
+     -75.85,
+     27.4
+    ],
+    "xp": [
+     -12.0,
+     54.89
+    ],
+    "own gold": [
+     479.23,
+     6.45
+    ],
+    "own xp": [
+     2267.06,
+     13.1
+    ],
+    "own minions": [
+     22.77,
+     0.27
+    ],
+    "own deaths": [
+     0.07,
+     0.01
+    ],
+    "kills": [
+     -0.2,
+     0.04
+    ],
+    "our deaths": [
+     0.6,
+     0.03
+    ],
+    "gold from minions": [
+     -13.46,
+     16.04
+    ],
+    "gold from monsters": [
+     27.0,
+     5.47
+    ],
+    "gold from champions": [
+     -97.35,
+     16.89
+    ],
+    "gold from structures": [
+     7.96,
+     6.56
+    ],
+    "our monsters": [
+     614.9,
+     4.45
+    ],
+    "their monsters": [
+     587.9,
+     4.41
+    ],
+    "our dragons": [
+     0.16,
+     0.01
+    ],
+    "their dragons": [
+     0.14,
+     0.01
+    ],
+    "towers": [
+     0.01,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.007,
+   "advantage near the site": [
+    -0.11,
+    0.01
+   ],
+   "reaches the site": 0.36,
+   "arrives after": 128.0,
+   "enemies seen less ours seen": -0.16,
+   "wards": 0.0
+  },
+  "come close": {
+   "spread of gold over scenes and luck": 828,
+   "gold at 10%": -1106,
+   "gold at 90%": 1040,
+   "alone": {
+    "gold": [
+     -24.8,
+     30.62
+    ],
+    "xp": [
+     123.1,
+     57.98
+    ],
+    "own gold": [
+     495.72,
+     7.19
+    ],
+    "own xp": [
+     2129.12,
+     15.36
+    ],
+    "own minions": [
+     22.69,
+     0.27
+    ],
+    "own deaths": [
+     0.16,
+     0.01
+    ],
+    "kills": [
+     -0.29,
+     0.04
+    ],
+    "our deaths": [
+     0.72,
+     0.03
+    ],
+    "gold from minions": [
+     70.02,
+     17.01
+    ],
+    "gold from monsters": [
+     28.32,
+     5.75
+    ],
+    "gold from champions": [
+     -141.97,
+     18.43
+    ],
+    "gold from structures": [
+     18.84,
+     6.64
+    ],
+    "our monsters": [
+     610.07,
+     4.55
+    ],
+    "their monsters": [
+     581.75,
+     4.67
+    ],
+    "our dragons": [
+     0.16,
+     0.01
+    ],
+    "their dragons": [
+     0.15,
+     0.01
+    ],
+    "towers": [
+     0.02,
+     0.01
+    ]
+   },
+   "dies within 120 s": 0.1,
+   "advantage near the site": [
+    -0.13,
+    0.01
+   ],
+   "reaches the site": 0.43,
+   "arrives after": 117.0,
+   "enemies seen less ours seen": 0.01,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -1.01,
+      11.96
+     ],
+     "120": [
+      21.72,
+      15.2
+     ],
+     "180": [
+      40.72,
+      20.44
+     ],
+     "300": [
+      51.06,
+      28.26
+     ]
+    },
+    "xp": {
+     "60": [
+      116.16,
+      17.63
+     ],
+     "120": [
+      101.8,
+      20.18
+     ],
+     "180": [
+      123.51,
+      28.89
+     ],
+     "300": [
+      135.1,
+      43.39
+     ]
+    },
+    "own gold": {
+     "60": [
+      -2.37,
+      3.74
+     ],
+     "120": [
+      16.65,
+      4.48
+     ],
+     "180": [
+      17.56,
+      6.0
+     ],
+     "300": [
+      16.49,
+      8.45
+     ]
+    },
+    "own xp": {
+     "60": [
+      -143.03,
+      10.66
+     ],
+     "120": [
+      -133.66,
+      10.64
+     ],
+     "180": [
+      -133.68,
+      12.48
+     ],
+     "300": [
+      -137.94,
+      16.46
+     ]
+    },
+    "own minions": {
+     "60": [
+      -1.03,
+      0.15
+     ],
+     "120": [
+      -0.07,
+      0.2
+     ],
+     "180": [
+      -0.07,
+      0.24
+     ],
+     "300": [
+      -0.09,
+      0.32
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.09,
+      0.01
+     ],
+     "120": [
+      0.09,
+      0.01
+     ],
+     "180": [
+      0.09,
+      0.01
+     ],
+     "300": [
+      0.09,
+      0.02
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      -0.01,
+      0.01
+     ],
+     "300": [
+      -0.01,
+      0.02
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.01,
+      0.01
+     ],
+     "300": [
+      0.01,
+      0.02
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.12,
+      0.02
+     ],
+     "120": [
+      -0.12,
+      0.03
+     ],
+     "180": [
+      -0.09,
+      0.03
+     ],
+     "300": [
+      -0.09,
+      0.05
+     ]
+    },
+    "towers": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.01,
+      0.0
+     ],
+     "180": [
+      0.01,
+      0.0
+     ],
+     "300": [
+      0.01,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      60.93,
+      4.84
+     ],
+     "120": [
+      79.3,
+      6.49
+     ],
+     "180": [
+      79.95,
+      8.32
+     ],
+     "300": [
+      83.48,
+      12.58
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      -2.22,
+      1.54
+     ],
+     "120": [
+      -1.76,
+      2.72
+     ],
+     "180": [
+      -0.73,
+      3.1
+     ],
+     "300": [
+      1.32,
+      6.1
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -55.48,
+      10.77
+     ],
+     "120": [
+      -54.62,
+      12.94
+     ],
+     "180": [
+      -42.38,
+      16.28
+     ],
+     "300": [
+      -44.62,
+      21.72
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -4.24,
+      1.49
+     ],
+     "120": [
+      -1.2,
+      2.22
+     ],
+     "180": [
+      3.88,
+      3.61
+     ],
+     "300": [
+      10.88,
+      5.95
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -5.62,
+      1.12
+     ],
+     "120": [
+      -8.63,
+      2.32
+     ],
+     "180": [
+      -6.89,
+      2.55
+     ],
+     "300": [
+      -4.83,
+      4.74
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -3.41,
+      0.89
+     ],
+     "120": [
+      -6.87,
+      2.07
+     ],
+     "180": [
+      -6.16,
+      2.45
+     ],
+     "300": [
+      -6.15,
+      4.88
+     ]
+    }
+   }
+  }
+ },
+ "scenes that count for one": 1.0,
+ "by circumstance": {
+  "they_answer_in": {
+   "-5": {
+    "scenes": 526,
+    "gold": {
+     "go now": [
+      -162.3,
+      66.7
+     ],
+     "wave first": [
+      -183.6,
+      61.6
+     ],
+     "come close": [
+      -205.6,
+      69.9
+     ]
+    },
+    "xp": {
+     "go now": [
+      -397.4,
+      98.9
+     ],
+     "wave first": [
+      -238.5,
+      89.5
+     ],
+     "come close": [
+      -273.0,
+      103.8
+     ]
+    }
+   },
+   "0": {
+    "scenes": 505,
+    "gold": {
+     "go now": [
+      71.7,
+      67.2
+     ],
+     "wave first": [
+      24.2,
+      62.5
+     ],
+     "come close": [
+      109.5,
+      64.2
+     ]
+    },
+    "xp": {
+     "go now": [
+      128.1,
+      93.7
+     ],
+     "wave first": [
+      52.2,
+      101.4
+     ],
+     "come close": [
+      264.2,
+      103.9
+     ]
+    }
+   },
+   "3": {
+    "scenes": 507,
+    "gold": {
+     "go now": [
+      89.8,
+      73.0
+     ],
+     "wave first": [
+      24.7,
+      64.9
+     ],
+     "come close": [
+      141.7,
+      72.9
+     ]
+    },
+    "xp": {
+     "go now": [
+      196.7,
+      105.3
+     ],
+     "wave first": [
+      86.7,
+      104.3
+     ],
+     "come close": [
+      327.8,
+      98.5
+     ]
+    }
+   },
+   "5": {
+    "scenes": 498,
+    "gold": {
+     "go now": [
+      -0.8,
+      69.2
+     ],
+     "wave first": [
+      77.7,
+      63.8
+     ],
+     "come close": [
+      113.5,
+      68.5
+     ]
+    },
+    "xp": {
+     "go now": [
+      117.9,
+      107.4
+     ],
+     "wave first": [
+      129.3,
+      98.5
+     ],
+     "come close": [
+      309.8,
+      121.2
+     ]
+    }
+   },
+   "10": {
+    "scenes": 495,
+    "gold": {
+     "go now": [
+      30.7,
+      65.0
+     ],
+     "wave first": [
+      5.8,
+      60.5
+     ],
+     "come close": [
+      175.6,
+      65.3
+     ]
+    },
+    "xp": {
+     "go now": [
+      60.5,
+      96.9
+     ],
+     "wave first": [
+      1.4,
+      91.2
+     ],
+     "come close": [
+      276.3,
+      103.1
+     ]
+    }
+   },
+   "99": {
+    "scenes": 469,
+    "gold": {
+     "go now": [
+      -60.6,
+      65.4
+     ],
+     "wave first": [
+      -53.9,
+      64.3
+     ],
+     "come close": [
+      -19.8,
+      66.7
+     ]
+    },
+    "xp": {
+     "go now": [
+      -292.2,
+      109.1
+     ],
+     "wave first": [
+      -139.8,
+      104.1
+     ],
+     "come close": [
+      -89.0,
+      106.0
+     ]
+    }
+   }
+  },
+  "scuttler": {
+   "True": {
+    "scenes": 2219,
+    "gold": {
+     "go now": [
+      -21.9,
+      31.0
+     ],
+     "wave first": [
+      -39.2,
+      29.6
+     ],
+     "come close": [
+      39.0,
+      33.6
+     ]
+    },
+    "xp": {
+     "go now": [
+      -60.4,
+      51.6
+     ],
+     "wave first": [
+      -55.2,
+      45.6
+     ],
+     "come close": [
+      118.9,
+      51.1
+     ]
+    }
+   },
+   "False": {
+    "scenes": 781,
+    "gold": {
+     "go now": [
+      40.0,
+      59.4
+     ],
+     "wave first": [
+      40.2,
+      50.4
+     ],
+     "come close": [
+      85.4,
+      64.8
+     ]
+    },
+    "xp": {
+     "go now": [
+      52.7,
+      85.1
+     ],
+     "wave first": [
+      85.8,
+      76.0
+     ],
+     "come close": [
+      181.2,
+      86.7
+     ]
+    }
+   }
+  },
+  "wave": {
+   "-5": {
+    "scenes": 999,
+    "gold": {
+     "go now": [
+      -13.2,
+      50.7
+     ],
+     "wave first": [
+      -36.0,
+      43.1
+     ],
+     "come close": [
+      41.3,
+      43.8
+     ]
+    },
+    "xp": {
+     "go now": [
+      -189.8,
+      74.6
+     ],
+     "wave first": [
+      -130.4,
+      68.5
+     ],
+     "come close": [
+      30.5,
+      69.3
+     ]
+    }
+   },
+   "0": {
+    "scenes": 990,
+    "gold": {
+     "go now": [
+      27.7,
+      44.6
+     ],
+     "wave first": [
+      -40.9,
+      44.4
+     ],
+     "come close": [
+      85.0,
+      50.7
+     ]
+    },
+    "xp": {
+     "go now": [
+      1.6,
+      71.8
+     ],
+     "wave first": [
+      -58.4,
+      69.3
+     ],
+     "come close": [
+      167.7,
+      74.2
+     ]
+    }
+   },
+   "5": {
+    "scenes": 1011,
+    "gold": {
+     "go now": [
+      -31.2,
+      46.7
+     ],
+     "wave first": [
+      20.6,
+      48.0
+     ],
+     "come close": [
+      27.4,
+      48.1
+     ]
+    },
+    "xp": {
+     "go now": [
+      94.0,
+      69.3
+     ],
+     "wave first": [
+      131.0,
+      68.8
+     ],
+     "come close": [
+      206.6,
+      74.6
+     ]
+    }
+   }
+  },
+  "mid_strength": {
+   "-1": {
+    "scenes": 1011,
+    "gold": {
+     "go now": [
+      -54.8,
+      52.5
+     ],
+     "wave first": [
+      -27.8,
+      42.1
+     ],
+     "come close": [
+      17.2,
+      50.4
+     ]
+    },
+    "xp": {
+     "go now": [
+      -111.3,
+      74.6
+     ],
+     "wave first": [
+      -78.3,
+      70.4
+     ],
+     "come close": [
+      72.7,
+      77.6
+     ]
+    }
+   },
+   "0": {
+    "scenes": 1000,
+    "gold": {
+     "go now": [
+      44.1,
+      46.3
+     ],
+     "wave first": [
+      -17.9,
+      49.7
+     ],
+     "come close": [
+      66.2,
+      52.1
+     ]
+    },
+    "xp": {
+     "go now": [
+      -0.7,
+      71.1
+     ],
+     "wave first": [
+      25.5,
+      72.2
+     ],
+     "come close": [
+      134.1,
+      71.5
+     ]
+    }
+   },
+   "1": {
+    "scenes": 989,
+    "gold": {
+     "go now": [
+      -6.0,
+      47.3
+     ],
+     "wave first": [
+      -9.6,
+      46.1
+     ],
+     "come close": [
+      70.3,
+      47.8
+     ]
+    },
+    "xp": {
+     "go now": [
+      20.5,
+      76.3
+     ],
+     "wave first": [
+      -1.9,
+      68.9
+     ],
+     "come close": [
+      199.9,
+      75.8
+     ]
+    }
+   }
+  },
+  "jungle_strength": {
+   "-1": {
+    "scenes": 971,
+    "gold": {
+     "go now": [
+      -27.0,
+      48.7
+     ],
+     "wave first": [
+      -57.8,
+      46.0
+     ],
+     "come close": [
+      11.6,
+      49.6
+     ]
+    },
+    "xp": {
+     "go now": [
+      -51.8,
+      71.7
+     ],
+     "wave first": [
+      -62.8,
+      68.5
+     ],
+     "come close": [
+      100.2,
+      77.9
+     ]
+    }
+   },
+   "0": {
+    "scenes": 1014,
+    "gold": {
+     "go now": [
+      -25.3,
+      51.5
+     ],
+     "wave first": [
+      -15.1,
+      43.6
+     ],
+     "come close": [
+      49.7,
+      46.2
+     ]
+    },
+    "xp": {
+     "go now": [
+      -52.4,
+      74.3
+     ],
+     "wave first": [
+      -25.2,
+      71.5
+     ],
+     "come close": [
+      139.7,
+      74.1
+     ]
+    }
+   },
+   "1": {
+    "scenes": 1015,
+    "gold": {
+     "go now": [
+      34.0,
+      47.4
+     ],
+     "wave first": [
+      15.7,
+      43.4
+     ],
+     "come close": [
+      90.2,
+      51.7
+     ]
+    },
+    "xp": {
+     "go now": [
+      10.3,
+      72.7
+     ],
+     "wave first": [
+      30.5,
+      64.7
+     ],
+     "come close": [
+      163.8,
+      75.8
+     ]
+    }
+   }
+  },
+  "our_jungler_health": {
+   "0.5": {
+    "scenes": 1480,
+    "gold": {
+     "go now": [
+      -42.0,
+      37.8
+     ],
+     "wave first": [
+      -37.2,
+      35.8
+     ],
+     "come close": [
+      14.0,
+      41.0
+     ]
+    },
+    "xp": {
+     "go now": [
+      -32.6,
+      63.8
+     ],
+     "wave first": [
+      -42.6,
+      56.7
+     ],
+     "come close": [
+      128.5,
+      61.4
+     ]
+    }
+   },
+   "0.9": {
+    "scenes": 1520,
+    "gold": {
+     "go now": [
+      29.5,
+      39.6
+     ],
+     "wave first": [
+      -0.3,
+      36.4
+     ],
+     "come close": [
+      87.1,
+      39.1
+     ]
+    },
+    "xp": {
+     "go now": [
+      -29.4,
+      54.3
+     ],
+     "wave first": [
+      5.0,
+      56.2
+     ],
+     "come close": [
+      141.5,
+      60.3
+     ]
+    }
+   }
+  },
+  "their_jungler_health": {
+   "0.5": {
+    "scenes": 1501,
+    "gold": {
+     "go now": [
+      65.7,
+      39.0
+     ],
+     "wave first": [
+      -4.9,
+      35.2
+     ],
+     "come close": [
+      113.0,
+      38.8
+     ]
+    },
+    "xp": {
+     "go now": [
+      0.7,
+      57.6
+     ],
+     "wave first": [
+      -32.1,
+      56.3
+     ],
+     "come close": [
+      162.5,
+      60.7
+     ]
+    }
+   },
+   "0.9": {
+    "scenes": 1499,
+    "gold": {
+     "go now": [
+      -77.4,
+      40.0
+     ],
+     "wave first": [
+      -32.1,
+      38.5
+     ],
+     "come close": [
+      -11.0,
+      37.5
+     ]
+    },
+    "xp": {
+     "go now": [
+      -62.7,
+      61.8
+     ],
+     "wave first": [
+      -5.0,
+      55.1
+     ],
+     "come close": [
+      107.7,
+      57.5
+     ]
+    }
+   }
+  },
+  "their_jungler": {
+   "fights on": {
+    "scenes": 1469,
+    "gold": {
+     "go now": [
+      13.8,
+      39.9
+     ],
+     "wave first": [
+      4.8,
+      36.9
+     ],
+     "come close": [
+      52.8,
+      41.1
+     ]
+    },
+    "xp": {
+     "go now": [
+      -19.8,
+      57.2
+     ],
+     "wave first": [
+      -13.1,
+      54.6
+     ],
+     "come close": [
+      115.4,
+      58.6
+     ]
+    }
+   },
+   "leaves when outnumbered": {
+    "scenes": 1531,
+    "gold": {
+     "go now": [
+      -24.6,
+      39.5
+     ],
+     "wave first": [
+      -40.9,
+      36.5
+     ],
+     "come close": [
+      49.3,
+      39.2
+     ]
+    },
+    "xp": {
+     "go now": [
+      -41.7,
+      62.0
+     ],
+     "wave first": [
+      -23.8,
+      58.4
+     ],
+     "come close": [
+      154.0,
+      60.4
+     ]
+    }
+   }
+  }
+ },
+ "claims": [
+  {
+   "code": "S1",
+   "says": "Going now gains more when the enemy mid takes 5 s or more than when it answers at once or goes first",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    38.38,
+    73.09
+   ],
+   "scenes": 2493,
+   "games": 256,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     10.98,
+     34.18
+    ],
+    "xp at 300 s": [
+     106.84,
+     90.63
+    ]
+   }
+  },
+  {
+   "code": "S2",
+   "says": "Going now beats staying when the enemy mid stays or comes 5 s or more later",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -48.79,
+    51.44
+   ],
+   "scenes": 1071,
+   "games": 253,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     -15.6,
+     22.82
+    ],
+    "xp at 300 s": [
+     -103.71,
+     71.44
+    ]
+   }
+  },
+  {
+   "code": "S3",
+   "says": "Going now gives our team more of the river's monsters than staying",
+   "found in the exploratory book": false,
+   "measure": "gold from monsters at 60 s",
+   "expected": "above zero",
+   "value": [
+    12.03,
+    2.76
+   ],
+   "scenes": 2219,
+   "games": 256,
+   "verdict": "supported, but small",
+   "beside": {
+    "gold at 120 s": [
+     -5.86,
+     16.48
+    ],
+    "gold at 300 s": [
+     -21.87,
+     30.99
+    ],
+    "xp at 300 s": [
+     -60.45,
+     51.59
+    ]
+   }
+  },
+  {
+   "code": "S4",
+   "says": "Going now gains more with a scuttler than without one",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -61.82,
+    79.5
+   ],
+   "scenes": 3000,
+   "games": 256,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     -57.54,
+     33.84
+    ],
+    "xp at 300 s": [
+     -113.15,
+     104.65
+    ]
+   }
+  },
+  {
+   "code": "S5",
+   "says": "Going now gains less against a stronger enemy mid",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -48.78,
+    83.7
+   ],
+   "scenes": 2000,
+   "games": 256,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     -41.02,
+     35.16
+    ],
+    "xp at 300 s": [
+     -131.76,
+     108.97
+    ]
+   }
+  },
+  {
+   "code": "S6",
+   "says": "With their wave at our tower, finishing the wave first gains on going now",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -74.67,
+    82.88
+   ],
+   "scenes": 2010,
+   "games": 256,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     -61.28,
+     39.22
+    ],
+    "xp at 300 s": [
+     22.4,
+     103.7
+    ]
+   }
+  },
+  {
+   "code": "S7",
+   "says": "Staying earns the mid laner itself more minions than going now",
+   "found in the exploratory book": false,
+   "measure": "own minions at 120 s",
+   "expected": "above zero",
+   "value": [
+    2.69,
+    0.21
+   ],
+   "scenes": 3000,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -9.12,
+     14.22
+    ],
+    "gold at 300 s": [
+     5.77,
+     26.83
+    ],
+    "xp at 300 s": [
+     30.99,
+     41.89
+    ]
+   }
+  },
+  {
+   "code": "S8",
+   "says": "Going now gains more when the enemy jungler is hurt",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    143.14,
+    66.91
+   ],
+   "scenes": 3000,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     96.92,
+     31.13
+    ],
+    "xp at 300 s": [
+     63.38,
+     85.37
+    ]
+   }
+  },
+  {
+   "code": "S9",
+   "says": "Coming close gains XP on staying",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    135.1,
+    50.16
+   ],
+   "scenes": 3000,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     21.72,
+     15.2
+    ],
+    "gold at 300 s": [
+     51.06,
+     28.26
+    ]
+   }
+  },
+  {
+   "code": "S10",
+   "says": "Coming close gains more when the enemy mid takes 3 or 5 s than when it goes first",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    333.27,
+    97.62
+   ],
+   "scenes": 1531,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     208.06,
+     45.41
+    ],
+    "xp at 300 s": [
+     591.84,
+     127.44
+    ]
+   }
+  },
+  {
+   "code": "S11",
+   "says": "Going now loses against staying when the enemy mid is already on its way",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -162.35,
+    77.08
+   ],
+   "scenes": 526,
+   "games": 224,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -87.29,
+     37.36
+    ],
+    "xp at 300 s": [
+     -397.36,
+     98.9
+    ]
+   }
+  },
+  {
+   "code": "S12",
+   "says": "Going now gains more when the enemy mid takes 3 or 5 s than when it takes 10 s or never comes",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    58.68,
+    81.31
+   ],
+   "scenes": 1969,
+   "games": 256,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     40.5,
+     34.99
+    ],
+    "xp at 300 s": [
+     268.8,
+     105.05
+    ]
+   }
+  },
+  {
+   "code": "S13",
+   "says": "Going now gains more XP with our wave at their tower than with theirs at ours",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    283.85,
+    119.45
+   ],
+   "scenes": 2010,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -39.35,
+     37.99
+    ],
+    "gold at 300 s": [
+     -18.01,
+     68.36
+    ]
+   }
+  }
+ ],
+ "choosing": {
+  "gold": {
+   "player": {
+    "gain": [
+     17.9,
+     11.9
+    ],
+    "leaves the fixed plan in": 0.19,
+    "picks": {
+     "go now": 0.02,
+     "wave first": 0.04,
+     "stay": 0.14,
+     "come close": 0.81
+    }
+   },
+   "state": {
+    "gain": [
+     34.5,
+     12.8
+    ],
+    "leaves the fixed plan in": 0.21,
+    "picks": {
+     "go now": 0.02,
+     "wave first": 0.02,
+     "stay": 0.18,
+     "come close": 0.79
+    }
+   },
+   "orders": {
+    "gain": [
+     43.0,
+     14.2
+    ],
+    "leaves the fixed plan in": 0.23,
+    "picks": {
+     "go now": 0.03,
+     "wave first": 0.01,
+     "stay": 0.19,
+     "come close": 0.77
+    }
+   }
+  },
+  "xp": {
+   "player": {
+    "gain": [
+     11.6,
+     10.9
+    ],
+    "leaves the fixed plan in": 0.07,
+    "picks": {
+     "go now": 0.0,
+     "wave first": 0.0,
+     "stay": 0.07,
+     "come close": 0.93
+    }
+   },
+   "state": {
+    "gain": [
+     30.1,
+     20.7
+    ],
+    "leaves the fixed plan in": 0.22,
+    "picks": {
+     "go now": 0.01,
+     "wave first": 0.04,
+     "stay": 0.17,
+     "come close": 0.78
+    }
+   },
+   "orders": {
+    "gain": [
+     37.5,
+     23.3
+    ],
+    "leaves the fixed plan in": 0.28,
+    "picks": {
+     "go now": 0.02,
+     "wave first": 0.04,
+     "stay": 0.23,
+     "come close": 0.72
+    }
+   }
+  }
+ },
+ "knowing more": {
+  "gold": {
+   "state over player": [
+    16.6,
+    10.3
+   ],
+   "orders over state": [
+    8.5,
+    8.8
+   ]
+  },
+  "xp": {
+   "state over player": [
+    18.5,
+    17.6
+   ],
+   "orders over state": [
+    7.4,
+    15.6
+   ]
+  }
+ }
+}

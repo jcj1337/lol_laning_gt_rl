@@ -1,0 +1,2412 @@
+{
+ "scenario": "roam",
+ "scenes": 3000,
+ "games": 255,
+ "reference": "stay",
+ "plans": {
+  "shove, then roam": {
+   "spread of gold over scenes and luck": 926,
+   "gold at 10%": -1341,
+   "gold at 90%": 1116,
+   "alone": {
+    "gold": [
+     -118.47,
+     37.35
+    ],
+    "xp": [
+     -17.77,
+     32.61
+    ],
+    "own gold": [
+     501.36,
+     7.49
+    ],
+    "own xp": [
+     2288.03,
+     12.03
+    ],
+    "own minions": [
+     22.61,
+     0.29
+    ],
+    "own deaths": [
+     0.13,
+     0.01
+    ],
+    "kills": [
+     -0.04,
+     0.04
+    ],
+    "our deaths": [
+     0.44,
+     0.02
+    ],
+    "gold from minions": [
+     -62.08,
+     22.63
+    ],
+    "gold from monsters": [
+     12.9,
+     4.63
+    ],
+    "gold from champions": [
+     -15.97,
+     14.88
+    ],
+    "gold from structures": [
+     -53.31,
+     12.69
+    ],
+    "our monsters": [
+     847.99,
+     3.45
+    ],
+    "their monsters": [
+     835.1,
+     3.67
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.06,
+     0.02
+    ]
+   },
+   "dies within 120 s": 0.077,
+   "advantage near the site": [
+    0.07,
+    0.02
+   ],
+   "reaches the site": 0.28,
+   "arrives after": 38.0,
+   "enemies seen less ours seen": -0.35,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -83.03,
+      7.65
+     ],
+     "120": [
+      -95.81,
+      13.65
+     ],
+     "180": [
+      -102.93,
+      18.36
+     ],
+     "300": [
+      -120.82,
+      24.46
+     ]
+    },
+    "xp": {
+     "60": [
+      -174.19,
+      12.82
+     ],
+     "120": [
+      -157.02,
+      18.86
+     ],
+     "180": [
+      -159.84,
+      22.53
+     ],
+     "300": [
+      -157.67,
+      26.19
+     ]
+    },
+    "own gold": {
+     "60": [
+      -51.05,
+      4.2
+     ],
+     "120": [
+      -52.41,
+      5.21
+     ],
+     "180": [
+      -57.89,
+      6.52
+     ],
+     "300": [
+      -61.5,
+      7.99
+     ]
+    },
+    "own xp": {
+     "60": [
+      -171.79,
+      6.7
+     ],
+     "120": [
+      -168.16,
+      9.06
+     ],
+     "180": [
+      -170.6,
+      10.55
+     ],
+     "300": [
+      -172.53,
+      12.8
+     ]
+    },
+    "own minions": {
+     "60": [
+      -3.09,
+      0.13
+     ],
+     "120": [
+      -3.11,
+      0.17
+     ],
+     "180": [
+      -3.22,
+      0.21
+     ],
+     "300": [
+      -3.5,
+      0.3
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.04,
+      0.01
+     ],
+     "120": [
+      0.05,
+      0.01
+     ],
+     "180": [
+      0.06,
+      0.01
+     ],
+     "300": [
+      0.07,
+      0.01
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.01,
+      0.01
+     ],
+     "120": [
+      -0.03,
+      0.02
+     ],
+     "180": [
+      -0.04,
+      0.03
+     ],
+     "300": [
+      -0.06,
+      0.04
+     ]
+    },
+    "towers": {
+     "60": [
+      -0.03,
+      0.0
+     ],
+     "120": [
+      -0.03,
+      0.0
+     ],
+     "180": [
+      -0.03,
+      0.01
+     ],
+     "300": [
+      -0.04,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      -65.76,
+      4.47
+     ],
+     "120": [
+      -62.5,
+      6.83
+     ],
+     "180": [
+      -62.83,
+      8.92
+     ],
+     "300": [
+      -66.99,
+      11.85
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      1.67,
+      1.67
+     ],
+     "120": [
+      2.76,
+      2.55
+     ],
+     "180": [
+      1.46,
+      2.86
+     ],
+     "300": [
+      2.82,
+      3.92
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -3.02,
+      5.83
+     ],
+     "120": [
+      -10.31,
+      9.97
+     ],
+     "180": [
+      -13.75,
+      12.91
+     ],
+     "300": [
+      -24.1,
+      16.22
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -15.92,
+      2.6
+     ],
+     "120": [
+      -25.76,
+      3.97
+     ],
+     "180": [
+      -27.82,
+      5.44
+     ],
+     "300": [
+      -32.54,
+      7.37
+     ]
+    },
+    "our monsters": {
+     "60": [
+      1.74,
+      1.13
+     ],
+     "120": [
+      0.08,
+      1.92
+     ],
+     "180": [
+      2.8,
+      2.17
+     ],
+     "300": [
+      2.64,
+      2.79
+     ]
+    },
+    "their monsters": {
+     "60": [
+      0.08,
+      1.34
+     ],
+     "120": [
+      -2.68,
+      1.99
+     ],
+     "180": [
+      1.34,
+      1.96
+     ],
+     "300": [
+      -0.18,
+      2.72
+     ]
+    }
+   }
+  },
+  "roam now": {
+   "spread of gold over scenes and luck": 932,
+   "gold at 10%": -1426,
+   "gold at 90%": 1005,
+   "alone": {
+    "gold": [
+     -210.66,
+     38.15
+    ],
+    "xp": [
+     -214.58,
+     32.5
+    ],
+    "own gold": [
+     460.32,
+     7.83
+    ],
+    "own xp": [
+     2077.19,
+     12.26
+    ],
+    "own minions": [
+     19.37,
+     0.26
+    ],
+    "own deaths": [
+     0.17,
+     0.01
+    ],
+    "kills": [
+     -0.06,
+     0.04
+    ],
+    "our deaths": [
+     0.52,
+     0.02
+    ],
+    "gold from minions": [
+     -129.6,
+     21.81
+    ],
+    "gold from monsters": [
+     15.03,
+     4.5
+    ],
+    "gold from champions": [
+     -19.14,
+     15.49
+    ],
+    "gold from structures": [
+     -76.95,
+     12.99
+    ],
+    "our monsters": [
+     848.79,
+     3.43
+    ],
+    "their monsters": [
+     833.76,
+     3.81
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.1,
+     0.02
+    ]
+   },
+   "dies within 120 s": 0.128,
+   "advantage near the site": [
+    0.08,
+    0.02
+   ],
+   "reaches the site": 0.48,
+   "arrives after": 19.0,
+   "enemies seen less ours seen": -0.31,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -169.85,
+      12.0
+     ],
+     "120": [
+      -163.49,
+      16.62
+     ],
+     "180": [
+      -195.03,
+      20.39
+     ],
+     "300": [
+      -213.01,
+      28.39
+     ]
+    },
+    "xp": {
+     "60": [
+      -403.37,
+      20.34
+     ],
+     "120": [
+      -343.01,
+      25.57
+     ],
+     "180": [
+      -379.25,
+      28.74
+     ],
+     "300": [
+      -354.48,
+      36.24
+     ]
+    },
+    "own gold": {
+     "60": [
+      -76.92,
+      5.3
+     ],
+     "120": [
+      -77.24,
+      6.78
+     ],
+     "180": [
+      -90.44,
+      7.5
+     ],
+     "300": [
+      -102.53,
+      9.31
+     ]
+    },
+    "own xp": {
+     "60": [
+      -386.34,
+      9.44
+     ],
+     "120": [
+      -371.64,
+      12.1
+     ],
+     "180": [
+      -380.44,
+      14.04
+     ],
+     "300": [
+      -383.37,
+      15.69
+     ]
+    },
+    "own minions": {
+     "60": [
+      -6.04,
+      0.15
+     ],
+     "120": [
+      -5.89,
+      0.2
+     ],
+     "180": [
+      -6.19,
+      0.23
+     ],
+     "300": [
+      -6.74,
+      0.3
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.11,
+      0.01
+     ],
+     "120": [
+      0.11,
+      0.01
+     ],
+     "180": [
+      0.11,
+      0.01
+     ],
+     "300": [
+      0.12,
+      0.02
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "kills": {
+     "60": [
+      -0.06,
+      0.02
+     ],
+     "120": [
+      -0.04,
+      0.03
+     ],
+     "180": [
+      -0.06,
+      0.03
+     ],
+     "300": [
+      -0.08,
+      0.04
+     ]
+    },
+    "towers": {
+     "60": [
+      -0.05,
+      0.0
+     ],
+     "120": [
+      -0.06,
+      0.01
+     ],
+     "180": [
+      -0.07,
+      0.01
+     ],
+     "300": [
+      -0.08,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      -122.49,
+      5.76
+     ],
+     "120": [
+      -111.95,
+      8.34
+     ],
+     "180": [
+      -124.39,
+      10.02
+     ],
+     "300": [
+      -134.51,
+      13.39
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      1.42,
+      2.1
+     ],
+     "120": [
+      0.69,
+      3.02
+     ],
+     "180": [
+      0.63,
+      3.41
+     ],
+     "300": [
+      4.95,
+      4.34
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      -14.97,
+      10.11
+     ],
+     "120": [
+      -9.75,
+      12.89
+     ],
+     "180": [
+      -19.78,
+      14.22
+     ],
+     "300": [
+      -27.27,
+      18.52
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -33.8,
+      3.55
+     ],
+     "120": [
+      -42.48,
+      4.9
+     ],
+     "180": [
+      -51.49,
+      6.35
+     ],
+     "300": [
+      -56.18,
+      8.83
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -1.46,
+      1.42
+     ],
+     "120": [
+      -2.4,
+      2.21
+     ],
+     "180": [
+      3.36,
+      2.63
+     ],
+     "300": [
+      3.43,
+      2.96
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -2.88,
+      1.65
+     ],
+     "120": [
+      -3.09,
+      2.15
+     ],
+     "180": [
+      2.73,
+      2.1
+     ],
+     "300": [
+      -1.52,
+      2.84
+     ]
+    }
+   }
+  },
+  "stay": {
+   "spread of gold over scenes and luck": 917,
+   "gold at 10%": -1197,
+   "gold at 90%": 1208,
+   "alone": {
+    "gold": [
+     2.35,
+     38.45
+    ],
+    "xp": [
+     139.9,
+     34.18
+    ],
+    "own gold": [
+     562.86,
+     7.66
+    ],
+    "own xp": [
+     2460.56,
+     11.19
+    ],
+    "own minions": [
+     26.11,
+     0.3
+    ],
+    "own deaths": [
+     0.06,
+     0.01
+    ],
+    "kills": [
+     0.02,
+     0.03
+    ],
+    "our deaths": [
+     0.34,
+     0.02
+    ],
+    "gold from minions": [
+     4.91,
+     23.09
+    ],
+    "gold from monsters": [
+     10.08,
+     5.14
+    ],
+    "gold from champions": [
+     8.13,
+     11.61
+    ],
+    "gold from structures": [
+     -20.77,
+     13.83
+    ],
+    "our monsters": [
+     845.35,
+     3.82
+    ],
+    "their monsters": [
+     835.28,
+     3.69
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.02,
+     0.02
+    ]
+   },
+   "dies within 120 s": 0.022,
+   "advantage near the site": [
+    0.05,
+    0.02
+   ],
+   "reaches the site": 0.0,
+   "arrives after": null,
+   "enemies seen less ours seen": -0.6,
+   "wards": 0.0
+  },
+  "threaten": {
+   "spread of gold over scenes and luck": 914,
+   "gold at 10%": -1300,
+   "gold at 90%": 1104,
+   "alone": {
+    "gold": [
+     -100.89,
+     37.74
+    ],
+    "xp": [
+     -3.31,
+     35.79
+    ],
+    "own gold": [
+     506.38,
+     7.1
+    ],
+    "own xp": [
+     2316.91,
+     11.77
+    ],
+    "own minions": [
+     23.22,
+     0.27
+    ],
+    "own deaths": [
+     0.07,
+     0.01
+    ],
+    "kills": [
+     -0.03,
+     0.03
+    ],
+    "our deaths": [
+     0.37,
+     0.02
+    ],
+    "gold from minions": [
+     -51.59,
+     23.28
+    ],
+    "gold from monsters": [
+     10.37,
+     5.32
+    ],
+    "gold from champions": [
+     -11.99,
+     13.0
+    ],
+    "gold from structures": [
+     -47.68,
+     13.57
+    ],
+    "our monsters": [
+     846.06,
+     3.82
+    ],
+    "their monsters": [
+     835.69,
+     4.13
+    ],
+    "our dragons": [
+     0.0,
+     0.0
+    ],
+    "their dragons": [
+     0.0,
+     0.0
+    ],
+    "towers": [
+     -0.06,
+     0.02
+    ]
+   },
+   "dies within 120 s": 0.026,
+   "advantage near the site": [
+    0.05,
+    0.02
+   ],
+   "reaches the site": 0.0,
+   "arrives after": null,
+   "enemies seen less ours seen": 0.16,
+   "wards": 0.0,
+   "lead": {
+    "gold": {
+     "60": [
+      -67.34,
+      5.9
+     ],
+     "120": [
+      -69.92,
+      10.29
+     ],
+     "180": [
+      -87.29,
+      14.56
+     ],
+     "300": [
+      -103.24,
+      21.18
+     ]
+    },
+    "xp": {
+     "60": [
+      -127.65,
+      11.27
+     ],
+     "120": [
+      -121.01,
+      14.85
+     ],
+     "180": [
+      -142.9,
+      20.45
+     ],
+     "300": [
+      -143.21,
+      27.2
+     ]
+    },
+    "own gold": {
+     "60": [
+      -42.42,
+      3.48
+     ],
+     "120": [
+      -45.14,
+      4.91
+     ],
+     "180": [
+      -54.95,
+      6.57
+     ],
+     "300": [
+      -56.48,
+      7.99
+     ]
+    },
+    "own xp": {
+     "60": [
+      -123.97,
+      7.82
+     ],
+     "120": [
+      -132.43,
+      8.92
+     ],
+     "180": [
+      -143.02,
+      11.42
+     ],
+     "300": [
+      -143.65,
+      13.93
+     ]
+    },
+    "own minions": {
+     "60": [
+      -2.32,
+      0.15
+     ],
+     "120": [
+      -2.52,
+      0.18
+     ],
+     "180": [
+      -2.79,
+      0.23
+     ],
+     "300": [
+      -2.88,
+      0.29
+     ]
+    },
+    "own deaths": {
+     "60": [
+      0.0,
+      0.01
+     ],
+     "120": [
+      0.0,
+      0.01
+     ],
+     "180": [
+      0.0,
+      0.01
+     ],
+     "300": [
+      0.02,
+      0.01
+     ]
+    },
+    "our dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "their dragons": {
+     "60": [
+      0.0,
+      0.0
+     ],
+     "120": [
+      0.0,
+      0.0
+     ],
+     "180": [
+      0.0,
+      0.0
+     ],
+     "300": [
+      0.0,
+      0.0
+     ]
+    },
+    "kills": {
+     "60": [
+      0.01,
+      0.01
+     ],
+     "120": [
+      0.0,
+      0.02
+     ],
+     "180": [
+      -0.01,
+      0.02
+     ],
+     "300": [
+      -0.04,
+      0.03
+     ]
+    },
+    "towers": {
+     "60": [
+      -0.03,
+      0.0
+     ],
+     "120": [
+      -0.03,
+      0.0
+     ],
+     "180": [
+      -0.03,
+      0.0
+     ],
+     "300": [
+      -0.03,
+      0.01
+     ]
+    },
+    "gold from minions": {
+     "60": [
+      -46.43,
+      4.0
+     ],
+     "120": [
+      -47.86,
+      5.66
+     ],
+     "180": [
+      -55.22,
+      7.57
+     ],
+     "300": [
+      -56.49,
+      9.93
+     ]
+    },
+    "gold from monsters": {
+     "60": [
+      -1.54,
+      1.69
+     ],
+     "120": [
+      -0.55,
+      2.37
+     ],
+     "180": [
+      -2.45,
+      2.34
+     ],
+     "300": [
+      0.29,
+      3.53
+     ]
+    },
+    "gold from champions": {
+     "60": [
+      2.23,
+      3.69
+     ],
+     "120": [
+      1.09,
+      6.43
+     ],
+     "180": [
+      -4.04,
+      8.78
+     ],
+     "300": [
+      -20.12,
+      13.76
+     ]
+    },
+    "gold from structures": {
+     "60": [
+      -21.6,
+      2.11
+     ],
+     "120": [
+      -22.6,
+      3.21
+     ],
+     "180": [
+      -25.58,
+      4.77
+     ],
+     "300": [
+      -26.91,
+      6.02
+     ]
+    },
+    "our monsters": {
+     "60": [
+      -2.11,
+      1.27
+     ],
+     "120": [
+      -1.21,
+      1.91
+     ],
+     "180": [
+      -1.16,
+      1.83
+     ],
+     "300": [
+      0.7,
+      2.55
+     ]
+    },
+    "their monsters": {
+     "60": [
+      -0.56,
+      1.32
+     ],
+     "120": [
+      -0.66,
+      1.73
+     ],
+     "180": [
+      1.29,
+      1.71
+     ],
+     "300": [
+      0.41,
+      2.69
+     ]
+    }
+   }
+  }
+ },
+ "scenes that count for one": 1.11,
+ "by circumstance": {
+  "targets": {
+   "at our tower": {
+    "scenes": 1041,
+    "gold": {
+     "shove, then roam": [
+      -95.0,
+      37.3
+     ],
+     "roam now": [
+      -183.0,
+      45.8
+     ],
+     "threaten": [
+      -103.1,
+      33.9
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -165.8,
+      43.8
+     ],
+     "roam now": [
+      -416.9,
+      54.7
+     ],
+     "threaten": [
+      -144.4,
+      44.4
+     ]
+    }
+   },
+   "in the middle": {
+    "scenes": 1027,
+    "gold": {
+     "shove, then roam": [
+      -100.8,
+      36.6
+     ],
+     "roam now": [
+      -203.7,
+      48.9
+     ],
+     "threaten": [
+      -77.6,
+      35.4
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -135.3,
+      46.3
+     ],
+     "roam now": [
+      -337.7,
+      53.8
+     ],
+     "threaten": [
+      -124.1,
+      43.5
+     ]
+    }
+   },
+   "at their tower": {
+    "scenes": 932,
+    "gold": {
+     "shove, then roam": [
+      -171.8,
+      45.6
+     ],
+     "roam now": [
+      -256.7,
+      45.5
+     ],
+     "threaten": [
+      -131.6,
+      36.9
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -173.2,
+      49.9
+     ],
+     "roam now": [
+      -303.2,
+      61.2
+     ],
+     "threaten": [
+      -162.9,
+      44.1
+     ]
+    }
+   }
+  },
+  "their_bot_health": {
+   "0.4": {
+    "scenes": 1496,
+    "gold": {
+     "shove, then roam": [
+      -120.0,
+      32.7
+     ],
+     "roam now": [
+      -213.3,
+      37.6
+     ],
+     "threaten": [
+      -116.4,
+      29.3
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -140.6,
+      34.5
+     ],
+     "roam now": [
+      -373.8,
+      46.9
+     ],
+     "threaten": [
+      -159.8,
+      38.3
+     ]
+    }
+   },
+   "0.9": {
+    "scenes": 1504,
+    "gold": {
+     "shove, then roam": [
+      -121.6,
+      34.1
+     ],
+     "roam now": [
+      -212.7,
+      41.7
+     ],
+     "threaten": [
+      -90.1,
+      28.7
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -174.6,
+      40.6
+     ],
+     "roam now": [
+      -335.3,
+      51.3
+     ],
+     "threaten": [
+      -126.8,
+      36.4
+     ]
+    }
+   }
+  },
+  "our_bot_health": {
+   "0.45": {
+    "scenes": 1515,
+    "gold": {
+     "shove, then roam": [
+      -112.1,
+      34.1
+     ],
+     "roam now": [
+      -192.1,
+      40.9
+     ],
+     "threaten": [
+      -101.1,
+      29.3
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -135.9,
+      38.3
+     ],
+     "roam now": [
+      -347.5,
+      49.3
+     ],
+     "threaten": [
+      -134.3,
+      38.3
+     ]
+    }
+   },
+   "0.9": {
+    "scenes": 1485,
+    "gold": {
+     "shove, then roam": [
+      -129.7,
+      34.6
+     ],
+     "roam now": [
+      -234.3,
+      40.4
+     ],
+     "threaten": [
+      -105.4,
+      28.3
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -179.9,
+      38.6
+     ],
+     "roam now": [
+      -361.6,
+      46.8
+     ],
+     "threaten": [
+      -152.3,
+      39.4
+     ]
+    }
+   }
+  },
+  "they_leave_in": {
+   "15": {
+    "scenes": 1518,
+    "gold": {
+     "shove, then roam": [
+      -99.0,
+      30.2
+     ],
+     "roam now": [
+      -210.3,
+      37.7
+     ],
+     "threaten": [
+      -94.3,
+      27.5
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -112.1,
+      34.1
+     ],
+     "roam now": [
+      -357.2,
+      42.5
+     ],
+     "threaten": [
+      -133.9,
+      36.5
+     ]
+    }
+   },
+   "75": {
+    "scenes": 1482,
+    "gold": {
+     "shove, then roam": [
+      -143.2,
+      36.7
+     ],
+     "roam now": [
+      -215.8,
+      40.6
+     ],
+     "threaten": [
+      -112.4,
+      29.3
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -204.4,
+      40.5
+     ],
+     "roam now": [
+      -351.7,
+      54.0
+     ],
+     "threaten": [
+      -152.8,
+      35.6
+     ]
+    }
+   }
+  },
+  "their_mid": {
+   "farms": {
+    "scenes": 996,
+    "gold": {
+     "shove, then roam": [
+      -126.9,
+      40.3
+     ],
+     "roam now": [
+      -235.4,
+      47.8
+     ],
+     "threaten": [
+      -74.7,
+      35.4
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -157.7,
+      45.3
+     ],
+     "roam now": [
+      -373.3,
+      58.6
+     ],
+     "threaten": [
+      -103.0,
+      44.3
+     ]
+    }
+   },
+   "pushes": {
+    "scenes": 988,
+    "gold": {
+     "shove, then roam": [
+      -162.0,
+      44.7
+     ],
+     "roam now": [
+      -243.0,
+      48.9
+     ],
+     "threaten": [
+      -105.0,
+      35.5
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -213.2,
+      47.3
+     ],
+     "roam now": [
+      -437.1,
+      60.0
+     ],
+     "threaten": [
+      -141.0,
+      44.9
+     ]
+    }
+   },
+   "follows": {
+    "scenes": 1016,
+    "gold": {
+     "shove, then roam": [
+      -74.8,
+      40.4
+     ],
+     "roam now": [
+      -161.9,
+      47.3
+     ],
+     "threaten": [
+      -129.5,
+      36.3
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -103.7,
+      48.1
+     ],
+     "roam now": [
+      -255.7,
+      56.2
+     ],
+     "threaten": [
+      -184.8,
+      45.8
+     ]
+    }
+   }
+  },
+  "wave": {
+   "-6": {
+    "scenes": 1011,
+    "gold": {
+     "shove, then roam": [
+      -173.4,
+      36.5
+     ],
+     "roam now": [
+      -301.9,
+      44.4
+     ],
+     "threaten": [
+      -156.6,
+      36.4
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -246.9,
+      48.8
+     ],
+     "roam now": [
+      -572.1,
+      56.8
+     ],
+     "threaten": [
+      -228.7,
+      48.5
+     ]
+    }
+   },
+   "0": {
+    "scenes": 962,
+    "gold": {
+     "shove, then roam": [
+      -124.8,
+      44.3
+     ],
+     "roam now": [
+      -206.9,
+      48.9
+     ],
+     "threaten": [
+      -72.7,
+      32.9
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -127.9,
+      48.9
+     ],
+     "roam now": [
+      -273.6,
+      58.3
+     ],
+     "threaten": [
+      -66.0,
+      44.5
+     ]
+    }
+   },
+   "6": {
+    "scenes": 1027,
+    "gold": {
+     "shove, then roam": [
+      -65.3,
+      42.9
+     ],
+     "roam now": [
+      -131.3,
+      49.5
+     ],
+     "threaten": [
+      -79.2,
+      37.7
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -97.6,
+      50.5
+     ],
+     "roam now": [
+      -216.0,
+      55.1
+     ],
+     "threaten": [
+      -131.4,
+      44.7
+     ]
+    }
+   }
+  },
+  "their_jungler": {
+   "near": {
+    "scenes": 1466,
+    "gold": {
+     "shove, then roam": [
+      -134.3,
+      33.0
+     ],
+     "roam now": [
+      -260.3,
+      38.5
+     ],
+     "threaten": [
+      -101.3,
+      29.0
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -181.2,
+      37.1
+     ],
+     "roam now": [
+      -397.3,
+      50.8
+     ],
+     "threaten": [
+      -147.4,
+      37.4
+     ]
+    }
+   },
+   "far": {
+    "scenes": 1534,
+    "gold": {
+     "shove, then roam": [
+      -107.9,
+      32.9
+     ],
+     "roam now": [
+      -167.8,
+      38.4
+     ],
+     "threaten": [
+      -105.1,
+      27.4
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -135.2,
+      37.8
+     ],
+     "roam now": [
+      -313.6,
+      47.9
+     ],
+     "threaten": [
+      -139.2,
+      36.5
+     ]
+    }
+   }
+  },
+  "mid_strength": {
+   "-1": {
+    "scenes": 987,
+    "gold": {
+     "shove, then roam": [
+      -149.0,
+      43.2
+     ],
+     "roam now": [
+      -215.6,
+      48.0
+     ],
+     "threaten": [
+      -158.7,
+      39.2
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -196.6,
+      49.3
+     ],
+     "roam now": [
+      -378.6,
+      56.7
+     ],
+     "threaten": [
+      -201.4,
+      53.0
+     ]
+    }
+   },
+   "0": {
+    "scenes": 1039,
+    "gold": {
+     "shove, then roam": [
+      -99.0,
+      43.9
+     ],
+     "roam now": [
+      -180.5,
+      49.9
+     ],
+     "threaten": [
+      -71.4,
+      33.0
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -143.4,
+      48.4
+     ],
+     "roam now": [
+      -359.2,
+      58.9
+     ],
+     "threaten": [
+      -131.1,
+      40.0
+     ]
+    }
+   },
+   "1": {
+    "scenes": 974,
+    "gold": {
+     "shove, then roam": [
+      -115.5,
+      43.1
+     ],
+     "roam now": [
+      -245.0,
+      47.3
+     ],
+     "threaten": [
+      -81.0,
+      36.2
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -133.4,
+      46.1
+     ],
+     "roam now": [
+      -325.0,
+      59.8
+     ],
+     "threaten": [
+      -97.2,
+      47.0
+     ]
+    }
+   }
+  },
+  "team_strength": {
+   "-1": {
+    "scenes": 1020,
+    "gold": {
+     "shove, then roam": [
+      -129.8,
+      42.7
+     ],
+     "roam now": [
+      -192.5,
+      47.5
+     ],
+     "threaten": [
+      -119.9,
+      34.1
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -147.1,
+      46.1
+     ],
+     "roam now": [
+      -363.4,
+      56.8
+     ],
+     "threaten": [
+      -138.2,
+      41.9
+     ]
+    }
+   },
+   "0": {
+    "scenes": 1003,
+    "gold": {
+     "shove, then roam": [
+      -111.7,
+      41.9
+     ],
+     "roam now": [
+      -207.5,
+      45.3
+     ],
+     "threaten": [
+      -77.2,
+      35.4
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -179.5,
+      44.4
+     ],
+     "roam now": [
+      -364.6,
+      54.6
+     ],
+     "threaten": [
+      -134.1,
+      44.6
+     ]
+    }
+   },
+   "1": {
+    "scenes": 977,
+    "gold": {
+     "shove, then roam": [
+      -120.9,
+      41.6
+     ],
+     "roam now": [
+      -240.1,
+      46.9
+     ],
+     "threaten": [
+      -112.6,
+      35.6
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -146.2,
+      51.1
+     ],
+     "roam now": [
+      -334.8,
+      63.0
+     ],
+     "threaten": [
+      -157.8,
+      46.1
+     ]
+    }
+   }
+  },
+  "they_are_warned": {
+   "False": {
+    "scenes": 1985,
+    "gold": {
+     "shove, then roam": [
+      -121.4,
+      29.1
+     ],
+     "roam now": [
+      -233.2,
+      32.6
+     ],
+     "threaten": [
+      -102.0,
+      25.6
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -167.3,
+      33.6
+     ],
+     "roam now": [
+      -400.4,
+      42.4
+     ],
+     "threaten": [
+      -135.6,
+      34.4
+     ]
+    }
+   },
+   "True": {
+    "scenes": 1015,
+    "gold": {
+     "shove, then roam": [
+      -119.7,
+      39.7
+     ],
+     "roam now": [
+      -173.5,
+      50.1
+     ],
+     "threaten": [
+      -105.7,
+      33.1
+     ]
+    },
+    "xp": {
+     "shove, then roam": [
+      -138.8,
+      46.6
+     ],
+     "roam now": [
+      -264.7,
+      58.6
+     ],
+     "threaten": [
+      -158.1,
+      42.2
+     ]
+    }
+   }
+  }
+ },
+ "claims": [
+  {
+   "code": "M1",
+   "says": "When the targets have time, shoving first beats going now",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    72.59,
+    45.76
+   ],
+   "scenes": 1482,
+   "games": 254,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     42.74,
+     25.44
+    ],
+    "xp at 300 s": [
+     147.27,
+     45.41
+    ]
+   }
+  },
+  {
+   "code": "M2",
+   "says": "Going now gains on shoving first when the targets leave in 15 s",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -38.73,
+    58.96
+   ],
+   "scenes": 3000,
+   "games": 255,
+   "verdict": "negligible",
+   "beside": {
+    "gold at 120 s": [
+     -49.31,
+     32.77
+    ],
+    "xp at 300 s": [
+     -97.9,
+     59.27
+    ]
+   }
+  },
+  {
+   "code": "M3",
+   "says": "Roaming gains more on hurt targets",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -0.6,
+    64.22
+   ],
+   "scenes": 3000,
+   "games": 255,
+   "verdict": "negligible",
+   "beside": {
+    "gold at 120 s": [
+     26.32,
+     34.12
+    ],
+    "xp at 300 s": [
+     -38.5,
+     66.43
+    ]
+   }
+  },
+  {
+   "code": "M4",
+   "says": "Roaming gains more on targets at our tower than at theirs",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    73.67,
+    70.96
+   ],
+   "scenes": 1973,
+   "games": 255,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     48.32,
+     39.85
+    ],
+    "xp at 300 s": [
+     -113.76,
+     78.98
+    ]
+   }
+  },
+  {
+   "code": "M5",
+   "says": "A mid laner who loses the lane gains more by going than one who wins it",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    29.37,
+    73.88
+   ],
+   "scenes": 1961,
+   "games": 255,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     39.73,
+     38.31
+    ],
+    "xp at 300 s": [
+     -53.58,
+     81.84
+    ]
+   }
+  },
+  {
+   "code": "M6",
+   "says": "A roam pays less when the enemy mid follows",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    73.54,
+    77.68
+   ],
+   "scenes": 2012,
+   "games": 255,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     39.73,
+     39.02
+    ],
+    "xp at 300 s": [
+     117.62,
+     80.59
+    ]
+   }
+  },
+  {
+   "code": "M7",
+   "says": "A roam pays less when the targets are warned",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    59.7,
+    66.91
+   ],
+   "scenes": 3000,
+   "games": 255,
+   "verdict": "inconclusive",
+   "beside": {
+    "gold at 120 s": [
+     68.92,
+     33.55
+    ],
+    "xp at 300 s": [
+     135.75,
+     68.26
+    ]
+   }
+  },
+  {
+   "code": "M8",
+   "says": "With hurt targets in the open, a roam beats staying",
+   "found in the exploratory book": false,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    -214.68,
+    74.69
+   ],
+   "scenes": 512,
+   "games": 218,
+   "verdict": "contradicted",
+   "beside": {
+    "gold at 120 s": [
+     -137.9,
+     39.66
+    ],
+    "xp at 300 s": [
+     -428.04,
+     80.58
+    ]
+   }
+  },
+  {
+   "code": "M9",
+   "says": "A roam at once loses gold against staying",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -213.01,
+    32.82
+   ],
+   "scenes": 3000,
+   "games": 255,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -163.49,
+     16.62
+    ],
+    "xp at 300 s": [
+     -354.48,
+     36.24
+    ]
+   }
+  },
+  {
+   "code": "M10",
+   "says": "A roam after a shove loses gold against staying",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -120.82,
+    28.28
+   ],
+   "scenes": 3000,
+   "games": 255,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -95.81,
+     13.65
+    ],
+    "xp at 300 s": [
+     -157.67,
+     26.19
+    ]
+   }
+  },
+  {
+   "code": "M11",
+   "says": "A roam at once kills more enemies than staying",
+   "found in the exploratory book": true,
+   "measure": "their deaths at 120 s",
+   "expected": "above zero",
+   "value": [
+    0.13,
+    0.02
+   ],
+   "scenes": 3000,
+   "games": 255,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -163.49,
+     16.62
+    ],
+    "gold at 300 s": [
+     -213.01,
+     28.39
+    ],
+    "xp at 300 s": [
+     -354.48,
+     36.24
+    ]
+   }
+  },
+  {
+   "code": "M12",
+   "says": "Shoving first loses less XP than going at once",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    196.81,
+    37.16
+   ],
+   "scenes": 3000,
+   "games": 255,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     67.69,
+     17.6
+    ],
+    "gold at 300 s": [
+     92.19,
+     28.06
+    ]
+   }
+  }
+ ],
+ "choosing": {
+  "gold": {
+   "player": {
+    "gain": [
+     -0.7,
+     2.6
+    ],
+    "leaves the fixed plan in": 0.01,
+    "picks": {
+     "shove, then roam": 0.0,
+     "roam now": 0.0,
+     "stay": 0.99,
+     "threaten": 0.01
+    }
+   },
+   "state": {
+    "gain": [
+     0.6,
+     2.2
+    ],
+    "leaves the fixed plan in": 0.01,
+    "picks": {
+     "shove, then roam": 0.0,
+     "roam now": 0.0,
+     "stay": 0.99,
+     "threaten": 0.0
+    }
+   },
+   "orders": {
+    "gain": [
+     -1.1,
+     1.3
+    ],
+    "leaves the fixed plan in": 0.01,
+    "picks": {
+     "shove, then roam": 0.0,
+     "roam now": 0.0,
+     "stay": 0.99,
+     "threaten": 0.0
+    }
+   }
+  },
+  "xp": {
+   "player": {
+    "gain": [
+     -3.2,
+     6.5
+    ],
+    "leaves the fixed plan in": 0.05,
+    "picks": {
+     "shove, then roam": 0.03,
+     "roam now": 0.0,
+     "stay": 0.95,
+     "threaten": 0.03
+    }
+   },
+   "state": {
+    "gain": [
+     -1.1,
+     3.5
+    ],
+    "leaves the fixed plan in": 0.02,
+    "picks": {
+     "shove, then roam": 0.01,
+     "roam now": 0.0,
+     "stay": 0.98,
+     "threaten": 0.01
+    }
+   },
+   "orders": {
+    "gain": [
+     -2.0,
+     4.2
+    ],
+    "leaves the fixed plan in": 0.03,
+    "picks": {
+     "shove, then roam": 0.02,
+     "roam now": 0.0,
+     "stay": 0.97,
+     "threaten": 0.01
+    }
+   }
+  }
+ },
+ "knowing more": {
+  "gold": {
+   "state over player": [
+    1.4,
+    2.9
+   ],
+   "orders over state": [
+    -1.8,
+    2.6
+   ]
+  },
+  "xp": {
+   "state over player": [
+    2.1,
+    6.2
+   ],
+   "orders over state": [
+    -0.9,
+    4.9
+   ]
+  }
+ }
+}

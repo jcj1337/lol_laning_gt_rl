@@ -1,0 +1,252 @@
+{
+ "target": "tracking",
+ "scenes": 1600,
+ "games": 255,
+ "futures of each": 1,
+ "reference": "own jungle",
+ "leads": {
+  "invade now": {
+   "gold at 300 s": [
+    27.46,
+    27.79
+   ],
+   "xp at 300 s": [
+    485.73,
+    43.99
+   ],
+   "their deaths at 120 s": [
+    0.03,
+    0.01
+   ],
+   "our deaths at 120 s": [
+    0.07,
+    0.02
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -139.38,
+    3.73
+   ]
+  },
+  "red first, then invade": {
+   "gold at 300 s": [
+    -31.38,
+    29.67
+   ],
+   "xp at 300 s": [
+    237.49,
+    44.35
+   ],
+   "their deaths at 120 s": [
+    0.01,
+    0.01
+   ],
+   "our deaths at 120 s": [
+    0.07,
+    0.02
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -113.66,
+    3.77
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "T1",
+   "says": "An invasion gains more XP with the enemy jungler at its raptors or krugs than at its wolves",
+   "measure": "xp at 300 s",
+   "value": [
+    799.4,
+    82.68
+   ],
+   "scenes": 1600,
+   "verdict": "supported"
+  },
+  {
+   "code": "T2",
+   "says": "An invasion gains more gold with the enemy jungler at its raptors or krugs than at its wolves",
+   "measure": "gold at 300 s",
+   "value": [
+    184.43,
+    67.03
+   ],
+   "scenes": 1600,
+   "verdict": "supported"
+  },
+  {
+   "code": "T3",
+   "says": "With the enemy jungler at its raptors or krugs an invasion beats the own jungle",
+   "measure": "gold at 300 s",
+   "value": [
+    86.71,
+    32.07
+   ],
+   "scenes": 1086,
+   "verdict": "supported"
+  },
+  {
+   "code": "T4",
+   "says": "With the enemy jungler at its wolves an invasion loses to the own jungle",
+   "measure": "gold at 300 s",
+   "value": [
+    -97.72,
+    57.2
+   ],
+   "scenes": 514,
+   "verdict": "supported"
+  },
+  {
+   "code": "T5",
+   "says": "With the enemy jungler at its raptors or krugs the red camp can be finished first",
+   "measure": "gold at 300 s",
+   "value": [
+    -74.33,
+    31.52
+   ],
+   "scenes": 1086,
+   "verdict": "contradicted"
+  }
+ ],
+ "by place": {
+  "wolves": {
+   "invade now": {
+    "gold": [
+     -97.7,
+     57.2
+    ],
+    "xp": [
+     -56.9,
+     76.0
+    ]
+   },
+   "red first, then invade": {
+    "gold": [
+     -123.8,
+     54.0
+    ],
+    "xp": [
+     -41.3,
+     75.2
+    ]
+   }
+  },
+  "raptors": {
+   "invade now": {
+    "gold": [
+     121.6,
+     41.6
+    ],
+    "xp": [
+     754.9,
+     54.9
+    ]
+   },
+   "red first, then invade": {
+    "gold": [
+     51.7,
+     47.6
+    ],
+    "xp": [
+     502.3,
+     69.7
+    ]
+   }
+  },
+  "krugs": {
+   "invade now": {
+    "gold": [
+     52.5,
+     43.2
+    ],
+    "xp": [
+     730.4,
+     62.9
+    ]
+   },
+   "red first, then invade": {
+    "gold": [
+     -26.3,
+     48.0
+    ],
+    "xp": [
+     239.0,
+     72.4
+    ]
+   }
+  }
+ },
+ "choosing for gold": {
+  "player": {
+   "gain": [
+    -2.5,
+    2.8
+   ],
+   "leaves the fixed plan in": 0.01
+  },
+  "state": {
+   "gain": [
+    23.1,
+    18.9
+   ],
+   "leaves the fixed plan in": 0.32
+  },
+  "orders": {
+   "gain": [
+    23.1,
+    18.9
+   ],
+   "leaves the fixed plan in": 0.32
+  }
+ },
+ "knowing its place for gold": {
+  "all scenes": [
+   25.6,
+   18.8
+  ],
+  "where it was not shown": [
+   14.7,
+   23.4
+  ]
+ },
+ "choosing for xp": {
+  "player": {
+   "gain": [
+    0.6,
+    15.3
+   ],
+   "leaves the fixed plan in": 0.12
+  },
+  "state": {
+   "gain": [
+    33.9,
+    24.3
+   ],
+   "leaves the fixed plan in": 0.32
+  },
+  "orders": {
+   "gain": [
+    33.9,
+    24.3
+   ],
+   "leaves the fixed plan in": 0.32
+  }
+ },
+ "knowing its place for xp": {
+  "all scenes": [
+   33.2,
+   20.6
+  ],
+  "where it was not shown": [
+   45.1,
+   30.7
+  ]
+ }
+}

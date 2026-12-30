@@ -1,0 +1,1262 @@
+[
+ {
+  "scenario": "priority",
+  "code": "P1",
+  "says": "In neutral scenes the shove close to the spawn beats the shove at once",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 59.13,
+  "half": 126.7,
+  "verdict": "inconclusive",
+  "scenes": 241,
+  "exploring": [
+   245.2,
+   155.52
+  ],
+  "exploring said": "supported",
+  "p": 0.2854031467732424,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P2",
+  "says": "Priority helps to get the dragon: a later shove takes more dragons than farming and reacting",
+  "found": false,
+  "measure": "dragons",
+  "second": 300,
+  "sign": 1,
+  "value": 0.01,
+  "half": 0.04,
+  "verdict": "negligible",
+  "scenes": 2237,
+  "exploring": [
+   0.03,
+   0.05
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.5671526181369884,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P3",
+  "says": "The shove at once gains on the later one when the enemies come early",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 49.35,
+  "half": 91.47,
+  "verdict": "inconclusive",
+  "scenes": 2237,
+  "exploring": [
+   68.96,
+   107.81
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.21684393137482036,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P4",
+  "says": "A much stronger team needs priority less than an equal one",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": 4.39,
+  "half": 92.01,
+  "verdict": "negligible",
+  "scenes": 1500,
+  "exploring": [
+   -66.44,
+   119.72
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.9130333609557376,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P5",
+  "says": "A much weaker team gains more by conceding than an equal one",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 140.04,
+  "half": 121.99,
+  "verdict": "supported",
+  "scenes": 1475,
+  "exploring": [
+   208.2,
+   130.98
+  ],
+  "exploring said": "supported",
+  "p": 0.008596752906639051,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P6",
+  "says": "A much weaker team is better off conceding than contesting",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 459.18,
+  "half": 81.15,
+  "verdict": "supported",
+  "scenes": 737,
+  "exploring": [
+   506.9,
+   93.55
+  ],
+  "exploring said": "supported",
+  "p": 2.2860958689298895e-38,
+  "stands among all": true
+ },
+ {
+  "scenario": "priority",
+  "code": "P7",
+  "says": "Going home with 1,400 gold gains on farming, compared with going home without gold",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 97.71,
+  "half": 85.48,
+  "verdict": "supported",
+  "scenes": 1993,
+  "exploring": [
+   16.46,
+   99.18
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.008883706450243105,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P8",
+  "says": "Priority is worth more when the enemies contest than when they stay away",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 50.99,
+  "half": 68.89,
+  "verdict": "inconclusive",
+  "scenes": 2237,
+  "exploring": [
+   31.6,
+   84.29
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.09021991726342972,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P9",
+  "says": "Priority from the crash on takes more dragons than farming and reacting when the enemies contest",
+  "found": true,
+  "measure": "dragons",
+  "second": 300,
+  "sign": 1,
+  "value": -0.0,
+  "half": 0.06,
+  "verdict": "inconclusive",
+  "scenes": 1424,
+  "exploring": [
+   0.13,
+   0.07
+  ],
+  "exploring said": "supported",
+  "p": 1.0,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P10",
+  "says": "Going home early and being back at the pit takes more dragons than farming and reacting when the enemies contest",
+  "found": true,
+  "measure": "dragons",
+  "second": 300,
+  "sign": 1,
+  "value": 0.08,
+  "half": 0.06,
+  "verdict": "supported",
+  "scenes": 1424,
+  "exploring": [
+   0.17,
+   0.06
+  ],
+  "exploring said": "supported",
+  "p": 0.0022732210084995545,
+  "stands among all": false
+ },
+ {
+  "scenario": "priority",
+  "code": "P11",
+  "says": "Conceding gains gold on contesting",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 413.65,
+  "half": 63.85,
+  "verdict": "supported",
+  "scenes": 1424,
+  "exploring": [
+   374.64,
+   73.35
+  ],
+  "exploring said": "supported",
+  "p": 9.484715502394805e-50,
+  "stands among all": true
+ },
+ {
+  "scenario": "priority",
+  "code": "P12",
+  "says": "Conceding gains more gold for a weaker team than for a stronger one",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 384.08,
+  "half": 161.27,
+  "verdict": "supported",
+  "scenes": 949,
+  "exploring": [
+   453.03,
+   189.62
+  ],
+  "exploring said": "supported",
+  "p": 4.995418634626975e-08,
+  "stands among all": true
+ },
+ {
+  "scenario": "priority",
+  "code": "P13",
+  "says": "The shove at once costs XP against farming and reacting",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": -1,
+  "value": -164.12,
+  "half": 41.07,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   -126.99,
+   50.6
+  ],
+  "exploring said": "supported",
+  "p": 5.849182192860969e-20,
+  "stands among all": true
+ },
+ {
+  "scenario": "recall",
+  "code": "R1",
+  "says": "After a crash with gold to spend, going home at once beats another wave",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 13.45,
+  "half": 39.81,
+  "verdict": "negligible",
+  "scenes": 2056,
+  "exploring": [
+   25.85,
+   46.66
+  ],
+  "exploring said": "negligible",
+  "p": 0.43931547294351786,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R2",
+  "says": "Staying gains when the enemy mid is hurt",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -64.46,
+  "half": 94.9,
+  "verdict": "inconclusive",
+  "scenes": 1523,
+  "exploring": [
+   60.12,
+   99.26
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.11999767561913828,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R3",
+  "says": "Staying gains when the enemy mid has just gone home",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -18.1,
+  "half": 70.38,
+  "verdict": "negligible",
+  "scenes": 3000,
+  "exploring": [
+   13.88,
+   75.37
+  ],
+  "exploring said": "negligible",
+  "p": 0.5560797548323101,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R4",
+  "says": "Going home gains more with 1,500 gold than with 300",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 29.6,
+  "half": 84.51,
+  "verdict": "inconclusive",
+  "scenes": 1994,
+  "exploring": [
+   -31.65,
+   95.73
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.42270780467559194,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R5",
+  "says": "Going home gains more with little HP than with nearly full HP",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 96.77,
+  "half": 77.04,
+  "verdict": "supported",
+  "scenes": 1992,
+  "exploring": [
+   54.87,
+   96.65
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.004037530215764256,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R6",
+  "says": "Going home at once gains when a dragon comes in 75 s",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 25.1,
+  "half": 67.6,
+  "verdict": "negligible",
+  "scenes": 3000,
+  "exploring": [
+   11.57,
+   74.93
+  ],
+  "exploring said": "negligible",
+  "p": 0.39537525703935394,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R7",
+  "says": "Staying too long costs: until pressed is worse than going home at once",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": 9.91,
+  "half": 32.07,
+  "verdict": "negligible",
+  "scenes": 3000,
+  "exploring": [
+   -26.2,
+   40.11
+  ],
+  "exploring said": "negligible",
+  "p": 0.47936303640447114,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R8",
+  "says": "The visit to the bottom lane gains when their carry and support are hurt",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -50.93,
+  "half": 67.11,
+  "verdict": "inconclusive",
+  "scenes": 3000,
+  "exploring": [
+   -31.13,
+   80.31
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.08236429101565283,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R9",
+  "says": "Staying gains XP when the enemy mid is hurt",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": 1,
+  "value": 82.56,
+  "half": 120.54,
+  "verdict": "inconclusive",
+  "scenes": 1523,
+  "exploring": [
+   303.05,
+   118.77
+  ],
+  "exploring said": "supported",
+  "p": 0.11693318353647633,
+  "stands among all": false
+ },
+ {
+  "scenario": "recall",
+  "code": "R10",
+  "says": "Going home at once gains XP when a dragon comes in 75 s",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": 1,
+  "value": 133.28,
+  "half": 76.76,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   221.9,
+   88.7
+  ],
+  "exploring said": "supported",
+  "p": 7.054540721038365e-05,
+  "stands among all": true
+ },
+ {
+  "scenario": "recall",
+  "code": "R11",
+  "says": "The visit to the bottom lane loses gold against going home at once",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": -201.65,
+  "half": 32.2,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   -221.87,
+   38.07
+  ],
+  "exploring said": "supported",
+  "p": 1.3284836295119087e-46,
+  "stands among all": true
+ },
+ {
+  "scenario": "recall",
+  "code": "R12",
+  "says": "Going home at once beats another wave in XP",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": 1,
+  "value": 71.19,
+  "half": 39.94,
+  "verdict": "supported, but small",
+  "scenes": 3000,
+  "exploring": [
+   86.13,
+   43.95
+  ],
+  "exploring said": "supported, but small",
+  "p": 4.5041958704081973e-05,
+  "stands among all": true
+ },
+ {
+  "scenario": "roam",
+  "code": "M1",
+  "says": "When the targets have time, shoving first beats going now",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 72.59,
+  "half": 45.76,
+  "verdict": "supported",
+  "scenes": 1482,
+  "exploring": [
+   31.57,
+   58.32
+  ],
+  "exploring said": "negligible",
+  "p": 0.0002822307613074815,
+  "stands among all": true
+ },
+ {
+  "scenario": "roam",
+  "code": "M2",
+  "says": "Going now gains on shoving first when the targets leave in 15 s",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -38.73,
+  "half": 58.96,
+  "verdict": "negligible",
+  "scenes": 3000,
+  "exploring": [
+   -82.77,
+   69.78
+  ],
+  "exploring said": "contradicted",
+  "p": 0.13268127120174628,
+  "stands among all": false
+ },
+ {
+  "scenario": "roam",
+  "code": "M3",
+  "says": "Roaming gains more on hurt targets",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -0.6,
+  "half": 64.22,
+  "verdict": "negligible",
+  "scenes": 3000,
+  "exploring": [
+   -34.04,
+   73.16
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.9829378521933766,
+  "stands among all": false
+ },
+ {
+  "scenario": "roam",
+  "code": "M4",
+  "says": "Roaming gains more on targets at our tower than at theirs",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 73.67,
+  "half": 70.96,
+  "verdict": "supported",
+  "scenes": 1973,
+  "exploring": [
+   47.85,
+   88.32
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.01748164067509132,
+  "stands among all": false
+ },
+ {
+  "scenario": "roam",
+  "code": "M5",
+  "says": "A mid laner who loses the lane gains more by going than one who wins it",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 29.37,
+  "half": 73.88,
+  "verdict": "inconclusive",
+  "scenes": 1961,
+  "exploring": [
+   -66.64,
+   91.69
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.3628429970076665,
+  "stands among all": false
+ },
+ {
+  "scenario": "roam",
+  "code": "M6",
+  "says": "A roam pays less when the enemy mid follows",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": 73.54,
+  "half": 77.68,
+  "verdict": "inconclusive",
+  "scenes": 2012,
+  "exploring": [
+   120.29,
+   92.67
+  ],
+  "exploring said": "contradicted",
+  "p": 0.03023436332814924,
+  "stands among all": false
+ },
+ {
+  "scenario": "roam",
+  "code": "M7",
+  "says": "A roam pays less when the targets are warned",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": 59.7,
+  "half": 66.91,
+  "verdict": "inconclusive",
+  "scenes": 3000,
+  "exploring": [
+   9.28,
+   78.58
+  ],
+  "exploring said": "negligible",
+  "p": 0.04111732715388962,
+  "stands among all": false
+ },
+ {
+  "scenario": "roam",
+  "code": "M8",
+  "says": "With hurt targets in the open, a roam beats staying",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -214.68,
+  "half": 74.69,
+  "verdict": "contradicted",
+  "scenes": 512,
+  "exploring": [
+   -226.93,
+   99.33
+  ],
+  "exploring said": "contradicted",
+  "p": 4.728979688690923e-11,
+  "stands among all": true
+ },
+ {
+  "scenario": "roam",
+  "code": "M9",
+  "says": "A roam at once loses gold against staying",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": -213.01,
+  "half": 32.82,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   -200.03,
+   39.28
+  ],
+  "exploring said": "supported",
+  "p": 6.343915640388008e-50,
+  "stands among all": true
+ },
+ {
+  "scenario": "roam",
+  "code": "M10",
+  "says": "A roam after a shove loses gold against staying",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": -120.82,
+  "half": 28.28,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   -126.05,
+   32.75
+  ],
+  "exploring said": "supported",
+  "p": 1.3824117664078651e-22,
+  "stands among all": true
+ },
+ {
+  "scenario": "roam",
+  "code": "M11",
+  "says": "A roam at once kills more enemies than staying",
+  "found": true,
+  "measure": "their deaths",
+  "second": 120,
+  "sign": 1,
+  "value": 0.13,
+  "half": 0.02,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   0.09,
+   0.03
+  ],
+  "exploring said": "supported",
+  "p": 4.545771860137848e-50,
+  "stands among all": true
+ },
+ {
+  "scenario": "roam",
+  "code": "M12",
+  "says": "Shoving first loses less XP than going at once",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": 1,
+  "value": 196.81,
+  "half": 37.16,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   169.13,
+   44.19
+  ],
+  "exploring said": "supported",
+  "p": 7.959028576317928e-34,
+  "stands among all": true
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S1",
+  "says": "Going now gains more when the enemy mid takes 5 s or more than when it answers at once or goes first",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 38.38,
+  "half": 73.09,
+  "verdict": "inconclusive",
+  "scenes": 2493,
+  "exploring": [
+   103.09,
+   88.53
+  ],
+  "exploring said": "supported",
+  "p": 0.2293760383768017,
+  "stands among all": false
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S2",
+  "says": "Going now beats staying when the enemy mid stays or comes 5 s or more later",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -48.79,
+  "half": 51.44,
+  "verdict": "inconclusive",
+  "scenes": 1071,
+  "exploring": [
+   -26.62,
+   65.16
+  ],
+  "exploring said": "negligible",
+  "p": 0.029925191995542534,
+  "stands among all": false
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S3",
+  "says": "Going now gives our team more of the river's monsters than staying",
+  "found": false,
+  "measure": "gold from monsters",
+  "second": 60,
+  "sign": 1,
+  "value": 12.03,
+  "half": 2.76,
+  "verdict": "supported, but small",
+  "scenes": 2219,
+  "exploring": [
+   10.74,
+   3.44
+  ],
+  "exploring said": "supported, but small",
+  "p": 1.920846054781067e-23,
+  "stands among all": true
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S4",
+  "says": "Going now gains more with a scuttler than without one",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -61.82,
+  "half": 79.5,
+  "verdict": "inconclusive",
+  "scenes": 3000,
+  "exploring": [
+   -71.7,
+   87.91
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.07508423648228332,
+  "stands among all": false
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S5",
+  "says": "Going now gains less against a stronger enemy mid",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": -48.78,
+  "half": 83.7,
+  "verdict": "inconclusive",
+  "scenes": 2000,
+  "exploring": [
+   -67.04,
+   99.2
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.18219751347778274,
+  "stands among all": false
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S6",
+  "says": "With their wave at our tower, finishing the wave first gains on going now",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -74.67,
+  "half": 82.88,
+  "verdict": "inconclusive",
+  "scenes": 2010,
+  "exploring": [
+   -24.16,
+   98.3
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.03918353879020442,
+  "stands among all": false
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S7",
+  "says": "Staying earns the mid laner itself more minions than going now",
+  "found": false,
+  "measure": "own minions",
+  "second": 120,
+  "sign": 1,
+  "value": 2.69,
+  "half": 0.21,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   2.43,
+   0.24
+  ],
+  "exploring said": "supported",
+  "p": 5.600225896204768e-189,
+  "stands among all": true
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S8",
+  "says": "Going now gains more when the enemy jungler is hurt",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 143.14,
+  "half": 66.91,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   94.18,
+   78.68
+  ],
+  "exploring said": "supported",
+  "p": 9.73908444256909e-07,
+  "stands among all": true
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S9",
+  "says": "Coming close gains XP on staying",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": 1,
+  "value": 135.1,
+  "half": 50.16,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   120.95,
+   54.91
+  ],
+  "exploring said": "supported",
+  "p": 7.04165702036719e-10,
+  "stands among all": true
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S10",
+  "says": "Coming close gains more when the enemy mid takes 3 or 5 s than when it goes first",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 333.27,
+  "half": 97.62,
+  "verdict": "supported",
+  "scenes": 1531,
+  "exploring": [
+   378.68,
+   120.05
+  ],
+  "exploring said": "supported",
+  "p": 5.5165751081305995e-15,
+  "stands among all": true
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S11",
+  "says": "Going now loses against staying when the enemy mid is already on its way",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": -162.35,
+  "half": 77.08,
+  "verdict": "supported",
+  "scenes": 526,
+  "exploring": [
+   -223.42,
+   99.04
+  ],
+  "exploring said": "supported",
+  "p": 1.4268741660233586e-06,
+  "stands among all": true
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S12",
+  "says": "Going now gains more when the enemy mid takes 3 or 5 s than when it takes 10 s or never comes",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 58.68,
+  "half": 81.31,
+  "verdict": "inconclusive",
+  "scenes": 1969,
+  "exploring": [
+   120.19,
+   99.2
+  ],
+  "exploring said": "supported",
+  "p": 0.09854859163405405,
+  "stands among all": false
+ },
+ {
+  "scenario": "skirmish",
+  "code": "S13",
+  "says": "Going now gains more XP with our wave at their tower than with theirs at ours",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": 1,
+  "value": 283.85,
+  "half": 119.45,
+  "verdict": "supported",
+  "scenes": 2010,
+  "exploring": [
+   420.04,
+   146.92
+  ],
+  "exploring said": "supported",
+  "p": 5.346955038236474e-08,
+  "stands among all": true
+ },
+ {
+  "scenario": "invade",
+  "code": "I1",
+  "says": "With the enemy jungler far away, finishing the red camp first beats invading at once",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 59.01,
+  "half": 88.81,
+  "verdict": "inconclusive",
+  "scenes": 288,
+  "exploring": [
+   39.14,
+   86.53
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.12827713130325674,
+  "stands among all": false
+ },
+ {
+  "scenario": "invade",
+  "code": "I2",
+  "says": "Invading now gains on invading later when the enemy goes to its blue camp",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -114.28,
+  "half": 67.72,
+  "verdict": "contradicted",
+  "scenes": 1492,
+  "exploring": [
+   -72.7,
+   82.19
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.00011210762996794968,
+  "stands among all": true
+ },
+ {
+  "scenario": "invade",
+  "code": "I3",
+  "says": "An invasion gains more with the enemy jungler far away than close by",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -27.74,
+  "half": 75.4,
+  "verdict": "inconclusive",
+  "scenes": 1177,
+  "exploring": [
+   -96.17,
+   83.5
+  ],
+  "exploring said": "contradicted",
+  "p": 0.3997132754442265,
+  "stands among all": false
+ },
+ {
+  "scenario": "invade",
+  "code": "I4",
+  "says": "An invasion gains more with our minions ahead in mid and bottom than behind",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 8.08,
+  "half": 66.28,
+  "verdict": "negligible",
+  "scenes": 1344,
+  "exploring": [
+   32.18,
+   76.3
+  ],
+  "exploring said": "inconclusive",
+  "p": 0.7802100892997135,
+  "stands among all": false
+ },
+ {
+  "scenario": "invade",
+  "code": "I5",
+  "says": "An invasion gains more when our jungler is the stronger one",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 14.44,
+  "half": 60.54,
+  "verdict": "negligible",
+  "scenes": 2039,
+  "exploring": [
+   81.64,
+   70.42
+  ],
+  "exploring said": "supported",
+  "p": 0.5850850126746365,
+  "stands among all": false
+ },
+ {
+  "scenario": "invade",
+  "code": "I6",
+  "says": "An invasion of a full camp takes monsters from the enemy",
+  "found": false,
+  "measure": "their monsters",
+  "second": 120,
+  "sign": -1,
+  "value": -111.92,
+  "half": 4.38,
+  "verdict": "supported",
+  "scenes": 2247,
+  "exploring": [
+   -111.34,
+   5.57
+  ],
+  "exploring said": "supported",
+  "p": 0.0,
+  "stands among all": true
+ },
+ {
+  "scenario": "invade",
+  "code": "I7",
+  "says": "An invasion of a full camp with the enemy jungler far away beats the own jungle",
+  "found": false,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": -24.35,
+  "half": 60.9,
+  "verdict": "negligible",
+  "scenes": 424,
+  "exploring": [
+   -96.58,
+   72.29
+  ],
+  "exploring said": "contradicted",
+  "p": 0.36007397529045637,
+  "stands among all": false
+ },
+ {
+  "scenario": "invade",
+  "code": "I8",
+  "says": "An invasion makes our jungler die more often when the enemy jungler is close",
+  "found": false,
+  "measure": "own deaths",
+  "second": 120,
+  "sign": 1,
+  "value": 0.0,
+  "half": 0.03,
+  "verdict": "negligible",
+  "scenes": 1177,
+  "exploring": [
+   -0.01,
+   0.04
+  ],
+  "exploring said": "negligible",
+  "p": 1.0,
+  "stands among all": false
+ },
+ {
+  "scenario": "invade",
+  "code": "I9",
+  "says": "An invasion gains more XP when the enemy jungler goes to its red side",
+  "found": true,
+  "measure": "xp",
+  "second": 300,
+  "sign": 1,
+  "value": 775.6,
+  "half": 71.96,
+  "verdict": "supported",
+  "scenes": 2247,
+  "exploring": [
+   863.92,
+   85.69
+  ],
+  "exploring said": "supported",
+  "p": 2.1732964208745684e-134,
+  "stands among all": true
+ },
+ {
+  "scenario": "invade",
+  "code": "I10",
+  "says": "An invasion gains more gold when the enemy jungler goes to its red side",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 215.54,
+  "half": 53.42,
+  "verdict": "supported",
+  "scenes": 2247,
+  "exploring": [
+   222.87,
+   67.05
+  ],
+  "exploring said": "supported",
+  "p": 2.5660415421473347e-20,
+  "stands among all": true
+ },
+ {
+  "scenario": "invade",
+  "code": "I11",
+  "says": "An invasion beats the own jungle in gold when the enemy jungler goes to its red side",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": 1,
+  "value": 106.91,
+  "half": 35.86,
+  "verdict": "supported",
+  "scenes": 1122,
+  "exploring": [
+   97.77,
+   40.08
+  ],
+  "exploring said": "supported",
+  "p": 8.839640508072547e-12,
+  "stands among all": true
+ },
+ {
+  "scenario": "invade",
+  "code": "I12",
+  "says": "An invasion loses gold against the own jungle when the enemy jungler goes to its blue side",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": -108.63,
+  "half": 43.91,
+  "verdict": "supported",
+  "scenes": 1125,
+  "exploring": [
+   -125.1,
+   49.62
+  ],
+  "exploring said": "supported",
+  "p": 1.4891237830482448e-08,
+  "stands among all": true
+ },
+ {
+  "scenario": "invade",
+  "code": "I13",
+  "says": "Going to the bottom lane loses gold against the own jungle",
+  "found": true,
+  "measure": "gold",
+  "second": 300,
+  "sign": -1,
+  "value": -333.98,
+  "half": 29.5,
+  "verdict": "supported",
+  "scenes": 3000,
+  "exploring": [
+   -305.34,
+   36.46
+  ],
+  "exploring said": "supported",
+  "p": 4.5616666414796175e-148,
+  "stands among all": true
+ }
+]

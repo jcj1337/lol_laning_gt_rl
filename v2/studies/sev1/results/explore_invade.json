@@ -2626,6 +2626,7 @@
   {
    "code": "I1",
    "says": "With the enemy jungler far away, finishing the red camp first beats invading at once",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2649,6 +2650,7 @@
   {
    "code": "I2",
    "says": "Invading now gains on invading later when the enemy goes to its blue camp",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2672,6 +2674,7 @@
   {
    "code": "I3",
    "says": "An invasion gains more with the enemy jungler far away than close by",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2695,6 +2698,7 @@
   {
    "code": "I4",
    "says": "An invasion gains more with our minions ahead in mid and bottom than behind",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2718,6 +2722,7 @@
   {
    "code": "I5",
    "says": "An invasion gains more when our jungler is the stronger one",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2741,6 +2746,7 @@
   {
    "code": "I6",
    "says": "An invasion of a full camp takes monsters from the enemy",
+   "found in the exploratory book": false,
    "measure": "their monsters at 120 s",
    "expected": "below zero",
    "value": [
@@ -2768,6 +2774,7 @@
   {
    "code": "I7",
    "says": "An invasion of a full camp with the enemy jungler far away beats the own jungle",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2791,6 +2798,7 @@
   {
    "code": "I8",
    "says": "An invasion makes our jungler die more often when the enemy jungler is close",
+   "found in the exploratory book": false,
    "measure": "own deaths at 120 s",
    "expected": "above zero",
    "value": [
@@ -2812,6 +2820,126 @@
     "xp at 300 s": [
      199.62,
      122.07
+    ]
+   }
+  },
+  {
+   "code": "I9",
+   "says": "An invasion gains more XP when the enemy jungler goes to its red side",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    863.92,
+    85.69
+   ],
+   "scenes": 1199,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     201.3,
+     32.9
+    ],
+    "gold at 300 s": [
+     222.87,
+     67.05
+    ]
+   }
+  },
+  {
+   "code": "I10",
+   "says": "An invasion gains more gold when the enemy jungler goes to its red side",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    222.87,
+    67.05
+   ],
+   "scenes": 1199,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     201.3,
+     32.9
+    ],
+    "xp at 300 s": [
+     863.92,
+     85.69
+    ]
+   }
+  },
+  {
+   "code": "I11",
+   "says": "An invasion beats the own jungle in gold when the enemy jungler goes to its red side",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    97.77,
+    40.08
+   ],
+   "scenes": 593,
+   "games": 226,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     26.17,
+     13.81
+    ],
+    "xp at 300 s": [
+     805.61,
+     55.76
+    ]
+   }
+  },
+  {
+   "code": "I12",
+   "says": "An invasion loses gold against the own jungle when the enemy jungler goes to its blue side",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -125.1,
+    49.62
+   ],
+   "scenes": 606,
+   "games": 236,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -175.13,
+     28.7
+    ],
+    "xp at 300 s": [
+     -58.31,
+     67.42
+    ]
+   }
+  },
+  {
+   "code": "I13",
+   "says": "Going to the bottom lane loses gold against the own jungle",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -305.34,
+    36.46
+   ],
+   "scenes": 1600,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -326.53,
+     21.75
+    ],
+    "xp at 300 s": [
+     -333.35,
+     42.06
     ]
    }
   }

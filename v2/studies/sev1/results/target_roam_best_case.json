@@ -1,0 +1,139 @@
+{
+ "target": "roam best case",
+ "scenes": 1200,
+ "games": 255,
+ "futures of each": 1,
+ "reference": "stay",
+ "leads": {
+  "roam now": {
+   "gold at 300 s": [
+    -293.98,
+    43.09
+   ],
+   "xp at 300 s": [
+    -662.9,
+    56.7
+   ],
+   "their deaths at 120 s": [
+    0.2,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.07,
+    0.03
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -5.22,
+    2.84
+   ]
+  },
+  "shove, then roam": {
+   "gold at 300 s": [
+    -175.1,
+    34.79
+   ],
+   "xp at 300 s": [
+    -273.79,
+    43.03
+   ],
+   "their deaths at 120 s": [
+    0.07,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.05,
+    0.03
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -4.89,
+    2.77
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "B1",
+   "says": "In the best case a roam at once beats staying",
+   "measure": "gold at 300 s",
+   "value": [
+    -293.98,
+    43.09
+   ],
+   "scenes": 1200,
+   "verdict": "contradicted"
+  },
+  {
+   "code": "B2",
+   "says": "In the best case a roam after a shove beats staying",
+   "measure": "gold at 300 s",
+   "value": [
+    -175.1,
+    34.79
+   ],
+   "scenes": 1200,
+   "verdict": "contradicted"
+  },
+  {
+   "code": "B3",
+   "says": "In the best case a roam at once kills more enemies than staying",
+   "measure": "their deaths at 120 s",
+   "value": [
+    0.2,
+    0.03
+   ],
+   "scenes": 1200,
+   "verdict": "supported"
+  },
+  {
+   "code": "B4",
+   "says": "A stronger mid laner gains more by the roam than a weaker one",
+   "measure": "gold at 300 s",
+   "value": [
+    -42.43,
+    109.86
+   ],
+   "scenes": 770,
+   "verdict": "inconclusive"
+  }
+ ],
+ "the two targets": {
+  "stay": {
+   "one died within 60 s": [
+    0.048,
+    0.013
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.337,
+    0.028
+   ]
+  },
+  "roam now": {
+   "one died within 60 s": [
+    0.237,
+    0.025
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.519,
+    0.028
+   ]
+  },
+  "shove, then roam": {
+   "one died within 60 s": [
+    0.122,
+    0.019
+   ],
+   "one was below 25% at 30 or 60 s and lived": [
+    0.374,
+    0.029
+   ]
+  }
+ }
+}

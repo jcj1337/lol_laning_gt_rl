@@ -2944,6 +2944,7 @@
   {
    "code": "P1",
    "says": "In neutral scenes the shove close to the spawn beats the shove at once",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2967,6 +2968,7 @@
   {
    "code": "P2",
    "says": "Priority helps to get the dragon: a later shove takes more dragons than farming and reacting",
+   "found in the exploratory book": false,
    "measure": "dragons at 300 s",
    "expected": "above zero",
    "value": [
@@ -2994,6 +2996,7 @@
   {
    "code": "P3",
    "says": "The shove at once gains on the later one when the enemies come early",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -3017,6 +3020,7 @@
   {
    "code": "P4",
    "says": "A much stronger team needs priority less than an equal one",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "below zero",
    "value": [
@@ -3040,6 +3044,7 @@
   {
    "code": "P5",
    "says": "A much weaker team gains more by conceding than an equal one",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -3063,6 +3068,7 @@
   {
    "code": "P6",
    "says": "A much weaker team is better off conceding than contesting",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -3086,6 +3092,7 @@
   {
    "code": "P7",
    "says": "Going home with 1,400 gold gains on farming, compared with going home without gold",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -3107,8 +3114,137 @@
    }
   },
   {
+   "code": "P9",
+   "says": "Priority from the crash on takes more dragons than farming and reacting when the enemies contest",
+   "found in the exploratory book": true,
+   "measure": "dragons at 300 s",
+   "expected": "above zero",
+   "value": [
+    0.13,
+    0.07
+   ],
+   "scenes": 818,
+   "games": 242,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -5.12,
+     44.72
+    ],
+    "gold at 300 s": [
+     8.01,
+     73.5
+    ],
+    "xp at 300 s": [
+     -107.63,
+     85.91
+    ]
+   }
+  },
+  {
+   "code": "P10",
+   "says": "Going home early and being back at the pit takes more dragons than farming and reacting when the enemies contest",
+   "found in the exploratory book": true,
+   "measure": "dragons at 300 s",
+   "expected": "above zero",
+   "value": [
+    0.17,
+    0.06
+   ],
+   "scenes": 818,
+   "games": 242,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     52.1,
+     45.2
+    ],
+    "gold at 300 s": [
+     68.26,
+     75.49
+    ],
+    "xp at 300 s": [
+     -191.28,
+     76.03
+    ]
+   }
+  },
+  {
+   "code": "P11",
+   "says": "Conceding gains gold on contesting",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    374.64,
+    73.35
+   ],
+   "scenes": 818,
+   "games": 242,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     412.4,
+     46.19
+    ],
+    "xp at 300 s": [
+     384.44,
+     85.73
+    ]
+   }
+  },
+  {
+   "code": "P12",
+   "says": "Conceding gains more gold for a weaker team than for a stronger one",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    453.03,
+    189.62
+   ],
+   "scenes": 535,
+   "games": 220,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     267.54,
+     112.02
+    ],
+    "xp at 300 s": [
+     338.92,
+     195.38
+    ]
+   }
+  },
+  {
+   "code": "P13",
+   "says": "The shove at once costs XP against farming and reacting",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "below zero",
+   "value": [
+    -126.99,
+    50.6
+   ],
+   "scenes": 1600,
+   "games": 255,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -41.49,
+     24.89
+    ],
+    "gold at 300 s": [
+     -41.71,
+     42.34
+    ]
+   }
+  },
+  {
    "code": "P8",
    "says": "Priority is worth more when the enemies contest than when they stay away",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [

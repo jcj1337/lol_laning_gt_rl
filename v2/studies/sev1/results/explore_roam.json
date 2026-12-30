@@ -2013,6 +2013,7 @@
   {
    "code": "M1",
    "says": "When the targets have time, shoving first beats going now",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2036,6 +2037,7 @@
   {
    "code": "M2",
    "says": "Going now gains on shoving first when the targets leave in 15 s",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2059,6 +2061,7 @@
   {
    "code": "M3",
    "says": "Roaming gains more on hurt targets",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2082,6 +2085,7 @@
   {
    "code": "M4",
    "says": "Roaming gains more on targets at our tower than at theirs",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2105,6 +2109,7 @@
   {
    "code": "M5",
    "says": "A mid laner who loses the lane gains more by going than one who wins it",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2128,6 +2133,7 @@
   {
    "code": "M6",
    "says": "A roam pays less when the enemy mid follows",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "below zero",
    "value": [
@@ -2151,6 +2157,7 @@
   {
    "code": "M7",
    "says": "A roam pays less when the targets are warned",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "below zero",
    "value": [
@@ -2174,6 +2181,7 @@
   {
    "code": "M8",
    "says": "With hurt targets in the open, a roam beats staying",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2191,6 +2199,106 @@
     "xp at 300 s": [
      -358.49,
      95.74
+    ]
+   }
+  },
+  {
+   "code": "M9",
+   "says": "A roam at once loses gold against staying",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -200.03,
+    39.28
+   ],
+   "scenes": 1600,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -165.8,
+     23.99
+    ],
+    "xp at 300 s": [
+     -299.42,
+     42.73
+    ]
+   }
+  },
+  {
+   "code": "M10",
+   "says": "A roam after a shove loses gold against staying",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -126.05,
+    32.75
+   ],
+   "scenes": 1600,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -101.0,
+     17.85
+    ],
+    "xp at 300 s": [
+     -130.29,
+     38.25
+    ]
+   }
+  },
+  {
+   "code": "M11",
+   "says": "A roam at once kills more enemies than staying",
+   "found in the exploratory book": true,
+   "measure": "their deaths at 120 s",
+   "expected": "above zero",
+   "value": [
+    0.09,
+    0.03
+   ],
+   "scenes": 1600,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -165.8,
+     23.99
+    ],
+    "gold at 300 s": [
+     -200.03,
+     39.28
+    ],
+    "xp at 300 s": [
+     -299.42,
+     42.73
+    ]
+   }
+  },
+  {
+   "code": "M12",
+   "says": "Shoving first loses less XP than going at once",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    169.13,
+    44.19
+   ],
+   "scenes": 1600,
+   "games": 256,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     64.8,
+     22.92
+    ],
+    "gold at 300 s": [
+     73.99,
+     38.78
     ]
    }
   }

@@ -1856,6 +1856,7 @@
   {
    "code": "R1",
    "says": "After a crash with gold to spend, going home at once beats another wave",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -1879,6 +1880,7 @@
   {
    "code": "R2",
    "says": "Staying gains when the enemy mid is hurt",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -1902,6 +1904,7 @@
   {
    "code": "R3",
    "says": "Staying gains when the enemy mid has just gone home",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -1925,6 +1928,7 @@
   {
    "code": "R4",
    "says": "Going home gains more with 1,500 gold than with 300",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -1948,6 +1952,7 @@
   {
    "code": "R5",
    "says": "Going home gains more with little HP than with nearly full HP",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -1971,6 +1976,7 @@
   {
    "code": "R6",
    "says": "Going home at once gains when a dragon comes in 75 s",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -1994,6 +2000,7 @@
   {
    "code": "R7",
    "says": "Staying too long costs: until pressed is worse than going home at once",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "below zero",
    "value": [
@@ -2017,6 +2024,7 @@
   {
    "code": "R8",
    "says": "The visit to the bottom lane gains when their carry and support are hurt",
+   "found in the exploratory book": false,
    "measure": "gold at 300 s",
    "expected": "above zero",
    "value": [
@@ -2034,6 +2042,102 @@
     "xp at 300 s": [
      -5.99,
      84.31
+    ]
+   }
+  },
+  {
+   "code": "R9",
+   "says": "Staying gains XP when the enemy mid is hurt",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    303.05,
+    118.77
+   ],
+   "scenes": 786,
+   "games": 236,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     21.57,
+     66.12
+    ],
+    "gold at 300 s": [
+     60.12,
+     99.26
+    ]
+   }
+  },
+  {
+   "code": "R10",
+   "says": "Going home at once gains XP when a dragon comes in 75 s",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    221.9,
+    88.7
+   ],
+   "scenes": 1600,
+   "games": 253,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -20.3,
+     46.0
+    ],
+    "gold at 300 s": [
+     11.57,
+     74.93
+    ]
+   }
+  },
+  {
+   "code": "R11",
+   "says": "The visit to the bottom lane loses gold against going home at once",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -221.87,
+    38.07
+   ],
+   "scenes": 1600,
+   "games": 253,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -127.58,
+     26.37
+    ],
+    "xp at 300 s": [
+     -493.36,
+     46.99
+    ]
+   }
+  },
+  {
+   "code": "R12",
+   "says": "Going home at once beats another wave in XP",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    86.13,
+    43.95
+   ],
+   "scenes": 1600,
+   "games": 253,
+   "verdict": "supported, but small",
+   "beside": {
+    "gold at 120 s": [
+     -32.73,
+     22.76
+    ],
+    "gold at 300 s": [
+     27.01,
+     37.17
     ]
    }
   }

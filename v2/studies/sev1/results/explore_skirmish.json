@@ -2143,6 +2143,126 @@
      119.39
     ]
    }
+  },
+  {
+   "code": "S9",
+   "says": "Coming close gains XP on staying",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    120.95,
+    54.91
+   ],
+   "scenes": 1600,
+   "games": 255,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     30.48,
+     18.38
+    ],
+    "gold at 300 s": [
+     50.67,
+     34.27
+    ]
+   }
+  },
+  {
+   "code": "S10",
+   "says": "Coming close gains more when the enemy mid takes 3 or 5 s than when it goes first",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    378.68,
+    120.05
+   ],
+   "scenes": 817,
+   "games": 246,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     253.81,
+     65.98
+    ],
+    "xp at 300 s": [
+     662.56,
+     165.56
+    ]
+   }
+  },
+  {
+   "code": "S11",
+   "says": "Going now loses against staying when the enemy mid is already on its way",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "below zero",
+   "value": [
+    -223.42,
+    99.04
+   ],
+   "scenes": 292,
+   "games": 168,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     -169.2,
+     53.93
+    ],
+    "xp at 300 s": [
+     -440.44,
+     127.12
+    ]
+   }
+  },
+  {
+   "code": "S12",
+   "says": "Going now gains more when the enemy mid takes 3 or 5 s than when it takes 10 s or never comes",
+   "found in the exploratory book": true,
+   "measure": "gold at 300 s",
+   "expected": "above zero",
+   "value": [
+    120.19,
+    99.2
+   ],
+   "scenes": 1031,
+   "games": 249,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     4.87,
+     49.03
+    ],
+    "xp at 300 s": [
+     191.68,
+     141.59
+    ]
+   }
+  },
+  {
+   "code": "S13",
+   "says": "Going now gains more XP with our wave at their tower than with theirs at ours",
+   "found in the exploratory book": true,
+   "measure": "xp at 300 s",
+   "expected": "above zero",
+   "value": [
+    420.04,
+    146.92
+   ],
+   "scenes": 1050,
+   "games": 251,
+   "verdict": "supported",
+   "beside": {
+    "gold at 120 s": [
+     18.65,
+     49.15
+    ],
+    "gold at 300 s": [
+     67.79,
+     94.26
+    ]
+   }
   }
  ],
  "choosing": {

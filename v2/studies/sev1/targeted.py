@@ -27,7 +27,7 @@ import invade
 import moments as m
 import numpy as np
 import priority
-from playout import BOTH_REACT, KEPT, RESULTS, Book, Circumstance, Orders, Scenario, Scene, draw_scene, load, play_book, save
+from playout import BOTH_REACT, KEPT, RESULTS, Book, C, Circumstance, Orders, Scenario, Scene, draw_scene, load, play_book, save
 from reading import SMALL, VIEWS, Claim, choose, estimate, facts, features, gained, lead, let_in, test, verdict, worth_of_choosing, worth_of_knowing
 from scenarios import SCENARIOS
 from study import Z, bench_for, commit, games_of, pair
@@ -37,6 +37,7 @@ from lanesim.rift import RiftGame, Style
 
 FIRST_SCENE = 300_000
 DEEP = 32
+NEARLY_DEAD = 0.25
 ALL_ACTIVE = (Style.AGGRESSIVE, Style.AGGRESSIVE)
 
 
@@ -173,13 +174,22 @@ def playing_out(values: np.ndarray, game: np.ndarray) -> tuple[Any, float]:
     return estimate(gains, game), float(np.mean(moved))
 
 
+def escapes(book: Book, plan: int, game: np.ndarray) -> dict[str, list[float]]:
+    """Whether the weaker of the two targets was nearly dead at some mark in the first minute, whether it died, and whether it got away."""
+    rows = book.champions[:, plan, 0][:, [book.at(30), book.at(60)]][:, :, [m.THEIR_CARRY, m.THEIR_SUPPORT]]
+    share = rows[..., C["hp"]] / rows[..., C["max_hp"]]
+    died = rows[:, -1, :, C["deaths"]] > book.champions[:, plan, 0, book.at(0)][:, [m.THEIR_CARRY, m.THEIR_SUPPORT], C["deaths"]]
+    nearly = ((share < NEARLY_DEAD) & (rows[..., C["alive"]] > 0)).any(1)
+    return {"one died within 60 s": pair(estimate(died.any(1).astype(float), game), 3), "one was below 25% at 30 or 60 s and lived": pair(estimate((nearly & ~died).any(1).astype(float), game), 3)}
+
+
 def read(name: str) -> dict:
     target = TARGETS[name]
     bench = bench_for(target.scenario, "confirm")
     book, seat, base = load(KEPT / f"{file_of(name)}.npz", bench.ruleset), target.scenario.seat, target.plans[0]
     game = games_of(book, bench)
     out: dict[str, Any] = {"target": name, "scenes": len(book.scenes), "games": len(np.unique(game)), "futures of each": target.futures, "reference": base}
-    out["leads"] = {plan: {f"{measure} at {second} s": pair(estimate(lead(book, seat, measure, second, plan, base), game), 2) for measure, second in (("gold", 300), ("xp", 300), ("their deaths", 120), ("our deaths", 120), ("dragons", 300), ("their monsters", 120))} for plan in target.plans[1:]}
+    out["leads"] = {plan: {f"{measure} at {second} s": pair(estimate(lead(book, seat, measure, second, plan, base), game), 2) for measure, second in (("gold", 300), ("xp", 300), ("their deaths", 120), ("our deaths", 120), ("dragons", 300), ("their monsters", 120), ("gold from champions", 300), ("gold from minions", 300), ("gold from structures", 300))} for plan in target.plans[1:]}
     out["claims"] = []
     for claim in target.claims:
         of = test(book, seat, claim, game)
@@ -192,6 +202,7 @@ def read(name: str) -> dict:
             out[f"playing out for {measure}"] = {"gain": pair(gain), "leaves the fixed plan in": round(moved, 2)}
     if name == "tracking":
         out["by place"] = {place: {plan: {measure: pair(estimate(lead(book, seat, measure, 300, plan, base), game, at)) for measure in ("gold", "xp")} for plan in target.plans[1:]} for place in invade.PLACES for at in [np.array([v == place for v in facts(book, "their_jungler")])]}
+        out["who only asks where it is, and stays away from the wolves, gains on always invading"] = pair(estimate(np.where([v == "wolves" for v in facts(book, "their_jungler")], -lead(book, seat, "gold", 300, "invade now", base), 0.0), game))
         unseen = np.array([not v for v in facts(book, "shown")])
         for measure in ("gold", "xp"):
             leads = (of := gained(book, seat, measure, 300).mean(2)) - of[:, :1]
@@ -199,6 +210,8 @@ def read(name: str) -> dict:
             at = np.arange(len(leads))
             out[f"choosing for {measure}"] = {view: {"gain": pair(worth_of_choosing(leads, rule, game)), "leaves the fixed plan in": round(float((rule.plan != rule.fixed).mean()), 2)} for view, rule in rules.items()}
             out[f"knowing its place for {measure}"] = {"all scenes": pair(worth_of_knowing(leads, rules["state"], rules["player"], game)), "where it was not shown": pair(estimate(leads[at, rules["state"].plan] - leads[at, rules["player"].plan], game, unseen))}
+    if name == "roam best case":
+        out["the two targets"] = {plan: escapes(book, n, game) for n, plan in enumerate(target.plans)}
     if name == "ladder":
         out["price of a dragon"] = {str(step): price_of_a_dragon(book, seat, game, let_in(book, {"team_strength": (step,)} | _CONTESTED)) for step in (-2, 2)}
     return out
