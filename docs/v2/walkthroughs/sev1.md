@@ -1,6 +1,6 @@
 # SEV1: how one moment is played on in many ways
 
-This page explains the Python of `v2/studies/sev1` and the statistics behind it. It assumes [mc1_mc2.md](mc1_mc2.md) sections 7 and 8, on noisy scenes and on dice that a branch must not know. The results are in [sev1.md](../sev1.md), and the decisions are D-177 to D-182. SEV1 has no new C++.
+This page explains the Python of `v2/studies/sev1` and the statistics behind it. It assumes [mc1_mc2.md](mc1_mc2.md) sections 7 and 8, on noisy scenes and on dice that a branch must not know. The results are in [sev1.md](../sev1.md), and the decisions are D-177 to D-183. SEV1 has no new C++.
 
 ## 1. An experiment is data
 
@@ -115,6 +115,8 @@ now.game.step([RiftCommand(RiftTag.PLACE_CHAMPION, held // 5, held % 5, x=x, y=y
 ```
 
 The engine has no stun, and we did not add one. `roam_and_hold` uses the sandbox's own command to put the target back on its spot, for two seconds, once. The rules, the scripts and every other plan stay as they were, and no later study can meet this by accident.
+
+*The guess was mostly wrong.* The hold gave back 45 of the 290 gold that a roam loses. We had stopped asking too early. `chase.py` follows 400 roams second by second and shows that our mid laner comes near enough to attack in 36% of them, so the hold could seldom begin. Then we asked the question from the other end: `roam_for_a_sure_kill` hands the kill over. If even that hardly pays, the way is too dear, and help with one kill cannot repair it.
 
 `honest` does the same for the scuttler. There the enemy went on for up to 50 s after ours had turned round. Now it turns round too.
 

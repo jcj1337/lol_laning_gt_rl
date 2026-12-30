@@ -34,7 +34,7 @@ This is the owner's direction and is agreed (D-138). The destination is a simula
 
 **The order after F1.5.** E2 to E5 were built together (D-146), with one kit for all ten champions. [full_map.md](full_map.md) says what is there and what is simpler than the reference game. A deeper champion is added when a decision under study depends on it.
 
-**Learning inside the map has an order of its own.** The macro curriculum MC0 to MC7 goes from one champion who allocates its time to the whole game ([macro_curriculum.md](macro_curriculum.md)). MC0 is built. MC1 and MC2 were run with learners on 2026-12-29 and missed their pass lines, with a part of conditional timing found in MC2 ([mc1_mc2.md](mc1_mc2.md)). First scripted values exist for MC3, MC4 and MC6 ([macro_results.md](macro_results.md)). 54 more minutes of training and a study of plans that are chosen by playing them out followed the same day ([mc1_mc2_more.md](mc1_mc2_more.md)). Work has stopped there for the owner's review. We propose to check how much a new problem has to offer before a learner trains on it (O-91).
+**Learning inside the map has an order of its own.** The macro curriculum MC0 to MC7 goes from one champion who allocates its time to the whole game ([macro_curriculum.md](macro_curriculum.md)). MC0 is built. MC1 and MC2 were run with learners on 2026-12-29 and missed their pass lines, with a part of conditional timing found in MC2 ([mc1_mc2.md](mc1_mc2.md)). First scripted values exist for MC3, MC4 and MC6 ([macro_results.md](macro_results.md)). 54 more minutes of training and a study of plans that are chosen by playing them out followed the same day ([mc1_mc2_more.md](mc1_mc2_more.md)). The owner then asked for a validation of the environment without training, SEV1 (D-177). It valued five decisions of a strong player's list by playing them out ([sev1.md](sev1.md)). Work has stopped there for the owner's review. Before the next learner we propose to deal with the first deficiencies that SEV1 found (O-94).
 
 **What this changes below.** The stage called F3 held the kit and the economy, and F5 held the jungle, vision and roaming. The economy is now E1, except plates, tower gold, the pushing advantage and Homeguard. F5 is now E2 to E5. The older text of those sections stays as the list of their contents.
 
@@ -79,8 +79,9 @@ Decision D-90 records the change and supersedes D-35. D-91 to D-101 hold the cho
 | F3 | The full kit | proposed |
 | F4 | Champion archetypes and asymmetric matchups | proposed |
 | E2 to E5 | River access, objectives, jungle, more lanes, the whole map (F5 of the first version) | Built on 2026-12-29, accepted by the owner for exploratory progression the same day, on `main` since the tag `milestone/full-map` |
+| SEV1 | Strategic Environment Validation: do macro decisions matter, change with the scene and pay with what a player can see? | **Done on 2026-12-29** on the branch `v2/mc1-mc2`, waiting for the owner's review. Five experiments, 63 claims, no training. [sev1.md](sev1.md) has the report, the list of deficiencies and the choice of scenarios for a learner, [walkthroughs/sev1.md](walkthroughs/sev1.md) the code and the statistics. |
 | C | Pre-registered campaigns | proposed. One may follow any F stage whose game the owner declares frozen. |
-| A | Counterfactual evaluation of decisions | The primary long-term objective. Proposed. A first small experiment is done, F0 Checkpoint D. |
+| A | Counterfactual evaluation of decisions | The primary long-term objective. Proposed. A first small experiment is done, F0 Checkpoint D. SEV1 built a tool that branches any scripted game of the full map (`v2/studies/sev1/playout.py`). |
 | X2, X3 | Human vs Agent, Human vs Human | not started |
 
 ## The revised sequence
@@ -261,7 +262,7 @@ A campaign is how a result becomes a finding. It needs a game the owner has decl
 
 ### A: counterfactual evaluation of decisions
 
-The primary long-term objective. A snapshot of a game is branched, one side follows an alternative plan for a set time, and the paired difference in outcome values the decision (architecture.md §3.4). With trained agents as the players of both branches, this is the core of a post-game advisor: "from this state, recalling was worth this much more than staying". It needs a game faithful enough that the answer means something, which is what the fidelity stages measure. The application is not scheduled. Its method is tested in small from F0 Checkpoint D, and the same decision set is repeated at each later stage (research_framework.md §3).
+The primary long-term objective. A snapshot of a game is branched, one side follows an alternative plan for a set time, and the paired difference in outcome values the decision (architecture.md §3.4). With trained agents as the players of both branches, this is the core of a post-game advisor: "from this state, recalling was worth this much more than staying". It needs a game faithful enough that the answer means something, which is what the fidelity stages measure. The application is not scheduled. SEV1 says what one moment of a game costs: luck spreads a plan's lead by 510 to 930 gold, so 100 to 330 futures of each plan are needed to know it to 100 gold, five to twenty seconds of computing for each plan ([sev1.md](sev1.md) §8.4). Its method is tested in small from F0 Checkpoint D, and the same decision set is repeated at each later stage (research_framework.md §3).
 
 ## How the first plan maps onto the new one
 

@@ -50,6 +50,7 @@ through self-play on an economic objective. It has two generations.
 | Values of the first macro decisions | `docs/v2/macro_results.md` |
 | MC1 and MC2 trained further, plans chosen by playing them out, why branches need new dice | `docs/v2/mc1_mc2_more.md` |
 | MC1 and MC2 with learners: the report, what a dragon is worth, what is scripted and what is learned | `docs/v2/mc1_mc2.md`, `docs/v2/learning_architecture.md`, code in `docs/v2/walkthroughs/mc1_mc2.md` |
+| Whether macro decisions matter in the simulator (SEV1), its deficiencies, which scenes suit a learner, how to branch a game | `docs/v2/sev1.md`, code and statistics in `docs/v2/walkthroughs/sev1.md` |
 | How fast the full map is and what learning on it would cost | `docs/v2/rift_benchmark.md` |
 | Rules of the S3 engine that a learning agent could exploit, and open owner decisions | `docs/v2/s3_closeout.md` |
 | What is uncertain about minion targeting | `docs/v2/targeting_review.md` |
@@ -170,6 +171,7 @@ cmake --preset clang-release && cmake --build --preset clang-release && ctest --
 "$LANESIM_PY" studies/rift_map/make_replays.py                  # the full map's replays for the viewer, then open /rift.html
 "$LANESIM_PY" studies/rift_macro/run.py                         # values of the macro decisions, about 13 minutes. --read shows the last ones.
 "$LANESIM_PY" studies/rift_learning/ledger.py                   # MC1 and MC2: the training minutes spent. Each program there says how it runs.
+"$LANESIM_PY" studies/sev1/study.py read invade --book confirm   # SEV1: a book of branched games. compute.py shows the minutes spent.
 "$LANESIM_PY" bench/f0_bench.py plan                           # what a full benchmark run would do and take. Runs nothing.
 "$LANESIM_PY" bench/f0_bench.py all --smoke                    # smoke size, needs lanesim_env_bench from clang-release. A full run needs the owner's approval.
 "$LANESIM_PY" -m lanesim.rl.train --help                       # the PPO trainer. Runs above 200,000 agent transitions need --confirm-long-run.

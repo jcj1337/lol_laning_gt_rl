@@ -1,0 +1,280 @@
+{
+ "whole games": {
+  "pairs": 3300,
+  "scripted games": 509,
+  "points for 1,000 gold, 1,000 XP, a dragon": [
+   4.1,
+   1.2,
+   3.7
+  ],
+  "points that no lead explains": -0.1,
+  "a dragon in gold": 896,
+  "95% of the redrawn values lie between": [
+   214,
+   3198
+  ],
+  "share of redrawn differences of wins below zero": 0.991
+ },
+ "half of an interval, in standard errors": 1.98,
+ "dragon": {
+  "contested, seconds until our mid laner is at the pit, median of those who come": {
+   "shove now": 59.0,
+   "shove later": 75.0,
+   "farm and react": 100.0,
+   "go home": 73.0,
+   "concede": 151.5
+  },
+  "shove now": {
+   "enemies that our team sees, more than after farming": [
+    0.18,
+    0.03
+   ],
+   "of ours that they see, more than after farming": [
+    -0.33,
+    0.03
+   ],
+   "contested, ours at the pit when the dragon comes, more than after farming": [
+    0.29,
+    0.06
+   ]
+  },
+  "go home": {
+   "enemies that our team sees, more than after farming": [
+    0.05,
+    0.03
+   ],
+   "of ours that they see, more than after farming": [
+    -0.2,
+    0.03
+   ],
+   "contested, ours at the pit when the dragon comes, more than after farming": [
+    0.44,
+    0.05
+   ]
+  },
+  "contested, dragons by shoving at once, ours less theirs": {
+   "confirm": [
+    -0.0,
+    0.05
+   ],
+   "deep priority": [
+    0.12,
+    0.06
+   ],
+   "ladder": [
+    -0.05,
+    0.06
+   ]
+  }
+ },
+ "roam": {
+  "shove, then roam": {
+   "kills less deaths of the team": [
+    -0.06,
+    0.04
+   ],
+   "deaths of our mid laner": [
+    0.07,
+    0.01
+   ],
+   "gold from champions": [
+    -24.0,
+    16.0
+   ]
+  },
+  "roam now": {
+   "kills less deaths of the team": [
+    -0.08,
+    0.04
+   ],
+   "deaths of our mid laner": [
+    0.12,
+    0.02
+   ],
+   "gold from champions": [
+    -27.0,
+    19.0
+   ]
+  }
+ },
+ "scuttler": {
+  "going now, enemy never comes less enemy comes 6 or 11 s after us": {
+   "gold from champions": [
+    137.0,
+    64.0
+   ],
+   "gold from minions": [
+    -169.0,
+    42.0
+   ]
+  },
+  "coming close against staying, by the enemy jungler's HP": {
+   "50%": [
+    113.0,
+    39.0
+   ],
+   "90%": [
+    -11.0,
+    38.0
+   ]
+  },
+  "coming close against going now, hurt enemy jungler": [
+   47.0,
+   38.0
+  ],
+  "best plan by the wave": {
+   "-5": {
+    "gold": "come close",
+    "xp": "come close"
+   },
+   "0": {
+    "gold": "come close",
+    "xp": "come close"
+   },
+   "5": {
+    "gold": "come close",
+    "xp": "come close"
+   }
+  },
+  "coming close, second by second": {
+   "30": {
+    "gold from minions": [
+     -4.0,
+     2.0
+    ],
+    "gold from champions": [
+     -32.0,
+     9.0
+    ],
+    "xp": [
+     -36.0,
+     10.0
+    ]
+   },
+   "60": {
+    "gold from minions": [
+     61.0,
+     5.0
+    ],
+    "gold from champions": [
+     -55.0,
+     11.0
+    ],
+    "xp": [
+     116.0,
+     18.0
+    ]
+   },
+   "120": {
+    "gold from minions": [
+     79.0,
+     6.0
+    ],
+    "gold from champions": [
+     -55.0,
+     13.0
+    ],
+    "xp": [
+     102.0,
+     20.0
+    ]
+   },
+   "300": {
+    "gold from minions": [
+     83.0,
+     13.0
+    ],
+    "gold from champions": [
+     -45.0,
+     22.0
+    ],
+    "xp": [
+     135.0,
+     43.0
+    ]
+   }
+  }
+ },
+ "invasion": {
+  "the enemy goes to its blue side, going later against going now": {
+   "gold": [
+    96.0,
+    50.0
+   ],
+   "our monsters": [
+    40.0,
+    11.0
+   ],
+   "their monsters": [
+    -7.0,
+    9.0
+   ],
+   "gold from champions": [
+    38.0,
+    34.0
+   ],
+   "gold from minions": [
+    8.0,
+    22.0
+   ]
+  },
+  "the enemy at its raptors or krugs, its own monsters, going later against going now": [
+   65.0,
+   5.0
+  ],
+  "staying away from the wolves, gold on always invading": {
+   "in every scene": [
+    31.4,
+    18.5
+   ],
+   "where it was shown": [
+    35.7,
+    24.9
+   ],
+   "used only where it was shown, over all scenes": [
+    17.6,
+    12.3
+   ],
+   "scenes in which the rule stays": 0.32,
+   "pairs of games that show the first one with 80%": 1100.0
+  },
+  "aggressive script, an invasion against the own jungle, gold": [
+   -94.0,
+   42.0
+  ]
+ },
+ "plans of the deep books": {
+  "priority": {
+   "left out": [
+    "shove later",
+    "go home"
+   ],
+   "best on average": "concede"
+  },
+  "recall": {
+   "left out": [
+    "until pressed"
+   ],
+   "best on average": "until pressed"
+  },
+  "roam": {
+   "left out": [
+    "threaten"
+   ],
+   "best on average": "stay"
+  },
+  "skirmish": {
+   "left out": [
+    "wave first"
+   ],
+   "best on average": "come close"
+  },
+  "invade": {
+   "left out": [
+    "look and leave",
+    "bottom lane"
+   ],
+   "best on average": "own jungle"
+  }
+ }
+}

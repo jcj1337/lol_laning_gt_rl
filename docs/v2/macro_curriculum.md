@@ -1,6 +1,6 @@
 # The macro curriculum
 
-Status: written 2026-12-29, brought up to date the same day after MC1 and MC2. MC0 is built. **MC1 and MC2 were run with learners and missed their pass lines** ([mc1_mc2.md](mc1_mc2.md)), and missed them again after 54 more minutes ([mc1_mc2_more.md](mc1_mc2_more.md)). MC3, MC4 and MC6 have first scripted values ([macro_results.md](macro_results.md)). MC5 and MC7 are plans.
+Status: written 2026-12-29, brought up to date the same day after MC1 and MC2. MC0 is built. **MC1 and MC2 were run with learners and missed their pass lines** ([mc1_mc2.md](mc1_mc2.md)), and missed them again after 54 more minutes ([mc1_mc2_more.md](mc1_mc2_more.md)). MC3, MC4 and MC6 have first scripted values ([macro_results.md](macro_results.md)), and SEV1 added larger and confirmed ones for MC2, MC3 and MC4 ([sev1.md](sev1.md)). MC5 and MC7 are plans.
 
 This page orders the macro questions from the simplest to the whole game. Each level is a **kind of situation that we evaluate, and never an action or a reward.** An agent is not told that it is "roaming" or "preparing an objective". It moves, attacks and spends time, and we look at what that earned.
 
@@ -12,9 +12,9 @@ The names start with MC, because V1 used M1 to M6 for its milestones, and F and 
 |---|---|---|---|---|
 | **MC0** | Does the map work? Ten champions, structures, camps, objectives, sight, an end | computation | not applicable | Built, tested and measured |
 | **MC1** | One champion, several incomes: which first? | one champion's time | "Nearest camp first" when a deadline comes. "Clear the wave" when the wave is safe and the camp is large. | Exact for the first clear. A learner is as good as the best simple rule for the next camp (MC1a) and a little behind the script between camps, lanes and home (MC1b). |
-| **MC2** | Is a wave worth pushing before an objective? | time before a known moment | When the objective is already there, or when the push cannot reach a tower | A learner found a part of conditional timing and is level with a good rule. Pushing first showed no gain. |
-| **MC3** | What does it cost to leave a lane, and what does it cost not to answer? | presence in a lane | When the own wave is lost at the tower. When the target steps back in time. | First values |
-| **MC4** | What is it worth to know where the enemy is? | sight, wards | When the ward costs more time than the knowledge saves | One pair of values with a known enemy. No study of wards or uncertainty yet. |
+| **MC2** | Is a wave worth pushing before an objective? | time before a known moment | When the objective is already there, or when the push cannot reach a tower | A learner found a part of conditional timing and is level with a good rule. Pushing first showed no gain, and SEV1 confirms that on new scenes. The likely cause is that nothing in the simulator rewards whoever arrives first. |
+| **MC3** | What does it cost to leave a lane, and what does it cost not to answer? | presence in a lane | When the own wave is lost at the tower. When the target steps back in time. | A roam from mid does not pay, even with a sure kill, because leaving the lane costs more than one kill brings (SEV1). Not a question for a learner before that is understood (O-95). |
+| **MC4** | What is it worth to know where the enemy is? | sight, wards | When the ward costs more time than the knowledge saves | The place of the enemy jungler decides an invasion (SEV1). A rule that stays out when the enemy is at its wolves gains 31 ±19 gold if it always knows, and 18 ±12 if it knows only what was shown. A ward that one places oneself costs more than it tells. |
 | **MC5** | Do several learners share work without being told to? | agreement | When the leader's plan is worse than five separate ones | Planned |
 | **MC6** | Give up one thing for another across the map | bodies on each side | "Always contest" when two are missing | First values |
 | **MC7** | The whole game | all of these | Any plan that does not end the game | Scripts play it. Nothing learned. |
@@ -86,7 +86,7 @@ It learns by PPO with a small network, is paid the difference in gold and XP, an
 
 ## What is still missing for the later levels
 
-- MC4 needs starts in which only the hidden enemy differs, so that the value of knowing can be computed as the gain of the best answer with sight over the best without.
+- MC4 has its starts since SEV1: the enemy jungler stands at one of three camps and its own script says where it goes next (`studies/sev1/targeted.py`, "tracking").
 - MC5 needs at least two learners on a team and a measure of who does what.
 - Every level needs to know how much of a gain a player could have known. For MC1 and MC2 this is measured, and it is little: 34 ±95 and 112 ±148 gold for one decision ([mc1_mc2_more.md](mc1_mc2_more.md) §6). We propose this check before any learner trains on a new level (O-91).
 - Vision items, a control ward and a sweeper are not in the rules.

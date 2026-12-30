@@ -26,5 +26,6 @@
 {"run": "target roam with a hold", "began": "2026-12-29 23:14", "limit": 8.0, "minutes": 3.69, "scenes": 1000, "futures": 3000, "commit": "51afffb"},
 {"run": "target honest answer", "began": "2026-12-29 23:18", "limit": 8.0, "minutes": 2.76, "scenes": 1200, "futures": 3600, "commit": "51afffb"},
 {"run": "chase", "began": "2026-12-29 23:23", "limit": 5.0, "minutes": 0.22, "scenes": 800},
-{"run": "target roam with a sure kill", "began": "2026-12-29 23:25", "limit": 8.0, "minutes": 2.22, "scenes": 1000, "futures": 3000, "commit": "360f1eb"}
+{"run": "target roam with a sure kill", "began": "2026-12-29 23:25", "limit": 8.0, "minutes": 2.22, "scenes": 1000, "futures": 3000, "commit": "360f1eb"},
+{"run": "whole priority again", "began": "2026-12-29 23:29", "limit": 38.0, "minutes": 26.52, "scenes": 2000, "futures": 4000, "commit": "21f841c"}
 ]

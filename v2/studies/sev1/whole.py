@@ -18,6 +18,7 @@ before the book was played.)
 It won 4.0 +-3.6 points less often. An interval that only just leaves out zero is thin ground for saying that five minutes of
 gold rank these plans wrongly. So the decision is played again with `--book again`, in 2,000 new scenes from scripted games
 that no other book used. Before that was played we expected 4 points again. If its interval holds zero, the report says so.
+(It does: 1.9 +-3.0 points less often.)
 """
 
 import argparse
