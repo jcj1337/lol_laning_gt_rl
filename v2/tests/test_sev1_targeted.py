@@ -100,11 +100,22 @@ def test_the_price_of_a_dragon_is_gold_gained_for_dragons_lost():
     rng, n = np.random.default_rng(5), 900
     champions, teams = np.zeros((n, 2, 1, 7, 10, len(playout.OF_CHAMPION))), np.zeros((n, 2, 1, 7, 2, len(playout.OF_TEAM)))
     champions[:, 1, 0, -1, 0, playout.C["gold"]] = 300.0 + rng.normal(size=n) * 500.0
+    champions[:, 1, 0, -1, 0, playout.C["xp"]] = 150.0
     teams[:, 1, 0, -1, 1, playout.T["dragons"]] = rng.random(n) < 0.5
     empty = np.zeros((n, 0))
     book = playout.Book("x", ("farm and react", "concede"), [], champions, teams, empty, empty, empty, empty, empty)
     says = targeted.price_of_a_dragon(book, 2, np.arange(n) // 3, np.ones(n, dtype=bool))
     assert says["price"][0] == pytest.approx(600, abs=says["price"][1]) and 40 < says["price"][1] < 120
+    assert says["price with XP at par"][0] == pytest.approx(says["price"][0] + 150 / says["dragons given up"][0], abs=5)
+
+
+def test_risk_is_read_within_a_scene_and_not_between_scenes():
+    rng = np.random.default_rng(6)
+    of_the_scene = rng.normal(size=(400, 1, 1)) * 2_000
+    values = of_the_scene + np.array([100.0, 300.0])[:, None] * rng.normal(size=(400, 2, 32))
+    calm, wild = targeted.risk(values, np.arange(400))
+    assert calm["spread within a scene"] == pytest.approx(100, abs=5) and wild["spread within a scene"] == pytest.approx(300, abs=15)
+    assert wild["at 10%"][0] < -200 and wild["at 90%"][0] > 200 and calm["at 10%"][0] == 0
 
 
 def follow(setup, scenario, scene, moment, plan, seconds):

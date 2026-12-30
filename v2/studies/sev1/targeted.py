@@ -4,7 +4,8 @@
     "$LANESIM_PY" studies/sev1/targeted.py read tracking
 
 Each target changes one thing in a scenario of SEV1 and says before it is played what we expect of it. Its scenes begin at
-300,000, so no other book has them.
+300,000, so none of the large books has them. Two targets of one scenario begin with the same scenes and dice: "roam with a hold"
+repeats the first 1,000 scenes of the best case, so what it says about going and staying is no second test of that.
 
 - roam best case. In the exploratory book no kind of scene rewarded a roam. Here everything speaks for one: hurt targets at our
   tower that stay, an enemy mid who farms, no warning. If a roam loses here as well, the simulator has no good roams.
@@ -15,9 +16,11 @@ Each target changes one thing in a scenario of SEV1 and says before it is played
 - aggressive. The other seats and the play after the plans come from the most active script. We expect the same signs.
 - roam with a hold. In the best case the targets walked home at 7 to 19% HP, as fast as their chasers. If that is why a roam fails,
   one that can hold its target for 2 s has to kill more. The simulator has no such ability, so the study's own code puts the target
-  back on its spot for two seconds, once. We expect more kills, and we do not know whether they pay for the lost wave.
+  back on its spot for two seconds, once. Being put back also ends an attack in its windup and a recall, so the hold is a little
+  stronger than a root. We expect more kills, and we do not know whether they pay for the lost wave.
 - honest answer. The enemy mid laner of the large scuttler book went on for 50 s after ours had turned round. Here it goes home
-  to its lane as soon as ours is back. We expect that coming close and going back gains nothing any more.
+  to its lane as soon as ours is back. We expect that coming close and going back gains nothing any more, so that U1 and U2 fail.
+  The answers here come 0 to 10 s after us. In the same scenes of the large book the trick gained 135 gold and 295 XP.
 - deep. A few scenes in 32 futures each. They separate what the scene does to a plan's lead from what the dice do.
 """
 
@@ -36,7 +39,7 @@ import roam
 import skirmish
 from moments import MID
 from playout import BOTH_REACT, KEPT, RESULTS, Act, Book, C, Circumstance, Job, Now, Orders, Scenario, Scene, Step, draw_scene, farm, hunt, load, play_book, save
-from reading import SMALL, VIEWS, Claim, choose, estimate, facts, features, gained, lead, let_in, test, verdict, worth_of_choosing, worth_of_knowing
+from reading import SMALL, VIEWS, Claim, choose, estimate, facts, features, gained, lead, let_in, test, verdict, worth_of_choosing
 from scenarios import SCENARIOS
 from study import Z, bench_for, commit, games_of, pair
 
@@ -88,14 +91,14 @@ def roam_and_hold(setup: rift.RiftSetup, scene: Scene) -> Orders:
 
 
 def only_while_we_are_gone(seconds: float, act: Act) -> Act:
-    """As `skirmish.after_us`, but whoever answers goes back to its lane when our mid laner is back on ours."""
+    """As `skirmish.after_us`, but whoever answers goes back to its lane when our mid laner is back on ours. One who fell is not back."""
     left: list[int] = []
 
     def rule(now: Now, seat: int) -> tuple:
         off = np.hypot(*(m.lane_of(now.setup, MID).points - np.array(now.places[m.OUR_MID])).T).min() > skirmish.OFF_THE_LANE
-        if not off or not now.alive[m.OUR_MID]:
+        if now.alive[m.OUR_MID] and not off:
             left.clear()
-        elif not left:
+        elif now.alive[m.OUR_MID] and not left:
             left.append(now.second)
         return act(now, seat) if left and now.second >= left[0] - 2 + seconds else farm(MID)
     return rule
@@ -187,16 +190,21 @@ def play(name: str, limit: float) -> None:
 
 
 def price_of_a_dragon(book: Book, seat: int, game: np.ndarray, where: np.ndarray, plan: str = "concede", over: str = "farm and react") -> dict:
-    """The worth of a dragon in gold at which giving it up is as good as contesting it.
+    """The worth of a dragon at which giving it up is as good as contesting it.
 
-    It is what conceding gains in gold divided by the dragons it loses, theirs counted as well as ours. The interval
-    leaves out one scripted game at a time."""
-    gold, dragons = lead(book, seat, "gold", 300, plan, over)[where], -lead(book, seat, "dragons", 300, plan, over)[where]
+    It is what conceding gains divided by the dragons it loses, theirs counted as well as ours. Conceding gains gold and XP. So
+    there are two prices, one in gold alone and one that takes a point of XP for a point of gold, and the reader's own rate
+    lies between them or not far off. The intervals leave out one scripted game at a time."""
+    gold, xp, dragons = (lead(book, seat, measure, 300, plan, over)[where] for measure in ("gold", "xp", "dragons"))
     names, group = np.unique(game[where], return_inverse=True)
-    g, d = np.bincount(group, gold), np.bincount(group, dragons)
-    without = (g.sum() - g) / (d.sum() - d)
-    error = float(np.sqrt((len(names) - 1) / len(names) * ((without - without.mean()) ** 2).sum()))
-    return {"scenes": int(where.sum()), "gold": pair(estimate(gold, game[where])), "dragons given up": pair(estimate(dragons, game[where]), 2), "price": [round(float(g.sum() / d.sum())), round(Z * error)]}
+
+    def price(gain: np.ndarray) -> list[int]:
+        g, d = np.bincount(group, gain), -np.bincount(group, dragons)
+        without = (g.sum() - g) / (d.sum() - d)
+        error = float(np.sqrt((len(names) - 1) / len(names) * ((without - without.mean()) ** 2).sum()))
+        return [round(float(g.sum() / d.sum())), round(Z * error)]
+
+    return {"scenes": int(where.sum()), "gold": pair(estimate(gold, game[where])), "xp": pair(estimate(xp, game[where])), "dragons given up": pair(estimate(-dragons, game[where]), 2), "price": price(gold), "price with XP at par": price(gold + xp)}
 
 
 def parts_of(leads: np.ndarray, game: np.ndarray) -> dict[str, Any]:
@@ -236,6 +244,15 @@ def playing_out(values: np.ndarray, game: np.ndarray) -> tuple[Any, float]:
     return estimate(gains, game), float(np.mean(moved))
 
 
+def risk(values: np.ndarray, game: np.ndarray) -> list[dict[str, Any]]:
+    """For each plan of (scenes, plans, futures): how far its dice spread the result within a scene, and what it does to the bad and the good end.
+
+    The ends are the 10% and 90% points of one scene's futures, less those of the first plan in the same scene. Taken over a whole
+    book they would mostly sort the scenes by the drawn strength."""
+    low, high = np.quantile(values, 0.1, axis=2), np.quantile(values, 0.9, axis=2)
+    return [{"spread within a scene": round(float(np.sqrt(values[:, n].var(1, ddof=1).mean()))), "at 10%": pair(estimate(low[:, n] - low[:, 0], game), 0), "at 90%": pair(estimate(high[:, n] - high[:, 0], game), 0)} for n in range(values.shape[1])]
+
+
 def escapes(book: Book, plan: int, game: np.ndarray) -> dict[str, list[float]]:
     """Whether the weaker of the two targets was nearly dead at some mark in the first minute, whether it died, and whether it got away."""
     rows = book.champions[:, plan, 0][:, [book.at(30), book.at(60)]][:, :, [m.THEIR_CARRY, m.THEIR_SUPPORT]]
@@ -262,16 +279,19 @@ def read(name: str) -> dict:
             gain, moved = playing_out(values, game)
             out[f"parts of {measure}"] = {plan: parts_of(values[:, n] - values[:, 0], game) for n, plan in enumerate(target.plans) if n}
             out[f"playing out for {measure}"] = {"gain": pair(gain), "leaves the fixed plan in": round(moved, 2)}
+            out[f"risk of {measure}"] = dict(zip(target.plans, risk(values, game), strict=True))
     if name == "tracking":
         out["by place"] = {place: {plan: {measure: pair(estimate(lead(book, seat, measure, 300, plan, base), game, at)) for measure in ("gold", "xp")} for plan in target.plans[1:]} for place in invade.PLACES for at in [np.array([v == place for v in facts(book, "their_jungler")])]}
-        out["who only asks where it is, and stays away from the wolves, gains on always invading"] = pair(estimate(np.where([v == "wolves" for v in facts(book, "their_jungler")], -lead(book, seat, "gold", 300, "invade now", base), 0.0), game))
         unseen = np.array([not v for v in facts(book, "shown")])
+        saved = np.where([v == "wolves" for v in facts(book, "their_jungler")], -lead(book, seat, "gold", 300, "invade now", base), 0.0)
+        out["who asks where it is, and stays away from the wolves, gains on always invading"] = {"all scenes": pair(estimate(saved, game)), "where it was not shown": pair(estimate(saved, game, unseen))}
         for measure in ("gold", "xp"):
             leads = (of := gained(book, seat, measure, 300).mean(2)) - of[:, :1]
             rules = {view: choose(leads, features(book, replace(target.scenario, circumstances=tuple(c for c in target.scenario.circumstances if c.name not in target.fixed)), view), game) for view in VIEWS}
             at = np.arange(len(leads))
             out[f"choosing for {measure}"] = {view: {"gain": pair(worth_of_choosing(leads, rule, game)), "leaves the fixed plan in": round(float((rule.plan != rule.fixed).mean()), 2)} for view, rule in rules.items()}
-            out[f"knowing its place for {measure}"] = {"all scenes": pair(worth_of_knowing(leads, rules["state"], rules["player"], game)), "where it was not shown": pair(estimate(leads[at, rules["state"].plan] - leads[at, rules["player"].plan], game, unseen))}
+            # Only where it was not shown. The player's rule hears "near" or "far" of a jungler that it saw, and not the camp.
+            out[f"knowing its place where it was not shown, for {measure}"] = pair(estimate(leads[at, rules["state"].plan] - leads[at, rules["player"].plan], game, unseen))
     if name in ("roam best case", "roam with a hold"):
         out["the two targets"] = {plan: escapes(book, n, game) for n, plan in enumerate(target.plans)}
     if name == "ladder":

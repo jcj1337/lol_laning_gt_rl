@@ -106,6 +106,41 @@
   ],
   "leaves the fixed plan in": 0.47
  },
+ "risk of gold": {
+  "own jungle": {
+   "spread within a scene": 593,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "invade now": {
+   "spread within a scene": 596,
+   "at 10%": [
+    5.0,
+    63.0
+   ],
+   "at 90%": [
+    12.0,
+    59.0
+   ]
+  },
+  "red first, then invade": {
+   "spread within a scene": 588,
+   "at 10%": [
+    20.0,
+    59.0
+   ],
+   "at 90%": [
+    27.0,
+    60.0
+   ]
+  }
+ },
  "parts of xp": {
   "invade now": {
    "mean": 362.4,
@@ -128,5 +163,40 @@
    39.5
   ],
   "leaves the fixed plan in": 0.52
+ },
+ "risk of xp": {
+  "own jungle": {
+   "spread within a scene": 589,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "invade now": {
+   "spread within a scene": 595,
+   "at 10%": [
+    361.0,
+    120.0
+   ],
+   "at 90%": [
+    364.0,
+    122.0
+   ]
+  },
+  "red first, then invade": {
+   "spread within a scene": 606,
+   "at 10%": [
+    414.0,
+    120.0
+   ],
+   "at 90%": [
+    430.0,
+    114.0
+   ]
+  }
  }
 }

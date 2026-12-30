@@ -12,7 +12,7 @@ from pathlib import Path
 RESULTS = Path(__file__).with_name("results")
 FIGURES = Path(__file__).resolve().parents[3] / "docs" / "v2" / "figures"
 INK, SOFT, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 FONT = "font-family=\"system-ui, 'Segoe UI', sans-serif\""
 
 
@@ -86,28 +86,30 @@ def leads() -> None:
 
 
 def dragon_price() -> None:
-    """What a dragon must be worth so that contesting it pays, by the strength of the team."""
-    by = {int(k): v["price at which conceding pays"]["price"] for k, v in result("why")["priority"]["contested, by the strength of our team"].items()}
-    by |= {int(k): v["price"] for k, v in result("target_ladder")["price of a dragon"].items()}
-    sheet = Sheet(720, 380, "A dragon worth more than this should be contested")
-    sheet.text(20, 45, "Gold gained by conceding, for each dragon given up. Contested dragons, five minutes, 95% intervals.", fill=SOFT)
-    x, top = scale(-2, 2, 130, 600), max(1500, max(v + h for v, h in by.values()))
-    y = scale(-200, top, 320, 70)
+    """What a dragon must be worth so that contesting it pays, by the strength of the team, in gold alone and with a point of XP for a point of gold."""
+    rows = {int(k): v["price at which conceding pays"] for k, v in result("why")["priority"]["contested, by the strength of our team"].items()}
+    rows |= {int(k): v for k, v in result("target_ladder")["price of a dragon"].items()}
+    sheet = Sheet(760, 410, "How much must a dragon be worth, for contesting it to pay?")
+    sheet.text(20, 45, "What conceding gains for each dragon given up. Contested dragons, five minutes, 95% intervals.", fill=SOFT)
+    series = (("price", "gold alone", BLUE, -7), ("price with XP at par", "gold and XP, a point of XP as a point of gold", AQUA, 7))
+    x, top = scale(-2, 2, 130, 640), max(1500, max(sum(row[key]) for row in rows.values() for key, *_ in series))
+    y = scale(0, top, 350, 100)
     for tick in range(0, int(top) + 1, 250):
-        sheet.line(80, y(tick), 660, y(tick), stroke=SOFT if tick == 0 else GRID)
+        sheet.line(80, y(tick), 700, y(tick), stroke=SOFT if tick == 0 else GRID)
         sheet.text(72, y(tick) + 4, f"{tick:,}", size=11, fill=SOFT, anchor="end")
-    sheet.line(80, y(1298), 660, y(1298), stroke=ORANGE, width=2, dash="6 4")
-    sheet.text(660, y(1298) - 7, "1,298: our assumed price of a dragon", size=11, anchor="end")
-    steps = sorted(by)
-    for a, b in zip(steps, steps[1:], strict=False):
-        sheet.line(x(a), y(by[a][0]), x(b), y(by[b][0]), stroke=BLUE, width=2)
-    for step in steps:
-        value, half = by[step]
-        sheet.line(x(step), y(value - half), x(step), y(value + half), stroke=BLUE, width=2)
-        sheet.dot(x(step), y(value), BLUE)
-        sheet.text(x(step) + 9, y(value) - 7, f"{value:,}", weight=600)
-        sheet.text(x(step), 342, {-2: "two steps weaker", -1: "one step weaker", 0: "equal", 1: "one step stronger", 2: "two steps stronger"}[step], size=11, fill=SOFT, anchor="middle")
-    sheet.text(20, 368, "A step is one level and 1,200 gold of items for each of four champions.", size=11, fill=SOFT)
+    sheet.line(80, y(1298), 700, y(1298), stroke=ORANGE, width=2, dash="6 4")
+    sheet.text(700, y(1298) - 7, "1,298: our assumed price of a dragon", size=11, anchor="end")
+    for n, (key, label, colour, shift) in enumerate(series):
+        sheet.dot(86 + 130 * n, 68, colour)
+        sheet.text(96 + 130 * n, 72, label)
+        for step in sorted(rows):
+            value, half = rows[step][key]
+            sheet.line(x(step) + shift, y(max(value - half, 0)), x(step) + shift, y(value + half), stroke=colour, width=2)
+            sheet.dot(x(step) + shift, y(value), colour)
+            sheet.text(x(step) + shift + (9 if shift > 0 else -9), y(value) + 4, f"{value:,}", weight=600, anchor="start" if shift > 0 else "end")
+    for step in sorted(rows):
+        sheet.text(x(step), 372, {-2: "two steps weaker", -1: "one step weaker", 0: "equal", 1: "one step stronger", 2: "two steps stronger"}[step], size=11, fill=SOFT, anchor="middle")
+    sheet.text(20, 398, "A step is one level and 1,200 gold of items for each of four champions.", size=11, fill=SOFT)
     sheet.save("sev1_dragon_price.svg")
 
 

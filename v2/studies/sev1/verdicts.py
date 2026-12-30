@@ -45,10 +45,12 @@ def gather() -> list[dict]:
 
 
 def movers() -> list[dict]:
-    """Circumstances whose two extreme levels change a plan's lead, with the same sign in both books. None of this was a claim.
+    """Circumstances whose first and last level change a plan's lead, with the same sign in both books.
 
-    The difference has to pass its interval in the exploring book and 2.67 standard errors in the confirming one. Of about
-    350 such differences luck alone would pass 0.05."""
+    A list to look for causes in, and no second test: S8, I9, I10 and P12 are claims about some of the same differences. The
+    difference has to pass its interval in the exploring book and 2.67 standard errors in the confirming one. Of about 350 such
+    differences luck alone would pass 0.05. Having passed, they look a little larger than they are. What only the levels between
+    do, as with the answer of the enemy mid laner, is not in it."""
     out = []
     for scenario in CLAIMS:
         first, second = (json.loads((RESULTS / f"{kind}_{scenario}.json").read_text(encoding="utf-8"))["by circumstance"] for kind in ("explore", "confirm"))
@@ -63,15 +65,14 @@ def movers() -> list[dict]:
 
 
 def rankings() -> dict[str, dict[str, list[list]]]:
-    """The plans of each confirming book from best to worst, for each measure and horizon, with their leads over the reference.
+    """The plans of each confirming book from highest to lowest, for each measure and horizon, with their leads over the reference and the intervals.
 
-    The last two rows rank them by the gold of the team in the worst and in the best tenth of the scenes."""
+    Plans whose intervals overlap are not in a proven order."""
     out: dict[str, dict[str, list[list]]] = {}
     for scenario in CLAIMS:
         book = json.loads((RESULTS / f"confirm_{scenario}.json").read_text(encoding="utf-8"))
-        plans, base = book["plans"], book["plans"][book["reference"]]
+        plans = book["plans"]
         rows = {f"{measure} at {second} s": {name: plan["lead"][measure][second] if "lead" in plan else [0.0, 0.0] for name, plan in plans.items()} for measure in ("gold", "xp", "own gold") for second in ("60", "120", "180", "300")}
-        rows |= {f"gold at {tenth}%": {name: [plan[f"gold at {tenth}%"] - base[f"gold at {tenth}%"], None] for name, plan in plans.items()} for tenth in (10, 90)}
         out[scenario] = {row: [[name, *leads[name]] for name in sorted(leads, key=lambda n: -leads[n][0])] for row, leads in rows.items()}
     return out
 
@@ -102,9 +103,9 @@ def main() -> None:
     ranked = rankings()
     (RESULTS / "rankings.json").write_text(json.dumps(ranked, indent=1) + "\n", encoding="utf-8", newline="\n")
     for scenario, orders in ranked.items():
-        print(f"\n### the plans of {scenario} from best to worst\n\n| Measure | |\n|---|---|")
+        print(f"\n### the plans of {scenario} from highest to lowest\n\n| Measure | |\n|---|---|")
         for row, order in orders.items():
-            print(f"| {row} | {', '.join(f'{name} {value:+.0f}' for name, value, _ in order)} |")
+            print(f"| {row} | {', '.join(f'{name} {value:+.0f} ±{half:.0f}' for name, value, half in order)} |")
     for found in (False, True):
         some = [r for r in rows if r["found"] == found]
         count = {v: sum(r["verdict"] == v for r in some) for v in sorted({r["verdict"] for r in some})}

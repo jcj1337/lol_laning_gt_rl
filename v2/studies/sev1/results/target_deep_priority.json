@@ -106,6 +106,41 @@
   ],
   "leaves the fixed plan in": 0.16
  },
+ "risk of gold": {
+  "farm and react": {
+   "spread within a scene": 777,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "shove now": {
+   "spread within a scene": 762,
+   "at 10%": [
+    -2.0,
+    59.0
+   ],
+   "at 90%": [
+    -29.0,
+    73.0
+   ]
+  },
+  "concede": {
+   "spread within a scene": 695,
+   "at 10%": [
+    413.0,
+    118.0
+   ],
+   "at 90%": [
+    214.0,
+    83.0
+   ]
+  }
+ },
  "parts of xp": {
   "shove now": {
    "mean": -98.0,
@@ -128,5 +163,40 @@
    25.5
   ],
   "leaves the fixed plan in": 0.21
+ },
+ "risk of xp": {
+  "farm and react": {
+   "spread within a scene": 832,
+   "at 10%": [
+    0.0,
+    0.0
+   ],
+   "at 90%": [
+    0.0,
+    0.0
+   ]
+  },
+  "shove now": {
+   "spread within a scene": 809,
+   "at 10%": [
+    -78.0,
+    83.0
+   ],
+   "at 90%": [
+    -92.0,
+    74.0
+   ]
+  },
+  "concede": {
+   "spread within a scene": 771,
+   "at 10%": [
+    303.0,
+    135.0
+   ],
+   "at 90%": [
+    163.0,
+    106.0
+   ]
+  }
  }
 }

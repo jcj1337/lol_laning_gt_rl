@@ -207,10 +207,16 @@
    }
   }
  },
- "who only asks where it is, and stays away from the wolves, gains on always invading": [
-  31.4,
-  18.5
- ],
+ "who asks where it is, and stays away from the wolves, gains on always invading": {
+  "all scenes": [
+   31.4,
+   18.5
+  ],
+  "where it was not shown": [
+   27.2,
+   24.9
+  ]
+ },
  "choosing for gold": {
   "player": {
    "gain": [
@@ -234,16 +240,10 @@
    "leaves the fixed plan in": 0.32
   }
  },
- "knowing its place for gold": {
-  "all scenes": [
-   25.6,
-   18.8
-  ],
-  "where it was not shown": [
-   14.7,
-   23.4
-  ]
- },
+ "knowing its place where it was not shown, for gold": [
+  14.7,
+  23.4
+ ],
  "choosing for xp": {
   "player": {
    "gain": [
@@ -267,14 +267,8 @@
    "leaves the fixed plan in": 0.32
   }
  },
- "knowing its place for xp": {
-  "all scenes": [
-   33.2,
-   20.6
-  ],
-  "where it was not shown": [
-   45.1,
-   30.7
-  ]
- }
+ "knowing its place where it was not shown, for xp": [
+  45.1,
+  30.7
+ ]
 }

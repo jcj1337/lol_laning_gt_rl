@@ -4,5 +4,21 @@
 {"run": "explore roam", "began": "2026-12-29 20:43", "limit": 10.0, "minutes": 4.33, "scenes": 1600, "futures": 6400, "commit": "86dd936", "processors": 12},
 {"run": "explore skirmish", "began": "2026-12-29 20:47", "limit": 10.0, "minutes": 2.1},
 {"run": "explore invade", "began": "2026-12-29 20:49", "limit": 10.0, "minutes": 5.7, "scenes": 1600, "futures": 8000, "commit": "86dd936", "processors": 12},
-{"run": "explore skirmish", "began": "2026-12-29 20:57", "limit": 10.0, "minutes": 4.94, "scenes": 1600, "futures": 6400, "commit": "86dd936", "processors": 12}
+{"run": "explore skirmish", "began": "2026-12-29 20:57", "limit": 10.0, "minutes": 4.94, "scenes": 1600, "futures": 6400, "commit": "86dd936", "processors": 12},
+{"run": "confirm skirmish", "began": "2026-12-29 21:04", "limit": 15.0, "minutes": 9.17, "scenes": 3000, "futures": 12000, "commit": "0209fdb", "processors": 12, "looks": 3},
+{"run": "confirm invade", "began": "2026-12-29 21:13", "limit": 15.0, "minutes": 11.64, "scenes": 3000, "futures": 15000, "commit": "0209fdb", "processors": 12, "looks": 3},
+{"run": "confirm recall", "began": "2026-12-29 21:25", "limit": 15.0, "minutes": 9.58, "scenes": 3000, "futures": 12000, "commit": "0209fdb", "processors": 12, "looks": 3},
+{"run": "confirm roam", "began": "2026-12-29 21:35", "limit": 15.0, "minutes": 9.43, "scenes": 3000, "futures": 12000, "commit": "0209fdb", "processors": 12, "looks": 3},
+{"run": "confirm priority", "began": "2026-12-29 21:44", "limit": 15.0, "minutes": 13.31, "scenes": 3000, "futures": 15000, "commit": "0209fdb", "processors": 12, "looks": 3},
+{"run": "target tracking", "began": "2026-12-29 21:58", "limit": 6.0, "minutes": 4.26, "scenes": 1600, "futures": 4800, "commit": "0209fdb"},
+{"run": "target roam best case", "began": "2026-12-29 22:02", "limit": 6.0, "minutes": 4.55, "scenes": 1200, "futures": 3600, "commit": "0209fdb"},
+{"run": "target ladder", "began": "2026-12-29 22:07", "limit": 6.0, "minutes": 3.89, "scenes": 1000, "futures": 3000, "commit": "38ff1e1"},
+{"run": "target aggressive priority", "began": "2026-12-29 22:11", "limit": 6.0, "minutes": 2.16, "scenes": 800, "futures": 1600, "commit": "38ff1e1"},
+{"run": "target aggressive roam", "began": "2026-12-29 22:13", "limit": 6.0, "minutes": 2.04, "scenes": 800, "futures": 1600, "commit": "38ff1e1"},
+{"run": "target aggressive skirmish", "began": "2026-12-29 22:15", "limit": 6.0, "minutes": 1.52, "scenes": 800, "futures": 1600, "commit": "38ff1e1"},
+{"run": "target aggressive invade", "began": "2026-12-29 22:17", "limit": 6.0, "minutes": 1.74, "scenes": 800, "futures": 1600, "commit": "38ff1e1"},
+{"run": "target deep invade", "began": "2026-12-29 22:18", "limit": 9.0, "minutes": 5.96, "scenes": 80, "futures": 7680, "commit": "f569d5d"},
+{"run": "target deep priority", "began": "2026-12-29 22:24", "limit": 9.0, "minutes": 6.15, "scenes": 80, "futures": 7680, "commit": "f569d5d"},
+{"run": "target deep skirmish", "began": "2026-12-29 22:30", "limit": 9.0, "minutes": 5.81, "scenes": 80, "futures": 7680, "commit": "d9101e5"},
+{"run": "target deep roam", "began": "2026-12-29 22:36", "limit": 9.0, "minutes": null}
 ]

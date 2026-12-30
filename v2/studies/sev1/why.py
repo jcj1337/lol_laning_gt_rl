@@ -58,7 +58,9 @@ class Reader:
         of = (gained(self.book, seat, "gold", 300) + price * gained(self.book, seat, "dragons", 300)).mean(2)
         leads = of - of[:, [base]]
         rules = {view: choose(leads, features(self.book, self.scenario, view), self.game) for view in ("player", "state")}
+        with_xp = of + gained(self.book, seat, "xp", 300).mean(2)
         return {"leads": {p: pair(estimate(leads[:, n], self.game), 0) for n, p in enumerate(self.book.plans) if n != base}, "best": self.book.plans[int(leads.mean(0).argmax())],
+                "leads with XP at par": {p: pair(estimate(with_xp[:, n] - with_xp[:, base], self.game), 0) for n, p in enumerate(self.book.plans) if n != base},
                 "choosing gains": {view: pair(worth_of_choosing(leads, rule, self.game), 0) for view, rule in rules.items()}, "a player's rule picks": {p: round(float((rules["player"].plan == n).mean()), 2) for n, p in enumerate(self.book.plans)}}
 
     @property
