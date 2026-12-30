@@ -1,0 +1,223 @@
+"""Small books that ask why the five large ones came out as they did (docs/v2/sev1.md section 8).
+
+    "$LANESIM_PY" studies/sev1/targeted.py play tracking --limit 6
+    "$LANESIM_PY" studies/sev1/targeted.py read tracking
+
+Each target changes one thing in a scenario of SEV1 and says before it is played what we expect of it. Its scenes begin at
+300,000, so no other book has them.
+
+- roam best case. In the exploratory book no kind of scene rewarded a roam. Here everything speaks for one: hurt targets at our
+  tower that stay, an enemy mid who farms, no warning. If a roam loses here as well, the simulator has no good roams.
+- tracking. In the large book the enemy jungler's way was drawn apart from its place, so its place said nothing about its way.
+  Here its script chooses the way, by the nearest camp. We expect that its place then tells whether an invasion pays.
+- ladder. The large book held teams one step stronger or weaker. Two steps are a lead of 9,600 gold and eight levels.
+  We expect that conceding a dragon pays for the weaker team at every price a dragon could have.
+- aggressive. The other seats and the play after the plans come from the most active script. We expect the same signs.
+- deep. A few scenes in 32 futures each. They separate what the scene does to a plan's lead from what the dice do.
+"""
+
+import argparse
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from typing import Any
+
+import compute
+import invade
+import moments as m
+import numpy as np
+import priority
+from playout import BOTH_REACT, KEPT, RESULTS, Book, Circumstance, Orders, Scenario, Scene, draw_scene, load, play_book, save
+from reading import SMALL, VIEWS, Claim, choose, estimate, facts, features, gained, lead, let_in, test, verdict, worth_of_choosing, worth_of_knowing
+from scenarios import SCENARIOS
+from study import Z, bench_for, commit, games_of, pair
+
+from lanesim import rift
+from lanesim.rift import RiftGame, Style
+
+FIRST_SCENE = 300_000
+DEEP = 32
+ALL_ACTIVE = (Style.AGGRESSIVE, Style.AGGRESSIVE)
+
+
+@dataclass(frozen=True)
+class Target:
+    scenario: Scenario
+    plans: tuple[str, ...]
+    """The first one is what the others are compared with."""
+    scenes: int
+    fixed: Mapping[str, Any] = field(default_factory=dict)
+    claims: tuple[Claim, ...] = ()
+    futures: int = 1
+    styles: tuple[Style, Style] = BOTH_REACT
+
+
+def with_levels(scenario: Scenario, name: str, levels: tuple | None) -> tuple[Circumstance, ...]:
+    """The circumstances with other levels for one of them, or without it."""
+    return tuple(replace(c, levels=levels, chances=None) if c.name == name else c for c in scenario.circumstances if c.name != name or levels is not None)
+
+
+def nobody_is_told(setup: rift.RiftSetup, scene: Scene, plan: str) -> Orders:
+    return {}
+
+
+def two_steps(setup: rift.RiftSetup, game: RiftGame, scene: Scene, rng: np.random.Generator) -> None:
+    """The first step here, the second one in the scenario's own arrangement."""
+    side = 1 if scene["team_strength"] > 0 else -1
+    m.outfit(game, range(10), **m.edges(((0, 1, 3, 4), (5, 6, 8, 9), side)))
+    priority.arrange(setup, game, Scene(scene.number, scene.moment, dict(scene.facts) | {"team_strength": side}), rng)
+
+
+SCRIPTED_WAY = replace(invade.SCENARIO, circumstances=with_levels(replace(invade.SCENARIO, circumstances=with_levels(invade.SCENARIO, "their_path", None)), "their_jungler", tuple(invade.PLACES)), others=nobody_is_told)
+LADDER = replace(priority.SCENARIO, circumstances=with_levels(priority.SCENARIO, "team_strength", (-2, 2)), arrange=two_steps)
+
+_FAR, _NEAR = {"their_jungler": ("raptors", "krugs")}, {"their_jungler": ("wolves",)}
+_CONTESTED = {"enemies": ("go late", "go early")}
+
+TARGETS: dict[str, Target] = {
+    "roam best case": Target(SCENARIOS["roam"], ("stay", "roam now", "shove, then roam"), 1200, {"targets": "at our tower", "their_bot_health": 0.4, "our_bot_health": 0.9, "they_leave_in": 75, "their_mid": "farms", "their_jungler": "far", "they_are_warned": False}, (
+        Claim("B1", "In the best case a roam at once beats staying", "roam now", "stay"),
+        Claim("B2", "In the best case a roam after a shove beats staying", "shove, then roam", "stay"),
+        Claim("B3", "In the best case a roam at once kills more enemies than staying", "roam now", "stay", measure="their deaths", second=120),
+        Claim("B4", "A stronger mid laner gains more by the roam than a weaker one", "roam now", "stay", {"mid_strength": (1,)}, {"mid_strength": (-1,)}),
+    )),
+    "tracking": Target(SCRIPTED_WAY, ("own jungle", "invade now", "red first, then invade"), 1600, {"their_blue": True, "our_red": "whole"}, (
+        Claim("T1", "An invasion gains more XP with the enemy jungler at its raptors or krugs than at its wolves", "invade now", "own jungle", _FAR, _NEAR, measure="xp"),
+        Claim("T2", "An invasion gains more gold with the enemy jungler at its raptors or krugs than at its wolves", "invade now", "own jungle", _FAR, _NEAR),
+        Claim("T3", "With the enemy jungler at its raptors or krugs an invasion beats the own jungle", "invade now", "own jungle", _FAR),
+        Claim("T4", "With the enemy jungler at its wolves an invasion loses to the own jungle", "invade now", "own jungle", _NEAR, sign=-1),
+        Claim("T5", "With the enemy jungler at its raptors or krugs the red camp can be finished first", "red first, then invade", "invade now", _FAR),
+    )),
+    "ladder": Target(LADDER, ("farm and react", "shove now", "concede"), 1000, {"allies": "go"}, (
+        Claim("L1", "A team two steps weaker gains gold by conceding a contested dragon", "concede", "farm and react", {"team_strength": (-2,)} | _CONTESTED),
+        Claim("L2", "Conceding gains more for the weaker team than for the stronger one", "concede", "farm and react", {"team_strength": (-2,)} | _CONTESTED, {"team_strength": (2,)} | _CONTESTED),
+        Claim("L3", "A team two steps weaker loses fewer dragons by conceding than one two steps stronger", "concede", "farm and react", {"team_strength": (-2,)} | _CONTESTED, {"team_strength": (2,)} | _CONTESTED, measure="dragons"),
+    )),
+    "aggressive priority": Target(SCENARIOS["priority"], ("farm and react", "concede"), 800, {}, (Claim("A1", "Conceding gains gold on contesting", "concede", "farm and react", {"allies": ("go",)} | _CONTESTED),), styles=ALL_ACTIVE),
+    "aggressive roam": Target(SCENARIOS["roam"], ("stay", "roam now"), 800, {}, (Claim("A2", "A roam at once loses gold against staying", "roam now", "stay", sign=-1),), styles=ALL_ACTIVE),
+    "aggressive skirmish": Target(SCENARIOS["skirmish"], ("stay", "come close"), 800, {}, (Claim("A3", "Coming close gains XP on staying", "come close", "stay", measure="xp"),), styles=ALL_ACTIVE),
+    "aggressive invade": Target(SCENARIOS["invade"], ("own jungle", "invade now"), 800, {}, (Claim("A4", "An invasion gains XP on the own jungle", "invade now", "own jungle", measure="xp"),), styles=ALL_ACTIVE),
+}
+TARGETS |= {f"deep {name}": Target(SCENARIOS[name], plans, 80, futures=DEEP) for name, plans in {
+    "priority": ("farm and react", "shove now", "concede"), "recall": ("home now", "another wave", "visit the bottom"), "roam": ("stay", "roam now", "shove, then roam"),
+    "skirmish": ("stay", "go now", "come close"), "invade": ("own jungle", "invade now", "red first, then invade")}.items()}
+
+
+def file_of(name: str) -> str:
+    return "target_" + name.replace(" ", "_")
+
+
+def play(name: str, limit: float) -> None:
+    target, file = TARGETS[name], KEPT / f"{file_of(name)}.npz"
+    if file.exists():
+        raise SystemExit(f"{file} is there already. A book is played once.")
+    with compute.simulation(f"target {name}", limit) as clock:
+        bench = bench_for(target.scenario, "confirm")
+        drawn = [draw_scene(target.scenario, FIRST_SCENE + n, len(bench.bank), target.fixed) for n in range(target.scenes)]
+        book = play_book(bench.setup, target.scenario, drawn, bench.bank, futures=range(target.futures), plans=target.plans, styles=target.styles, over=clock.over, chunk=16 if target.futures > 1 else 64)
+        clock.notes |= {"scenes": len(book.scenes), "futures": len(book.scenes) * len(book.plans) * target.futures, "commit": commit()}
+    save(book, file, bench.ruleset)
+    print(f"{name}: {len(book.scenes)} scenes in {clock.minutes():.1f} minutes, {compute.spent():.1f} of {compute.ALL_MINUTES:.0f} spent", flush=True)
+
+
+# ------------------------------------------------------------------------------------------------ what a book says
+
+
+def price_of_a_dragon(book: Book, seat: int, game: np.ndarray, where: np.ndarray, plan: str = "concede", over: str = "farm and react") -> dict:
+    """The worth of a dragon in gold at which giving it up is as good as contesting it.
+
+    It is what conceding gains in gold divided by the dragons it loses, theirs counted as well as ours. The interval
+    leaves out one scripted game at a time."""
+    gold, dragons = lead(book, seat, "gold", 300, plan, over)[where], -lead(book, seat, "dragons", 300, plan, over)[where]
+    names, group = np.unique(game[where], return_inverse=True)
+    g, d = np.bincount(group, gold), np.bincount(group, dragons)
+    without = (g.sum() - g) / (d.sum() - d)
+    error = float(np.sqrt((len(names) - 1) / len(names) * ((without - without.mean()) ** 2).sum()))
+    return {"scenes": int(where.sum()), "gold": pair(estimate(gold, game[where])), "dragons given up": pair(estimate(dragons, game[where]), 2), "price": [round(float(g.sum() / d.sum())), round(Z * error)]}
+
+
+def parts_of(leads: np.ndarray, game: np.ndarray) -> dict[str, Any]:
+    """Splits the spread of a lead, given as (scenes, futures), into what the scene does and what the dice do.
+
+    The variance of the scenes' averages holds a share of the dice, which is taken off. The interval leaves out one scripted game
+    at a time. A value below zero says that no difference between scenes was found."""
+    def between(x: np.ndarray) -> float:
+        return float(x.mean(1).var(ddof=1) - x.var(1, ddof=1).mean() / x.shape[1])
+
+    names = np.unique(game)
+    without = np.array([between(leads[game != n]) for n in names])
+    error = float(np.sqrt((len(names) - 1) / len(names) * ((without - without.mean()) ** 2).sum()))
+    whole = between(leads)
+    return {"mean": round(float(leads.mean()), 1), "spread by the dice": round(float(np.sqrt(leads.var(1, ddof=1).mean()))), "spread by the scene": round(float(np.sqrt(max(whole, 0.0)))),
+            "and at most": round(float(np.sqrt(max(whole + Z * error, 0.0)))), "share of the scene": round(max(whole, 0.0) / float(leads.var(ddof=1)), 3)}
+
+
+def playing_out(values: np.ndarray, game: np.ndarray) -> tuple[Any, float]:
+    """What a player gains who tries every plan of a scene in half of the futures and takes the best, judged by the other half.
+
+    `values` is (scenes, plans, futures). The averages are drawn towards the plan's average over all scenes, by as much as
+    dice explain them. It knows the state and what enemies will do, and never the dice it is judged by."""
+    leads = values - values[:, :1]
+    half = leads.shape[2] // 2
+    gains, moved = np.zeros(len(leads)), []
+    for first, second in ((slice(half), slice(half, None)), (slice(half, None), slice(half))):
+        tried = leads[:, :, first]
+        seen, mean = tried.mean(2), tried.mean((0, 2))
+        noise = tried.var(2, ddof=1).mean(0) / half
+        real = np.maximum(seen.var(0, ddof=1) - noise, 0.0)
+        guess = mean + (seen - mean) * real / np.maximum(real + noise, 1e-9)
+        pick, fixed = guess.argmax(1), int(mean.argmax())
+        judged = leads[:, :, second].mean(2)
+        gains += (judged[np.arange(len(leads)), pick] - judged[:, fixed]) / 2.0
+        moved.append(float((pick != fixed).mean()))
+    return estimate(gains, game), float(np.mean(moved))
+
+
+def read(name: str) -> dict:
+    target = TARGETS[name]
+    bench = bench_for(target.scenario, "confirm")
+    book, seat, base = load(KEPT / f"{file_of(name)}.npz", bench.ruleset), target.scenario.seat, target.plans[0]
+    game = games_of(book, bench)
+    out: dict[str, Any] = {"target": name, "scenes": len(book.scenes), "games": len(np.unique(game)), "futures of each": target.futures, "reference": base}
+    out["leads"] = {plan: {f"{measure} at {second} s": pair(estimate(lead(book, seat, measure, second, plan, base), game), 2) for measure, second in (("gold", 300), ("xp", 300), ("their deaths", 120), ("our deaths", 120), ("dragons", 300), ("their monsters", 120))} for plan in target.plans[1:]}
+    out["claims"] = []
+    for claim in target.claims:
+        of = test(book, seat, claim, game)
+        out["claims"].append({"code": claim.code, "says": claim.says, "measure": f"{claim.measure} at {claim.second} s", "value": pair(of, 2), "scenes": of.scenes, "verdict": verdict(of, claim.sign, SMALL[claim.measure])})
+    if target.futures > 1:
+        for measure in ("gold", "xp"):
+            values = gained(book, seat, measure, 300)
+            gain, moved = playing_out(values, game)
+            out[f"parts of {measure}"] = {plan: parts_of(values[:, n] - values[:, 0], game) for n, plan in enumerate(target.plans) if n}
+            out[f"playing out for {measure}"] = {"gain": pair(gain), "leaves the fixed plan in": round(moved, 2)}
+    if name == "tracking":
+        out["by place"] = {place: {plan: {measure: pair(estimate(lead(book, seat, measure, 300, plan, base), game, at)) for measure in ("gold", "xp")} for plan in target.plans[1:]} for place in invade.PLACES for at in [np.array([v == place for v in facts(book, "their_jungler")])]}
+        unseen = np.array([not v for v in facts(book, "shown")])
+        for measure in ("gold", "xp"):
+            leads = (of := gained(book, seat, measure, 300).mean(2)) - of[:, :1]
+            rules = {view: choose(leads, features(book, replace(target.scenario, circumstances=tuple(c for c in target.scenario.circumstances if c.name not in target.fixed)), view), game) for view in VIEWS}
+            at = np.arange(len(leads))
+            out[f"choosing for {measure}"] = {view: {"gain": pair(worth_of_choosing(leads, rule, game)), "leaves the fixed plan in": round(float((rule.plan != rule.fixed).mean()), 2)} for view, rule in rules.items()}
+            out[f"knowing its place for {measure}"] = {"all scenes": pair(worth_of_knowing(leads, rules["state"], rules["player"], game)), "where it was not shown": pair(estimate(leads[at, rules["state"].plan] - leads[at, rules["player"].plan], game, unseen))}
+    if name == "ladder":
+        out["price of a dragon"] = {str(step): price_of_a_dragon(book, seat, game, let_in(book, {"team_strength": (step,)} | _CONTESTED)) for step in (-2, 2)}
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("what", choices=("play", "read"))
+    parser.add_argument("targets", nargs="+", choices=tuple(TARGETS))
+    parser.add_argument("--limit", type=float, default=6.0, help="minutes for each")
+    args = parser.parse_args()
+    for name in args.targets:
+        if args.what == "play":
+            play(name, args.limit)
+        else:
+            out = read(name)
+            (RESULTS / f"{file_of(name)}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
+            print(json.dumps(out))
+
+
+if __name__ == "__main__":
+    main()

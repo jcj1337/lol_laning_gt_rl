@@ -1,11 +1,15 @@
 """Two plans of one scenario, each played on to the end of the game (docs/v2/sev1.md section 8).
 
-    "$LANESIM_PY" studies/sev1/whole.py play roam "roam now" "stay" --scenes 500 --limit 12
+    "$LANESIM_PY" studies/sev1/whole.py play priority "concede" "farm and react" --set allies=go "enemies=go late" --scenes 1300 --limit 22
     "$LANESIM_PY" studies/sev1/whole.py read
 
 About two whole games fit into a second, so only a few pairs of plans are played out. The question is whether what a
 plan gains in five minutes reaches the end of the game: how often each plan wins, and how much more often a team wins
 that leads by 1,000 gold, 1,000 XP or a dragon after five minutes. Scripts lead all ten after the plans.
+
+Conceding a contested dragon is played out, because there the measures disagree: it gains gold and gives a dragon away.
+Before it was played we expected it to win less often, by about 5 points: in scripted games a lead of one dragon went
+with 7.4 more points of winning, and conceding moves that lead by about 0.85 (results/winning.json, results/explore_priority.json).
 """
 
 import argparse
@@ -21,13 +25,14 @@ from study import bench_for, games_of, pair
 FIRST_SCENE = 200_000
 
 
-def play(name: str, plans: list[str], scenes: int, limit: float) -> None:
+def play(name: str, plans: list[str], scenes: int, limit: float, fixed: dict[str, str]) -> None:
     scenario, file = SCENARIOS[name], KEPT / f"whole_{name}.npz"
     if file.exists():
         raise SystemExit(f"{file} is there already. A book is played once.")
+    levels = {key: next(level for level in scenario.circumstance(key).levels if str(level) == value) for key, value in fixed.items()}
     with compute.simulation(f"whole {name}", limit) as clock:
         bench = bench_for(scenario, "confirm")
-        drawn = [draw_scene(scenario, FIRST_SCENE + n, len(bench.bank)) for n in range(scenes)]
+        drawn = [draw_scene(scenario, FIRST_SCENE + n, len(bench.bank), levels) for n in range(scenes)]
         book = play_book(bench.setup, scenario, drawn, bench.bank, plans=plans, whole=True, over=clock.over, chunk=32)
         clock.notes |= {"scenes": len(book.scenes), "futures": len(book.scenes) * len(plans)}
     save(book, file, bench.ruleset)
@@ -64,6 +69,9 @@ def read() -> dict:
         out[name] = {"plans": list(book.plans), "scenes": len(book.scenes), "won": [round(float(v), 3) for v in won.mean(0)], "first plan wins more often by (points)": pair(estimate(100 * (won[:, 0] - won[:, 1]), game)),
                      "gold after five minutes": pair(estimate(gained(book, scenario.seat, "gold", 300)[:, 0, 0] - gained(book, scenario.seat, "gold", 300)[:, 1, 0], game)),
                      "length in minutes": round(float(np.median(book.extra[..., 1])), 1), "not over": round(float((won == 0.5).mean()), 3)}
+        if name == "priority":
+            strength = np.array([s["team_strength"] for s in book.scenes])
+            out[name]["first plan wins more often by (points), by the strength of our team"] = {str(v): pair(estimate(100 * (won[:, 0] - won[:, 1]), game, strength == v)) for v in (-1, 0, 1)}
         parts.append((after_five_minutes(book, scenario.seat), won.ravel(), np.repeat(game, len(book.plans)) + 10_000 * scenario.code))
     if parts:
         x, won, game = (np.concatenate([p[k] for p in parts]) for k in range(3))
@@ -76,13 +84,14 @@ def main() -> None:
     parser.add_argument("what", choices=("play", "read"))
     parser.add_argument("scenario", nargs="?", choices=tuple(SCENARIOS))
     parser.add_argument("plans", nargs="*")
+    parser.add_argument("--set", nargs="*", default=[], help="circumstance=level, for some circumstances")
     parser.add_argument("--scenes", type=int, default=500)
     parser.add_argument("--limit", type=float, default=12.0)
     args = parser.parse_args()
     if args.what == "play":
         if len(args.plans) != 2:
             parser.error("two plans are needed")
-        play(args.scenario, args.plans, args.scenes, args.limit)
+        play(args.scenario, args.plans, args.scenes, args.limit, dict(item.split("=") for item in args.set))
     else:
         out = read()
         print(json.dumps(out, indent=1))
