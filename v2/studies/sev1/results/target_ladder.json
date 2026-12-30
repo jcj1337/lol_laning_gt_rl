@@ -1,0 +1,152 @@
+{
+ "target": "ladder",
+ "scenes": 1000,
+ "games": 251,
+ "futures of each": 1,
+ "reference": "farm and react",
+ "leads": {
+  "shove now": {
+   "gold at 300 s": [
+    -116.28,
+    61.37
+   ],
+   "xp at 300 s": [
+    -208.69,
+    70.08
+   ],
+   "their deaths at 120 s": [
+    -0.02,
+    0.05
+   ],
+   "our deaths at 120 s": [
+    -0.05,
+    0.05
+   ],
+   "dragons at 300 s": [
+    -0.03,
+    0.04
+   ],
+   "their monsters at 120 s": [
+    2.78,
+    3.24
+   ],
+   "gold from champions at 300 s": [
+    -14.05,
+    46.35
+   ],
+   "gold from minions at 300 s": [
+    -68.77,
+    20.79
+   ],
+   "gold from structures at 300 s": [
+    -29.35,
+    25.78
+   ]
+  },
+  "concede": {
+   "gold at 300 s": [
+    314.59,
+    69.51
+   ],
+   "xp at 300 s": [
+    280.17,
+    75.5
+   ],
+   "their deaths at 120 s": [
+    -0.26,
+    0.05
+   ],
+   "our deaths at 120 s": [
+    -0.41,
+    0.07
+   ],
+   "dragons at 300 s": [
+    -1.17,
+    0.06
+   ],
+   "their monsters at 120 s": [
+    76.0,
+    6.28
+   ],
+   "gold from champions at 300 s": [
+    64.96,
+    48.78
+   ],
+   "gold from minions at 300 s": [
+    139.19,
+    26.0
+   ],
+   "gold from structures at 300 s": [
+    157.09,
+    31.68
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "L1",
+   "says": "A team two steps weaker gains gold by conceding a contested dragon",
+   "measure": "gold at 300 s",
+   "value": [
+    687.99,
+    115.55
+   ],
+   "scenes": 326,
+   "verdict": "supported"
+  },
+  {
+   "code": "L2",
+   "says": "Conceding gains more for the weaker team than for the stronger one",
+   "measure": "gold at 300 s",
+   "value": [
+    470.03,
+    162.08
+   ],
+   "scenes": 666,
+   "verdict": "supported"
+  },
+  {
+   "code": "L3",
+   "says": "A team two steps weaker loses fewer dragons by conceding than one two steps stronger",
+   "measure": "dragons at 300 s",
+   "value": [
+    0.7,
+    0.12
+   ],
+   "scenes": 666,
+   "verdict": "supported"
+  }
+ ],
+ "price of a dragon": {
+  "-2": {
+   "scenes": 326,
+   "gold": [
+    688.0,
+    115.5
+   ],
+   "dragons given up": [
+    0.91,
+    0.1
+   ],
+   "price": [
+    758,
+    160
+   ]
+  },
+  "2": {
+   "scenes": 340,
+   "gold": [
+    218.0,
+    119.1
+   ],
+   "dragons given up": [
+    1.61,
+    0.08
+   ],
+   "price": [
+    136,
+    75
+   ]
+  }
+ }
+}

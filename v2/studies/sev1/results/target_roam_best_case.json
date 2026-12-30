@@ -29,6 +29,18 @@
    "their monsters at 120 s": [
     -5.22,
     2.84
+   ],
+   "gold from champions at 300 s": [
+    63.74,
+    28.44
+   ],
+   "gold from minions at 300 s": [
+    -258.33,
+    20.36
+   ],
+   "gold from structures at 300 s": [
+    -111.61,
+    13.05
    ]
   },
   "shove, then roam": {
@@ -55,6 +67,18 @@
    "their monsters at 120 s": [
     -4.89,
     2.77
+   ],
+   "gold from champions at 300 s": [
+    8.03,
+    23.34
+   ],
+   "gold from minions at 300 s": [
+    -135.32,
+    17.7
+   ],
+   "gold from structures at 300 s": [
+    -57.88,
+    11.8
    ]
   }
  },

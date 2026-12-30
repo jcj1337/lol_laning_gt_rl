@@ -1,0 +1,938 @@
+[
+ {
+  "scenario": "priority",
+  "circumstance": "wave",
+  "from": "-6",
+  "to": "6",
+  "measure": "xp",
+  "plan": "go home",
+  "at first level": [
+   -292.9,
+   59.7
+  ],
+  "at last level": [
+   -128.1,
+   65.3
+  ],
+  "difference": [
+   165,
+   88
+  ],
+  "exploring": [
+   267,
+   119
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "health",
+  "from": "0.5",
+  "to": "0.95",
+  "measure": "gold",
+  "plan": "go home",
+  "at first level": [
+   69.6,
+   45.4
+  ],
+  "at last level": [
+   -92.0,
+   44.6
+  ],
+  "difference": [
+   -162,
+   64
+  ],
+  "exploring": [
+   -108,
+   89
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "team_strength",
+  "from": "-1",
+  "to": "1",
+  "measure": "gold",
+  "plan": "concede",
+  "at first level": [
+   318.5,
+   64.1
+  ],
+  "at last level": [
+   138.5,
+   56.4
+  ],
+  "difference": [
+   -180,
+   85
+  ],
+  "exploring": [
+   -302,
+   119
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "team_strength",
+  "from": "-1",
+  "to": "1",
+  "measure": "xp",
+  "plan": "concede",
+  "at first level": [
+   275.6,
+   63.5
+  ],
+  "at last level": [
+   151.0,
+   65.6
+  ],
+  "difference": [
+   -125,
+   91
+  ],
+  "exploring": [
+   -274,
+   134
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "allies",
+  "from": "go",
+  "to": "stay",
+  "measure": "gold",
+  "plan": "concede",
+  "at first level": [
+   306.2,
+   41.1
+  ],
+  "at last level": [
+   -41.7,
+   55.6
+  ],
+  "difference": [
+   -348,
+   69
+  ],
+  "exploring": [
+   -304,
+   99
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "allies",
+  "from": "go",
+  "to": "stay",
+  "measure": "xp",
+  "plan": "concede",
+  "at first level": [
+   353.1,
+   50.9
+  ],
+  "at last level": [
+   -243.8,
+   68.3
+  ],
+  "difference": [
+   -597,
+   85
+  ],
+  "exploring": [
+   -438,
+   108
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "enemies",
+  "from": "stay",
+  "to": "go early",
+  "measure": "gold",
+  "plan": "shove now",
+  "at first level": [
+   -83.3,
+   40.0
+  ],
+  "at last level": [
+   32.7,
+   56.8
+  ],
+  "difference": [
+   116,
+   69
+  ],
+  "exploring": [
+   155,
+   97
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "enemies",
+  "from": "stay",
+  "to": "go early",
+  "measure": "gold",
+  "plan": "go home",
+  "at first level": [
+   -94.7,
+   43.1
+  ],
+  "at last level": [
+   111.6,
+   63.8
+  ],
+  "difference": [
+   206,
+   77
+  ],
+  "exploring": [
+   190,
+   105
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "enemies",
+  "from": "stay",
+  "to": "go early",
+  "measure": "gold",
+  "plan": "concede",
+  "at first level": [
+   88.9,
+   51.2
+  ],
+  "at last level": [
+   421.5,
+   67.7
+  ],
+  "difference": [
+   333,
+   85
+  ],
+  "exploring": [
+   295,
+   119
+  ]
+ },
+ {
+  "scenario": "priority",
+  "circumstance": "enemies",
+  "from": "stay",
+  "to": "go early",
+  "measure": "xp",
+  "plan": "go home",
+  "at first level": [
+   -241.6,
+   52.9
+  ],
+  "at last level": [
+   -80.5,
+   72.5
+  ],
+  "difference": [
+   161,
+   90
+  ],
+  "exploring": [
+   123,
+   114
+  ]
+ },
+ {
+  "scenario": "recall",
+  "circumstance": "dragon",
+  "from": "False",
+  "to": "True",
+  "measure": "xp",
+  "plan": "another wave",
+  "at first level": [
+   -5.1,
+   34.4
+  ],
+  "at last level": [
+   -138.4,
+   58.4
+  ],
+  "difference": [
+   -133,
+   68
+  ],
+  "exploring": [
+   -222,
+   89
+  ]
+ },
+ {
+  "scenario": "recall",
+  "circumstance": "dragon",
+  "from": "False",
+  "to": "True",
+  "measure": "xp",
+  "plan": "visit the bottom",
+  "at first level": [
+   -371.5,
+   33.5
+  ],
+  "at last level": [
+   -590.0,
+   57.6
+  ],
+  "difference": [
+   -218,
+   67
+  ],
+  "exploring": [
+   -278,
+   92
+  ]
+ },
+ {
+  "scenario": "roam",
+  "circumstance": "they_leave_in",
+  "from": "15",
+  "to": "75",
+  "measure": "xp",
+  "plan": "shove, then roam",
+  "at first level": [
+   -112.1,
+   34.1
+  ],
+  "at last level": [
+   -204.4,
+   40.5
+  ],
+  "difference": [
+   -92,
+   53
+  ],
+  "exploring": [
+   -96,
+   74
+  ]
+ },
+ {
+  "scenario": "roam",
+  "circumstance": "their_mid",
+  "from": "farms",
+  "to": "follows",
+  "measure": "xp",
+  "plan": "roam now",
+  "at first level": [
+   -373.3,
+   58.6
+  ],
+  "at last level": [
+   -255.7,
+   56.2
+  ],
+  "difference": [
+   118,
+   81
+  ],
+  "exploring": [
+   279,
+   105
+  ]
+ },
+ {
+  "scenario": "roam",
+  "circumstance": "wave",
+  "from": "-6",
+  "to": "6",
+  "measure": "gold",
+  "plan": "roam now",
+  "at first level": [
+   -301.9,
+   44.4
+  ],
+  "at last level": [
+   -131.3,
+   49.5
+  ],
+  "difference": [
+   171,
+   66
+  ],
+  "exploring": [
+   116,
+   91
+  ]
+ },
+ {
+  "scenario": "roam",
+  "circumstance": "wave",
+  "from": "-6",
+  "to": "6",
+  "measure": "xp",
+  "plan": "shove, then roam",
+  "at first level": [
+   -246.9,
+   48.8
+  ],
+  "at last level": [
+   -97.6,
+   50.5
+  ],
+  "difference": [
+   149,
+   70
+  ],
+  "exploring": [
+   93,
+   90
+  ]
+ },
+ {
+  "scenario": "roam",
+  "circumstance": "wave",
+  "from": "-6",
+  "to": "6",
+  "measure": "xp",
+  "plan": "roam now",
+  "at first level": [
+   -572.1,
+   56.8
+  ],
+  "at last level": [
+   -216.0,
+   55.1
+  ],
+  "difference": [
+   356,
+   79
+  ],
+  "exploring": [
+   321,
+   103
+  ]
+ },
+ {
+  "scenario": "roam",
+  "circumstance": "they_are_warned",
+  "from": "False",
+  "to": "True",
+  "measure": "xp",
+  "plan": "roam now",
+  "at first level": [
+   -400.4,
+   42.4
+  ],
+  "at last level": [
+   -264.7,
+   58.6
+  ],
+  "difference": [
+   136,
+   72
+  ],
+  "exploring": [
+   87,
+   86
+  ]
+ },
+ {
+  "scenario": "skirmish",
+  "circumstance": "they_answer_in",
+  "from": "-5",
+  "to": "99",
+  "measure": "gold",
+  "plan": "come close",
+  "at first level": [
+   -205.6,
+   69.9
+  ],
+  "at last level": [
+   -19.8,
+   66.7
+  ],
+  "difference": [
+   186,
+   97
+  ],
+  "exploring": [
+   248,
+   127
+  ]
+ },
+ {
+  "scenario": "skirmish",
+  "circumstance": "scuttler",
+  "from": "True",
+  "to": "False",
+  "measure": "gold",
+  "plan": "wave first",
+  "at first level": [
+   -39.2,
+   29.6
+  ],
+  "at last level": [
+   40.2,
+   50.4
+  ],
+  "difference": [
+   79,
+   58
+  ],
+  "exploring": [
+   122,
+   83
+  ]
+ },
+ {
+  "scenario": "skirmish",
+  "circumstance": "scuttler",
+  "from": "True",
+  "to": "False",
+  "measure": "xp",
+  "plan": "wave first",
+  "at first level": [
+   -55.2,
+   45.6
+  ],
+  "at last level": [
+   85.8,
+   76.0
+  ],
+  "difference": [
+   141,
+   89
+  ],
+  "exploring": [
+   166,
+   124
+  ]
+ },
+ {
+  "scenario": "skirmish",
+  "circumstance": "wave",
+  "from": "-5",
+  "to": "5",
+  "measure": "xp",
+  "plan": "go now",
+  "at first level": [
+   -189.8,
+   74.6
+  ],
+  "at last level": [
+   94.0,
+   69.3
+  ],
+  "difference": [
+   284,
+   102
+  ],
+  "exploring": [
+   420,
+   148
+  ]
+ },
+ {
+  "scenario": "skirmish",
+  "circumstance": "wave",
+  "from": "-5",
+  "to": "5",
+  "measure": "xp",
+  "plan": "wave first",
+  "at first level": [
+   -130.4,
+   68.5
+  ],
+  "at last level": [
+   131.0,
+   68.8
+  ],
+  "difference": [
+   261,
+   97
+  ],
+  "exploring": [
+   212,
+   136
+  ]
+ },
+ {
+  "scenario": "skirmish",
+  "circumstance": "wave",
+  "from": "-5",
+  "to": "5",
+  "measure": "xp",
+  "plan": "come close",
+  "at first level": [
+   30.5,
+   69.3
+  ],
+  "at last level": [
+   206.6,
+   74.6
+  ],
+  "difference": [
+   176,
+   102
+  ],
+  "exploring": [
+   214,
+   136
+  ]
+ },
+ {
+  "scenario": "skirmish",
+  "circumstance": "their_jungler_health",
+  "from": "0.5",
+  "to": "0.9",
+  "measure": "gold",
+  "plan": "go now",
+  "at first level": [
+   65.7,
+   39.0
+  ],
+  "at last level": [
+   -77.4,
+   40.0
+  ],
+  "difference": [
+   -143,
+   56
+  ],
+  "exploring": [
+   -94,
+   79
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_path",
+  "from": "their red side",
+  "to": "their blue side",
+  "measure": "gold",
+  "plan": "invade now",
+  "at first level": [
+   36.6,
+   27.9
+  ],
+  "at last level": [
+   -120.6,
+   32.4
+  ],
+  "difference": [
+   -157,
+   43
+  ],
+  "exploring": [
+   -174,
+   54
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_path",
+  "from": "their red side",
+  "to": "their blue side",
+  "measure": "gold",
+  "plan": "red first, then invade",
+  "at first level": [
+   25.9,
+   28.7
+  ],
+  "at last level": [
+   -73.2,
+   32.8
+  ],
+  "difference": [
+   -99,
+   44
+  ],
+  "exploring": [
+   -128,
+   57
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_path",
+  "from": "their red side",
+  "to": "their blue side",
+  "measure": "xp",
+  "plan": "invade now",
+  "at first level": [
+   548.7,
+   41.3
+  ],
+  "at last level": [
+   -35.7,
+   41.6
+  ],
+  "difference": [
+   -584,
+   59
+  ],
+  "exploring": [
+   -649,
+   79
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_path",
+  "from": "their red side",
+  "to": "their blue side",
+  "measure": "xp",
+  "plan": "red first, then invade",
+  "at first level": [
+   520.7,
+   43.9
+  ],
+  "at last level": [
+   66.4,
+   42.0
+  ],
+  "difference": [
+   -454,
+   61
+  ],
+  "exploring": [
+   -499,
+   80
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_blue",
+  "from": "True",
+  "to": "False",
+  "measure": "gold",
+  "plan": "invade now",
+  "at first level": [
+   -1.0,
+   26.3
+  ],
+  "at last level": [
+   -162.1,
+   40.7
+  ],
+  "difference": [
+   -161,
+   48
+  ],
+  "exploring": [
+   -151,
+   54
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_blue",
+  "from": "True",
+  "to": "False",
+  "measure": "gold",
+  "plan": "red first, then invade",
+  "at first level": [
+   24.6,
+   26.0
+  ],
+  "at last level": [
+   -166.1,
+   39.0
+  ],
+  "difference": [
+   -191,
+   47
+  ],
+  "exploring": [
+   -132,
+   54
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_blue",
+  "from": "True",
+  "to": "False",
+  "measure": "xp",
+  "plan": "invade now",
+  "at first level": [
+   408.0,
+   36.1
+  ],
+  "at last level": [
+   -186.9,
+   51.1
+  ],
+  "difference": [
+   -595,
+   63
+  ],
+  "exploring": [
+   -493,
+   79
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "their_blue",
+  "from": "True",
+  "to": "False",
+  "measure": "xp",
+  "plan": "red first, then invade",
+  "at first level": [
+   441.4,
+   38.4
+  ],
+  "at last level": [
+   -141.1,
+   49.5
+  ],
+  "difference": [
+   -582,
+   63
+  ],
+  "exploring": [
+   -505,
+   74
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "our_red",
+  "from": "whole",
+  "to": "gone",
+  "measure": "xp",
+  "plan": "bottom lane",
+  "at first level": [
+   -408.4,
+   47.4
+  ],
+  "at last level": [
+   -288.3,
+   52.9
+  ],
+  "difference": [
+   120,
+   71
+  ],
+  "exploring": [
+   116,
+   105
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "bot_wave",
+  "from": "-6",
+  "to": "6",
+  "measure": "xp",
+  "plan": "bottom lane",
+  "at first level": [
+   -518.5,
+   45.9
+  ],
+  "at last level": [
+   -221.0,
+   54.3
+  ],
+  "difference": [
+   298,
+   71
+  ],
+  "exploring": [
+   389,
+   100
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "jungle_strength",
+  "from": "-1",
+  "to": "1",
+  "measure": "xp",
+  "plan": "invade now",
+  "at first level": [
+   211.2,
+   50.8
+  ],
+  "at last level": [
+   333.1,
+   52.3
+  ],
+  "difference": [
+   122,
+   73
+  ],
+  "exploring": [
+   225,
+   104
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "jungle_strength",
+  "from": "-1",
+  "to": "1",
+  "measure": "xp",
+  "plan": "red first, then invade",
+  "at first level": [
+   206.4,
+   49.9
+  ],
+  "at last level": [
+   424.1,
+   55.1
+  ],
+  "difference": [
+   218,
+   74
+  ],
+  "exploring": [
+   320,
+   98
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "health",
+  "from": "0.5",
+  "to": "0.9",
+  "measure": "xp",
+  "plan": "invade now",
+  "at first level": [
+   179.8,
+   45.2
+  ],
+  "at last level": [
+   336.6,
+   43.2
+  ],
+  "difference": [
+   157,
+   63
+  ],
+  "exploring": [
+   131,
+   87
+  ]
+ },
+ {
+  "scenario": "invade",
+  "circumstance": "health",
+  "from": "0.5",
+  "to": "0.9",
+  "measure": "xp",
+  "plan": "red first, then invade",
+  "at first level": [
+   229.1,
+   45.3
+  ],
+  "at last level": [
+   360.5,
+   44.4
+  ],
+  "difference": [
+   131,
+   63
+  ],
+  "exploring": [
+   127,
+   86
+  ]
+ }
+]

@@ -104,3 +104,45 @@ def test_the_price_of_a_dragon_is_gold_gained_for_dragons_lost():
     book = playout.Book("x", ("farm and react", "concede"), [], champions, teams, empty, empty, empty, empty, empty)
     says = targeted.price_of_a_dragon(book, 2, np.arange(n) // 3, np.ones(n, dtype=bool))
     assert says["price"][0] == pytest.approx(600, abs=says["price"][1]) and 40 < says["price"][1] < 120
+
+
+def follow(setup, scenario, scene, moment, plan, seconds):
+    """The game at each second of one branch."""
+    game = RiftGame(setup, 1)
+    game.restore(playout.future(playout.scene_state(setup, scenario, scene, [moment]), targeted_dice(setup), scenario, scene, playout.JUDGE, 0))
+    leader = playout.Leader(playout.orders_of(setup, scenario, scene, plan))
+    for second in range(seconds):
+        now = playout.Now(game, second)
+        yield now
+        game.play(playout.TICKS, leader.jobs(now), styles=playout.BOTH_REACT, gather=False)
+
+
+def test_a_held_target_stays_where_it_was_caught_and_only_once(setup, moment):
+    target = targeted.TARGETS["roam with a hold"]
+    held = 0
+    for number in range(6):
+        scene = playout.draw_scene(target.scenario, number, 1, target.fixed)
+        near = []
+        for now in follow(setup, target.scenario, scene, moment, "roam now and hold", 50):
+            near += [now.second for foe in (m.THEIR_CARRY, m.THEIR_SUPPORT) if now.seen(foe) and now.apart(m.OUR_MID, now.places[foe]) <= targeted.REACH]
+            places = getattr(now, "places")
+            if near and now.second == near[0]:
+                foe = min((m.THEIR_CARRY, m.THEIR_SUPPORT), key=lambda f: now.apart(m.OUR_MID, places[f]))
+                spot = places[foe]
+            if near and near[0] < now.second <= near[0] + targeted.HOLD and now.alive[foe]:
+                held += now.apart(foe, spot) < 420.0
+    assert held >= 2
+
+
+def test_an_honest_enemy_turns_round_when_ours_does(setup, moment):
+    """Summed over scenes, because in some of them the enemy is dead or at home either way."""
+    scenario = targeted.TARGETS["honest answer"].scenario
+    lane = m.lane_of(setup, m.MID).points
+    away = {"honest": 0, "stubborn": 0}
+    for number in range(4):
+        scene = playout.draw_scene(scenario, number, 1, {"they_answer_in": 3})
+        for kind, rules in (("honest", scenario), ("stubborn", targeted.SCENARIOS["skirmish"])):
+            for now in follow(setup, rules, scene, moment, "come close", 56):
+                off = [np.hypot(*(lane - np.array(now.places[seat])).T).min() > targeted.skirmish.OFF_THE_LANE for seat in (m.OUR_MID, m.THEIR_MID)]
+                away[kind] += now.second > 30 and off == [False, True]
+    assert away["honest"] < 0.75 * away["stubborn"], away

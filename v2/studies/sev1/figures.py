@@ -29,7 +29,7 @@ class Sheet:
         self.parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{width}"' + (f' stroke-dasharray="{dash}"' if dash else "") + "/>")
 
     def dot(self, x: float, y: float, fill: str) -> None:
-        self.parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{fill}" stroke="{SURFACE}" stroke-width="2"/>')
+        self.parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{fill}" stroke="{SURFACE}" stroke-width="1"/>')
 
     def box(self, x: float, y: float, width: float, height: float, fill: str) -> None:
         self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}" rx="3" fill="{fill}"/>')
@@ -59,10 +59,10 @@ def leads() -> None:
     top, step = 74, 21
     sheet = Sheet(860, top + step * len(rows) + 46, "What each plan gains on the reference plan after five minutes")
     sheet.text(20, 45, "Our team's lead, ours minus theirs. Dots are means over new scenes, lines the intervals of three looks (95% in all).", fill=SOFT)
-    left, bottom = {"gold": 250, "xp": 560}, top + step * len(rows)
+    left, bottom = {"gold": 290, "xp": 585}, top + step * len(rows)
     for measure, x0 in left.items():
-        at = scale(-600, 500, x0, x0 + 270)
-        sheet.text(x0 + 135, 66, {"gold": "Team gold", "xp": "Team XP"}[measure], anchor="middle", weight=600)
+        at = scale(-600, 500, x0, x0 + 255)
+        sheet.text(x0 + 128, 66, {"gold": "Team gold", "xp": "Team XP"}[measure], anchor="middle", weight=600)
         for tick in range(-600, 501, 200):
             sheet.line(at(tick), top - 2, at(tick), bottom, stroke=SOFT if tick == 0 else GRID)
             sheet.text(at(tick), bottom + 16, f"{tick:+d}" if tick else "0", size=11, fill=SOFT, anchor="middle")
@@ -81,7 +81,7 @@ def leads() -> None:
             sheet.text(130, y, label, fill=SOFT, size=11)
         else:
             sheet.text(232, y, label, anchor="end")
-    sheet.text(20, bottom + 38, "One minion wave is about 125 gold. A kill is 300 gold and an assist.", size=11, fill=SOFT)
+    sheet.text(20, bottom + 38, "For scale: one minion wave is about 125 gold.", size=11, fill=SOFT)
     sheet.save("sev1_leads.svg")
 
 
@@ -135,7 +135,7 @@ def answer() -> None:
         gap = rows[key]["theirs after ours by (s, median)"]
         sheet.text(x(k), 332, "never comes" if gap is None else f"{abs(gap)} s {'before' if gap < 0 else 'after'} ours", size=11, fill=SOFT, anchor="middle")
     sheet.text(380, 356, "When the enemy mid laner reaches the scuttler (measured under 'go now')", size=12, anchor="middle")
-    sheet.text(20, 386, "Scenes where the enemy starts out first are to the left of zero advantage.", size=11, fill=SOFT)
+    sheet.text(20, 386, "Orange is a bluff that our scripted enemy falls for: it keeps going until second 50, although ours has turned round.", size=11, fill=SOFT)
     sheet.save("sev1_scuttler.svg")
 
 

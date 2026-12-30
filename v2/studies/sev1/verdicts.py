@@ -1,4 +1,4 @@
-"""Puts the 63 claims of the five confirming books side by side (docs/v2/sev1.md, appendix A). It plays nothing.
+"""Puts the 63 claims of the five confirming books side by side (docs/v2/sev1.md, appendix A), and lists what moved a decision in both books. It plays nothing.
 
     "$LANESIM_PY" studies/sev1/verdicts.py        # the tables in Markdown, and results/claims.json
 
@@ -11,7 +11,7 @@ import math
 from playout import RESULTS
 from reading import SMALL
 from scenarios import CLAIMS
-from study import Z_LOOK
+from study import Z, Z_LOOK
 
 UNITS = {"gold": "gold", "xp": "XP", "dragons": "dragons", "own minions": "minions", "own deaths": "deaths", "their deaths": "deaths", "gold from monsters": "gold", "their monsters": "gold"}
 
@@ -43,6 +43,28 @@ def gather() -> list[dict]:
     return [r | {"stands among all": r["code"] in stands} for r in rows]
 
 
+def movers() -> list[dict]:
+    """Circumstances whose two extreme levels change a plan's lead, with the same sign in both books. None of this was a claim.
+
+    The difference has to pass its interval in the exploring book and 2.67 standard errors in the confirming one. Of about
+    350 such differences luck alone would pass 0.05."""
+    out = []
+    for scenario in CLAIMS:
+        first, second = (json.loads((RESULTS / f"{kind}_{scenario}.json").read_text(encoding="utf-8"))["by circumstance"] for kind in ("explore", "confirm"))
+        for name, levels in second.items():
+            low, high = list(levels)[0], list(levels)[-1]
+            for measure in ("gold", "xp"):
+                for plan in levels[low][measure]:
+                    (a, sa), (b, sb) = (difference(book[name][low][measure][plan], book[name][high][measure][plan]) for book in (first, second))
+                    if abs(a) > sa and abs(b) > sb * 2.67 / Z and a * b > 0:
+                        out.append({"scenario": scenario, "circumstance": name, "from": low, "to": high, "measure": measure, "plan": plan, "at first level": second[name][low][measure][plan], "at last level": second[name][high][measure][plan], "difference": [round(b), round(sb)], "exploring": [round(a), round(sa)]})
+    return out
+
+
+def difference(low: list[float], high: list[float]) -> tuple[float, float]:
+    return high[0] - low[0], math.hypot(low[1], high[1])
+
+
 def digits(measure: str) -> int:
     return 0 if SMALL.get(measure, 100.0) > 20 else 1 if SMALL.get(measure, 100.0) >= 1 else 2
 
@@ -57,6 +79,11 @@ def main() -> None:
             unit = UNITS[r["measure"]] + ("" if r["second"] == 300 else f" at {r['second']} s")
             before = "" if r["exploring"] is None else f"{r['exploring'][0]:+.{d}f}"
             print(f"| {r['code']}{'*' if r['found'] else ''} | {r['says']} | {r['value']:+.{d}f} ±{r['half']:.{d}f} {unit} | {before} | {r['verdict'].capitalize()}{'' if r['stands among all'] or 'ed' not in r['verdict'] else ' (not after Holm)'} |")
+    moved = movers()
+    (RESULTS / "movers.json").write_text(json.dumps(moved, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print("\n### what moved a decision in both books\n\n| Decision | Circumstance | Plan | Measure | Lead at the first level | Lead at the last level |\n|---|---|---|---|---:|---:|")
+    for r in moved:
+        print(f"| {r['scenario']} | {r['circumstance']}: {r['from']} to {r['to']} | {r['plan']} | {r['measure']} | {r['at first level'][0]:+.0f} ±{r['at first level'][1]:.0f} | {r['at last level'][0]:+.0f} ±{r['at last level'][1]:.0f} |")
     for found in (False, True):
         some = [r for r in rows if r["found"] == found]
         count = {v: sum(r["verdict"] == v for r in some) for v in sorted({r["verdict"] for r in some})}

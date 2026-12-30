@@ -13,6 +13,11 @@ Each target changes one thing in a scenario of SEV1 and says before it is played
 - ladder. The large book held teams one step stronger or weaker. Two steps are a lead of 9,600 gold and eight levels.
   We expect that conceding a dragon pays for the weaker team at every price a dragon could have.
 - aggressive. The other seats and the play after the plans come from the most active script. We expect the same signs.
+- roam with a hold. In the best case the targets walked home at 7 to 19% HP, as fast as their chasers. If that is why a roam fails,
+  one that can hold its target for 2 s has to kill more. The simulator has no such ability, so the study's own code puts the target
+  back on its spot for two seconds, once. We expect more kills, and we do not know whether they pay for the lost wave.
+- honest answer. The enemy mid laner of the large scuttler book went on for 50 s after ours had turned round. Here it goes home
+  to its lane as soon as ours is back. We expect that coming close and going back gains nothing any more.
 - deep. A few scenes in 32 futures each. They separate what the scene does to a plan's lead from what the dice do.
 """
 
@@ -27,13 +32,16 @@ import invade
 import moments as m
 import numpy as np
 import priority
-from playout import BOTH_REACT, KEPT, RESULTS, Book, C, Circumstance, Orders, Scenario, Scene, draw_scene, load, play_book, save
+import roam
+import skirmish
+from moments import MID
+from playout import BOTH_REACT, KEPT, RESULTS, Act, Book, C, Circumstance, Job, Now, Orders, Scenario, Scene, Step, draw_scene, farm, hunt, load, play_book, save
 from reading import SMALL, VIEWS, Claim, choose, estimate, facts, features, gained, lead, let_in, test, verdict, worth_of_choosing, worth_of_knowing
 from scenarios import SCENARIOS
 from study import Z, bench_for, commit, games_of, pair
 
 from lanesim import rift
-from lanesim.rift import RiftGame, Style
+from lanesim.rift import RiftCommand, RiftGame, RiftTag, Style
 
 FIRST_SCENE = 300_000
 DEEP = 32
@@ -58,6 +66,46 @@ def with_levels(scenario: Scenario, name: str, levels: tuple | None) -> tuple[Ci
     return tuple(replace(c, levels=levels, chances=None) if c.name == name else c for c in scenario.circumstances if c.name != name or levels is not None)
 
 
+HOLD, REACH = 2, 650.0
+"""Seconds for which the target is held, and how near our mid laner has to be. An attack reaches 550."""
+
+
+def roam_and_hold(setup: rift.RiftSetup, scene: Scene) -> Orders:
+    """`roam now` with a hold. Each second of the hold the sandbox places the target where it was when it was caught. It can still attack."""
+    lookout, caught = m.Lookout(), []
+    walk = roam.roam(50.0, lookout)
+
+    def act(now: Now, seat: int) -> Job:
+        aim = lookout.weaker(now)
+        if not caught and aim is not None and now.seen(aim) and now.apart(seat, now.places[aim]) <= REACH:
+            caught.append((now.second, aim, now.places[aim]))
+        if caught and now.second <= caught[0][0] + HOLD and now.alive[caught[0][1]]:
+            _, held, (x, y) = caught[0]
+            now.game.step([RiftCommand(RiftTag.PLACE_CHAMPION, held // 5, held % 5, x=x, y=y)])
+            return hunt(held % 5)
+        return walk.act(now, seat)
+    return {m.OUR_MID: [Step(act, 50.0, walk.until), Step(farm(MID), 50.0)]}
+
+
+def only_while_we_are_gone(seconds: float, act: Act) -> Act:
+    """As `skirmish.after_us`, but whoever answers goes back to its lane when our mid laner is back on ours."""
+    left: list[int] = []
+
+    def rule(now: Now, seat: int) -> tuple:
+        off = np.hypot(*(m.lane_of(now.setup, MID).points - np.array(now.places[m.OUR_MID])).T).min() > skirmish.OFF_THE_LANE
+        if not off or not now.alive[m.OUR_MID]:
+            left.clear()
+        elif not left:
+            left.append(now.second)
+        return act(now, seat) if left and now.second >= left[0] - 2 + seconds else farm(MID)
+    return rule
+
+
+def honest(setup: rift.RiftSetup, scene: Scene, plan: str) -> Orders:
+    answer = scene["they_answer_in"]
+    return skirmish.others(setup, scene, plan) | {m.THEIR_MID: [Step(only_while_we_are_gone(float(answer), m.contest(skirmish.SCUTTLER)), skirmish.WINDOW)]}
+
+
 def nobody_is_told(setup: rift.RiftSetup, scene: Scene, plan: str) -> Orders:
     return {}
 
@@ -72,11 +120,15 @@ def two_steps(setup: rift.RiftSetup, game: RiftGame, scene: Scene, rng: np.rando
 SCRIPTED_WAY = replace(invade.SCENARIO, circumstances=with_levels(replace(invade.SCENARIO, circumstances=with_levels(invade.SCENARIO, "their_path", None)), "their_jungler", tuple(invade.PLACES)), others=nobody_is_told)
 LADDER = replace(priority.SCENARIO, circumstances=with_levels(priority.SCENARIO, "team_strength", (-2, 2)), arrange=two_steps)
 
+HOLDING = replace(roam.SCENARIO, plans=dict(roam.SCENARIO.plans) | {"roam now and hold": roam_and_hold})
+HONEST = replace(skirmish.SCENARIO, circumstances=with_levels(skirmish.SCENARIO, "they_answer_in", (0, 3, 5, 10)), others=honest)
+BEST_CASE = {"targets": "at our tower", "their_bot_health": 0.4, "our_bot_health": 0.9, "they_leave_in": 75, "their_mid": "farms", "their_jungler": "far", "they_are_warned": False}
+
 _FAR, _NEAR = {"their_jungler": ("raptors", "krugs")}, {"their_jungler": ("wolves",)}
 _CONTESTED = {"enemies": ("go late", "go early")}
 
 TARGETS: dict[str, Target] = {
-    "roam best case": Target(SCENARIOS["roam"], ("stay", "roam now", "shove, then roam"), 1200, {"targets": "at our tower", "their_bot_health": 0.4, "our_bot_health": 0.9, "they_leave_in": 75, "their_mid": "farms", "their_jungler": "far", "they_are_warned": False}, (
+    "roam best case": Target(SCENARIOS["roam"], ("stay", "roam now", "shove, then roam"), 1200, BEST_CASE, (
         Claim("B1", "In the best case a roam at once beats staying", "roam now", "stay"),
         Claim("B2", "In the best case a roam after a shove beats staying", "shove, then roam", "stay"),
         Claim("B3", "In the best case a roam at once kills more enemies than staying", "roam now", "stay", measure="their deaths", second=120),
@@ -93,6 +145,16 @@ TARGETS: dict[str, Target] = {
         Claim("L1", "A team two steps weaker gains gold by conceding a contested dragon", "concede", "farm and react", {"team_strength": (-2,)} | _CONTESTED),
         Claim("L2", "Conceding gains more for the weaker team than for the stronger one", "concede", "farm and react", {"team_strength": (-2,)} | _CONTESTED, {"team_strength": (2,)} | _CONTESTED),
         Claim("L3", "A team two steps weaker loses fewer dragons by conceding than one two steps stronger", "concede", "farm and react", {"team_strength": (-2,)} | _CONTESTED, {"team_strength": (2,)} | _CONTESTED, measure="dragons"),
+    )),
+    "roam with a hold": Target(HOLDING, ("stay", "roam now", "roam now and hold"), 1000, BEST_CASE, (
+        Claim("H1", "A roam that holds its target for 2 s kills more than one that does not", "roam now and hold", "roam now", measure="their deaths", second=120),
+        Claim("H2", "In the best case a roam that holds its target beats staying", "roam now and hold", "stay"),
+        Claim("H3", "Holding the target gains gold on a roam that does not", "roam now and hold", "roam now"),
+    )),
+    "honest answer": Target(HONEST, ("stay", "go now", "come close"), 1200, {}, (
+        Claim("U1", "Against an enemy that turns round, coming close gains XP on staying", "come close", "stay", measure="xp"),
+        Claim("U2", "Against an enemy that turns round, coming close gains gold on staying", "come close", "stay"),
+        Claim("U3", "Against an enemy that turns round, going now gains gold on coming close", "go now", "come close"),
     )),
     "aggressive priority": Target(SCENARIOS["priority"], ("farm and react", "concede"), 800, {}, (Claim("A1", "Conceding gains gold on contesting", "concede", "farm and react", {"allies": ("go",)} | _CONTESTED),), styles=ALL_ACTIVE),
     "aggressive roam": Target(SCENARIOS["roam"], ("stay", "roam now"), 800, {}, (Claim("A2", "A roam at once loses gold against staying", "roam now", "stay", sign=-1),), styles=ALL_ACTIVE),
@@ -210,7 +272,7 @@ def read(name: str) -> dict:
             at = np.arange(len(leads))
             out[f"choosing for {measure}"] = {view: {"gain": pair(worth_of_choosing(leads, rule, game)), "leaves the fixed plan in": round(float((rule.plan != rule.fixed).mean()), 2)} for view, rule in rules.items()}
             out[f"knowing its place for {measure}"] = {"all scenes": pair(worth_of_knowing(leads, rules["state"], rules["player"], game)), "where it was not shown": pair(estimate(leads[at, rules["state"].plan] - leads[at, rules["player"].plan], game, unseen))}
-    if name == "roam best case":
+    if name in ("roam best case", "roam with a hold"):
         out["the two targets"] = {plan: escapes(book, n, game) for n, plan in enumerate(target.plans)}
     if name == "ladder":
         out["price of a dragon"] = {str(step): price_of_a_dragon(book, seat, game, let_in(book, {"team_strength": (step,)} | _CONTESTED)) for step in (-2, 2)}

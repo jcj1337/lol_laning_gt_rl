@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="system-ui, 'Segoe UI', sans-serif" role="img" aria-label="What an invasion gains depends on where the enemy jungler goes next">
+<rect width="760" height="330" fill="#ffffff"/>
+<text x="20.0" y="26.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600">What an invasion gains depends on where the enemy jungler goes next</text>
+<text x="20.0" y="45.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Lead of invading at once over the own jungle after five minutes, with their blue camp there. 95% intervals.</text>
+<text x="325.0" y="74.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Team gold</text>
+<text x="234.0" y="94.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">wolves</text>
+<text x="234.0" y="108.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">6 s from blue</text>
+<text x="324.0" y="94.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">raptors</text>
+<text x="324.0" y="108.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">17 s</text>
+<text x="414.0" y="94.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">krugs</text>
+<text x="414.0" y="108.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">24 s</text>
+<rect x="190.0" y="118.0" width="88.0" height="52.0" rx="3" fill="#aecbeb"/>
+<text x="234.0" y="143.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+130</text>
+<text x="234.0" y="159.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±73</text>
+<rect x="280.0" y="118.0" width="88.0" height="52.0" rx="3" fill="#b9d1ec"/>
+<text x="324.0" y="143.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+109</text>
+<text x="324.0" y="159.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±65</text>
+<rect x="370.0" y="118.0" width="88.0" height="52.0" rx="3" fill="#c5d8ed"/>
+<text x="414.0" y="143.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+85</text>
+<text x="414.0" y="159.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±65</text>
+<rect x="190.0" y="172.0" width="88.0" height="52.0" rx="3" fill="#f1d5c7"/>
+<text x="234.0" y="197.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">-85</text>
+<text x="234.0" y="213.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±97</text>
+<rect x="280.0" y="172.0" width="88.0" height="52.0" rx="3" fill="#f1cfbe"/>
+<text x="324.0" y="197.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">-104</text>
+<text x="324.0" y="213.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±78</text>
+<rect x="370.0" y="172.0" width="88.0" height="52.0" rx="3" fill="#f2bda2"/>
+<text x="414.0" y="197.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">-162</text>
+<text x="414.0" y="213.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±88</text>
+<rect x="190.0" y="236.0" width="88.0" height="52.0" rx="3" fill="#f1d1c1"/>
+<text x="234.0" y="261.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">-98</text>
+<text x="234.0" y="277.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±57</text>
+<rect x="280.0" y="236.0" width="88.0" height="52.0" rx="3" fill="#b2cdeb"/>
+<text x="324.0" y="261.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+122</text>
+<text x="324.0" y="277.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±42</text>
+<rect x="370.0" y="236.0" width="88.0" height="52.0" rx="3" fill="#d5e1ee"/>
+<text x="414.0" y="261.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+52</text>
+<text x="414.0" y="277.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±43</text>
+<text x="610.0" y="74.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">Team XP</text>
+<text x="519.0" y="94.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">wolves</text>
+<text x="519.0" y="108.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">6 s from blue</text>
+<text x="609.0" y="94.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">raptors</text>
+<text x="609.0" y="108.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">17 s</text>
+<text x="699.0" y="94.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">krugs</text>
+<text x="699.0" y="108.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">24 s</text>
+<rect x="475.0" y="118.0" width="88.0" height="52.0" rx="3" fill="#3787e1"/>
+<text x="519.0" y="143.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+822</text>
+<text x="519.0" y="159.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±89</text>
+<rect x="565.0" y="118.0" width="88.0" height="52.0" rx="3" fill="#3586e1"/>
+<text x="609.0" y="143.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+828</text>
+<text x="609.0" y="159.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±97</text>
+<rect x="655.0" y="118.0" width="88.0" height="52.0" rx="3" fill="#4891e3"/>
+<text x="699.0" y="143.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+746</text>
+<text x="699.0" y="159.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±79</text>
+<rect x="475.0" y="172.0" width="88.0" height="52.0" rx="3" fill="#e8ebef"/>
+<text x="519.0" y="197.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+37</text>
+<text x="519.0" y="213.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±108</text>
+<rect x="565.0" y="172.0" width="88.0" height="52.0" rx="3" fill="#e2e8ef"/>
+<text x="609.0" y="197.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+64</text>
+<text x="609.0" y="213.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±115</text>
+<rect x="655.0" y="172.0" width="88.0" height="52.0" rx="3" fill="#f1ddd3"/>
+<text x="699.0" y="197.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">-134</text>
+<text x="699.0" y="213.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±108</text>
+<rect x="475.0" y="236.0" width="88.0" height="52.0" rx="3" fill="#f0e8e4"/>
+<text x="519.0" y="261.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">-57</text>
+<text x="519.0" y="277.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±76</text>
+<rect x="565.0" y="236.0" width="88.0" height="52.0" rx="3" fill="#4690e3"/>
+<text x="609.0" y="261.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+755</text>
+<text x="609.0" y="277.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±55</text>
+<rect x="655.0" y="236.0" width="88.0" height="52.0" rx="3" fill="#4b93e3"/>
+<text x="699.0" y="261.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">+730</text>
+<text x="699.0" y="277.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400">±63</text>
+<text x="178.0" y="148.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">it goes to its red side</text>
+<text x="178.0" y="202.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">it goes to its blue side</text>
+<text x="178.0" y="266.0" font-size="12" fill="#191919" text-anchor="end" font-weight="400">its script decides</text>
+<text x="20.0" y="314.0" font-size="11" fill="#666666" text-anchor="start" font-weight="400">Columns: where the enemy jungler stands at the decision, and how far that is from its blue camp.</text>
+</svg>
