@@ -1,0 +1,132 @@
+{
+ "target": "deep invade",
+ "scenes": 80,
+ "games": 63,
+ "futures of each": 32,
+ "reference": "own jungle",
+ "leads": {
+  "invade now": {
+   "gold at 300 s": [
+    8.1,
+    45.65
+   ],
+   "xp at 300 s": [
+    362.37,
+    113.99
+   ],
+   "their deaths at 120 s": [
+    0.01,
+    0.01
+   ],
+   "our deaths at 120 s": [
+    0.03,
+    0.04
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -83.67,
+    17.27
+   ],
+   "gold from champions at 300 s": [
+    41.83,
+    25.54
+   ],
+   "gold from minions at 300 s": [
+    -95.3,
+    20.99
+   ],
+   "gold from structures at 300 s": [
+    -66.69,
+    12.21
+   ]
+  },
+  "red first, then invade": {
+   "gold at 300 s": [
+    33.14,
+    44.93
+   ],
+   "xp at 300 s": [
+    402.61,
+    108.01
+   ],
+   "their deaths at 120 s": [
+    0.01,
+    0.01
+   ],
+   "our deaths at 120 s": [
+    0.01,
+    0.03
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -88.07,
+    16.47
+   ],
+   "gold from champions at 300 s": [
+    43.06,
+    21.8
+   ],
+   "gold from minions at 300 s": [
+    -94.9,
+    21.89
+   ],
+   "gold from structures at 300 s": [
+    -64.21,
+    11.82
+   ]
+  }
+ },
+ "claims": [],
+ "parts of gold": {
+  "invade now": {
+   "mean": 8.1,
+   "spread by the dice": 541,
+   "spread by the scene": 189,
+   "and at most": 220,
+   "share of the scene": 0.109
+  },
+  "red first, then invade": {
+   "mean": 33.1,
+   "spread by the dice": 514,
+   "spread by the scene": 186,
+   "and at most": 219,
+   "share of the scene": 0.116
+  }
+ },
+ "playing out for gold": {
+  "gain": [
+   49.3,
+   31.1
+  ],
+  "leaves the fixed plan in": 0.47
+ },
+ "parts of xp": {
+  "invade now": {
+   "mean": 362.4,
+   "spread by the dice": 636,
+   "spread by the scene": 510,
+   "and at most": 558,
+   "share of the scene": 0.393
+  },
+  "red first, then invade": {
+   "mean": 402.6,
+   "spread by the dice": 642,
+   "spread by the scene": 484,
+   "and at most": 535,
+   "share of the scene": 0.365
+  }
+ },
+ "playing out for xp": {
+  "gain": [
+   52.7,
+   39.5
+  ],
+  "leaves the fixed plan in": 0.52
+ }
+}

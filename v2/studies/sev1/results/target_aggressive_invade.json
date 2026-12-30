@@ -1,0 +1,60 @@
+{
+ "target": "aggressive invade",
+ "scenes": 800,
+ "games": 241,
+ "futures of each": 1,
+ "reference": "own jungle",
+ "leads": {
+  "invade now": {
+   "gold at 300 s": [
+    -94.12,
+    41.86
+   ],
+   "xp at 300 s": [
+    247.26,
+    63.38
+   ],
+   "their deaths at 120 s": [
+    0.0,
+    0.02
+   ],
+   "our deaths at 120 s": [
+    0.08,
+    0.03
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -80.59,
+    7.38
+   ],
+   "gold from champions at 300 s": [
+    -10.01,
+    30.24
+   ],
+   "gold from minions at 300 s": [
+    -99.07,
+    18.39
+   ],
+   "gold from structures at 300 s": [
+    -78.18,
+    12.93
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "A4",
+   "says": "An invasion gains XP on the own jungle",
+   "measure": "xp at 300 s",
+   "value": [
+    247.26,
+    63.38
+   ],
+   "scenes": 800,
+   "verdict": "supported"
+  }
+ ]
+}

@@ -679,7 +679,7 @@ At a truncation the sum stops, and V(s_{t+1}) is the critic's value of the state
 
 ### 3.4 Evaluation by counterfactual branch
 
-Status: built as a study at F0 Checkpoint D (`v2/studies/f0_decisions/`, [f0_decisions.md](f0_decisions.md)), from constructed situations. V1 implements the same design on its own engine. Branches start from one state with the same phases, delay buffer, memory and random draws. Branching at a moment inside a game between trained agents, as drawn below, has the parts it needs (D-115) and is not built as a tool. Explained in design.md §15.1.
+Status: built as a study at F0 Checkpoint D (`v2/studies/f0_decisions/`, [f0_decisions.md](f0_decisions.md)), from constructed situations. V1 implements the same design on its own engine. Branches start from one state with the same phases, delay buffer, memory and random draws. Branching at a moment inside a game between trained agents, as drawn below, has the parts it needs (D-115) and is not built as a tool. For scripted games on the full map it is, see section 3.7. Explained in design.md §15.1.
 
 ```mermaid
 flowchart LR
@@ -760,6 +760,32 @@ flowchart LR
 ```
 
 The line between the two boxes marked "learned" and "scripted" is the line between what these experiments can show and what they cannot. A policy that names "push the mid lane" at the right moment shows timing. How a wave is pushed was written by us.
+
+### 3.7 A decision valued by playing on from one moment
+
+Status: implemented on 2026-12-29 as a study, in `v2/studies/sev1/`. `playout.py` branches any scripted game of the full map and knows no strategy. A question is data, a `Scenario`. Explained in [sev1.md](sev1.md) and [walkthroughs/sev1.md](walkthroughs/sev1.md).
+
+```mermaid
+flowchart TD
+    GAMES["Scripted games<br/>moments of the right minute"] --> SCENE["Scene<br/>chance draws every circumstance by itself:<br/>HP, waves, places, items, orders of others"]
+    SCENE --> A["Plan A"]
+    SCENE --> B["Plan B"]
+    SCENE --> C["Plan C ..."]
+    DICE["New dice<br/>the same for every plan of a scene,<br/>never those of the recorded game"] --> A
+    DICE --> B
+    DICE --> C
+    A --> SAME["The same reactive script leads all ten<br/>once the plan is over"]
+    B --> SAME
+    C --> SAME
+    SAME --> MARKS["Facts of teams and champions<br/>at 30, 60, 90, 120, 180 and 300 s"]
+    MARKS --> LEAD["Differences in pairs,<br/>with intervals that count scripted games"]
+    LEAD --> CLAIM["Claims written before<br/>supported, contradicted, negligible, open"]
+    LEAD --> RULE["Rules that see the player's view,<br/>the whole state, or the orders too,<br/>judged on games they were not fitted on"]
+    RULE --> WORTH["What choosing by the scene gains,<br/>and what knowing more gains"]
+    EXPL["Exploring book<br/>may suggest claims"] -.->|"new scenes from new games"| CONF["Confirming book<br/>decides"]
+```
+
+A book is played once. The exploring and the confirming book share no scripted game.
 
 ## 4. Research method
 

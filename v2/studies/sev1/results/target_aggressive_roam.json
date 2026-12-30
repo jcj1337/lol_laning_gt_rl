@@ -1,0 +1,60 @@
+{
+ "target": "aggressive roam",
+ "scenes": 800,
+ "games": 246,
+ "futures of each": 1,
+ "reference": "stay",
+ "leads": {
+  "roam now": {
+   "gold at 300 s": [
+    -197.53,
+    55.05
+   ],
+   "xp at 300 s": [
+    -372.27,
+    64.53
+   ],
+   "their deaths at 120 s": [
+    0.13,
+    0.04
+   ],
+   "our deaths at 120 s": [
+    0.2,
+    0.05
+   ],
+   "dragons at 300 s": [
+    0.0,
+    0.0
+   ],
+   "their monsters at 120 s": [
+    -8.65,
+    4.43
+   ],
+   "gold from champions at 300 s": [
+    -8.67,
+    36.9
+   ],
+   "gold from minions at 300 s": [
+    -132.16,
+    24.62
+   ],
+   "gold from structures at 300 s": [
+    -60.8,
+    17.01
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "A2",
+   "says": "A roam at once loses gold against staying",
+   "measure": "gold at 300 s",
+   "value": [
+    -197.53,
+    55.05
+   ],
+   "scenes": 800,
+   "verdict": "supported"
+  }
+ ]
+}

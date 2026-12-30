@@ -13,6 +13,7 @@ sys.path[:0] = [str(V2 / "studies" / "rift_learning"), str(V2 / "studies" / "sev
 import moments as m  # noqa: E402
 import playout  # noqa: E402
 import targeted  # noqa: E402
+import whole  # noqa: E402
 
 from lanesim import rift  # noqa: E402
 from lanesim.rift import RiftGame, Style  # noqa: E402
@@ -146,3 +147,18 @@ def test_an_honest_enemy_turns_round_when_ours_does(setup, moment):
                 off = [np.hypot(*(lane - np.array(now.places[seat])).T).min() > targeted.skirmish.OFF_THE_LANE for seat in (m.OUR_MID, m.THEIR_MID)]
                 away[kind] += now.second > 30 and off == [False, True]
     assert away["honest"] < 0.75 * away["stubborn"], away
+
+
+def test_the_worth_of_a_lead_is_not_the_worth_of_being_the_stronger_team():
+    """Winners that depend on the scene's drawn strength alone must not give the gold of a plan any worth."""
+    rng = np.random.default_rng(5)
+    scenes = 20_000
+    strength = rng.integers(-1, 2, scenes)
+    leads = 0.9 * strength[:, None, None] + rng.normal(size=(scenes, 2, 3))
+    by_strength = (rng.random((scenes, 2)) < 0.5 + 0.2 * strength[:, None]).astype(float)
+    by_gold = (rng.random((scenes, 2)) < 0.5 + 0.05 * leads[:, :, 0]).astype(float)
+    game = np.arange(scenes) // 10
+    for won, gold in ((by_strength, 0.0), (by_gold, 5.0)):
+        slopes = whole.slopes(leads[:, 0] - leads[:, 1], won[:, 0] - won[:, 1], game)
+        for (slope, half), true in zip(slopes, (gold, 0.0, 0.0), strict=True):
+            assert abs(slope - true) < 1.5 * half and half < 1.0

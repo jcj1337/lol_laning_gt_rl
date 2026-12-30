@@ -1,6 +1,7 @@
-"""Puts the 63 claims of the five confirming books side by side (docs/v2/sev1.md, appendix A), and lists what moved a decision in both books. It plays nothing.
+"""Puts the 63 claims of the five confirming books side by side (docs/v2/sev1.md, appendix A), lists what moved a decision in both books, and ranks the plans
+by measure and horizon. It plays nothing.
 
-    "$LANESIM_PY" studies/sev1/verdicts.py        # the tables in Markdown, and results/claims.json
+    "$LANESIM_PY" studies/sev1/verdicts.py        # the tables in Markdown, and results/{claims,movers,rankings}.json
 
 With 63 claims some intervals miss zero by luck. Holm's correction says which ones would still stand at 5% for all of them together.
 """
@@ -61,6 +62,20 @@ def movers() -> list[dict]:
     return out
 
 
+def rankings() -> dict[str, dict[str, list[list]]]:
+    """The plans of each confirming book from best to worst, for each measure and horizon, with their leads over the reference.
+
+    The last two rows rank them by the gold of the team in the worst and in the best tenth of the scenes."""
+    out: dict[str, dict[str, list[list]]] = {}
+    for scenario in CLAIMS:
+        book = json.loads((RESULTS / f"confirm_{scenario}.json").read_text(encoding="utf-8"))
+        plans, base = book["plans"], book["plans"][book["reference"]]
+        rows = {f"{measure} at {second} s": {name: plan["lead"][measure][second] if "lead" in plan else [0.0, 0.0] for name, plan in plans.items()} for measure in ("gold", "xp", "own gold") for second in ("60", "120", "180", "300")}
+        rows |= {f"gold at {tenth}%": {name: [plan[f"gold at {tenth}%"] - base[f"gold at {tenth}%"], None] for name, plan in plans.items()} for tenth in (10, 90)}
+        out[scenario] = {row: [[name, *leads[name]] for name in sorted(leads, key=lambda n: -leads[n][0])] for row, leads in rows.items()}
+    return out
+
+
 def difference(low: list[float], high: list[float]) -> tuple[float, float]:
     return high[0] - low[0], math.hypot(low[1], high[1])
 
@@ -84,6 +99,12 @@ def main() -> None:
     print("\n### what moved a decision in both books\n\n| Decision | Circumstance | Plan | Measure | Lead at the first level | Lead at the last level |\n|---|---|---|---|---:|---:|")
     for r in moved:
         print(f"| {r['scenario']} | {r['circumstance']}: {r['from']} to {r['to']} | {r['plan']} | {r['measure']} | {r['at first level'][0]:+.0f} ±{r['at first level'][1]:.0f} | {r['at last level'][0]:+.0f} ±{r['at last level'][1]:.0f} |")
+    ranked = rankings()
+    (RESULTS / "rankings.json").write_text(json.dumps(ranked, indent=1) + "\n", encoding="utf-8", newline="\n")
+    for scenario, orders in ranked.items():
+        print(f"\n### the plans of {scenario} from best to worst\n\n| Measure | |\n|---|---|")
+        for row, order in orders.items():
+            print(f"| {row} | {', '.join(f'{name} {value:+.0f}' for name, value, _ in order)} |")
     for found in (False, True):
         some = [r for r in rows if r["found"] == found]
         count = {v: sum(r["verdict"] == v for r in some) for v in sorted({r["verdict"] for r in some})}

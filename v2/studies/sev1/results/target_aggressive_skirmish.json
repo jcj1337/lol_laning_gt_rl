@@ -1,0 +1,60 @@
+{
+ "target": "aggressive skirmish",
+ "scenes": 800,
+ "games": 246,
+ "futures of each": 1,
+ "reference": "stay",
+ "leads": {
+  "come close": {
+   "gold at 300 s": [
+    49.24,
+    56.02
+   ],
+   "xp at 300 s": [
+    140.3,
+    87.52
+   ],
+   "their deaths at 120 s": [
+    0.01,
+    0.03
+   ],
+   "our deaths at 120 s": [
+    0.17,
+    0.05
+   ],
+   "dragons at 300 s": [
+    0.03,
+    0.05
+   ],
+   "their monsters at 120 s": [
+    -5.42,
+    3.98
+   ],
+   "gold from champions at 300 s": [
+    -54.17,
+    43.98
+   ],
+   "gold from minions at 300 s": [
+    89.16,
+    25.4
+   ],
+   "gold from structures at 300 s": [
+    17.25,
+    12.1
+   ]
+  }
+ },
+ "claims": [
+  {
+   "code": "A3",
+   "says": "Coming close gains XP on staying",
+   "measure": "xp at 300 s",
+   "value": [
+    140.3,
+    87.52
+   ],
+   "scenes": 800,
+   "verdict": "supported"
+  }
+ ]
+}

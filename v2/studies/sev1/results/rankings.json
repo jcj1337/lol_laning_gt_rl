@@ -1,0 +1,1692 @@
+{
+ "priority": {
+  "gold at 60 s": [
+   [
+    "concede",
+    89.04,
+    13.95
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -18.08,
+    6.9
+   ],
+   [
+    "shove now",
+    -40.63,
+    8.52
+   ],
+   [
+    "go home",
+    -54.23,
+    9.26
+   ]
+  ],
+  "gold at 120 s": [
+   [
+    "concede",
+    246.95,
+    22.12
+   ],
+   [
+    "go home",
+    2.55,
+    20.36
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -31.21,
+    15.23
+   ],
+   [
+    "shove now",
+    -54.63,
+    17.96
+   ]
+  ],
+  "gold at 180 s": [
+   [
+    "concede",
+    250.68,
+    25.76
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "go home",
+    -12.09,
+    23.48
+   ],
+   [
+    "shove later",
+    -27.02,
+    19.77
+   ],
+   [
+    "shove now",
+    -51.93,
+    22.91
+   ]
+  ],
+  "gold at 300 s": [
+   [
+    "concede",
+    217.7,
+    32.76
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "go home",
+    -12.51,
+    31.0
+   ],
+   [
+    "shove later",
+    -24.88,
+    27.58
+   ],
+   [
+    "shove now",
+    -56.03,
+    30.81
+   ]
+  ],
+  "xp at 60 s": [
+   [
+    "concede",
+    61.56,
+    17.73
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -46.76,
+    6.59
+   ],
+   [
+    "shove now",
+    -101.76,
+    10.97
+   ],
+   [
+    "go home",
+    -150.87,
+    11.57
+   ]
+  ],
+  "xp at 120 s": [
+   [
+    "concede",
+    269.8,
+    24.4
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -99.02,
+    15.19
+   ],
+   [
+    "shove now",
+    -154.85,
+    18.55
+   ],
+   [
+    "go home",
+    -156.92,
+    20.99
+   ]
+  ],
+  "xp at 180 s": [
+   [
+    "concede",
+    170.88,
+    32.56
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -78.95,
+    23.32
+   ],
+   [
+    "shove now",
+    -142.23,
+    27.41
+   ],
+   [
+    "go home",
+    -164.1,
+    28.4
+   ]
+  ],
+  "xp at 300 s": [
+   [
+    "concede",
+    201.25,
+    39.3
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -76.75,
+    32.94
+   ],
+   [
+    "shove now",
+    -164.12,
+    35.53
+   ],
+   [
+    "go home",
+    -175.4,
+    36.67
+   ]
+  ],
+  "own gold at 60 s": [
+   [
+    "concede",
+    6.81,
+    1.84
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -12.39,
+    2.16
+   ],
+   [
+    "shove now",
+    -30.14,
+    2.9
+   ],
+   [
+    "go home",
+    -31.3,
+    3.98
+   ]
+  ],
+  "own gold at 120 s": [
+   [
+    "concede",
+    40.42,
+    5.07
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "go home",
+    -29.64,
+    6.74
+   ],
+   [
+    "shove later",
+    -31.13,
+    4.97
+   ],
+   [
+    "shove now",
+    -51.26,
+    5.52
+   ]
+  ],
+  "own gold at 180 s": [
+   [
+    "concede",
+    51.68,
+    6.49
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -28.86,
+    6.84
+   ],
+   [
+    "go home",
+    -38.57,
+    7.82
+   ],
+   [
+    "shove now",
+    -54.02,
+    7.01
+   ]
+  ],
+  "own gold at 300 s": [
+   [
+    "concede",
+    40.53,
+    8.47
+   ],
+   [
+    "farm and react",
+    0.0,
+    0.0
+   ],
+   [
+    "shove later",
+    -32.77,
+    8.85
+   ],
+   [
+    "go home",
+    -44.87,
+    9.9
+   ],
+   [
+    "shove now",
+    -66.91,
+    9.5
+   ]
+  ],
+  "gold at 10%": [
+   [
+    "concede",
+    373,
+    null
+   ],
+   [
+    "shove later",
+    5,
+    null
+   ],
+   [
+    "farm and react",
+    0,
+    null
+   ],
+   [
+    "go home",
+    -36,
+    null
+   ],
+   [
+    "shove now",
+    -59,
+    null
+   ]
+  ],
+  "gold at 90%": [
+   [
+    "concede",
+    78,
+    null
+   ],
+   [
+    "farm and react",
+    0,
+    null
+   ],
+   [
+    "go home",
+    -28,
+    null
+   ],
+   [
+    "shove later",
+    -40,
+    null
+   ],
+   [
+    "shove now",
+    -69,
+    null
+   ]
+  ]
+ },
+ "recall": {
+  "gold at 60 s": [
+   [
+    "until pressed",
+    30.73,
+    5.86
+   ],
+   [
+    "another wave",
+    18.61,
+    5.79
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "visit the bottom",
+    -100.91,
+    4.52
+   ]
+  ],
+  "gold at 120 s": [
+   [
+    "another wave",
+    31.48,
+    17.87
+   ],
+   [
+    "until pressed",
+    26.1,
+    18.71
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "visit the bottom",
+    -123.72,
+    19.59
+   ]
+  ],
+  "gold at 180 s": [
+   [
+    "until pressed",
+    9.64,
+    21.23
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "another wave",
+    -4.81,
+    22.52
+   ],
+   [
+    "visit the bottom",
+    -163.79,
+    21.87
+   ]
+  ],
+  "gold at 300 s": [
+   [
+    "until pressed",
+    9.91,
+    27.74
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "another wave",
+    -8.95,
+    27.77
+   ],
+   [
+    "visit the bottom",
+    -201.65,
+    27.86
+   ]
+  ],
+  "xp at 60 s": [
+   [
+    "until pressed",
+    3.15,
+    8.75
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "another wave",
+    -54.52,
+    9.25
+   ],
+   [
+    "visit the bottom",
+    -413.51,
+    6.89
+   ]
+  ],
+  "xp at 120 s": [
+   [
+    "until pressed",
+    48.15,
+    15.55
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "another wave",
+    -1.1,
+    15.62
+   ],
+   [
+    "visit the bottom",
+    -396.03,
+    14.37
+   ]
+  ],
+  "xp at 180 s": [
+   [
+    "until pressed",
+    20.85,
+    24.85
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "another wave",
+    -70.87,
+    26.3
+   ],
+   [
+    "visit the bottom",
+    -472.01,
+    24.32
+   ]
+  ],
+  "xp at 300 s": [
+   [
+    "until pressed",
+    16.39,
+    35.03
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "another wave",
+    -71.19,
+    34.55
+   ],
+   [
+    "visit the bottom",
+    -479.78,
+    33.31
+   ]
+  ],
+  "own gold at 60 s": [
+   [
+    "until pressed",
+    6.82,
+    3.57
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "another wave",
+    -4.37,
+    3.43
+   ],
+   [
+    "visit the bottom",
+    -70.03,
+    1.89
+   ]
+  ],
+  "own gold at 120 s": [
+   [
+    "until pressed",
+    10.49,
+    6.76
+   ],
+   [
+    "another wave",
+    9.6,
+    6.52
+   ],
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "visit the bottom",
+    -66.32,
+    5.89
+   ]
+  ],
+  "own gold at 180 s": [
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "until pressed",
+    -2.55,
+    8.4
+   ],
+   [
+    "another wave",
+    -13.1,
+    8.42
+   ],
+   [
+    "visit the bottom",
+    -96.19,
+    6.89
+   ]
+  ],
+  "own gold at 300 s": [
+   [
+    "home now",
+    0.0,
+    0.0
+   ],
+   [
+    "until pressed",
+    -4.18,
+    10.04
+   ],
+   [
+    "another wave",
+    -17.21,
+    9.52
+   ],
+   [
+    "visit the bottom",
+    -111.54,
+    8.18
+   ]
+  ],
+  "gold at 10%": [
+   [
+    "until pressed",
+    35,
+    null
+   ],
+   [
+    "home now",
+    0,
+    null
+   ],
+   [
+    "another wave",
+    -55,
+    null
+   ],
+   [
+    "visit the bottom",
+    -241,
+    null
+   ]
+  ],
+  "gold at 90%": [
+   [
+    "until pressed",
+    3,
+    null
+   ],
+   [
+    "home now",
+    0,
+    null
+   ],
+   [
+    "another wave",
+    -4,
+    null
+   ],
+   [
+    "visit the bottom",
+    -182,
+    null
+   ]
+  ]
+ },
+ "roam": {
+  "gold at 60 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -67.34,
+    5.9
+   ],
+   [
+    "shove, then roam",
+    -83.03,
+    7.65
+   ],
+   [
+    "roam now",
+    -169.85,
+    12.0
+   ]
+  ],
+  "gold at 120 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -69.92,
+    10.29
+   ],
+   [
+    "shove, then roam",
+    -95.81,
+    13.65
+   ],
+   [
+    "roam now",
+    -163.49,
+    16.62
+   ]
+  ],
+  "gold at 180 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -87.29,
+    14.56
+   ],
+   [
+    "shove, then roam",
+    -102.93,
+    18.36
+   ],
+   [
+    "roam now",
+    -195.03,
+    20.39
+   ]
+  ],
+  "gold at 300 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -103.24,
+    21.18
+   ],
+   [
+    "shove, then roam",
+    -120.82,
+    24.46
+   ],
+   [
+    "roam now",
+    -213.01,
+    28.39
+   ]
+  ],
+  "xp at 60 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -127.65,
+    11.27
+   ],
+   [
+    "shove, then roam",
+    -174.19,
+    12.82
+   ],
+   [
+    "roam now",
+    -403.37,
+    20.34
+   ]
+  ],
+  "xp at 120 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -121.01,
+    14.85
+   ],
+   [
+    "shove, then roam",
+    -157.02,
+    18.86
+   ],
+   [
+    "roam now",
+    -343.01,
+    25.57
+   ]
+  ],
+  "xp at 180 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -142.9,
+    20.45
+   ],
+   [
+    "shove, then roam",
+    -159.84,
+    22.53
+   ],
+   [
+    "roam now",
+    -379.25,
+    28.74
+   ]
+  ],
+  "xp at 300 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -143.21,
+    27.2
+   ],
+   [
+    "shove, then roam",
+    -157.67,
+    26.19
+   ],
+   [
+    "roam now",
+    -354.48,
+    36.24
+   ]
+  ],
+  "own gold at 60 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -42.42,
+    3.48
+   ],
+   [
+    "shove, then roam",
+    -51.05,
+    4.2
+   ],
+   [
+    "roam now",
+    -76.92,
+    5.3
+   ]
+  ],
+  "own gold at 120 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -45.14,
+    4.91
+   ],
+   [
+    "shove, then roam",
+    -52.41,
+    5.21
+   ],
+   [
+    "roam now",
+    -77.24,
+    6.78
+   ]
+  ],
+  "own gold at 180 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -54.95,
+    6.57
+   ],
+   [
+    "shove, then roam",
+    -57.89,
+    6.52
+   ],
+   [
+    "roam now",
+    -90.44,
+    7.5
+   ]
+  ],
+  "own gold at 300 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "threaten",
+    -56.48,
+    7.99
+   ],
+   [
+    "shove, then roam",
+    -61.5,
+    7.99
+   ],
+   [
+    "roam now",
+    -102.53,
+    9.31
+   ]
+  ],
+  "gold at 10%": [
+   [
+    "stay",
+    0,
+    null
+   ],
+   [
+    "threaten",
+    -103,
+    null
+   ],
+   [
+    "shove, then roam",
+    -144,
+    null
+   ],
+   [
+    "roam now",
+    -229,
+    null
+   ]
+  ],
+  "gold at 90%": [
+   [
+    "stay",
+    0,
+    null
+   ],
+   [
+    "shove, then roam",
+    -92,
+    null
+   ],
+   [
+    "threaten",
+    -104,
+    null
+   ],
+   [
+    "roam now",
+    -203,
+    null
+   ]
+  ]
+ },
+ "skirmish": {
+  "gold at 60 s": [
+   [
+    "go now",
+    6.97,
+    12.65
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "come close",
+    -1.01,
+    11.96
+   ],
+   [
+    "wave first",
+    -26.88,
+    9.27
+   ]
+  ],
+  "gold at 120 s": [
+   [
+    "come close",
+    21.72,
+    15.2
+   ],
+   [
+    "go now",
+    9.12,
+    14.22
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "wave first",
+    -11.03,
+    10.95
+   ]
+  ],
+  "gold at 180 s": [
+   [
+    "come close",
+    40.72,
+    20.44
+   ],
+   [
+    "go now",
+    8.48,
+    19.13
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "wave first",
+    -12.32,
+    15.87
+   ]
+  ],
+  "gold at 300 s": [
+   [
+    "come close",
+    51.06,
+    28.26
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "go now",
+    -5.77,
+    26.83
+   ],
+   [
+    "wave first",
+    -18.51,
+    25.48
+   ]
+  ],
+  "xp at 60 s": [
+   [
+    "come close",
+    116.16,
+    17.63
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "go now",
+    -12.42,
+    19.85
+   ],
+   [
+    "wave first",
+    -59.87,
+    12.74
+   ]
+  ],
+  "xp at 120 s": [
+   [
+    "come close",
+    101.8,
+    20.18
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "wave first",
+    -25.29,
+    15.38
+   ],
+   [
+    "go now",
+    -35.19,
+    20.22
+   ]
+  ],
+  "xp at 180 s": [
+   [
+    "come close",
+    123.51,
+    28.89
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "go now",
+    -12.5,
+    28.74
+   ],
+   [
+    "wave first",
+    -26.57,
+    22.98
+   ]
+  ],
+  "xp at 300 s": [
+   [
+    "come close",
+    135.1,
+    43.39
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "wave first",
+    -18.53,
+    38.97
+   ],
+   [
+    "go now",
+    -30.99,
+    41.89
+   ]
+  ],
+  "own gold at 60 s": [
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "come close",
+    -2.37,
+    3.74
+   ],
+   [
+    "go now",
+    -31.59,
+    4.35
+   ],
+   [
+    "wave first",
+    -31.68,
+    3.33
+   ]
+  ],
+  "own gold at 120 s": [
+   [
+    "come close",
+    16.65,
+    4.48
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "wave first",
+    -12.78,
+    4.26
+   ],
+   [
+    "go now",
+    -21.48,
+    4.82
+   ]
+  ],
+  "own gold at 180 s": [
+   [
+    "come close",
+    17.56,
+    6.0
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "wave first",
+    -19.12,
+    5.56
+   ],
+   [
+    "go now",
+    -29.09,
+    6.34
+   ]
+  ],
+  "own gold at 300 s": [
+   [
+    "come close",
+    16.49,
+    8.45
+   ],
+   [
+    "stay",
+    0.0,
+    0.0
+   ],
+   [
+    "wave first",
+    -30.66,
+    8.1
+   ],
+   [
+    "go now",
+    -42.23,
+    8.38
+   ]
+  ],
+  "gold at 10%": [
+   [
+    "stay",
+    0,
+    null
+   ],
+   [
+    "come close",
+    -43,
+    null
+   ],
+   [
+    "wave first",
+    -50,
+    null
+   ],
+   [
+    "go now",
+    -70,
+    null
+   ]
+  ],
+  "gold at 90%": [
+   [
+    "come close",
+    112,
+    null
+   ],
+   [
+    "go now",
+    24,
+    null
+   ],
+   [
+    "stay",
+    0,
+    null
+   ],
+   [
+    "wave first",
+    -17,
+    null
+   ]
+  ]
+ },
+ "invade": {
+  "gold at 60 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -94.42,
+    5.56
+   ],
+   [
+    "look and leave",
+    -116.61,
+    3.11
+   ],
+   [
+    "invade now",
+    -145.96,
+    6.09
+   ],
+   [
+    "bottom lane",
+    -379.33,
+    12.65
+   ]
+  ],
+  "gold at 120 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -55.53,
+    10.28
+   ],
+   [
+    "invade now",
+    -89.5,
+    10.05
+   ],
+   [
+    "look and leave",
+    -118.1,
+    6.04
+   ],
+   [
+    "bottom lane",
+    -354.18,
+    14.55
+   ]
+  ],
+  "gold at 180 s": [
+   [
+    "red first, then invade",
+    1.11,
+    14.75
+   ],
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "invade now",
+    -20.78,
+    14.75
+   ],
+   [
+    "look and leave",
+    -77.01,
+    11.3
+   ],
+   [
+    "bottom lane",
+    -293.84,
+    20.99
+   ]
+  ],
+  "gold at 300 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -23.24,
+    22.17
+   ],
+   [
+    "invade now",
+    -41.45,
+    21.29
+   ],
+   [
+    "look and leave",
+    -100.79,
+    17.54
+   ],
+   [
+    "bottom lane",
+    -333.98,
+    25.52
+   ]
+  ],
+  "xp at 60 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -155.07,
+    9.47
+   ],
+   [
+    "invade now",
+    -254.7,
+    11.03
+   ],
+   [
+    "look and leave",
+    -278.41,
+    6.49
+   ],
+   [
+    "bottom lane",
+    -711.83,
+    18.03
+   ]
+  ],
+  "xp at 120 s": [
+   [
+    "red first, then invade",
+    3.75,
+    18.38
+   ],
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "invade now",
+    -62.11,
+    19.37
+   ],
+   [
+    "look and leave",
+    -238.97,
+    12.87
+   ],
+   [
+    "bottom lane",
+    -566.54,
+    20.32
+   ]
+  ],
+  "xp at 180 s": [
+   [
+    "red first, then invade",
+    323.58,
+    24.25
+   ],
+   [
+    "invade now",
+    296.68,
+    25.79
+   ],
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "look and leave",
+    -43.95,
+    17.63
+   ],
+   [
+    "bottom lane",
+    -235.03,
+    26.64
+   ]
+  ],
+  "xp at 300 s": [
+   [
+    "red first, then invade",
+    295.21,
+    34.03
+   ],
+   [
+    "invade now",
+    258.68,
+    32.45
+   ],
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "look and leave",
+    -106.19,
+    22.45
+   ],
+   [
+    "bottom lane",
+    -359.93,
+    27.47
+   ]
+  ],
+  "own gold at 60 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -113.4,
+    2.3
+   ],
+   [
+    "look and leave",
+    -116.35,
+    2.69
+   ],
+   [
+    "invade now",
+    -158.23,
+    2.81
+   ],
+   [
+    "bottom lane",
+    -222.81,
+    3.76
+   ]
+  ],
+  "own gold at 120 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -100.62,
+    4.2
+   ],
+   [
+    "look and leave",
+    -104.96,
+    3.32
+   ],
+   [
+    "invade now",
+    -122.43,
+    4.62
+   ],
+   [
+    "bottom lane",
+    -161.43,
+    4.45
+   ]
+  ],
+  "own gold at 180 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -34.6,
+    5.49
+   ],
+   [
+    "invade now",
+    -49.28,
+    5.75
+   ],
+   [
+    "look and leave",
+    -70.67,
+    4.12
+   ],
+   [
+    "bottom lane",
+    -91.99,
+    5.39
+   ]
+  ],
+  "own gold at 300 s": [
+   [
+    "own jungle",
+    0.0,
+    0.0
+   ],
+   [
+    "red first, then invade",
+    -55.25,
+    5.91
+   ],
+   [
+    "invade now",
+    -66.24,
+    6.62
+   ],
+   [
+    "look and leave",
+    -76.35,
+    5.1
+   ],
+   [
+    "bottom lane",
+    -116.14,
+    5.92
+   ]
+  ],
+  "gold at 10%": [
+   [
+    "own jungle",
+    0,
+    null
+   ],
+   [
+    "red first, then invade",
+    -1,
+    null
+   ],
+   [
+    "invade now",
+    -42,
+    null
+   ],
+   [
+    "look and leave",
+    -69,
+    null
+   ],
+   [
+    "bottom lane",
+    -419,
+    null
+   ]
+  ],
+  "gold at 90%": [
+   [
+    "own jungle",
+    0,
+    null
+   ],
+   [
+    "invade now",
+    -15,
+    null
+   ],
+   [
+    "red first, then invade",
+    -17,
+    null
+   ],
+   [
+    "look and leave",
+    -128,
+    null
+   ],
+   [
+    "bottom lane",
+    -285,
+    null
+   ]
+  ]
+ }
+}

@@ -4,12 +4,15 @@
     "$LANESIM_PY" studies/sev1/whole.py read
 
 About two whole games fit into a second, so only a few pairs of plans are played out. The question is whether what a
-plan gains in five minutes reaches the end of the game: how often each plan wins, and how much more often a team wins
-that leads by 1,000 gold, 1,000 XP or a dragon after five minutes. Scripts lead all ten after the plans.
+plan gains in five minutes reaches the end of the game: how often each plan wins, and whether the plan that leads by
+more gold, XP or dragons after five minutes also wins more often. Scripts lead all ten after the plans.
 
 Conceding a contested dragon is played out, because there the measures disagree: it gains gold and gives a dragon away.
-Before it was played we expected it to win less often, by about 5 points: in scripted games a lead of one dragon went
-with 7.4 more points of winning, and conceding moves that lead by about 0.85 (results/winning.json, results/explore_priority.json).
+Before it was played we expected it to win less often, by about 8 points. In scripted games a lead of one dragon went
+with 7.4 more points of winning, 1,000 XP with 3.9 and 1,000 gold with -2.0 (results/winning.json). In the scenes of the
+confirming book with allies "go" and enemies "go late", conceding moves the lead by 1.23 dragons. (A first version of
+this text said 5 points. It had used the dragons of all scenes, also those in which nobody contests. A reviewer found it
+before the book was played.)
 """
 
 import argparse
@@ -45,7 +48,11 @@ def after_five_minutes(book: Book, seat: int) -> np.ndarray:
 
 
 def slopes(x: np.ndarray, won: np.ndarray, game: np.ndarray) -> list[list[float]]:
-    """Percentage points of winning for one unit of each lead, by least squares, with intervals that count games."""
+    """Percentage points of winning for one unit of each lead, by least squares, with intervals that count games.
+
+    `x` and `won` are differences between the two plans of one scene. Leads of different scenes must not be mixed: the
+    drawn strength of a team moves its gold and its chance to win, and would pass for a worth of the gold. A constant takes
+    what one plan wins more often whatever the leads are."""
     x = np.column_stack([np.ones(len(x)), x])
     inverse = np.linalg.inv(x.T @ x)
     slope = inverse @ x.T @ won
@@ -72,10 +79,11 @@ def read() -> dict:
         if name == "priority":
             strength = np.array([s["team_strength"] for s in book.scenes])
             out[name]["first plan wins more often by (points), by the strength of our team"] = {str(v): pair(estimate(100 * (won[:, 0] - won[:, 1]), game, strength == v)) for v in (-1, 0, 1)}
-        parts.append((after_five_minutes(book, scenario.seat), won.ravel(), np.repeat(game, len(book.plans)) + 10_000 * scenario.code))
+        leads = after_five_minutes(book, scenario.seat).reshape(len(book.scenes), len(book.plans), 3)
+        parts.append((leads[:, 0] - leads[:, 1], won[:, 0] - won[:, 1], game + 10_000 * scenario.code))
     if parts:
         x, won, game = (np.concatenate([p[k] for p in parts]) for k in range(3))
-        out["points of winning for a lead won in five minutes"] = {"branches": len(won)} | dict(zip(("1,000 gold", "1,000 XP", "a dragon"), slopes(x, won, game), strict=True))
+        out["points of winning for a lead that one plan has over the other after five minutes"] = {"pairs": len(won)} | dict(zip(("1,000 gold", "1,000 XP", "a dragon"), slopes(x, won, game), strict=True))
     return out
 
 
